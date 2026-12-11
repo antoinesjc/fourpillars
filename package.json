@@ -1,0 +1,21 @@
+{
+  "name": "fourpillars",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "test": "node --test test/*.test.js",
+    "db:migrate:local": "wrangler d1 migrations apply fourpillars --local",
+    "db:migrate:remote": "wrangler d1 migrations apply fourpillars --remote"
+  },
+  "dependencies": {
+    "lunar-javascript": "^1.7.9"
+  },
+  "devDependencies": {
+    "@photostructure/tz-lookup": "^11.8.0",
+    "all-the-cities": "^3.1.0",
+    "wrangler": "^4.173.1"
+  }
+}

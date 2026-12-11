@@ -1,0 +1,36 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "fourpillars",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  // Static site in public/. The Worker only runs first for /api/*.
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "html_handling": "drop-trailing-slash",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "fourpillars",
+      "database_id": "3053b2c9-3844-4ce4-a4b3-a8b50d40629b",
+      "migrations_dir": "migrations"
+    }
+  ],
+  // Preview phase: served only at fourpillars.<account>.workers.dev. No custom domain yet.
+  "workers_dev": true,
+  "preview_urls": true,
+  "routes": [
+    { "pattern": "fourpillarsastro.com", "custom_domain": true },
+    { "pattern": "www.fourpillarsastro.com", "custom_domain": true }
+  ],
+  "vars": {
+    "SITE_URL": "https://fourpillarsastro.com",
+    // Verified Resend sending domain. Emails only go out once the RESEND_API_KEY secret is set.
+    "EMAIL_FROM": "Four Pillars <hello@fourpillarsastro.com>"
+  }
+  // Secrets (wrangler secret put ...): RESEND_API_KEY
+}

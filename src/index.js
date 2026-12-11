@@ -1,0 +1,125 @@
+import { computeChart, ChartInputError } from './bazi.js';
+import { buildReading } from './reading.js';
+import { recommendMerch } from './merch.js';
+import { search, resolvePlace } from './places.js';
+import { sendWelcome } from './email.js';
+
+const json = (data, status = 200) => new Response(JSON.stringify(data), {
+  status,
+  headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' },
+});
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const STEMS = '甲乙丙丁戊己庚辛壬癸';
+const ANIMALS = ['rat', 'ox', 'tiger', 'rabbit', 'dragon', 'snake', 'horse', 'goat', 'monkey', 'rooster', 'dog', 'pig'];
+
+export default {
+  async fetch(request, env, ctx) {
+    const url = new URL(request.url);
+    try {
+      if (url.pathname === '/api/reading' && request.method === 'GET') return await reading(url, env, ctx);
+      if (url.pathname === '/api/places' && request.method === 'GET') return await places(url, env);
+      if (url.pathname === '/api/subscribe' && request.method === 'POST') return await subscribe(request, env, ctx);
+      if (url.pathname === '/api/interest' && request.method === 'POST') return await interest(request, env);
+      if (url.pathname === '/api/unsubscribe') return await unsubscribe(url, env);
+      if (url.pathname.startsWith('/api/')) return json({ error: 'Not found' }, 404);
+    } catch (err) {
+      console.error(err);
+      return json({ error: 'Something went wrong. Please try again.' }, 500);
+    }
+    return env.ASSETS.fetch(request);
+  },
+};
+
+async function places(url, env) {
+  const q = (url.searchParams.get('q') || '').slice(0, 80);
+  const found = q.trim().length >= 2 ? await search(env, q, 8) : [];
+  return new Response(JSON.stringify(found.map((p) => p.label)), {
+    headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=86400' },
+  });
+}
+
+async function reading(url, env, ctx) {
+  const q = url.searchParams;
+  let timeZone = q.get('tz') || null;
+  let longitude = q.has('lon') ? Number(q.get('lon')) : null;
+  let place = q.get('place');
+  if (place) {
+    const city = await resolvePlace(env, place.slice(0, 120));
+    if (!city) return json({ error: `We could not find "${place.slice(0, 60)}". Try the nearest larger town, or pick a time zone under More options.` }, 400);
+    place = city.label;
+    timeZone = city.timeZone;
+    longitude = city.longitude;
+  }
+  let chart;
+  try {
+    chart = computeChart({
+      date: q.get('date'), time: q.get('time') || null, timeZone,
+      longitude: Number.isFinite(longitude) ? longitude : null,
+      trueSolarTime: q.get('solar') === '1',
+    });
+  } catch (err) {
+    if (err instanceof ChartInputError) return json({ error: err.message }, 400);
+    throw err;
+  }
+  if (env.DB) {
+    ctx.waitUntil(env.DB.prepare('INSERT INTO readings (animal, day_master, has_time, has_place) VALUES (?, ?, ?, ?)')
+      .bind(chart.animal, chart.dayMaster.stem, chart.input.time ? 1 : 0, timeZone ? 1 : 0).run().catch((e) => console.error(e)));
+  }
+  return json({ chart, reading: buildReading(chart), merch: recommendMerch(chart), place: place || null });
+}
+
+async function readBody(request) {
+  const type = request.headers.get('content-type') || '';
+  if (type.includes('application/json')) return request.json();
+  return Object.fromEntries(await request.formData());
+}
+
+async function subscribe(request, env, ctx) {
+  const body = await readBody(request);
+  if (body.website) return json({ ok: true }); // honeypot: bots fill every field
+  const email = String(body.email || '').trim().toLowerCase();
+  if (!EMAIL_RE.test(email) || email.length > 254) return json({ error: 'Please enter a valid email address.' }, 400);
+  if (!body.consent || body.consent === 'false') return json({ error: 'Please tick the box so we can email you.' }, 400);
+  const source = ['waitlist', 'reading', 'merch'].includes(body.source) ? body.source : 'waitlist';
+  const animal = ANIMALS.includes(body.animal) ? body.animal : null;
+  const dayMaster = body.dayMaster && STEMS.includes(body.dayMaster) && body.dayMaster.length === 1 ? body.dayMaster : null;
+  const token = crypto.randomUUID().replaceAll('-', '');
+
+  const row = await env.DB.prepare(
+    `INSERT INTO subscribers (email, source, animal, day_master, consent_at, unsubscribe_token)
+     VALUES (?, ?, ?, ?, datetime('now'), ?)
+     ON CONFLICT(email) DO UPDATE SET
+       animal = COALESCE(excluded.animal, subscribers.animal),
+       day_master = COALESCE(excluded.day_master, subscribers.day_master),
+       unsubscribed_at = NULL
+     RETURNING id, unsubscribe_token, welcome_sent_at`,
+  ).bind(email, source, animal, dayMaster, token).first();
+
+  if (!row.welcome_sent_at && env.RESEND_API_KEY && env.EMAIL_FROM) {
+    ctx.waitUntil(sendWelcome(env, { email, animal, token: row.unsubscribe_token })
+      .then(() => env.DB.prepare("UPDATE subscribers SET welcome_sent_at = datetime('now') WHERE id = ?").bind(row.id).run())
+      .catch((e) => console.error('welcome email failed', e)));
+  }
+  return json({ ok: true });
+}
+
+async function interest(request, env) {
+  const body = await readBody(request);
+  const productId = String(body.productId || '').slice(0, 80);
+  if (!productId) return json({ error: 'Missing product.' }, 400);
+  const animal = ANIMALS.includes(body.animal) ? body.animal : null;
+  const dayMaster = body.dayMaster && STEMS.includes(body.dayMaster) && body.dayMaster.length === 1 ? body.dayMaster : null;
+  await env.DB.prepare('INSERT INTO merch_interest (product_id, animal, day_master) VALUES (?, ?, ?)')
+    .bind(productId, animal, dayMaster).run();
+  return json({ ok: true });
+}
+
+async function unsubscribe(url, env) {
+  const token = url.searchParams.get('token') || '';
+  if (/^[a-f0-9]{32}$/.test(token)) {
+    await env.DB.prepare("UPDATE subscribers SET unsubscribed_at = datetime('now') WHERE unsubscribe_token = ? AND unsubscribed_at IS NULL")
+      .bind(token).run();
+  }
+  return Response.redirect(new URL('/unsubscribed', url).toString(), 303);
+}
