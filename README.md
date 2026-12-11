@@ -53,8 +53,8 @@ npm test
    records in Cloudflare, and create an API key with *Sending access* for that domain only.
    Then set `EMAIL_FROM` in `wrangler.jsonc` to an address on that domain.
 2. **D1.** `npm run db:migrate:remote` creates the tables in the `fourpillars` database.
-3. **Deploy.** Add `"routes": [{ "pattern": "fourpillarsastro.com", "custom_domain": true }]` to
-   `wrangler.jsonc`, then `npm run deploy`.
+3. **Deploy.** `wrangler.jsonc` routes fourpillarsastro.com and www.fourpillarsastro.com as custom domains.
+   `npm run deploy` (or the Workers Builds deploy on `main`).
 4. **Secret.** Cloudflare dashboard → Workers & Pages → fourpillars → Settings → Variables and Secrets →
    Add → type *Secret*, name `RESEND_API_KEY`. (Or `npx wrangler secret put RESEND_API_KEY`.)
    Never commit the key.

@@ -23,12 +23,14 @@
   // Preview phase: served only at fourpillars.<account>.workers.dev. No custom domain yet.
   "workers_dev": true,
   "preview_urls": true,
-  // When launching, add: "routes": [{ "pattern": "fourpillarsastro.com", "custom_domain": true }]
+  "routes": [
+    { "pattern": "fourpillarsastro.com", "custom_domain": true },
+    { "pattern": "www.fourpillarsastro.com", "custom_domain": true }
+  ],
   "vars": {
     "SITE_URL": "https://fourpillarsastro.com",
-    // Empty = no emails are sent (preview). At launch set it to the verified Resend sending address,
-    // e.g. "Four Pillars <hello@mail.fourpillarsastro.com>".
-    "EMAIL_FROM": ""
+    // Verified Resend sending domain. Emails only go out once the RESEND_API_KEY secret is set.
+    "EMAIL_FROM": "Four Pillars <hello@mail.fourpillarsastro.com>"
   }
   // Secrets (wrangler secret put ...): RESEND_API_KEY
 }
