@@ -20,14 +20,15 @@
       "migrations_dir": "migrations"
     }
   ],
-  // Keep the site off the public workers.dev URL until it is ready to launch.
-  "workers_dev": false,
-  "preview_urls": false,
+  // Preview phase: served only at fourpillars.<account>.workers.dev. No custom domain yet.
+  "workers_dev": true,
+  "preview_urls": true,
   // When launching, add: "routes": [{ "pattern": "fourpillarsastro.com", "custom_domain": true }]
   "vars": {
     "SITE_URL": "https://fourpillarsastro.com",
-    // Sending subdomain to verify in Resend (keeps Four Pillars separate from other brands on the account).
-    "EMAIL_FROM": "Four Pillars <hello@mail.fourpillarsastro.com>"
+    // Empty = no emails are sent (preview). At launch set it to the verified Resend sending address,
+    // e.g. "Four Pillars <hello@mail.fourpillarsastro.com>".
+    "EMAIL_FROM": ""
   }
   // Secrets (wrangler secret put ...): RESEND_API_KEY
 }

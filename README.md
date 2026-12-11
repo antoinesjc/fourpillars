@@ -45,9 +45,12 @@ npm test
 
 ## Before launch
 
+0. **Preview.** Cloudflare dashboard → Workers & Pages → Create → Import a repository → `antoinesjc/fourpillars`.
+   Deploy command: `npx wrangler d1 migrations apply fourpillars --remote && npx wrangler deploy`.
+   The site appears at `fourpillars.<account>.workers.dev`. With `EMAIL_FROM` empty, no emails are sent.
 1. **Resend.** In the existing Resend account, add the domain `mail.fourpillarsastro.com`, add its DNS
    records in Cloudflare, and create an API key with *Sending access* for that domain only.
-   If you verify a different domain, change `EMAIL_FROM` in `wrangler.jsonc` to match.
+   Then set `EMAIL_FROM` in `wrangler.jsonc` to an address on that domain.
 2. **D1.** `npm run db:migrate:remote` creates the tables in the `fourpillars` database.
 3. **Deploy.** Add `"routes": [{ "pattern": "fourpillarsastro.com", "custom_domain": true }]` to
    `wrangler.jsonc`, then `npm run deploy`.
