@@ -4,7 +4,7 @@ Free BaZi (Four Pillars) chart and reading, with merch recommended from each cha
 Runs on Cloudflare Workers (static assets + a small API) with a D1 database.
 
 - **No AI.** The chart is calculated in code and the reading is assembled from static text in `src/content.js`.
-- **Revenue** comes from the Zodiac Collection: a tee or framed print generated from each chart, paid through Stripe Checkout and printed to order by Printify.
+- **Revenue** comes from the Zodiac Collection: a tee or art print generated from each chart, paid through Stripe Checkout and printed to order by Printify.
 - **Birth data is never stored.** D1 keeps emails, anonymous reading counts and "Notify me" clicks.
 
 ## How the chart is calculated
@@ -63,13 +63,13 @@ npm test
 
 ## The Zodiac Collection
 
-After a reading, the visitor picks a heavyweight tee (Comfort Colors 1717, ivory or black) or a framed
-print (16 × 20 or 18 × 24 in, black frame, fine art paper) and sees a live preview of their animal with
+After a reading, the visitor picks a heavyweight tee (Comfort Colors 1717, ivory or black) or an
+art print (unframed matte poster, 12 × 16 or 16 × 20 in) and sees a live preview of their animal with
 their eight characters and 年 月 日 時. No English is printed.
 
 1. **Design.** A chart becomes a design code: the sexagenary index of each pillar, e.g. `4-55-13-43`
    (`x` for an unknown hour). `/api/design/print/v1/{product}/{colour}/{size}/{code}.png` returns the
-   print-ready PNG, sized to the Printify print area (tee 3745 × 4248 at 250 dpi, prints at 300 dpi).
+   print-ready PNG, sized to the Printify print area (tee 3745 × 4248 at 250 dpi, posters at 300-360 dpi).
    It is rendered in the Worker in a few milliseconds and cached at the edge.
 2. **Checkout.** `/api/checkout` creates a Stripe Checkout Session at the price in `src/shop/catalog.js`
    (free shipping, address collected for the countries the product ships to).

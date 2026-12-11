@@ -4,12 +4,12 @@
 // needed here. Ids checked against the Printify catalog on 11 Dec 2026.
 //
 // Prices are in US cents and include shipping. Change them here.
+// Costs on 11 Dec 2026 (product + US shipping): tee $12.65 + $5.35 (2XL $13.89, 3XL $16.03);
+// poster 12x16 $9.97 + $7.39, 16x20 $10.77 + $7.39. Shipping abroad is about $10-12.
 
 const EU = ['AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR', 'DE', 'GR', 'HU', 'IE', 'IT', 'LV', 'LT', 'LU', 'MT', 'NL', 'PL', 'PT', 'RO', 'SK', 'SI', 'ES', 'SE'];
-// Comfort Colors via Printify Choice ships worldwide for about $4-13.
+// Tee and poster (Printify Choice) both ship worldwide for about $5-13.
 const TEE_COUNTRIES = ['US', 'CA', 'GB', 'AU', 'NZ', ...EU, 'CH', 'NO', 'IS', 'TW', 'HK', 'SG', 'JP', 'KR', 'MY', 'TH', 'PH', 'ID', 'VN', 'AE', 'IL', 'MX', 'BR', 'ZA'];
-// Framed prints only go where the frame ships for under ~$30 (US, CA, UK, EU, AU, CH/NO).
-const PRINT_COUNTRIES = ['US', 'CA', 'GB', 'AU', ...EU, 'CH', 'NO', 'IS', 'LI'];
 
 export const PRODUCTS = {
   tee: {
@@ -30,30 +30,31 @@ export const PRODUCTS = {
       },
       size: ['S', 'M', 'L', 'XL', '2XL', '3XL'],
     },
-    price: { default: 4800, '2XL': 5200, '3XL': 5400 },
+    price: { default: 3800, '2XL': 4000, '3XL': 4200 },
     variants: {
       ivory: { S: 78991, M: 78992, L: 78993, XL: 78994, '2XL': 78995, '3XL': 79142 },
       black: { S: 73196, M: 73200, L: 73204, XL: 73208, '2XL': 73212, '3XL': 79114 },
     },
   },
   print: {
-    name: 'Framed print',
-    description: 'Fine art paper in a black wooden frame. Your animal and four pillars, centred with generous white space.',
-    blueprintId: 1236, // Framed Paper Posters
+    name: 'Art print',
+    description: 'Unframed poster on thick matte paper. Your animal and four pillars, centred with generous white space.',
+    blueprintId: 282, // Matte Vertical Posters
     printProviderId: 99, // Printify Choice
     position: 'front',
     canvasBySize: {
+      // 12x16 is drawn at 360 dpi so the design keeps the same share of the page as 16x20.
+      '12x16': { width: 4320, height: 5760, cell: 90, centerY: 0.46, dpi: 360 },
       '16x20': { width: 4800, height: 6000, cell: 90, centerY: 0.46, dpi: 300 },
-      '18x24': { width: 5400, height: 7200, cell: 90, centerY: 0.46, dpi: 300 },
     },
-    countries: PRINT_COUNTRIES,
+    countries: TEE_COUNTRIES,
     options: {
-      colour: { paper: { label: 'Black frame', ink: '#1A1A18', labelAlpha: 0.62, swatch: '#161616' } },
-      size: ['16x20', '18x24'],
+      colour: { paper: { label: 'Matte white', ink: '#1A1A18', labelAlpha: 0.62, swatch: '#FFFFFF' } },
+      size: ['12x16', '16x20'],
     },
-    sizeLabels: { '16x20': '16 × 20 in', '18x24': '18 × 24 in' },
-    price: { '16x20': 13800, '18x24': 16800 },
-    variants: { paper: { '16x20': 93820, '18x24': 93822 } }, // Black Frame / Fine Art, vertical
+    sizeLabels: { '12x16': '12 × 16 in', '16x20': '16 × 20 in' },
+    price: { '12x16': 2800, '16x20': 3400 },
+    variants: { paper: { '12x16': 101110, '16x20': 43141 } },
   },
 };
 

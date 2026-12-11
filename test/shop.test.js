@@ -60,7 +60,7 @@ test('print PNGs are valid, the right size, and put ink where the layout says', 
 });
 
 test('the preview SVG uses the same geometry', () => {
-  const item = resolveItem({ product: 'print', colour: 'paper', size: '16x20' });
+  const item = resolveItem({ product: 'print', colour: 'paper', size: '12x16' });
   const placed = placeDesign(parseCode('4-55-13-43'), item.canvas);
   const svg = renderSvg(placed, { ...item.canvas, ink: item.ink, crop: true });
   assert.match(svg, /^<svg xmlns/);
@@ -136,8 +136,8 @@ test('a paid session becomes one Printify order, on hold, with the print URL', a
 });
 
 test('buildOrder copes with one-word names', () => {
-  const item = resolveItem({ product: 'print', colour: 'paper', size: '18x24' });
+  const item = resolveItem({ product: 'print', colour: 'paper', size: '16x20' });
   const o = buildOrder({ externalId: 'x', item, imageUrl: 'u', shipping: { name: 'Cher', address: { country: 'FR' } }, email: 'e' });
   assert.equal(o.address_to.first_name, 'Cher');
-  assert.equal(o.line_items[0].variant_id, 93822);
+  assert.equal(o.line_items[0].variant_id, 43141);
 });

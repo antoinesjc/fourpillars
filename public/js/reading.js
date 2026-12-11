@@ -181,7 +181,7 @@ function renderCollection(col, chart, signup) {
 <path d="M335 62 C380 128 620 128 665 62 L842 128 L990 360 L846 432 L792 372 L792 1050 L208 1050 L208 372 L154 432 L10 360 L158 128 Z" fill="${TEE[state.colour]}" stroke="rgba(0,0,0,.10)" stroke-width="3"/>
 <path d="M335 62 C380 128 620 128 665 62" fill="none" stroke="rgba(0,0,0,.14)" stroke-width="10"/>
 <image href="${preview()}" x="${TEE_AREA.x}" y="${TEE_AREA.y}" width="${TEE_AREA.w}" height="${TEE_AREA.h}"/></svg>`
-      : `<div class="zc-frame"><img src="${preview()}" alt="${esc(alt)}, framed" style="aspect-ratio: ${state.size === '16x20' ? '4 / 5' : '3 / 4'}"></div>`;
+      : `<div class="zc-paper" style="width: ${state.size === '16x20' ? 62 : 54}%"><img src="${preview()}" alt="${esc(alt)}, art print" style="aspect-ratio: ${state.size === '16x20' ? '4 / 5' : '3 / 4'}"></div>`;
   }
 
   function pick(product) {
