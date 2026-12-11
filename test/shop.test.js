@@ -111,7 +111,7 @@ test('a paid session becomes one Printify order, on hold, with the print URL', a
   const realFetch = globalThis.fetch;
   globalThis.fetch = async (url, init) => { calls.push({ url, body: JSON.parse(init.body || 'null') }); return new Response(JSON.stringify({ id: 'pf_123' }), { status: 200 }); };
   try {
-    const env = { DB: fakeDb(), SITE_URL: 'https://fourpillarsastro.com', PRINTIFY_API_TOKEN: 't', PRINTIFY_SHOP_ID: '30105561', PRINTIFY_SEND_TO_PRODUCTION: 'false' };
+    const env = { DB: fakeDb(), SITE_URL: 'https://fourpillarsastro.com', PRINTIFY_API_TOKEN: 't', PRINTIFY_SHOP_ID: '30106505', PRINTIFY_SEND_TO_PRODUCTION: 'false' };
     const session = {
       id: 'cs_test_1', payment_status: 'paid', amount_total: 4800, currency: 'usd',
       metadata: { design: '4-55-13-43', product: 'tee', colour: 'black', size: 'L' },
@@ -122,7 +122,7 @@ test('a paid session becomes one Printify order, on hold, with the print URL', a
     await fulfil(env, session); // a retried webhook must not order twice
     assert.equal(calls.length, 1);
     const { url, body } = calls[0];
-    assert.equal(url, 'https://api.printify.com/v1/shops/30105561/orders.json');
+    assert.equal(url, 'https://api.printify.com/v1/shops/30106505/orders.json');
     assert.equal(body.external_id, 'cs_test_1');
     assert.deepEqual(body.line_items[0], {
       blueprint_id: 706, print_provider_id: 99, variant_id: 73204, quantity: 1,
