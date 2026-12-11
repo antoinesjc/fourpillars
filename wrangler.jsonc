@@ -1,0 +1,33 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "fourpillars",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  // Static site in public/. The Worker only runs first for /api/*.
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "html_handling": "drop-trailing-slash",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "fourpillars",
+      "database_id": "3053b2c9-3844-4ce4-a4b3-a8b50d40629b",
+      "migrations_dir": "migrations"
+    }
+  ],
+  // Keep the site off the public workers.dev URL until it is ready to launch.
+  "workers_dev": false,
+  "preview_urls": false,
+  // When launching, add: "routes": [{ "pattern": "fourpillarsastro.com", "custom_domain": true }]
+  "vars": {
+    "SITE_URL": "https://fourpillarsastro.com",
+    // Sending subdomain to verify in Resend (keeps Four Pillars separate from other brands on the account).
+    "EMAIL_FROM": "Four Pillars <hello@mail.fourpillarsastro.com>"
+  }
+  // Secrets (wrangler secret put ...): RESEND_API_KEY
+}
