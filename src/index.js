@@ -1,6 +1,8 @@
 import { computeChart, ChartInputError } from './bazi.js';
 import { buildReading } from './reading.js';
-import { recommendMerch } from './merch.js';
+import { designCode, DESIGN_VERSION } from './design/layout.js';
+import { publicCatalog } from './shop/catalog.js';
+import { designPreview, designPrint, checkout, stripeWebhook } from './shop/routes.js';
 import { search, resolvePlace } from './places.js';
 import { sendWelcome } from './email.js';
 
@@ -22,6 +24,10 @@ export default {
       if (url.pathname === '/api/subscribe' && request.method === 'POST') return await subscribe(request, env, ctx);
       if (url.pathname === '/api/interest' && request.method === 'POST') return await interest(request, env);
       if (url.pathname === '/api/unsubscribe') return await unsubscribe(url, env);
+      if (url.pathname === '/api/design/preview.svg' && request.method === 'GET') return await designPreview(request, url, ctx);
+      if (url.pathname.startsWith('/api/design/print/') && request.method === 'GET') return await designPrint(request, url, ctx);
+      if (url.pathname === '/api/checkout' && request.method === 'POST') return await checkout(request, env);
+      if (url.pathname === '/api/stripe/webhook' && request.method === 'POST') return await stripeWebhook(request, env);
       if (url.pathname.startsWith('/api/')) return json({ error: 'Not found' }, 404);
     } catch (err) {
       console.error(err);
@@ -66,7 +72,8 @@ async function reading(url, env, ctx) {
     ctx.waitUntil(env.DB.prepare('INSERT INTO readings (animal, day_master, has_time, has_place) VALUES (?, ?, ?, ?)')
       .bind(chart.animal, chart.dayMaster.stem, chart.input.time ? 1 : 0, timeZone ? 1 : 0).run().catch((e) => console.error(e)));
   }
-  return json({ chart, reading: buildReading(chart), merch: recommendMerch(chart), place: place || null });
+  const collection = { code: designCode(chart.pillars), v: DESIGN_VERSION, animal: chart.animal, products: publicCatalog(), open: Boolean(env.STRIPE_SECRET_KEY) };
+  return json({ chart, reading: buildReading(chart), collection, place: place || null });
 }
 
 async function readBody(request) {

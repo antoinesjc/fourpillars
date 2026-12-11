@@ -11,7 +11,7 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600&amp;family=VT323&amp;family=Silkscreen&amp;family=DotGothic16&amp;family=Montserrat:wght@300&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600&amp;family=VT323&amp;family=Silkscreen&amp;family=DotGothic16&amp;family=Montserrat:wght@300;400&amp;display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/site.css">
 </head>
 <body>
@@ -120,12 +120,29 @@
 </div>
 </section>
 
-<section id="merch" class="rd-wrap" style="padding-top: 104px; display: flex; flex-direction: column; gap: 32px">
-<div style="display: flex; flex-wrap: wrap; gap: 40px; align-items: flex-end; justify-content: space-between">
-<h2 class="rd-h2" style="flex: 1 1 520px">Made from your chart</h2>
-<p style="margin: 0; flex: 1 1 380px; color: #3D3A36">Each piece is picked from your reading. The shop opens soon: tap Notify me on the ones you like and we will tell you first.</p>
+<section id="merch" class="rd-wrap" style="padding-top: 104px">
+<div class="zc">
+<div class="zc-head">
+<span class="zc-kicker">THE ZODIAC COLLECTION</span>
+<h2 class="zc-title">Your animal. Your eight characters.</h2>
+<p class="zc-lede">Each piece is generated from your chart and printed to order: your year animal, and beneath it your four pillars in small characters.</p>
 </div>
-<div class="rd-merch" id="rd-merch"></div>
+<div class="zc-body">
+<div class="zc-stage" id="zc-stage" aria-live="polite"></div>
+<div class="zc-panel">
+<div class="zc-tabs" role="tablist" id="zc-tabs"></div>
+<p class="zc-desc" id="zc-desc"></p>
+<div class="zc-opt"><span class="zc-optlabel">COLOUR</span><div class="zc-choices" id="zc-colours"></div></div>
+<div class="zc-opt"><span class="zc-optlabel">SIZE</span><div class="zc-choices" id="zc-sizes"></div></div>
+<div class="zc-buy">
+<span class="zc-price" id="zc-price"></span>
+<button type="button" class="zc-btn" id="zc-order">ORDER</button>
+</div>
+<p class="zc-fine" id="zc-fine">Free shipping. Printed for you and shipped in 1 to 3 weeks. We keep only your eight characters for the print, never your birth details.</p>
+<p class="zc-error" id="zc-error" role="alert" hidden></p>
+</div>
+</div>
+</div>
 </section>
 
 <section id="waitlist" class="rd-wrap" style="padding-top: 104px; padding-bottom: 104px; display: flex; flex-wrap: wrap; gap: 48px; align-items: center">

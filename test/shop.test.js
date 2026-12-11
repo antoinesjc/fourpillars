@@ -1,0 +1,143 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { inflateSync } from 'node:zlib';
+import { computeChart } from '../src/bazi.js';
+import { designCode, parseCode, placeDesign, ganZhiIndex } from '../src/design/layout.js';
+import { renderPng } from '../src/design/png.js';
+import { renderSvg } from '../src/design/svg.js';
+import { PRODUCTS, resolveItem } from '../src/shop/catalog.js';
+import { verifyStripeSignature, formEncode } from '../src/shop/stripe.js';
+import { buildOrder } from '../src/shop/printify.js';
+import { fulfil } from '../src/shop/routes.js';
+
+function decodePng(buf) {
+  const dv = new DataView(buf.buffer, buf.byteOffset);
+  let o = 8; let w; let h; const idat = [];
+  while (o < buf.length) {
+    const len = dv.getUint32(o); const type = String.fromCharCode(...buf.subarray(o + 4, o + 8));
+    if (type === 'IHDR') { w = dv.getUint32(o + 8); h = dv.getUint32(o + 12); }
+    if (type === 'IDAT') idat.push(buf.subarray(o + 8, o + 8 + len));
+    o += 12 + len;
+  }
+  const raw = inflateSync(Buffer.concat(idat)); // also checks Adler-32
+  assert.equal(raw.length, h * (w + 1));
+  return { w, h, at: (x, y) => raw[y * (w + 1) + 1 + x] };
+}
+
+test('design code round-trips every pillar and handles a missing hour', () => {
+  const chart = computeChart({ date: '1988-08-10', time: '14:30', timeZone: 'Asia/Taipei' });
+  const code = designCode(chart.pillars);
+  const d = parseCode(code);
+  assert.equal(d.animal, chart.animal);
+  assert.deepEqual(d.columns.map((c) => c.stem + c.branch), ['year', 'month', 'day', 'hour'].map((k) => chart.pillars[k].ganZhi));
+  assert.deepEqual(d.columns.map((c) => c.label), ['年', '月', '日', '時']);
+  const noTime = parseCode(designCode(computeChart({ date: '1996-02-20' }).pillars));
+  assert.equal(noTime.columns.length, 3);
+  assert.equal(ganZhiIndex('戊', '辰'), 4);
+  for (const bad of ['', '1-2-3', '60-1-1-1', '1-1-1-61', 'a-b-c-d', '1-2-3-4-5']) assert.equal(parseCode(bad), null);
+});
+
+test('print PNGs are valid, the right size, and put ink where the layout says', async () => {
+  for (const [product, p] of Object.entries(PRODUCTS)) {
+    for (const colour of Object.keys(p.options.colour)) {
+      for (const size of p.options.size) {
+        const item = resolveItem({ product, colour, size });
+        assert.ok(item, `${product}/${colour}/${size}`);
+        for (const code of ['4-55-13-43', '11-0-59-x', '9-33-22-47']) {
+          const placed = placeDesign(parseCode(code), item.canvas);
+          const png = decodePng(await renderPng(placed, { ...item.canvas, ink: item.ink, labelAlpha: item.labelAlpha }));
+          assert.equal(png.w, item.canvas.width);
+          assert.equal(png.h, item.canvas.height);
+          const r = placed.rows.find((row) => row.spans.length);
+          const [a, b] = r.spans[0];
+          assert.equal(png.at(Math.floor((a + b) / 2), r.y + r.h / 2), 255);
+          assert.equal(png.at(5, 5), 0);
+          assert.equal(png.at(png.w - 1, png.h - 1), 0);
+        }
+      }
+    }
+  }
+});
+
+test('the preview SVG uses the same geometry', () => {
+  const item = resolveItem({ product: 'print', colour: 'paper', size: '16x20' });
+  const placed = placeDesign(parseCode('4-55-13-43'), item.canvas);
+  const svg = renderSvg(placed, { ...item.canvas, ink: item.ink, crop: true });
+  assert.match(svg, /^<svg xmlns/);
+  assert.equal((svg.match(/<path transform/g) || []).length, 12);
+});
+
+test('Stripe signatures are checked', async () => {
+  const secret = 'whsec_test';
+  const payload = '{"id":"evt_1"}';
+  const t = Math.floor(Date.now() / 1000);
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const sig = Buffer.from(await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(`${t}.${payload}`))).toString('hex');
+  assert.equal(await verifyStripeSignature(payload, `t=${t},v1=${sig}`, secret), true);
+  assert.equal(await verifyStripeSignature(payload + ' ', `t=${t},v1=${sig}`, secret), false);
+  assert.equal(await verifyStripeSignature(payload, `t=${t - 3600},v1=${sig}`, secret), false);
+  assert.equal(await verifyStripeSignature(payload, null, secret), false);
+  assert.equal(formEncode({ a: { b: [{ c: 1 }, 'x'] } }).toString(), 'a%5Bb%5D%5B0%5D%5Bc%5D=1&a%5Bb%5D%5B1%5D=x');
+});
+
+// In-memory stand-in for the D1 orders table.
+function fakeDb() {
+  const rows = new Map();
+  return {
+    rows,
+    prepare(sql) {
+      return {
+        bind(...a) {
+          return {
+            async first() { return rows.get(a[0]) || null; },
+            async run() {
+              if (sql.startsWith('INSERT')) rows.set(a[0], { stripe_session_id: a[0], status: 'paid', printify_order_id: null });
+              else if (sql.includes("status = 'placing'")) {
+                const r = rows.get(a[0]);
+                if (!r || r.printify_order_id || r.status === 'placing') return { meta: { changes: 0 } };
+                r.status = 'placing';
+              } else { const r = rows.get(a[3]); Object.assign(r, { status: a[0], printify_order_id: a[1] ?? r.printify_order_id, error: a[2] }); }
+              return { meta: { changes: 1 } };
+            },
+          };
+        },
+      };
+    },
+  };
+}
+
+test('a paid session becomes one Printify order, on hold, with the print URL', async () => {
+  const calls = [];
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async (url, init) => { calls.push({ url, body: JSON.parse(init.body || 'null') }); return new Response(JSON.stringify({ id: 'pf_123' }), { status: 200 }); };
+  try {
+    const env = { DB: fakeDb(), SITE_URL: 'https://fourpillarsastro.com', PRINTIFY_API_TOKEN: 't', PRINTIFY_SHOP_ID: '30105561', PRINTIFY_SEND_TO_PRODUCTION: 'false' };
+    const session = {
+      id: 'cs_test_1', payment_status: 'paid', amount_total: 4800, currency: 'usd',
+      metadata: { design: '4-55-13-43', product: 'tee', colour: 'black', size: 'L' },
+      customer_details: { email: 'buyer@example.com', phone: '+15555550100', name: 'Ada Lovelace' },
+      collected_information: { shipping_details: { name: 'Ada King Lovelace', address: { line1: '1 Main St', city: 'Austin', state: 'TX', postal_code: '78701', country: 'US' } } },
+    };
+    await fulfil(env, session);
+    await fulfil(env, session); // a retried webhook must not order twice
+    assert.equal(calls.length, 1);
+    const { url, body } = calls[0];
+    assert.equal(url, 'https://api.printify.com/v1/shops/30105561/orders.json');
+    assert.equal(body.external_id, 'cs_test_1');
+    assert.deepEqual(body.line_items[0], {
+      blueprint_id: 706, print_provider_id: 99, variant_id: 73204, quantity: 1,
+      print_areas: { front: 'https://fourpillarsastro.com/api/design/print/v1/tee/black/L/4-55-13-43.png' },
+    });
+    assert.equal(body.address_to.first_name, 'Ada King');
+    assert.equal(body.address_to.region, 'TX');
+    assert.equal(env.DB.rows.get('cs_test_1').status, 'on_hold');
+    assert.equal(env.DB.rows.get('cs_test_1').printify_order_id, 'pf_123');
+  } finally { globalThis.fetch = realFetch; }
+});
+
+test('buildOrder copes with one-word names', () => {
+  const item = resolveItem({ product: 'print', colour: 'paper', size: '18x24' });
+  const o = buildOrder({ externalId: 'x', item, imageUrl: 'u', shipping: { name: 'Cher', address: { country: 'FR' } }, email: 'e' });
+  assert.equal(o.address_to.first_name, 'Cher');
+  assert.equal(o.line_items[0].variant_id, 93822);
+});
