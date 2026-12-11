@@ -1,7 +1,7 @@
 import { computeChart, ChartInputError } from './bazi.js';
 import { buildReading } from './reading.js';
 import { recommendMerch } from './merch.js';
-import { findCity } from '../public/js/cities.js';
+import { search, resolvePlace } from './places.js';
 import { sendWelcome } from './email.js';
 
 const json = (data, status = 200) => new Response(JSON.stringify(data), {
@@ -17,10 +17,11 @@ export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     try {
-      if (url.pathname === '/api/reading' && request.method === 'GET') return reading(url, env, ctx);
-      if (url.pathname === '/api/subscribe' && request.method === 'POST') return subscribe(request, env, ctx);
-      if (url.pathname === '/api/interest' && request.method === 'POST') return interest(request, env);
-      if (url.pathname === '/api/unsubscribe') return unsubscribe(url, env);
+      if (url.pathname === '/api/reading' && request.method === 'GET') return await reading(url, env, ctx);
+      if (url.pathname === '/api/places' && request.method === 'GET') return await places(url, env);
+      if (url.pathname === '/api/subscribe' && request.method === 'POST') return await subscribe(request, env, ctx);
+      if (url.pathname === '/api/interest' && request.method === 'POST') return await interest(request, env);
+      if (url.pathname === '/api/unsubscribe') return await unsubscribe(url, env);
       if (url.pathname.startsWith('/api/')) return json({ error: 'Not found' }, 404);
     } catch (err) {
       console.error(err);
@@ -30,14 +31,23 @@ export default {
   },
 };
 
-function reading(url, env, ctx) {
+async function places(url, env) {
+  const q = (url.searchParams.get('q') || '').slice(0, 80);
+  const found = q.trim().length >= 2 ? await search(env, q, 8) : [];
+  return new Response(JSON.stringify(found.map((p) => p.label)), {
+    headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=86400' },
+  });
+}
+
+async function reading(url, env, ctx) {
   const q = url.searchParams;
   let timeZone = q.get('tz') || null;
   let longitude = q.has('lon') ? Number(q.get('lon')) : null;
-  const place = q.get('place');
+  let place = q.get('place');
   if (place) {
-    const city = findCity(place);
-    if (!city) return json({ error: 'We could not find that birthplace. Pick one from the list, or choose a time zone.' }, 400);
+    const city = await resolvePlace(env, place.slice(0, 120));
+    if (!city) return json({ error: `We could not find "${place.slice(0, 60)}". Try the nearest larger town, or pick a time zone under More options.` }, 400);
+    place = city.label;
     timeZone = city.timeZone;
     longitude = city.longitude;
   }

@@ -70,3 +70,9 @@ button[disabled]{opacity:.6;cursor:wait}
 details.rd-more summary{cursor:pointer;font-family:'Silkscreen',monospace;font-size:14px}
 .rd-gloss{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px 24px;margin-top:14px;font-size:20px}
 [hidden]{display:none!important}
+
+/* Official logo: four bars + wide-tracked Montserrat Light wordmark */
+.fp-logo{display:flex;align-items:center;gap:14px;text-decoration:none;color:#22211F;font-family:'Montserrat',sans-serif;font-weight:300;font-size:21px;letter-spacing:.24em;line-height:1}
+.fp-logo:hover{color:#22211F}
+.fp-logo svg{flex:none;display:block}
+@media (max-width:480px){.fp-logo{font-size:17px;letter-spacing:.2em}}

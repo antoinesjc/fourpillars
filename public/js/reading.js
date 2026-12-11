@@ -1,4 +1,4 @@
-import { wireSignups, fillCities } from '/js/signup.js';
+import { wireSignups, wirePlaceSearch } from '/js/signup.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -9,7 +9,7 @@ const EL_CHAR = { wood: '木', fire: '火', earth: '土', metal: '金', water: '
 const form = $('rd-form');
 const params = new URLSearchParams(location.search);
 
-fillCities($('cities'));
+wirePlaceSearch(form.elements.place, $('cities'));
 wireSignups();
 fillTimeZones();
 for (const [k, v] of params) {

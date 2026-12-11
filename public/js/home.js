@@ -1,4 +1,4 @@
-import { wireSignups, fillCities } from '/js/signup.js';
+import { wireSignups, wirePlaceSearch } from '/js/signup.js';
 
-fillCities(document.getElementById('cities'));
+wirePlaceSearch(document.querySelector('input[name=place]'), document.getElementById('cities'));
 wireSignups();
