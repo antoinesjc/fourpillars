@@ -125,7 +125,7 @@ function render({ chart, reading, collection, place }) {
   $('rd-el-text').innerHTML = [...(el.strong || []), ...el.weak].map((t) => `<p>${esc(t)}</p>`).join('')
     + `<p class="rd-small">Counted across the ${el.total} visible characters. Hidden stems, seasons and combinations shift the balance in a full professional reading.</p>`;
   $('rd-el-bars').innerHTML = el.rows.map((r) => `<div class="rd-bar" role="listitem" aria-label="${r.name}: ${r.count} of ${el.total}">
-<span style="font-family: 'Silkscreen', monospace; font-size: 15px">${r.name.toUpperCase()} <span class="cjk" style="font-family: 'DotGothic16', sans-serif">${r.char}</span></span>
+<span style="font-family: 'Space Grotesk', 'Noto Sans TC', sans-serif; font-size: 15px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase">${r.name.toUpperCase()} <span class="cjk" style="font-family: 'Noto Sans TC', sans-serif">${r.char}</span></span>
 <span class="rd-blocks" aria-hidden="true">${Array.from({ length: el.total }, (_, i) => `<span class="rd-block" style="${i < r.count ? `background: ${EL_HEX[r.element]}` : ''}"></span>`).join('')}</span>
 <span style="text-align: right">${r.count}</span></div>`).join('');
   $('rd-yinyang').textContent = `Yin and yang: ${el.yinYang.yang} yang, ${el.yinYang.yin} yin.`;
@@ -142,7 +142,7 @@ function render({ chart, reading, collection, place }) {
   if (reading.monthStar) {
     $('rd-ca-title').textContent = `${reading.monthStar.en} · ${reading.monthStar.god}`;
     $('rd-ca-text').textContent = reading.monthStar.text;
-    $('rd-gloss').innerHTML = Object.entries(reading.tenGodMeaning).map(([k, v]) => `<span><b style="font-family: 'DotGothic16', sans-serif; font-weight: 400">${k}</b> ${esc(v.en)}: ${esc(v.meaning)}</span>`).join('');
+    $('rd-gloss').innerHTML = Object.entries(reading.tenGodMeaning).map(([k, v]) => `<span><b style="font-family: 'Noto Sans TC', sans-serif; font-weight: 500">${k}</b> ${esc(v.en)}: ${esc(v.meaning)}</span>`).join('');
   } else $('rd-career-wrap').hidden = true;
 
   // The Zodiac Collection

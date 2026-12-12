@@ -1,14 +1,14 @@
 /* "What is BaZi" guide page. Builds on site.css (same palette, fonts and px-* animations). */
-.wb{position:relative;overflow:hidden;background:#F2EEE6;color:#22211F;font-family:'VT323',monospace;font-size:24px;line-height:1.3}
+.wb{position:relative;overflow:hidden;background:#F2EEE6;color:#22211F;font-family:'FP Body', 'Noto Sans TC', sans-serif;font-size:24px;line-height:1.3}
 .wb-wrap{position:relative;max-width:1200px;margin:0 auto;padding:0 32px}
-.wb-kicker{margin:0;display:inline-flex;align-self:flex-start;gap:12px;align-items:center;font-family:'Silkscreen',monospace;font-size:13px;background:#22211F;color:#F2EEE6;padding:6px 12px}
-.wb-kicker .cjk{font-family:'DotGothic16',sans-serif;font-size:16px}
-.wb-label{font-family:'Silkscreen',monospace;font-size:13px;letter-spacing:.06em;color:#4F4B46}
+.wb-kicker{margin:0;display:inline-flex;align-self:flex-start;gap:12px;align-items:center;font-family:'Space Grotesk', 'Noto Sans TC', sans-serif;font-size:13px;background:#22211F;color:#F2EEE6;padding:6px 12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+.wb-kicker .cjk{font-family:'Noto Sans TC', sans-serif;font-size:16px;font-weight:500}
+.wb-label{font-family:'Space Grotesk', 'Noto Sans TC', sans-serif;font-size:13px;letter-spacing:.06em;color:#4F4B46;font-weight:600;text-transform:uppercase}
 .wb-red{color:#A33A2C}
-.cjk{font-family:'DotGothic16',sans-serif}
+.cjk{font-family:'FP Body', 'Noto Sans TC', sans-serif}
 .wb h1{margin:0;font-family:'Pixelify Sans',monospace;font-weight:500;font-size:clamp(40px,5.2vw,72px);line-height:1.05}
 .wb h2{margin:0;font-family:'Pixelify Sans',monospace;font-weight:500;font-size:clamp(32px,3.6vw,44px);line-height:1.1}
-.wb h3{margin:0;font-family:'Silkscreen',monospace;font-weight:400;font-size:17px;letter-spacing:.04em}
+.wb h3{margin:0;font-family:'Pixelify Sans', monospace;font-weight:400;font-size:20px;letter-spacing:.04em}
 .wb p{margin:0}
 .wb-muted{color:#3D3A36}
 .wb-dark{background:#22211F;color:#F2EEE6}
@@ -18,7 +18,7 @@
 .wb-head{display:flex;flex-wrap:wrap;gap:24px 40px;align-items:flex-end;justify-content:space-between}
 .wb-head>h2{flex:1 1 460px}
 .wb-head>p{flex:1 1 400px}
-.wb-crumbs{font-family:'Silkscreen',monospace;font-size:12px;color:#4F4B46;display:flex;gap:8px;flex-wrap:wrap;list-style:none;margin:0;padding:0}
+.wb-crumbs{font-family:'Space Grotesk', 'Noto Sans TC', sans-serif;font-size:12px;color:#4F4B46;display:flex;gap:8px;flex-wrap:wrap;list-style:none;margin:0;padding:0;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
 .wb-crumbs li+li::before{content:'›';margin-right:8px}
 .wb-crumbs a{text-decoration:none}
 
@@ -39,7 +39,7 @@
 .wb-col-chars{font-family:'DotGothic16',sans-serif;font-size:44px;line-height:1.05;text-align:center;background:#FAF8F3;border:3px solid #22211F;padding:6px 0;width:100%;animation:wb-blink-in 3.2s steps(1) both}
 .wb-col.is-day .wb-col-chars{background:#22211F;color:#F2EEE6;box-shadow:5px 5px 0 #A33A2C}
 .wb-col-bar{width:46px;background:#22211F;transform-origin:50% 100%;animation:wb-rise 1.6s steps(8) both}
-.wb-col-cap{font-family:'Silkscreen',monospace;font-size:12px;color:#4F4B46}
+.wb-col-cap{font-family:'Space Grotesk', 'Noto Sans TC', sans-serif;font-size:12px;color:#4F4B46;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
 .wb-col-cap{white-space:nowrap}
 .wb-col:nth-child(2) .wb-col-bar,.wb-col:nth-child(2) .wb-col-chars{animation-delay:.25s}
 .wb-col:nth-child(3) .wb-col-bar,.wb-col:nth-child(3) .wb-col-chars{animation-delay:.5s}
@@ -51,7 +51,7 @@
 /* Timeline */
 .wb-time{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px;position:relative}
 .wb-time li{border:3px solid #22211F;background:#FAF8F3;padding:20px;display:flex;flex-direction:column;gap:8px;position:relative}
-.wb-time .era{font-family:'Silkscreen',monospace;font-size:13px;color:#A33A2C}
+.wb-time .era{font-family:'Space Grotesk', 'Noto Sans TC', sans-serif;font-size:13px;color:#A33A2C;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
 .wb-time .big{font-family:'DotGothic16',sans-serif;font-size:34px;line-height:1.1}
 .wb-time p{font-size:21px;color:#3D3A36}
 .wb-walker{height:12px;background:repeating-linear-gradient(90deg,#22211F 0 12px,transparent 12px 24px);background-size:24px 12px;animation:wb-walk 1.2s steps(2) infinite;opacity:.5}
@@ -61,7 +61,7 @@
 .wb-pillars{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px}
 .wb-pillar{background:#F2EEE6;color:#22211F;border:3px solid #F2EEE6;padding:24px 20px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
 .wb-pillar .chars{font-family:'DotGothic16',sans-serif;font-size:60px;line-height:1.1}
-.wb-pillar .chars small{display:block;font-family:'VT323',monospace;font-size:18px;color:#4F4B46;line-height:1.2}
+.wb-pillar .chars small{display:block;font-family:'FP Body', 'Noto Sans TC', sans-serif;font-size:18px;color:#4F4B46;line-height:1.2}
 .wb-pillar p{font-size:21px;color:#3D3A36}
 .wb-pillar.is-day{background:#22211F;color:#F2EEE6;box-shadow:6px 6px 0 #A33A2C}
 .wb-pillar.is-day p,.wb-pillar.is-day .chars small,.wb-pillar.is-day .wb-label{color:#D6D0C6}
@@ -75,7 +75,7 @@
 .wb-tile.is-yang{background:#22211F;color:#F2EEE6}
 .wb-tile.is-yang .sub,.wb-tile.is-yang .img{color:#D6D0C6}
 .wb-tile .ch{font-family:'DotGothic16',sans-serif;font-size:50px;line-height:1.1}
-.wb-tile .py{font-family:'VT323',monospace;font-size:20px;letter-spacing:.04em}
+.wb-tile .py{font-family:'FP Body', 'Noto Sans TC', sans-serif;font-size:20px;letter-spacing:.04em}
 .wb-tile .sub{font-size:20px;color:#3D3A36;line-height:1.15}
 .wb-tile .img{font-size:18px;color:#4F4B46;line-height:1.15}
 .wb-tile .dot{display:inline-block;width:10px;height:10px;margin-right:6px;vertical-align:1px}
@@ -89,7 +89,7 @@
 .wb-marquee{position:relative;overflow:hidden;border-top:3px solid #22211F;border-bottom:3px solid #22211F;background:#22211F;color:#F2EEE6;padding:14px 0}
 .wb-marquee-track{display:flex;width:max-content;animation:wb-marquee 120s linear infinite}
 .wb-marquee span{font-family:'DotGothic16',sans-serif;font-size:30px;padding:0 18px;white-space:nowrap}
-.wb-marquee span b{font-family:'Silkscreen',monospace;font-weight:400;font-size:11px;color:#8E887F;margin-right:8px;vertical-align:4px}
+.wb-marquee span b{font-family:'Space Grotesk', 'Noto Sans TC', sans-serif;font-weight:400;font-size:12px;color:#8E887F;margin-right:8px;vertical-align:4px;letter-spacing:.06em;text-transform:uppercase}
 .wb-marquee span.now{color:#E07A68}
 @keyframes wb-marquee{to{transform:translateX(-50%)}}
 
@@ -99,7 +99,7 @@
 .wb-candle{display:flex;justify-content:center}
 .wb-candle svg{width:min(240px,60vw)}
 .wb-dm{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:6px 24px;margin:0;padding:0;list-style:none;font-size:21px}
-.wb-dm .cjk{font-size:22px;margin-right:6px}
+.wb-dm .cjk{font-size:22px;margin-right:6px;font-family:'DotGothic16',sans-serif}
 
 /* Five-phase wheel */
 .wb-wheel{position:relative;width:min(460px,86vw);aspect-ratio:1;margin:0 auto}
@@ -108,8 +108,8 @@
 .wb-orbit i{position:absolute;left:50%;top:12%;width:14px;height:14px;margin:-7px 0 0 -7px;background:#A33A2C}
 .wb-node{position:absolute;width:96px;margin:-48px 0 0 -48px;display:flex;flex-direction:column;align-items:center;gap:2px;background:#FAF8F3;border:3px solid #22211F;padding:10px 4px;animation:wb-node 10s steps(1) infinite}
 .wb-node svg{width:36px;height:36px}
-.wb-node span{font-family:'Silkscreen',monospace;font-size:12px}
-.wb-node .cjk{font-size:20px}
+.wb-node span{font-family:'Space Grotesk', 'Noto Sans TC', sans-serif;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+.wb-node .cjk{font-size:20px;font-family:'Noto Sans TC', sans-serif}
 @keyframes wb-node{0%{box-shadow:6px 6px 0 #A33A2C;transform:translate(-3px,-3px)}14%,100%{box-shadow:none;transform:none}}
 .wb-cycles{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}
 .wb-cycle{border:3px solid #22211F;background:#FAF8F3;padding:20px;display:flex;flex-direction:column;gap:10px}
@@ -118,28 +118,28 @@
 /* Luck pillars */
 .wb-decades{display:grid;grid-template-columns:repeat(8,1fr);gap:8px;position:relative}
 .wb-decade{border:3px solid #F2EEE6;padding:10px 4px;text-align:center;display:flex;flex-direction:column;gap:2px;animation:wb-decade 16s steps(1) infinite}
-.wb-decade .cjk{font-size:30px;line-height:1.1}
-.wb-decade small{font-family:'Silkscreen',monospace;font-size:10px;color:#BDB6AB}
+.wb-decade .cjk{font-size:30px;line-height:1.1;font-family:'DotGothic16',sans-serif}
+.wb-decade small{font-family:'Space Grotesk', 'Noto Sans TC', sans-serif;font-size:12px;color:#BDB6AB;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
 .wb-decade:nth-child(2){animation-delay:2s}.wb-decade:nth-child(3){animation-delay:4s}.wb-decade:nth-child(4){animation-delay:6s}.wb-decade:nth-child(5){animation-delay:8s}.wb-decade:nth-child(6){animation-delay:10s}.wb-decade:nth-child(7){animation-delay:12s}.wb-decade:nth-child(8){animation-delay:14s}
 @keyframes wb-decade{0%{background:#F2EEE6;color:#22211F;box-shadow:5px 5px 0 #A33A2C}12.5%,100%{background:transparent;color:#F2EEE6;box-shadow:none}}
 @media (max-width:640px){.wb-decades{grid-template-columns:repeat(4,1fr)}}
 .wb-year{display:flex;flex-wrap:wrap;gap:20px;align-items:center;border:3px dashed #8E887F;padding:18px 22px}
-.wb-year .cjk{font-size:56px;line-height:1}
+.wb-year .cjk{font-size:56px;line-height:1;font-family:'DotGothic16',sans-serif}
 
 /* Comparison table */
 .wb-table-wrap{overflow-x:auto;border:3px solid #22211F;box-shadow:8px 8px 0 #22211F;background:#FAF8F3}
 .wb-table{border-collapse:collapse;width:100%;min-width:640px;font-size:21px}
 .wb-table th,.wb-table td{text-align:left;vertical-align:top;padding:12px 16px;border-bottom:2px dotted #BDB6AB}
-.wb-table thead th{font-family:'Silkscreen',monospace;font-weight:400;font-size:13px;background:#22211F;color:#F2EEE6}
+.wb-table thead th{font-family:'Space Grotesk', 'Noto Sans TC', sans-serif;font-weight:400;font-size:13px;background:#22211F;color:#F2EEE6;letter-spacing:.06em;text-transform:uppercase}
 .wb-table thead th:last-child{background:#A33A2C}
-.wb-table tbody th{font-family:'Silkscreen',monospace;font-weight:400;font-size:12px;color:#4F4B46;width:18%}
+.wb-table tbody th{font-family:'Space Grotesk', 'Noto Sans TC', sans-serif;font-weight:400;font-size:12px;color:#4F4B46;width:18%;letter-spacing:.06em;text-transform:uppercase}
 .wb-table td:last-child{background:#F2EEE6;color:#22211F}
 .wb-table tr:last-child>*{border-bottom:0}
 
 /* Hours clock */
 .wb-hours{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
 .wb-hour{border:2px solid #22211F;padding:8px;display:flex;gap:10px;align-items:center;font-size:19px;background:#FAF8F3}
-.wb-hour .cjk{font-size:28px}
+.wb-hour .cjk{font-size:28px;font-family:'DotGothic16',sans-serif}
 .wb-hour.is-now{background:#22211F;color:#F2EEE6}
 
 /* FAQ */
@@ -147,14 +147,14 @@
 .wb-faq details{border:3px solid #22211F;background:#FAF8F3}
 .wb-faq summary{cursor:pointer;list-style:none;padding:16px 20px;font-family:'Pixelify Sans',monospace;font-size:24px;display:flex;justify-content:space-between;gap:16px}
 .wb-faq summary::-webkit-details-marker{display:none}
-.wb-faq summary::after{content:'+';font-family:'Silkscreen',monospace;color:#A33A2C}
+.wb-faq summary::after{content:'+';font-family:'Space Grotesk', 'Noto Sans TC', sans-serif;color:#A33A2C;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
 .wb-faq details[open] summary::after{content:'−'}
 .wb-faq details[open] summary{border-bottom:2px dotted #BDB6AB}
 .wb-faq .ans{padding:14px 20px 18px;color:#3D3A36;font-size:22px}
 
 /* CTA */
 .wb-cta-form{background:#FAF8F3;color:#22211F;border:3px solid #F2EEE6;box-shadow:8px 8px 0 #A33A2C;padding:24px;display:flex;flex-direction:column;gap:18px}
-.wb-btn{font-family:'Silkscreen',monospace;font-size:17px;background:#22211F;color:#F2EEE6;border:3px solid #22211F;box-shadow:4px 4px 0 #A33A2C;padding:12px 22px;min-height:52px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.wb-btn{font-family:'Pixelify Sans', monospace;font-size:20px;background:#22211F;color:#F2EEE6;border:3px solid #22211F;box-shadow:4px 4px 0 #A33A2C;padding:12px 22px;min-height:52px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;font-weight:600}
 .wb-btn:hover{color:#F2EEE6;background:#3D3A36}
 
 /* Pixel pop-in on scroll, where the browser supports scroll-driven animations */
@@ -210,18 +210,18 @@
 .fg-sign-top{display:flex;gap:14px;align-items:center}
 .fg-sign-top svg{width:56px;height:56px;flex:none}
 .fg-sign h3{margin:0 0 6px;font-family:'Pixelify Sans',monospace;font-size:26px;letter-spacing:0}
-.fg-sign h3 .cjk{font-size:22px}
-.fg-tag{display:inline-block;font-family:'Silkscreen',monospace;font-size:11px;color:#F2EEE6;padding:3px 8px}
-.fg-tag .cjk{font-size:13px}
+.fg-sign h3 .cjk{font-size:22px;font-family:'DotGothic16',sans-serif}
+.fg-tag{display:inline-block;font-family:'Space Grotesk', 'Noto Sans TC', sans-serif;font-size:12px;color:#F2EEE6;padding:3px 8px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+.fg-tag .cjk{font-size:13px;font-family:'Noto Sans TC', sans-serif}
 .fg-tag-plain{background:none;color:#4F4B46;border:2px solid #BDB6AB}
 .fg-sign p{margin:0;color:#3D3A36;font-size:20px;line-height:1.2}
-.fg-sign .fg-years{font-family:'Silkscreen',monospace;font-size:11px;color:#4F4B46;margin-top:auto}
+.fg-sign .fg-years{font-family:'Space Grotesk', 'Noto Sans TC', sans-serif;font-size:12px;color:#4F4B46;margin-top:auto;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
 .fg-list{margin:0;padding-left:28px;display:flex;flex-direction:column;gap:10px;font-size:22px;color:#3D3A36}
 .fg-shop{border:3px solid #22211F;background:#FAF8F3;box-shadow:8px 8px 0 #A33A2C;padding:24px;display:flex;flex-direction:column;gap:10px}
 .fg-shop-zh{font-size:72px;line-height:1;color:#A33A2C}
 .fg-shop h3{margin:0;font-family:'Pixelify Sans',monospace;font-size:30px;letter-spacing:0}
 .fg-shop p{margin:0;color:#3D3A36;font-size:21px}
-.fg-link{font-family:'Silkscreen',monospace;font-size:14px;align-self:center}
+.fg-link{font-family:'Space Grotesk', 'Noto Sans TC', sans-serif;font-size:14px;align-self:center;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
 @media (max-width:900px){.fg-signs{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:620px){.fg-signs,.fg-dates,.fg-anatomy{grid-template-columns:1fr}.fg-big{font-size:64px}}
 @media (prefers-reduced-motion:reduce){.fg-goat{animation:none}}

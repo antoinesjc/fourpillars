@@ -141,8 +141,13 @@ export async function accountRoutes(request, env, ctx, url) {
   if (path === '/update' && m === 'POST') return update(request, env, acc);
   if (path === '/logout' && m === 'POST') return logout(request, env);
   if (path === '/delete' && m === 'POST') return remove(env, acc);
-  if (path === '/membership' && m === 'POST') return membershipCheckout(request, env, acc);
-  if (path === '/portal' && m === 'POST') return portal(env, acc);
+  // A Stripe problem (e.g. a key without the needed permissions) shows a polite message, not an error page.
+  const stripeSafe = (fn) => fn().catch((e) => {
+    console.error('membership stripe error', e);
+    return json({ error: 'Memberships are being set up and open very soon. Please try again later.' }, 503);
+  });
+  if (path === '/membership' && m === 'POST') return stripeSafe(() => membershipCheckout(request, env, acc));
+  if (path === '/portal' && m === 'POST') return stripeSafe(() => portal(env, acc));
   if (path === '/forecast' && m === 'GET') return pastForecast(url, env, acc);
   return json({ error: 'Not found' }, 404);
 }

@@ -1,10 +1,16 @@
+/* Readable text (Space Grotesk + a Noto Sans TC subset, both OFL, self-hosted). 'FP Body' = same fonts at 75% so sizes written for the old pixel body font still fit. See tools/fonts/readable.py. */
+@font-face{font-family:'Space Grotesk';src:url(/fonts/space-grotesk-latin-wght-normal.woff2) format('woff2');font-weight:300 700;font-style:normal;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Space Grotesk';src:url(/fonts/space-grotesk-latin-ext-wght-normal.woff2) format('woff2');font-weight:300 700;font-style:normal;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'FP Body';src:url(/fonts/space-grotesk-latin-wght-normal.woff2) format('woff2');font-weight:300 700;font-style:normal;font-display:swap;size-adjust:75%;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'FP Body';src:url(/fonts/space-grotesk-latin-ext-wght-normal.woff2) format('woff2');font-weight:300 700;font-style:normal;font-display:swap;size-adjust:75%;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'FP Body';src:url(/fonts/fp-body-tc-400.woff2) format('woff2');font-weight:300 700;font-style:normal;font-display:swap;size-adjust:75%;unicode-range:U+2E80-9FFF,U+3000-303F,U+FF00-FFEF}
 body{margin:0;background:#F2EEE6}
 a{color:#22211F}a:hover{color:#A33A2C}
 svg.px{shape-rendering:crispEdges}
 input::placeholder{color:#7C766E}
 .px-field{display:flex;flex-direction:column;gap:6px;flex:1 1 160px;min-width:0}
-.px-field input{font-family:'VT323',monospace;font-size:24px;color:#22211F;background:#FAF8F3;border:3px solid #22211F;border-radius:0;padding:8px 12px;min-height:50px;box-sizing:border-box;width:100%;box-shadow:inset 3px 3px 0 #DCD6CB}
-.px-label{font-family:'Silkscreen',monospace;font-size:13px;letter-spacing:.06em;color:#4F4B46}
+.px-field input{font-family:'FP Body', 'Noto Sans TC', sans-serif;font-size:24px;color:#22211F;background:#FAF8F3;border:3px solid #22211F;border-radius:0;padding:8px 12px;min-height:50px;box-sizing:border-box;width:100%;box-shadow:inset 3px 3px 0 #DCD6CB}
+.px-label{font-family:'Space Grotesk', 'Noto Sans TC', sans-serif;font-size:13px;letter-spacing:.06em;color:#4F4B46;font-weight:600;text-transform:uppercase}
 .px-dots{background-image:radial-gradient(#22211F 0.9px,transparent 1.1px);background-size:8px 8px}
 .px-bob{animation:px-bob 6s steps(12) infinite}
 @keyframes px-bob{0%,100%{transform:translate(0,0)}25%{transform:translate(-6px,-12px)}50%{transform:translate(0,-18px)}75%{transform:translate(6px,-6px)}}
@@ -22,7 +28,7 @@ input::placeholder{color:#7C766E}
 html{scroll-behavior:smooth}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 :focus-visible{outline:3px solid #A33A2C;outline-offset:3px}
-.px-field input,.px-field select{font-family:'VT323',monospace;font-size:24px;color:#22211F;background:#FAF8F3;border:3px solid #22211F;border-radius:0;padding:8px 12px;min-height:50px;box-sizing:border-box;width:100%;box-shadow:inset 3px 3px 0 #DCD6CB;-webkit-appearance:none;appearance:none}
+.px-field input,.px-field select{font-family:'FP Body', 'Noto Sans TC', sans-serif;font-size:24px;color:#22211F;background:#FAF8F3;border:3px solid #22211F;border-radius:0;padding:8px 12px;min-height:50px;box-sizing:border-box;width:100%;box-shadow:inset 3px 3px 0 #DCD6CB;-webkit-appearance:none;appearance:none}
 .px-field input::-webkit-calendar-picker-indicator{cursor:pointer}
 button[type=submit]:active{transform:translate(2px,2px);box-shadow:2px 2px 0 #A33A2C!important}
 button[disabled]{opacity:.6;cursor:wait}
@@ -33,11 +39,11 @@ button[disabled]{opacity:.6;cursor:wait}
 .merch-teaser{border:3px solid #22211F;background:#FAF8F3;padding:20px;display:flex;flex-direction:column;gap:10px}
 .merch-art{aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#F2EEE6;box-shadow:inset 0 0 0 6px #FAF8F3,inset 0 0 0 9px rgba(242,238,230,.35);text-align:center;padding:12px}
 .merch-glyph{font-family:'DotGothic16',sans-serif;font-size:72px;line-height:1.1}
-.merch-cap{font-family:'Silkscreen',monospace;font-size:13px;letter-spacing:.1em}
+.merch-cap{font-family:'Space Grotesk', 'Noto Sans TC', sans-serif;font-size:13px;letter-spacing:.1em;font-weight:600;text-transform:uppercase}
 
 /* Reading page */
 .rd-wrap{position:relative;max-width:1200px;margin:0 auto;padding:0 32px}
-.rd-label{font-family:'Silkscreen',monospace;font-size:13px;letter-spacing:.06em;color:#4F4B46}
+.rd-label{font-family:'Space Grotesk', 'Noto Sans TC', sans-serif;font-size:13px;letter-spacing:.06em;color:#4F4B46;font-weight:600;text-transform:uppercase}
 .rd-h1{margin:0;font-family:'Pixelify Sans',monospace;font-weight:500;font-size:clamp(36px,4.4vw,58px);line-height:1.08}
 .rd-h2{margin:0;font-family:'Pixelify Sans',monospace;font-weight:500;font-size:clamp(30px,3.2vw,40px);line-height:1.12}
 .rd-card{background:#FAF8F3;border:3px solid #22211F;box-shadow:8px 8px 0 #22211F;padding:24px}
@@ -63,11 +69,11 @@ button[disabled]{opacity:.6;cursor:wait}
 .rd-merch{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
 .rd-merch .merch-teaser{gap:12px}
 .rd-merch .merch-glyph.small{font-size:28px;letter-spacing:.08em;white-space:pre-line}
-.rd-btn{font-family:'Silkscreen',monospace;font-size:14px;background:#22211F;color:#F2EEE6;border:3px solid #22211F;box-shadow:4px 4px 0 #A33A2C;padding:10px 16px;min-height:48px;cursor:pointer;text-decoration:none;text-align:center;display:inline-block}
+.rd-btn{font-family:'Space Grotesk', 'Noto Sans TC', sans-serif;font-size:14px;background:#22211F;color:#F2EEE6;border:3px solid #22211F;box-shadow:4px 4px 0 #A33A2C;padding:10px 16px;min-height:48px;cursor:pointer;text-decoration:none;text-align:center;display:inline-block;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
 .rd-btn:hover{color:#F2EEE6;background:#3D3A36}
 .rd-btn.is-done{background:#FAF8F3;color:#22211F;box-shadow:none;cursor:default}
 .rd-small{font-size:19px;color:#4F4B46;line-height:1.3}
-details.rd-more summary{cursor:pointer;font-family:'Silkscreen',monospace;font-size:14px}
+details.rd-more summary{cursor:pointer;font-family:'Space Grotesk', 'Noto Sans TC', sans-serif;font-size:14px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
 .rd-gloss{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px 24px;margin-top:14px;font-size:20px}
 [hidden]{display:none!important}
 
@@ -141,7 +147,7 @@ details.rd-more summary{cursor:pointer;font-family:'Silkscreen',monospace;font-s
 .zc-gallery-natural .zc-shot-print,.zc-gallery-white .zc-shot-print,.zc-gallery-paper .zc-shot-print{mix-blend-mode:multiply}
 .zc-gallery-natural .zc-shot-print{opacity:.92}
 .zc-still{position:relative;width:100%;aspect-ratio:1;overflow:hidden;background:#FFF;--zc-s:.25}
-.fp-cta{font-family:'Silkscreen',monospace;font-size:16px;background:#22211F;color:#F2EEE6;padding:14px 22px;text-decoration:none;box-shadow:4px 4px 0 #A33A2C}
+.fp-cta{font-family:'Pixelify Sans', monospace;font-size:19px;background:#22211F;color:#F2EEE6;padding:14px 22px;text-decoration:none;box-shadow:4px 4px 0 #A33A2C;font-weight:600}
 .fp-cta:hover{color:#F2EEE6;background:#3D3A36}
 .zc-animal-link{text-decoration:none;color:inherit;display:block}
 .zc-animal-link:hover figure{transform:translateY(-3px)}
@@ -189,15 +195,15 @@ details.rd-more summary{cursor:pointer;font-family:'Silkscreen',monospace;font-s
 @media (max-width:560px){.shop-wrap{padding:0 18px}.pd-animals{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .pd [hidden]{display:none}
 /* Account page */
-.ac-kicker{margin:0;align-self:flex-start;display:inline-flex;gap:12px;align-items:center;font-family:'Silkscreen',monospace;font-size:13px;background:#22211F;color:#F2EEE6;padding:6px 12px}
+.ac-kicker{margin:0;align-self:flex-start;display:inline-flex;gap:12px;align-items:center;font-family:'Space Grotesk', 'Noto Sans TC', sans-serif;font-size:13px;background:#22211F;color:#F2EEE6;padding:6px 12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
 .ac-plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
 .ac-plan{border:3px solid #22211F;background:#FAF8F3;padding:18px;display:flex;flex-direction:column;gap:8px}
 .ac-plan p{margin:0}.ac-plan.is-member{background:#22211F;color:#F2EEE6;box-shadow:6px 6px 0 #A33A2C}
 .ac-plan.is-member .rd-label,.ac-plan.is-member .ac-price span,.ac-plan.is-member small{color:#D6D0C6}
-.ac-price{font-family:'VT323',monospace;font-size:46px;line-height:1}.ac-price small{font-size:24px}.ac-price span{display:block;font-family:'VT323',monospace;font-size:21px}
+.ac-price{font-family:'FP Body', 'Noto Sans TC', sans-serif;font-size:46px;line-height:1}.ac-price small{font-size:24px}.ac-price span{display:block;font-family:'FP Body', 'Noto Sans TC', sans-serif;font-size:21px}
 .ac-birth{border:3px dashed #8E887F;margin:0;padding:12px 14px 14px;display:flex;flex-direction:column;gap:12px}
 .ac-birth legend{padding:0 6px}
-.ac-btn{font-family:'Silkscreen',monospace;font-size:15px;background:#22211F;color:#F2EEE6;border:3px solid #22211F;box-shadow:4px 4px 0 #A33A2C;padding:12px 18px;min-height:52px;cursor:pointer;text-decoration:none;text-align:center;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box}
+.ac-btn{font-family:'Space Grotesk', 'Noto Sans TC', sans-serif;font-size:15px;background:#22211F;color:#F2EEE6;border:3px solid #22211F;box-shadow:4px 4px 0 #A33A2C;padding:12px 18px;min-height:52px;cursor:pointer;text-decoration:none;text-align:center;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
 .ac-btn:hover{color:#F2EEE6;background:#3D3A36}
 .ac-btn.is-light{background:#FAF8F3;color:#22211F;box-shadow:4px 4px 0 #22211F}.ac-btn.is-light:hover{background:#F2EEE6;color:#22211F}
 .ac-sent{background:#22211F;color:#F2EEE6;padding:24px;display:flex;flex-direction:column;gap:8px;box-shadow:8px 8px 0 #A33A2C}
@@ -209,7 +215,7 @@ details.rd-more summary{cursor:pointer;font-family:'Silkscreen',monospace;font-s
 .ac-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px 16px}
 .ac-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;text-align:center}
 .ac-day{border:3px solid #22211F;padding:8px 2px;display:flex;flex-direction:column;gap:2px;align-items:center;background:#FAF8F3}
-.ac-day b{font-family:'Silkscreen',monospace;font-size:11px;font-weight:400}.ac-day .cjk{font-family:'DotGothic16',sans-serif;font-size:22px;line-height:1.1}
+.ac-day b{font-family:'Space Grotesk', 'Noto Sans TC', sans-serif;font-size:12px;font-weight:400;letter-spacing:.06em;text-transform:uppercase}.ac-day .cjk{font-family:'DotGothic16',sans-serif;font-size:22px;line-height:1.1}
 .ac-day.is-best{background:#22211F;color:#F2EEE6}.ac-day.is-easy{border-style:dashed;border-color:#A33A2C}.ac-day.is-easy b{color:#A33A2C}
 .ac-dots{font-size:16px;letter-spacing:-1px}
 .ac-dayrow{display:flex;gap:14px;align-items:flex-start;border-top:2px dotted #8E887F;padding-top:12px}
@@ -227,9 +233,9 @@ details.rd-more summary{cursor:pointer;font-family:'Silkscreen',monospace;font-s
 .ac-pill.is-day{background:#22211F;color:#F2EEE6;outline:3px solid #F2EEE6;outline-offset:-3px;box-shadow:5px 5px 0 #A33A2C}
 .ac-pill.is-day .rd-label,.ac-pill.is-day .rd-small{color:#D6D0C6}
 .ac-pill.is-empty{background:transparent;color:#BDB6AB;border:3px dashed #8E887F}
-@media (max-width:640px){.ac-days{gap:3px}.ac-day .cjk{font-size:18px}.ac-pill .cjk{font-size:34px}.ac-pills{gap:6px;padding:6px}}
+@media (max-width:640px){.ac-days{gap:3px}.ac-day .cjk{font-size:18px;font-family:'Noto Sans TC', sans-serif}.ac-pill .cjk{font-size:34px;font-family:'DotGothic16',sans-serif}.ac-pills{gap:6px;padding:6px}}
 .cjk-inline{font-family:'DotGothic16',sans-serif}
 #ac-form>.px-field,.ac-birth>.px-field{flex:none}
 @media (max-width:640px){.ac-pill .rd-small,.ac-pill .rd-label{font-size:12px;line-height:1.2}.ac-box,.rd-card{padding:16px}.ac-dots{font-size:12px}}
 .ac-day.is-best .rd-small{color:#D6D0C6}
-.ac-num{font-family:'VT323',monospace;font-size:24px;letter-spacing:0;line-height:1}
+.ac-num{font-family:'FP Body', 'Noto Sans TC', sans-serif;font-size:24px;letter-spacing:0;line-height:1}
