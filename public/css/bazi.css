@@ -81,7 +81,7 @@
 .wb-tile .dot{display:inline-block;width:10px;height:10px;margin-right:6px;vertical-align:1px}
 .wb-tile svg{width:58px;height:58px;display:block}
 .wb-tile.is-yang svg path{fill:#F2EEE6}
-.el-wood{background:#5E8A5C}.el-fire{background:#A33A2C}.el-earth{background:#5C3D24}.el-metal{background:#9A948B}.el-water{background:#3B5B7A}
+.el-wood{background:#5E8A5C}.el-fire{background:#A33A2C}.el-earth{background:#5C3D24}.el-metal{background:#22211F}.el-water{background:#3B5B7A}
 .wb-legend{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:20px;color:#3D3A36}
 .wb-legend .sw{display:inline-block;width:14px;height:14px;border:2px solid #22211F;margin-right:8px;vertical-align:-1px}
 
@@ -184,3 +184,4 @@
 @media (max-width:560px){.wb-tiles-10,.wb-tiles-12{grid-template-columns:repeat(2,1fr)}.wb-hours{grid-template-columns:repeat(2,1fr)}}
 @media (max-width:900px) and (min-width:561px){.wb-hours{grid-template-columns:repeat(4,1fr)}}
 @media (max-width:560px){.wb-col-cap{font-size:10px}}
+.wb-tile.is-yang .dot{box-shadow:0 0 0 1px #D6D0C6}
