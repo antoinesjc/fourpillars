@@ -78,7 +78,7 @@ export const PRODUCTS = {
       size: ['11oz'],
     },
     sizeLabels: { '11oz': '11 oz' },
-    price: { default: 2400 },
+    price: { default: 2000 },
     variants: { white: { '11oz': 65216 } },
   },
   journal: {
@@ -99,7 +99,7 @@ export const PRODUCTS = {
       size: ['A5'],
     },
     sizeLabels: { A5: '5.75 × 8 in' },
-    price: { default: 3400 },
+    price: { default: 2800 },
     variants: { cream: { A5: 65223 }, black: { A5: 65223 } },
   },
 };
