@@ -102,7 +102,7 @@ function render({ chart, reading, collection, place }) {
   if (chart.input.trueSolarTime) method.push(`true solar time ${chart.input.solarTime}`);
   else if (chart.input.timeZone) method.push(`local clock time, ${chart.input.timeZone.replaceAll('_', ' ')} (UTC${fmtOffset(chart.input.utcOffsetMinutes)} on that date)`);
   else method.push('clock time as entered; add a birthplace for exact solar-term timing');
-  method.push('year and month change at the exact solar terms');
+  method.push("year and month change at the exact solar terms, checked against Taiwan's Central Weather Administration");
   $('rd-method').textContent = `// calculated with ${method.join('; ')}.`;
 
   // Day Master
