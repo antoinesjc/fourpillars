@@ -299,7 +299,10 @@ function teeSvg(colour, href, alt) {
 const money = (cents) => `$${(cents / 100).toFixed(cents % 100 ? 2 : 0)}`;
 
 function renderCollection(col, chart, signup) {
-  const state = { product: 'tee', colour: 'ivory', size: 'M' };
+  // Prices differ for US and other addresses; guess from the time zone, the buyer can switch.
+  const usZone = /^America\/(New_York|Chicago|Denver|Phoenix|Los_Angeles|Anchorage|Detroit|Boise|Indiana|Kentucky|North_Dakota|Juneau|Sitka|Nome|Adak|Yakutat|Metlakatla|Menominee)|^Pacific\/Honolulu/;
+  const region = usZone.test(Intl.DateTimeFormat().resolvedOptions().timeZone || '') ? 'us' : 'intl';
+  const state = { product: 'tee', colour: 'ivory', size: 'M', region };
   const ids = Object.keys(col.products);
   $('zc-tabs').innerHTML = ids.map((id) => `<button type="button" role="tab" class="zc-tab" data-product="${id}">${esc(col.products[id].tab || col.products[id].name)}</button>`).join('');
   const preview = (over = {}) => `/api/design/preview.svg?${new URLSearchParams({ code: col.code, product: state.product, colour: state.colour, size: state.size, v: col.v, ...over })}`;
@@ -311,7 +314,8 @@ function renderCollection(col, chart, signup) {
     $('zc-colours').innerHTML = p.colours.map((c) => `<button type="button" class="zc-choice" data-colour="${c.id}" aria-pressed="${c.id === state.colour}"><span class="zc-swatch" style="background: ${c.swatch}"></span>${esc(c.label)}</button>`).join('');
     $('zc-sizes').innerHTML = p.sizes.map((s) => `<button type="button" class="zc-choice" data-size="${s.id}" aria-pressed="${s.id === state.size}">${esc(s.label)}</button>`).join('');
     const size = p.sizes.find((s) => s.id === state.size);
-    $('zc-price').textContent = money(size.price);
+    $('zc-ship').innerHTML = [['us', 'United States'], ['intl', 'Other countries']].map(([id, label]) => `<button type="button" class="zc-choice" data-region="${id}" aria-pressed="${id === state.region}">${label}</button>`).join('');
+    $('zc-price').textContent = money(state.region === 'intl' ? size.priceIntl : size.price);
     $('zc-order').textContent = col.open ? 'ORDER' : 'NOTIFY ME';
     const alt = `${cap(chart.animal)} with your four pillars`;
     const oldTrack = $('zc-stage').querySelector('.zc-track');
@@ -345,6 +349,7 @@ function renderCollection(col, chart, signup) {
   $('zc-tabs').addEventListener('click', (ev) => { const b = ev.target.closest('[data-product]'); if (b) pick(b.dataset.product); });
   $('zc-colours').addEventListener('click', (ev) => { const b = ev.target.closest('[data-colour]'); if (b) { state.colour = b.dataset.colour; draw(); } });
   $('zc-sizes').addEventListener('click', (ev) => { const b = ev.target.closest('[data-size]'); if (b) { state.size = b.dataset.size; draw(); } });
+  $('zc-ship').addEventListener('click', (ev) => { const b = ev.target.closest('[data-region]'); if (b) { state.region = b.dataset.region; draw(); } });
   $('zc-order').addEventListener('click', async () => {
     const btn = $('zc-order');
     $('zc-error').hidden = true;
@@ -361,7 +366,7 @@ function renderCollection(col, chart, signup) {
     btn.textContent = 'ONE MOMENT';
     addEventListener('pageshow', () => { btn.disabled = false; btn.textContent = 'ORDER'; }, { once: true });
     try {
-      const res = await fetch('/api/checkout', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ code: col.code, ...state }) });
+      const res = await fetch('/api/checkout', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ code: col.code, product: state.product, colour: state.colour, size: state.size, region: state.region }) });
       const data = await res.json();
       if (!res.ok || !data.url) throw new Error(data.error || 'Something went wrong. Please try again.');
       location.href = data.url;

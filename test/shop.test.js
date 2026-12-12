@@ -159,3 +159,13 @@ test('mug prints the design on both faces and the journal on an opaque cover', a
   const j = decodePng(buf);
   assert.equal(j.w / j.h, 4065 / 2850);
 });
+
+test('addresses outside the US pay the international price and cannot pick the US', () => {
+  const us = resolveItem({ product: 'journal', colour: 'cream', size: 'A5' });
+  const intl = resolveItem({ product: 'journal', colour: 'cream', size: 'A5', region: 'intl' });
+  assert.equal(us.price, 2900);
+  assert.equal(intl.price, 3900);
+  assert.deepEqual(us.countries, ['US']);
+  assert.ok(!intl.countries.includes('US') && intl.countries.includes('DE'));
+  assert.equal(resolveItem({ product: 'tee', colour: 'ivory', size: 'M', region: 'intl' }).price, 3800);
+});

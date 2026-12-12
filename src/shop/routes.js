@@ -98,12 +98,12 @@ export async function productMockup(request, url, ctx) {
 export async function checkout(request, env) {
   const body = await request.json().catch(() => ({}));
   const design = parseCode(body.code);
-  const item = resolveItem({ product: body.product, colour: body.colour, size: body.size });
+  const item = resolveItem({ product: body.product, colour: body.colour, size: body.size, region: body.region === 'intl' ? 'intl' : 'us' });
   if (!design || !item) return json({ error: 'Please pick a product, colour and size.' }, 400);
   if (!env.STRIPE_SECRET_KEY) return json({ error: 'The shop opens very soon. Please try again in a few days.' }, 503);
 
   const chars = design.columns.map((c) => c.stem + c.branch).join(' ');
-  const meta = { design: design.code, product: item.product, colour: item.colour, size: item.size, variant_id: String(item.variantId) };
+  const meta = { design: design.code, product: item.product, colour: item.colour, size: item.size, variant_id: String(item.variantId), region: item.region };
   const session = await createCheckoutSession(env, {
     mode: 'payment',
     line_items: [{

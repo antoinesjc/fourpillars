@@ -64,7 +64,7 @@ npm test
 ## The Zodiac Collection
 
 After a reading, the visitor picks a heavyweight tee (Comfort Colors 1717, ivory or black), an
-art print (unframed matte poster, 12 × 16 or 16 × 20 in), a white 11 oz mug (US only) or a
+art print (unframed matte poster, 12 × 16 or 16 × 20 in), a white 11 oz mug or a
 hardcover journal (cream or black) and sees a live preview of their animal with
 their eight characters and 年 月 日 時. No English is printed.
 
