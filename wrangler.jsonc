@@ -30,7 +30,13 @@
   "vars": {
     "SITE_URL": "https://fourpillarsastro.com",
     // Verified Resend sending domain. Emails only go out once the RESEND_API_KEY secret is set.
-    "EMAIL_FROM": "Four Pillars <hello@fourpillarsastro.com>"
+    "EMAIL_FROM": "Four Pillars <hello@fourpillarsastro.com>",
+    // Printify shop that receives Zodiac Collection orders. Its sales channel must be "API".
+    "PRINTIFY_SHOP_ID": "30106505",
+    // "false": paid orders wait in Printify (On hold) until approved there by hand.
+    // "true": they go straight to production. Switch only after test orders look right.
+    "PRINTIFY_SEND_TO_PRODUCTION": "false"
   }
-  // Secrets (wrangler secret put ...): RESEND_API_KEY
+  // Secrets (dashboard → Settings → Variables and Secrets → type Secret, or wrangler secret put):
+  //   RESEND_API_KEY, STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, PRINTIFY_API_TOKEN
 }

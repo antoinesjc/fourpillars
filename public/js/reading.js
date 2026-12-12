@@ -27,7 +27,12 @@ form.addEventListener('submit', (ev) => {
   location.search = q.toString();
 });
 
-if (params.get('date')) load();
+// Back from Stripe without paying: reopen the reading they came from.
+if (params.get('resume')) {
+  const saved = sessionStorage.getItem('fp-reading');
+  if (saved) location.replace(`/reading${saved}#merch`);
+}
+if (params.get('date')) { sessionStorage.setItem('fp-reading', location.search); load(); }
 else {
   $('rd-title').textContent = 'Find your four pillars';
 }
@@ -59,7 +64,7 @@ async function load() {
   }
 }
 
-function render({ chart, reading, merch, place }) {
+function render({ chart, reading, collection, place }) {
   const dm = reading.dayMaster;
   document.title = `${chart.dayMaster.stem} ${dm.name}, ${cap(chart.yearElement)} ${cap(chart.animal)} · Four Pillars`;
   $('rd-title').textContent = `You are ${dm.name}: ${dm.image}.`;
@@ -132,33 +137,11 @@ function render({ chart, reading, merch, place }) {
     $('rd-gloss').innerHTML = Object.entries(reading.tenGodMeaning).map(([k, v]) => `<span><b style="font-family: 'DotGothic16', sans-serif; font-weight: 400">${k}</b> ${esc(v.en)}: ${esc(v.meaning)}</span>`).join('');
   } else $('rd-career-wrap').hidden = true;
 
-  // Merch
+  // The Zodiac Collection
   const signup = $('rd-signup');
   signup.elements.animal.value = chart.animal;
   signup.elements.dayMaster.value = chart.dayMaster.stem;
-  $('rd-merch').innerHTML = merch.map((m) => `<div class="merch-teaser">
-<span class="merch-art" style="background: ${esc(m.art.colour)}"><span class="merch-glyph${m.art.small ? ' small' : ''}">${esc(m.art.glyph)}</span><span class="merch-cap">${esc(m.art.caption)}</span></span>
-<span style="font-family: 'Silkscreen', monospace; font-size: 13px; color: #4F4B46">${esc((m.kind || '').toUpperCase())}</span>
-<span style="font-family: 'Pixelify Sans', monospace; font-size: 22px; line-height: 1.15">${esc(m.title)}</span>
-<span style="font-size: 20px; color: #3D3A36; line-height: 1.2; flex: 1">${esc(m.why)}</span>
-${m.available
-    ? `<a class="rd-btn" href="${esc(m.url)}" rel="noopener">BUY${m.price ? ` · ${esc(m.price)}` : ''}</a>`
-    : `<button type="button" class="rd-btn" data-product="${esc(m.id)}">♥ NOTIFY ME</button>`}
-</div>`).join('');
-  $('rd-merch').addEventListener('click', async (ev) => {
-    const btn = ev.target.closest('button[data-product]');
-    if (!btn || btn.classList.contains('is-done')) return;
-    const productId = btn.dataset.product;
-    btn.classList.add('is-done');
-    btn.textContent = '✓ NOTED';
-    signup.elements.productId.value = productId;
-    fetch('/api/interest', {
-      method: 'POST', headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ productId, animal: chart.animal, dayMaster: chart.dayMaster.stem }),
-    }).catch(() => {});
-    $('waitlist').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-    signup.querySelector('input[type=email]').focus({ preventScroll: true });
-  });
+  renderCollection(collection, chart, signup);
 
   $('rd-result').hidden = false;
   $('rd-spacer').hidden = true;
@@ -168,4 +151,77 @@ function fmtOffset(min) {
   const s = min < 0 ? '−' : '+';
   const a = Math.abs(min);
   return `${s}${Math.floor(a / 60)}${a % 60 ? `:${String(a % 60).padStart(2, '0')}` : ''}`;
+}
+
+// ---- The Zodiac Collection -------------------------------------------------------
+
+const TEE = { ivory: '#EFE9DC', black: '#1E1E1E' };
+// Front print area on the tee drawing: same 0.8817 shape as the Printify area.
+const TEE_AREA = { x: 287, y: 178, w: 426, h: 483 };
+const money = (cents) => `$${(cents / 100).toFixed(cents % 100 ? 2 : 0)}`;
+
+function renderCollection(col, chart, signup) {
+  const state = { product: 'tee', colour: 'ivory', size: 'M' };
+  const ids = Object.keys(col.products);
+  $('zc-tabs').innerHTML = ids.map((id) => `<button type="button" role="tab" class="zc-tab" data-product="${id}">${esc(col.products[id].name)}</button>`).join('');
+  const preview = () => `/api/design/preview.svg?${new URLSearchParams({ code: col.code, product: state.product, colour: state.colour, size: state.size, v: col.v })}`;
+
+  function draw() {
+    const p = col.products[state.product];
+    for (const t of $('zc-tabs').children) t.setAttribute('aria-selected', String(t.dataset.product === state.product));
+    $('zc-desc').textContent = p.description;
+    $('zc-colours').innerHTML = p.colours.map((c) => `<button type="button" class="zc-choice" data-colour="${c.id}" aria-pressed="${c.id === state.colour}"><span class="zc-swatch" style="background: ${c.swatch}"></span>${esc(c.label)}</button>`).join('');
+    $('zc-sizes').innerHTML = p.sizes.map((s) => `<button type="button" class="zc-choice" data-size="${s.id}" aria-pressed="${s.id === state.size}">${esc(s.label)}</button>`).join('');
+    const size = p.sizes.find((s) => s.id === state.size);
+    $('zc-price').textContent = money(size.price);
+    $('zc-order').textContent = col.open ? 'ORDER' : 'NOTIFY ME';
+    const alt = `${cap(chart.animal)} with your four pillars`;
+    $('zc-stage').innerHTML = state.product === 'tee'
+      ? `<svg class="zc-tee" viewBox="0 0 1000 1080" role="img" aria-label="${esc(alt)} on a ${state.colour} tee">
+<path d="M335 62 C380 128 620 128 665 62 L842 128 L990 360 L846 432 L792 372 L792 1050 L208 1050 L208 372 L154 432 L10 360 L158 128 Z" fill="${TEE[state.colour]}" stroke="rgba(0,0,0,.10)" stroke-width="3"/>
+<path d="M335 62 C380 128 620 128 665 62" fill="none" stroke="rgba(0,0,0,.14)" stroke-width="10"/>
+<image href="${preview()}" x="${TEE_AREA.x}" y="${TEE_AREA.y}" width="${TEE_AREA.w}" height="${TEE_AREA.h}"/></svg>`
+      : `<div class="zc-paper" style="width: ${state.size === '16x20' ? 62 : 54}%"><img src="${preview()}" alt="${esc(alt)}, art print" style="aspect-ratio: ${state.size === '16x20' ? '4 / 5' : '3 / 4'}"></div>`;
+  }
+
+  function pick(product) {
+    const p = col.products[product];
+    state.product = product;
+    if (!p.colours.some((c) => c.id === state.colour)) state.colour = p.colours[0].id;
+    if (!p.sizes.some((s) => s.id === state.size)) state.size = p.sizes[Math.min(1, p.sizes.length - 1)].id;
+    if (product === 'print') state.size = p.sizes[0].id;
+    draw();
+  }
+
+  $('zc-tabs').addEventListener('click', (ev) => { const b = ev.target.closest('[data-product]'); if (b) pick(b.dataset.product); });
+  $('zc-colours').addEventListener('click', (ev) => { const b = ev.target.closest('[data-colour]'); if (b) { state.colour = b.dataset.colour; draw(); } });
+  $('zc-sizes').addEventListener('click', (ev) => { const b = ev.target.closest('[data-size]'); if (b) { state.size = b.dataset.size; draw(); } });
+  $('zc-order').addEventListener('click', async () => {
+    const btn = $('zc-order');
+    $('zc-error').hidden = true;
+    if (!col.open) {
+      // Shop not switched on yet: count interest and offer the letter.
+      const productId = `zodiac-${state.product}`;
+      signup.elements.productId.value = productId;
+      fetch('/api/interest', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ productId, animal: chart.animal, dayMaster: chart.dayMaster.stem }) }).catch(() => {});
+      $('waitlist').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      signup.querySelector('input[type=email]').focus({ preventScroll: true });
+      return;
+    }
+    btn.disabled = true;
+    btn.textContent = 'ONE MOMENT';
+    addEventListener('pageshow', () => { btn.disabled = false; btn.textContent = 'ORDER'; }, { once: true });
+    try {
+      const res = await fetch('/api/checkout', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ code: col.code, ...state }) });
+      const data = await res.json();
+      if (!res.ok || !data.url) throw new Error(data.error || 'Something went wrong. Please try again.');
+      location.href = data.url;
+    } catch (err) {
+      $('zc-error').textContent = err.message;
+      $('zc-error').hidden = false;
+      btn.disabled = false;
+      btn.textContent = 'ORDER';
+    }
+  });
+  pick('tee');
 }
