@@ -33,6 +33,8 @@ if (params.get('resume')) {
   const saved = sessionStorage.getItem('fp-reading');
   if (saved) location.replace(`/reading${saved}#merch`);
 }
+// A tab that already showed a reading is recalculating or reloading: counted once in /stats.
+const again = sessionStorage.getItem('fp-reading') !== null;
 if (params.get('date')) { sessionStorage.setItem('fp-reading', location.search); load(); }
 else {
   $('rd-title').textContent = 'Find your four pillars';
@@ -53,6 +55,8 @@ async function load() {
   for (const k of ['date', 'time', 'place', 'tz', 'solar']) if (params.get(k)) q.set(k, params.get(k));
   // A place chosen from the list wins over a manual time zone.
   if (q.get('place')) q.delete('tz');
+  if (again) q.set('again', '1');
+  try { if (localStorage.getItem('fp-owner')) q.set('owner', '1'); } catch {}
   try {
     const res = await fetch(`/api/reading?${q}`);
     const data = await res.json();
