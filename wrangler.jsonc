@@ -27,10 +27,14 @@
     { "pattern": "fourpillarsastro.com", "custom_domain": true },
     { "pattern": "www.fourpillarsastro.com", "custom_domain": true }
   ],
+  // Hourly: sends the welcome series follow-ups (src/series.js).
+  "triggers": { "crons": ["0 * * * *"] },
   "vars": {
     "SITE_URL": "https://fourpillarsastro.com",
     // Verified Resend sending domain. Emails only go out once the RESEND_API_KEY secret is set.
     "EMAIL_FROM": "Four Pillars <hello@fourpillarsastro.com>",
+    // Where replies go. Needs Cloudflare Email Routing to forward hello@ to a real inbox.
+    "EMAIL_REPLY_TO": "hello@fourpillarsastro.com",
     // Printify shop that receives Zodiac Collection orders. Its sales channel must be "API".
     "PRINTIFY_SHOP_ID": "30106505",
     // "false": paid orders wait in Printify (On hold) until approved there by hand.

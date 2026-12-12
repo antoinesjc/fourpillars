@@ -6,6 +6,7 @@ import { fixedCatalog } from './shop/fixed.js';
 import { designPreview, designPrint, productMockup, checkout, stripeWebhook } from './shop/routes.js';
 import { search, resolvePlace } from './places.js';
 import { sendWelcome } from './email.js';
+import { runSeries } from './series.js';
 
 const json = (data, status = 200) => new Response(JSON.stringify(data), {
   status,
@@ -39,6 +40,11 @@ export default {
     // Product pages share one HTML file; the script reads the slug from the path.
     if (url.pathname.startsWith('/shop/')) return env.ASSETS.fetch(new Request(new URL('/product', url), request));
     return env.ASSETS.fetch(request);
+  },
+
+  // Hourly cron (wrangler.jsonc): follow-up emails of the welcome series.
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(runSeries(env).then((r) => console.log('series', r)).catch((e) => console.error('series run failed', e)));
   },
 };
 
@@ -109,7 +115,7 @@ async function subscribe(request, env, ctx) {
   ).bind(email, source, animal, dayMaster, token).first();
 
   if (!row.welcome_sent_at && env.RESEND_API_KEY && env.EMAIL_FROM) {
-    ctx.waitUntil(sendWelcome(env, { email, animal, token: row.unsubscribe_token })
+    ctx.waitUntil(sendWelcome(env, { email, token: row.unsubscribe_token })
       .then(() => env.DB.prepare("UPDATE subscribers SET welcome_sent_at = datetime('now') WHERE id = ?").bind(row.id).run())
       .catch((e) => console.error('welcome email failed', e)));
   }
