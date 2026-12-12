@@ -1,0 +1,128 @@
+// Shop pieces that exist as real products in the Printify API shop (30106505), one per
+// animal, titled "Four Pillars: <Animal> <product> (site product, do not delete)". The art
+// and thread colours are set inside each Printify product, so an order only names the
+// product and a variant. Print files: scripts/build-more-merch.py -> public/merch/print/v1/more/.
+//
+// Prices are US cents with free shipping: `price` for US addresses, `priceIntl` for the rest
+// (null: US only). Costs on 12 Dec 2026 (product + worst standard shipping, US / abroad):
+//   sticker sheet $5.14 + $4.59 / $10.99      10 cards $15.32 + $6.99 (US and Canada only)
+//   cap $21.36 + $5.09 / $12.99               crewneck $26.74-31.19 + $8.79 / $22.79
+//   phone case $11.22 ($12.83 Galaxy S26) + $4.99 / $15.99      socks $7.44 + $5.29 / $14.49
+// Each keeps at least about $8 after Printify and Stripe (see test/fixed.test.js).
+
+import { TEE_COUNTRIES } from './catalog.js';
+
+const one = (label) => ({ size: ['one'], sizeLabels: { one: label } });
+
+const PHONES = [
+  ['iphone-18-pro-max', 'iPhone 18 Pro Max', 423468], ['iphone-18-pro', 'iPhone 18 Pro', 423467],
+  ['iphone-17-pro-max', 'iPhone 17 Pro Max', 130117], ['iphone-17-pro', 'iPhone 17 Pro', 130116], ['iphone-17', 'iPhone 17', 130115],
+  ['iphone-16-pro-max', 'iPhone 16 Pro Max', 112813], ['iphone-16-pro', 'iPhone 16 Pro', 112812], ['iphone-16-plus', 'iPhone 16 Plus', 112815], ['iphone-16', 'iPhone 16', 112814],
+  ['iphone-15-pro-max', 'iPhone 15 Pro Max', 103564], ['iphone-15-pro', 'iPhone 15 Pro', 103562], ['iphone-15-plus', 'iPhone 15 Plus', 103563], ['iphone-15', 'iPhone 15', 103561],
+  ['iphone-14-pro-max', 'iPhone 14 Pro Max', 93907], ['iphone-14-pro', 'iPhone 14 Pro', 93906], ['iphone-14-plus', 'iPhone 14 Plus', 93908], ['iphone-14', 'iPhone 14', 93905],
+  ['iphone-13-pro-max', 'iPhone 13 Pro Max', 76614], ['iphone-13-pro', 'iPhone 13 Pro', 76613], ['iphone-13', 'iPhone 13', 76611], ['iphone-13-mini', 'iPhone 13 Mini', 76612],
+  ['iphone-12-pro-max', 'iPhone 12 Pro Max', 70874], ['iphone-12-mini', 'iPhone 12 Mini', 70872],
+  ['iphone-11-pro-max', 'iPhone 11 Pro Max', 62584], ['iphone-11-pro', 'iPhone 11 Pro', 62583], ['iphone-11', 'iPhone 11', 62582],
+  ['galaxy-s26', 'Galaxy S26', 254190], ['galaxy-s25', 'Galaxy S25', 125531], ['galaxy-s24', 'Galaxy S24', 105527],
+  ['galaxy-s23', 'Galaxy S23', 105528], ['galaxy-s22', 'Galaxy S22', 105529], ['galaxy-s21', 'Galaxy S21', 105530],
+];
+
+const CREW_SIZES = ['S', 'M', 'L', 'XL', '2XL', '3XL'];
+const CREW = { sand: [25394, 25425, 25456, 25487, 25518, 25549], white: [25396, 25427, 25458, 25489, 25520, 25551], black: [25397, 25428, 25459, 25490, 25521, 25552] };
+
+export const MADE = {
+  sticker: {
+    name: 'Sticker sheet', tab: 'Stickers', kind: 'Stickers', designs: ['twelve'],
+    colour: { white: { label: 'White', swatch: '#FFFFFF' } }, ...one('12 stickers on one sheet'),
+    variants: { white: { one: 244806 } },
+    price: { default: 1900 }, priceIntl: { default: 2600 },
+    photos: { white: 244806 }, cams: { front: 153196 },
+    art: () => 'sticker-sheet.png',
+  },
+  card: {
+    name: 'New Year cards', tab: 'Cards', kind: 'Cards', designs: ['animal-goat'],
+    colour: { red: { label: 'Red', swatch: '#A8322A' } }, ...one('10 cards with envelopes'),
+    variants: { red: { one: 81859 } },
+    price: { default: 3200 }, priceIntl: null, // Printify ships these to the US and Canada only, and Canada costs $33.69
+    photos: { red: 81859 }, cams: { front: 66200, 'open-cover': 66261, 'inside-open': 66269, set: 57263, back: 66223, envelopes: 69612 },
+    art: () => 'card-outside.png',
+  },
+  cap: {
+    name: 'Embroidered cap', tab: 'Cap', kind: 'Caps',
+    colour: { stone: { label: 'Stone', swatch: '#D9D2C3' }, white: { label: 'White', swatch: '#F4F2EC' }, black: { label: 'Black', swatch: '#1E1E1E' } },
+    ...one('One size'),
+    variants: { stone: { one: 105380 }, white: { one: 105381 }, black: { one: 105372 } },
+    price: { default: 3600 }, priceIntl: { default: 4400 },
+    photos: { stone: 105380, white: 105381, black: 105372 },
+    cams: { front: 102307, 'person-1-front': 102740, 'person-2-front': 102744, left: 112104, back: 102724 },
+    art: (a, c) => `emb-${a}-${c === 'black' ? 'cream' : 'ink'}.png`,
+  },
+  crew: {
+    name: 'Embroidered crewneck', tab: 'Crewneck', kind: 'Crewnecks',
+    colour: { sand: { label: 'Sand', swatch: '#DCD2BE' }, white: { label: 'White', swatch: '#F7F7F4' }, black: { label: 'Black', swatch: '#1E1E1E' } },
+    size: CREW_SIZES, sizeLabels: {},
+    variants: Object.fromEntries(Object.entries(CREW).map(([c, ids]) => [c, Object.fromEntries(CREW_SIZES.map((s, i) => [s, ids[i]]))])),
+    price: { default: 4600, '2XL': 4800, '3XL': 5000 }, priceIntl: { default: 6000, '2XL': 6200, '3XL': 6500 },
+    photos: { sand: 25456, white: 25458, black: 25459 },
+    cams: { front: 98502, 'person-1': 98504, 'person-2': 98505, 'person-3': 105618, folded: 100648, lifestyle: 98508 },
+    art: (a, c) => `emb-${a}-${c === 'black' ? 'cream' : 'ink'}.png`,
+  },
+  phone: {
+    name: 'Phone case', tab: 'Phone case', kind: 'Phone cases', sizeName: 'MODEL',
+    colour: { glossy: { label: 'Glossy', swatch: '#F7F5F0' } },
+    size: PHONES.map((p) => p[0]), sizeLabels: Object.fromEntries(PHONES.map((p) => [p[0], p[1]])),
+    variants: { glossy: Object.fromEntries(PHONES.map((p) => [p[0], p[2]])) },
+    price: { default: 2600, 'galaxy-s26': 2800 }, priceIntl: { default: 3700, 'galaxy-s26': 3900 },
+    defaultSize: 'iphone-17-pro',
+    photos: { glossy: 103561 }, cams: { front: 101039, 'close-up': 101043, 'close-up-2': 101059, 'context-1': 101055, layers: 101063 },
+    art: (a) => `phone-${a}.png`,
+  },
+  socks: {
+    name: 'Red socks', tab: 'Socks', kind: 'Socks',
+    colour: { red: { label: 'Red', swatch: '#A8322A' } }, ...one('One size'),
+    variants: { red: { one: 104469 } },
+    price: { default: 2200 }, priceIntl: { default: 3200 },
+    photos: { red: 104469 }, cams: { front: 101489, 'woman-right': 102244, 'man-left': 102246, 'context-1': 101981, 'context-2': 102248, back: 101490 },
+    art: (a) => `sock-${a}.png`,
+  },
+};
+
+// Printify product id for each piece and animal ('twelve' for the sticker sheet).
+export const PRINTIFY_PRODUCTS = {
+  sticker: { twelve: '6b1ccc5ccf8c3ed42d00ee66' },
+  card: { goat: '6b1ccc5d7771576db509b2b9' },
+  cap: {
+    rat: '6b1cce1e106e39543402d49c', ox: '6b1cce3432f8c4fad2023213', tiger: '6b1cce36f675756e7d07de3e', rabbit: '6b1cce377771576db509b4f8',
+    dragon: '6b1cce388827d9c11300aeda', snake: '6b1cce39f675756e7d07de42', horse: '6b1cce3a8827d9c11300aedc', goat: '6b1cce4e9b4f81664e0cebc7',
+    monkey: '6b1cce4f7ee43857f0013709', rooster: '6b1cce50f675756e7d07de6e', dog: '6b1cce519b4f81664e0cebcb', pig: '6b1cce5232f8c4fad2023242',
+  },
+  crew: {
+    rat: '6b1cce60e340341f46062887', ox: '6b1cce7bed8d7d245209d34e', tiger: '6b1cce7ec4eb5e354901f28d', rabbit: '6b1cce7fe5091360bb0d52fb',
+    dragon: '6b1cce81106e39543402d512', snake: '6b1cced08827d9c11300afbf', horse: '6b1ccef7f675756e7d07df6e', goat: '6b1ccefa8827d9c11300b007',
+    monkey: '6b1ccefb8827d9c11300b00a', rooster: '6b1ccefd7af0efc5df022000', dog: '6b1cceff7ee43857f00137db', pig: '6b1ccf007af0efc5df022010',
+  },
+  phone: {
+    rat: '6b1ccf0e7771576db509b618', ox: '6b1ccf42106e39543402d658', tiger: '6b1ccf448827d9c11300b093', rabbit: '6b1ccf457af0efc5df02206c',
+    dragon: '6b1ccf47106e39543402d65f', snake: '6b1ccf49106e39543402d661', horse: '6b1ccf4b106e39543402d665', goat: '6b1ccf77b0f79b8c1a0a4182',
+    monkey: '6b1ccf79106e39543402d69f', rooster: '6b1ccf7b106e39543402d6a7', dog: '6b1ccf7d106e39543402d6ac', pig: '6b1ccf7f8827d9c11300b0e5',
+  },
+  socks: {
+    rat: '6b1ccf868827d9c11300b100', ox: '6b1ccf9e9b4f81664e0cedd4', tiger: '6b1ccfa0106e39543402d70a', rabbit: '6b1ccfa18827d9c11300b129',
+    dragon: '6b1ccfa2b0f79b8c1a0a41e6', snake: '6b1ccfa39b4f81664e0cedd8', horse: '6b1ccfa5b0f79b8c1a0a41ea', goat: '6b1ccfbbfe65ec61e60fc2a2',
+    monkey: '6b1ccfbcb0f79b8c1a0a4217', rooster: '6b1ccfbe8827d9c11300b15e', dog: '6b1ccfbffe65ec61e60fc2a7', pig: '6b1ccfc0fe65ec61e60fc2ab',
+  },
+};
+
+export const MADE_COUNTRIES = TEE_COUNTRIES;
+
+// The key a piece's photos and Printify product go by: 'cap-dragon', 'sticker-twelve'.
+export const madeKey = (product, design) => `${product}-${design === 'twelve' ? 'twelve' : design.replace(/^animal-/, '')}`;
+
+// Photos of one made piece for the mockup proxy: { colours: { colour: [productId, variantId] }, cameras }.
+export function madeMockup(key) {
+  const m = /^(\w+)-(\w+)$/.exec(key);
+  const p = m && MADE[m[1]];
+  const productId = p && PRINTIFY_PRODUCTS[m[1]][m[2]];
+  if (!productId) return null;
+  return { colours: Object.fromEntries(Object.entries(p.photos).map(([c, v]) => [c, [productId, v]])), cameras: p.cams };
+}
