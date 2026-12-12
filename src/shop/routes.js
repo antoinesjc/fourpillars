@@ -6,6 +6,7 @@ import { renderPng } from '../design/png.js';
 import { renderSvg } from '../design/svg.js';
 import { resolveItem } from './catalog.js';
 import { resolveFixed } from './fixed.js';
+import { madeMockup } from './made.js';
 import { createCheckoutSession, verifyStripeSignature } from './stripe.js';
 import { buildOrder, createOrder, sendToProduction } from './printify.js';
 
@@ -83,10 +84,11 @@ const MOCKUPS = {
   },
 };
 
-// GET /api/mockup/:product/:colour/:camera.jpg  (and the older /api/mockup/tee/:colour.jpg = front)
+// GET /api/mockup/:product/:colour/:camera.jpg, where :product may be a made piece such as
+// cap-dragon (see made.js)  (and the older /api/mockup/tee/:colour.jpg = front)
 export async function productMockup(request, url, ctx) {
-  const m = /^\/api\/mockup\/(\w+)\/(\w+)(?:\/([\w-]+))?\.jpg$/.exec(url.pathname);
-  const set = m && MOCKUPS[m[1]];
+  const m = /^\/api\/mockup\/([\w-]+)\/(\w+)(?:\/([\w-]+))?\.jpg$/.exec(url.pathname);
+  const set = m && (MOCKUPS[m[1]] || madeMockup(m[1]));
   const ids = set && set.colours[m[2]];
   const label = m && (m[3] || 'front');
   const camera = set && set.cameras[label];

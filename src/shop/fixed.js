@@ -7,6 +7,7 @@
 // Collection's catalog entries and prices (US / other countries); the tote is only here.
 
 import { PRODUCTS, resolveItem, TEE_COUNTRIES } from './catalog.js';
+import { MADE, PRINTIFY_PRODUCTS, MADE_COUNTRIES, madeKey } from './made.js';
 
 export const ANIMALS = ['rat', 'ox', 'tiger', 'rabbit', 'dragon', 'snake', 'horse', 'goat', 'monkey', 'rooster', 'dog', 'pig'];
 const ZH = '鼠牛虎兔龍蛇馬羊猴雞狗豬';
@@ -30,7 +31,8 @@ export const TOTE = {
   variants: { natural: { one: 101409 } },
 };
 
-const SHOP = ['tote', 'tee', 'print', 'mug'];
+const PRINTED = ['tote', 'tee', 'print', 'mug'];
+const SHOP = [...PRINTED, ...Object.keys(MADE)];
 const DESC = {
   twelve: {
     tote: 'All twelve animals with their characters. Heavy 12 oz cotton canvas, natural, 15 × 16 in.',
@@ -42,10 +44,17 @@ const DESC = {
     tee: 'Your animal and its character on the chest. Comfort Colors 1717, heavyweight garment-dyed cotton.',
     print: 'Your animal and its character, with generous white space. Thick matte paper, unframed.',
     mug: 'Your animal with its character under it, on both sides. White ceramic, 11 oz.',
+    card: 'Year of the Goat, 丁未. A red card with the goat in cream and 新年快樂 inside, for Lunar New Year 2027. Ten 5 × 7 in cards with envelopes.',
+    cap: 'Your animal and its character, embroidered on the front. Ink thread on stone and white, cream thread on black.',
+    crew: 'Your animal and its character, embroidered small on the left chest. Gildan heavy blend fleece. Ink thread on sand and white, cream thread on black.',
+    phone: 'Your animal and its character on rice-paper white, with a small Four Pillars mark. Tough two-layer case, glossy finish.',
+    socks: 'Red socks with your animal and its character on each leg, and three small animals below.',
   },
 };
+DESC.twelve.sticker = 'All twelve animals with their characters, as twelve stickers on one sheet.';
 
-const productDef = (id) => (id === 'tote' ? TOTE : SHOP.includes(id) ? PRODUCTS[id] : null);
+const productDef = (id) => (id === 'tote' ? TOTE : MADE[id] ? { ...MADE[id], options: { colour: MADE[id].colour, size: MADE[id].size } } : PRINTED.includes(id) ? PRODUCTS[id] : null);
+const madeFile = (product, d, colour) => `/merch/print/v${PRINT_VERSION}/more/${MADE[product].art(d.animal, colour)}`;
 
 export function parseFixed(design) {
   if (design === 'twelve') return { id: 'twelve', kind: 'twelve', label: 'The Twelve', zh: '十二' };
@@ -66,6 +75,24 @@ export function resolveFixed({ design, product, colour, size, region = 'us' }) {
   if (d.kind === 'twelve' && product === 'mug') return null; // mugs come with one animal only
   const intl = region === 'intl';
   let item;
+  if (MADE[product]) {
+    const p = MADE[product];
+    if (p.designs ? !p.designs.includes(d.id) : d.kind !== 'animal') return null;
+    const c = p.colour[colour];
+    const variantId = p.variants[colour]?.[size];
+    const productId = PRINTIFY_PRODUCTS[product][d.kind === 'twelve' ? 'twelve' : d.animal];
+    const table = intl ? p.priceIntl : p.price;
+    if (!c || !variantId || !productId || !table) return null;
+    const label = p.sizeLabels[size] && p.size.length > 1 ? `, ${p.sizeLabels[size]}` : p.size.length > 1 ? `, ${size}` : '';
+    item = {
+      product, colour, size, variantId, productId,
+      price: table[size] ?? table.default,
+      title: `${p.name}${Object.keys(p.colour).length > 1 ? `, ${c.label.toLowerCase()}` : ''}${label}`,
+      countries: intl ? MADE_COUNTRIES.filter((x) => x !== 'US') : ['US'],
+      region: intl ? 'intl' : 'us',
+    };
+    return { ...item, design: d.id, designLabel: d.label, designZh: d.zh, description: DESC[d.kind][product], file: madeFile(product, d, colour), key: madeKey(product, d.id) };
+  }
   if (product === 'tote') {
     const c = TOTE.options.colour[colour];
     const variantId = TOTE.variants[colour]?.[size];
@@ -89,12 +116,18 @@ export function resolveFixed({ design, product, colour, size, region = 'us' }) {
 export function fixedCatalog() {
   const products = Object.fromEntries(SHOP.map((id) => {
     const p = productDef(id);
-    const priceOf = (s, intl) => { const t = intl && p.priceIntl ? p.priceIntl : p.price; return t[s] ?? t.default; };
+    const priceOf = (s, intl) => { const t = intl ? (MADE[id] ? p.priceIntl : p.priceIntl || p.price) : p.price; return t ? (t[s] ?? t.default) : null; };
     return [id, {
       name: p.name,
       tab: p.tab || p.name,
+      kind: p.kind || null,
+      made: Boolean(MADE[id]),
+      sizeName: p.sizeName || 'SIZE',
+      defaultSize: p.defaultSize || null,
+      art: MADE[id] ? Object.fromEntries(Object.keys(p.colour).map((c) => [c, p.art('{a}', c)])) : null, // fallback picture, {a} = animal
       colours: Object.entries(p.options.colour).map(([k, c]) => ({ id: k, label: c.label, swatch: c.swatch })),
       sizes: p.options.size.map((s) => ({ id: s, label: p.sizeLabels?.[s] || s, price: priceOf(s, false), priceIntl: priceOf(s, true) })),
+      designs: MADE[id]?.designs || null,
     }];
   }));
   return { products, descriptions: DESC, animals: ANIMALS.map((a, i) => ({ id: a, zh: ZH[i] })), v: PRINT_VERSION };

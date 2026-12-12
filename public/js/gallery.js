@@ -46,6 +46,17 @@ export const SHOTS = {
     { cam: 'lifestyle-front', h: [306.291,-1.83942,466.483,-15.1869,403.049,501.969,-0.0498759,0.00171459,1.0] },
   ] },
 };
+// Pieces that exist as real Printify products (cap, crewneck, ...): their photos already
+// show the art, so these shots have no homography and nothing is drawn over them.
+const PHOTOS = {
+  sticker: ['front'],
+  card: ['front', 'open-cover', 'inside-open', 'set', 'back', 'envelopes'],
+  cap: ['front', 'person-1-front', 'person-2-front', 'left', 'back'],
+  crew: ['front', 'person-1', 'person-2', 'person-3', 'folded', 'lifestyle'],
+  phone: ['front', 'close-up', 'close-up-2', 'context-1', 'layers'],
+  socks: ['front', 'woman-right', 'man-left', 'context-1', 'context-2', 'back'],
+};
+for (const [k, cams] of Object.entries(PHOTOS)) SHOTS[k] = { aspect: 1, shots: cams.map((cam) => ({ cam })) };
 const SHOT_PX = 1200;
 const DESIGN_BASE = 600; // the design is laid out at this width, then warped onto the photo
 
@@ -54,14 +65,18 @@ function shotMatrix(h, w, ht) {
   return `matrix3d(${a / w},${d / w},0,${g / w},${b / ht},${e / ht},0,${hh / ht},0,0,1,0,${c},${f},0,${i})`;
 }
 
-export function gallery(product, colour, href, alt) {
+const printImg = (s, href, w, ht, lazy) => (s.h ? `<img class="zc-shot-print" src="${href}" alt=""${lazy ? ' loading="lazy"' : ''} style="width:${w}px;height:${ht}px;transform:${shotMatrix(s.h, w, ht)}${s.clip ? `;clip-path:${s.clip}` : ''}">` : '');
+
+// key: the photo set in /api/mockup/<key>/..., the product itself unless it is a made piece
+// such as cap-dragon.
+export function gallery(product, colour, href, alt, key = product) {
   const { aspect, shots } = SHOTS[product];
   const w = DESIGN_BASE;
   const ht = Math.round(DESIGN_BASE * aspect * 10) / 10;
   const slides = shots.map((s, n) => `<div class="zc-shot" role="group" aria-roledescription="slide" aria-label="${n + 1} of ${shots.length}">
 <div class="zc-shot-inner">
-<img class="zc-shot-photo" src="/api/mockup/${product}/${colour}/${s.cam}.jpg" alt="" width="${SHOT_PX}" height="${SHOT_PX}"${n ? ' loading="lazy"' : ''}>
-<img class="zc-shot-print" src="${href}" alt="" style="width:${w}px;height:${ht}px;transform:${shotMatrix(s.h, w, ht)}${s.clip ? `;clip-path:${s.clip}` : ''}">
+<img class="zc-shot-photo" src="/api/mockup/${key}/${colour}/${s.cam}.jpg" alt="" width="${SHOT_PX}" height="${SHOT_PX}"${n ? ' loading="lazy"' : ''}>
+${printImg(s, href, w, ht, false)}
 </div></div>`).join('');
   return `<div class="zc-gallery zc-gallery-${colour}" role="region" aria-roledescription="carousel" aria-label="${esc(alt)}">
 <div class="zc-track" tabindex="0">${slides}</div>
@@ -111,14 +126,14 @@ export function wireGallery(root, onEmpty) {
 
 
 // One photo with the print on it, scaled to its box: for product cards.
-export function still(product, colour, href, cam, alt) {
+export function still(product, colour, href, cam, alt, key = product) {
   const { aspect, shots } = SHOTS[product];
   const s = shots.find((x) => x.cam === cam) || shots[0];
   const w = DESIGN_BASE;
   const ht = Math.round(DESIGN_BASE * aspect * 10) / 10;
   return `<div class="zc-still zc-gallery-${colour}" role="img" aria-label="${esc(alt)}"><div class="zc-shot-inner">
-<img class="zc-shot-photo" src="/api/mockup/${product}/${colour}/${s.cam}.jpg" alt="" width="${SHOT_PX}" height="${SHOT_PX}" loading="lazy">
-<img class="zc-shot-print" src="${href}" alt="" loading="lazy" style="width:${w}px;height:${ht}px;transform:${shotMatrix(s.h, w, ht)}${s.clip ? `;clip-path:${s.clip}` : ''}">
+<img class="zc-shot-photo" src="/api/mockup/${key}/${colour}/${s.cam}.jpg" alt="" width="${SHOT_PX}" height="${SHOT_PX}" loading="lazy">
+${printImg(s, href, w, ht, true)}
 </div></div>`;
 }
 
