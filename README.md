@@ -4,7 +4,7 @@ Free BaZi (Four Pillars) chart and reading, with merch recommended from each cha
 Runs on Cloudflare Workers (static assets + a small API) with a D1 database.
 
 - **No AI.** The chart is calculated in code and the reading is assembled from static text in `src/content.js`.
-- **Revenue** comes from the Zodiac Collection: a tee or art print generated from each chart, paid through Stripe Checkout and printed to order by Printify.
+- **Revenue** comes from the Zodiac Collection: a tee, art print, mug or journal generated from each chart, paid through Stripe Checkout and printed to order by Printify.
 - **Birth data is never stored.** D1 keeps emails, anonymous reading counts and "Notify me" clicks.
 
 ## How the chart is calculated
@@ -63,8 +63,9 @@ npm test
 
 ## The Zodiac Collection
 
-After a reading, the visitor picks a heavyweight tee (Comfort Colors 1717, ivory or black) or an
-art print (unframed matte poster, 12 × 16 or 16 × 20 in) and sees a live preview of their animal with
+After a reading, the visitor picks a heavyweight tee (Comfort Colors 1717, ivory or black), an
+art print (unframed matte poster, 12 × 16 or 16 × 20 in), a white 11 oz mug or a
+hardcover journal (cream or black) and sees a live preview of their animal with
 their eight characters and 年 月 日 時. No English is printed.
 
 1. **Design.** A chart becomes a design code: the sexagenary index of each pillar, e.g. `4-55-13-43`

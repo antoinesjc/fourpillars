@@ -72,7 +72,8 @@ export function blockHeight(design) {
 }
 
 // Place a design on a canvas. `place` is { width, height, cell, top } or
-// { width, height, cell, centerY } (centre of the block, as a fraction of height).
+// { width, height, cell, centerY, centerX } (centre of the block, as fractions of the canvas;
+// centerX defaults to the middle).
 // Returns integer-pixel geometry:
 //   rows: [{ y, h, spans: [[x0, x1], ...] }]   animal ink, one entry per grid row
 //   glyphs: [{ key, x, y, em }]                 em box top-left; key as in glyphs.js
@@ -80,7 +81,7 @@ export function placeDesign(design, place) {
   const c = place.cell;
   const grid = ANIMAL_GRIDS[design.animal];
   const box = gridBox(grid);
-  const cx = place.width / 2;
+  const cx = place.width * (place.centerX ?? 0.5);
   const blockH = blockHeight(design) * c;
   const top = Math.round(place.top ?? place.height * place.centerY - blockH / 2);
   const left = Math.round(cx - (box.w * c) / 2);
@@ -113,4 +114,17 @@ export function placeDesign(design, place) {
     glyphs.push({ key: `L${col.label}`, x: Math.round(colX - lem / 2), y: Math.round(charsTop + (SPEC.rowPitch + SPEC.labelGap) * c), em: lem });
   });
   return { rows, glyphs, top, height: Math.round(blockH) };
+}
+
+// The whole print: one copy of the design, or one per entry of place.centers (fractions of
+// the width), e.g. both faces of a mug. Same shape as placeDesign's result.
+export function placePrint(design, place) {
+  if (!place.centers) return placeDesign(design, place);
+  const parts = place.centers.map((centerX) => placeDesign(design, { ...place, centerX }));
+  return {
+    rows: parts.flatMap((p) => p.rows),
+    glyphs: parts.flatMap((p) => p.glyphs),
+    top: parts[0].top,
+    height: parts[0].height,
+  };
 }

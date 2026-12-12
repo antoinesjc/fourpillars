@@ -1,7 +1,7 @@
 // Shop endpoints: design preview and print files, Stripe Checkout, and the Stripe
 // webhook that places the Printify order.
 
-import { parseCode, placeDesign, DESIGN_VERSION } from '../design/layout.js';
+import { parseCode, placePrint, DESIGN_VERSION } from '../design/layout.js';
 import { renderPng } from '../design/png.js';
 import { renderSvg } from '../design/svg.js';
 import { resolveItem } from './catalog.js';
@@ -31,15 +31,15 @@ async function cached(request, ctx, make) {
   return res;
 }
 
-// GET /api/design/preview.svg?code=&product=&colour=&size=&v=&crop=1
+// GET /api/design/preview.svg?code=&product=&colour=&size=&v=&crop=1&paper=0 (paper=0: ink only)
 export async function designPreview(request, url, ctx) {
   const q = url.searchParams;
   const design = parseCode(q.get('code'));
   const item = resolveItem({ product: q.get('product'), colour: q.get('colour'), size: q.get('size') });
   if (!design || !item) return json({ error: 'Unknown design.' }, 400);
   return cached(request, ctx, async () => {
-    const placed = placeDesign(design, item.canvas);
-    const svg = renderSvg(placed, { ...item.canvas, ink: item.ink, labelAlpha: item.labelAlpha, crop: q.get('crop') === '1' });
+    const placed = placePrint(design, item.canvas);
+    const svg = renderSvg(placed, { ...item.canvas, ink: item.ink, paper: q.get('paper') === '0' ? null : item.paper, labelAlpha: item.labelAlpha, crop: q.get('crop') === '1' });
     return new Response(svg, { headers: { 'content-type': 'image/svg+xml; charset=utf-8', 'cache-control': 'public, max-age=31536000, immutable' } });
   });
 }
@@ -51,27 +51,43 @@ export async function designPrint(request, url, ctx) {
   const item = m && resolveItem({ product: m[1], colour: m[2], size: m[3] });
   if (!design || !item) return json({ error: 'Unknown design.' }, 404);
   return cached(request, ctx, async () => {
-    const png = await renderPng(placeDesign(design, item.canvas), { ...item.canvas, ink: item.ink, labelAlpha: item.labelAlpha, dpi: item.canvas.dpi });
+    const png = await renderPng(placePrint(design, item.canvas), { ...item.canvas, ink: item.ink, paper: item.paper, labelAlpha: item.labelAlpha, dpi: item.canvas.dpi });
     return new Response(png, { headers: { 'content-type': 'image/png', 'cache-control': 'public, max-age=31536000, immutable' } });
   });
 }
 
-// Printify's own product photos of the blank tee (draft product "Site mockup: blank tee" in
-// the API shop). Proxied so the page loads them from our domain and the edge keeps a copy.
-const MOCKUP_PRODUCT = '6b1caf4b7771576db5098d7d';
-const MOCKUP_VARIANT = { ivory: 78993, black: 73204 };
-// Printify camera ids for the shots the reading page shows (front print visible in full).
-const MOCKUP_CAMERA = { front: 98445, 'person-4-front': 100634, 'person-2': 98448, 'person-3-front': 100630, 'person-1-front': 112433 };
+// Printify's own product photos of blank draft products in the API shop ("Site mockup: ...
+// (do not publish)"). Proxied so the page loads them from our domain and the edge keeps a
+// copy. Deleting one of those drafts breaks its photos (the page then falls back).
+const MOCKUPS = {
+  tee: {
+    colours: { ivory: ['6b1caf4b7771576db5098d7d', 78993], black: ['6b1caf4b7771576db5098d7d', 73204] },
+    cameras: { front: 98445, 'person-4-front': 100634, 'person-2': 98448, 'person-3-front': 100630, 'person-1-front': 112433 },
+  },
+  print: {
+    colours: { paper: ['6b1cba1fcf8c3ed42d00d7b6', 101110] },
+    cameras: { front: 94682, 'context-2': 95181, 'context-3': 95232, 'context-4': 95310, 'context-5': 95348 },
+  },
+  mug: {
+    colours: { white: ['6b1cba0dedc1cc68a70441d4', 65216] },
+    cameras: { right: 6311, 'context-1': 10410, 'context-4': 71723, 'context-6': 71753, 'context-7': 71754, 'context-8': 101394 },
+  },
+  journal: {
+    colours: { cream: ['6b1cba1ccf8c3ed42d00d7b1', 65223], black: ['6b1cba1d9b4f81664e0cd1ad', 65223] },
+    cameras: { front: 7338, opened: 7340, cover: 7342, context: 7343 },
+  },
+};
 
-// GET /api/mockup/tee/:colour/:camera.jpg  (and the older /api/mockup/tee/:colour.jpg = front)
-export async function teeMockup(request, url, ctx) {
-  const m = /^\/api\/mockup\/tee\/(\w+)(?:\/([\w-]+))?\.jpg$/.exec(url.pathname);
-  const variant = m && MOCKUP_VARIANT[m[1]];
-  const label = m && (m[2] || 'front');
-  const camera = m && MOCKUP_CAMERA[label];
-  if (!variant || !camera) return json({ error: 'Unknown mockup.' }, 404);
+// GET /api/mockup/:product/:colour/:camera.jpg  (and the older /api/mockup/tee/:colour.jpg = front)
+export async function productMockup(request, url, ctx) {
+  const m = /^\/api\/mockup\/(\w+)\/(\w+)(?:\/([\w-]+))?\.jpg$/.exec(url.pathname);
+  const set = m && MOCKUPS[m[1]];
+  const ids = set && set.colours[m[2]];
+  const label = m && (m[3] || 'front');
+  const camera = set && set.cameras[label];
+  if (!ids || !camera) return json({ error: 'Unknown mockup.' }, 404);
   return cached(request, ctx, async () => {
-    const src = `https://images-api.printify.com/mockup/${MOCKUP_PRODUCT}/${variant}/${camera}/site-mockup-blank-tee-do-not-publish.jpg?camera_label=${label}`;
+    const src = `https://images-api.printify.com/mockup/${ids[0]}/${ids[1]}/${camera}/mockup.jpg?camera_label=${label}`;
     const res = await fetch(src, { cf: { cacheTtl: 2592000, cacheEverything: true } }).catch(() => null);
     if (!res || !res.ok) return new Response('Mockup unavailable', { status: 502 });
     return new Response(res.body, { headers: { 'content-type': 'image/jpeg', 'cache-control': 'public, max-age=2592000' } });
@@ -82,12 +98,12 @@ export async function teeMockup(request, url, ctx) {
 export async function checkout(request, env) {
   const body = await request.json().catch(() => ({}));
   const design = parseCode(body.code);
-  const item = resolveItem({ product: body.product, colour: body.colour, size: body.size });
+  const item = resolveItem({ product: body.product, colour: body.colour, size: body.size, region: body.region === 'intl' ? 'intl' : 'us' });
   if (!design || !item) return json({ error: 'Please pick a product, colour and size.' }, 400);
   if (!env.STRIPE_SECRET_KEY) return json({ error: 'The shop opens very soon. Please try again in a few days.' }, 503);
 
   const chars = design.columns.map((c) => c.stem + c.branch).join(' ');
-  const meta = { design: design.code, product: item.product, colour: item.colour, size: item.size, variant_id: String(item.variantId) };
+  const meta = { design: design.code, product: item.product, colour: item.colour, size: item.size, variant_id: String(item.variantId), region: item.region };
   const session = await createCheckoutSession(env, {
     mode: 'payment',
     line_items: [{
