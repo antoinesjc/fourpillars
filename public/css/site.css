@@ -207,7 +207,7 @@ details.rd-more summary{cursor:pointer;font-family:'Space Grotesk', 'Noto Sans T
 .ac-btn:hover{color:#F2EEE6;background:#3D3A36}
 .ac-btn.is-light{background:#FAF8F3;color:#22211F;box-shadow:4px 4px 0 #22211F}.ac-btn.is-light:hover{background:#F2EEE6;color:#22211F}
 .ac-sent{background:#22211F;color:#F2EEE6;padding:24px;display:flex;flex-direction:column;gap:8px;box-shadow:8px 8px 0 #A33A2C}
-.ac-sent p{margin:0}.ac-sent-title{font-family:'Pixelify Sans',monospace;font-size:32px}
+.ac-sent p{margin:0}.ac-code-row{display:flex;flex-wrap:nowrap;max-width:440px;gap:12px;align-items:stretch;margin-top:6px}.ac-code{flex:1 1 150px;min-width:0;width:100%;font-family:'Pixelify Sans',monospace;font-size:32px;letter-spacing:.15em;padding:8px 12px;background:#FAF8F3;color:#22211F;border:3px solid #F2EEE6;border-radius:0}.ac-code:focus{outline:3px solid #A33A2C;outline-offset:2px}.ac-sent .px-error{color:#F2B8AE}.ac-code-row .ac-btn{flex:none;background:#A33A2C;box-shadow:4px 4px 0 #F2EEE6}.ac-sent-title{font-family:'Pixelify Sans',monospace;font-size:32px}
 .ac-link{font:inherit;background:none;border:0;padding:0;color:inherit;text-decoration:underline;cursor:pointer}
 .ac-row{display:flex;flex-wrap:wrap;gap:28px;align-items:flex-start}.ac-row>*{min-width:0}
 .ac-box{background:#FAF8F3;border:3px solid #22211F;padding:24px;display:flex;flex-direction:column;gap:14px}

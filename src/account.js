@@ -1,9 +1,9 @@
 // Accounts: free sign-up by emailed link (no passwords), a saved chart, merch orders, and the
 // paid membership ($5/month subscription or $37 lifetime) that unlocks the Sunday forecast email.
 //
-// Sign-in: POST /api/account/start emails a one-time link (30 minutes). Opening it
-// (GET /api/account/verify) creates the account on first use and sets a 90-day session cookie.
-// Only SHA-256 hashes of link tokens and session ids are stored.
+// Sign-in: POST /api/account/start emails a 6-digit code (10 minutes, 5 tries). Typing it on the
+// page (POST /api/account/code) creates the account on first use and sets a 90-day session cookie.
+// Only SHA-256 hashes of codes and session ids are stored. Asking for a new code cancels the old one.
 
 import { computeChart, ChartInputError } from './bazi.js';
 import { resolvePlace } from './places.js';
@@ -19,7 +19,8 @@ export const PLANS = {
 };
 const COOKIE = 'fp_session';
 const SESSION_DAYS = 90;
-const LINK_MINUTES = 30;
+const CODE_MINUTES = 10;
+const CODE_TRIES = 5;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 const json = (data, status = 200, headers = {}) => new Response(JSON.stringify(data), {
@@ -132,6 +133,7 @@ export async function accountRoutes(request, env, ctx, url) {
   const m = request.method;
   if (m === 'POST' && !sameOrigin(request, env)) return json({ error: 'Bad origin.' }, 403);
   if (path === '/start' && m === 'POST') return start(request, env, ctx);
+  if (path === '/code' && m === 'POST') return verifyCode(request, env);
   if (path === '/verify' && m === 'GET') return verify(url, env);
   if (path === '/stop-weekly' && m === 'GET') return stopWeekly(url, env);
 
@@ -160,9 +162,9 @@ async function start(request, env, ctx) {
   if (!EMAIL_RE.test(email) || email.length > 254) return json({ error: 'Please enter a valid email address.' }, 400);
   if (!env.RESEND_API_KEY || !env.EMAIL_FROM) return json({ error: 'Accounts open very soon. Please try again later.' }, 503);
 
-  // At most 3 links per email per hour (the email provider has a daily cap).
+  // At most 3 codes per email per hour (the email provider has a daily cap).
   const recent = await env.DB.prepare("SELECT COUNT(*) AS n FROM login_tokens WHERE email = ? AND created_at > datetime('now', '-1 hour')").bind(email).first();
-  if (recent.n >= 3) return json({ error: 'We already sent you a few links. Please check your inbox (and spam), or try again in an hour.' }, 429);
+  if (recent.n >= 3) return json({ error: 'We already sent you a few codes. Please check your inbox (and spam), or try again in an hour.' }, 429);
 
   const payload = {};
   if (body.name) payload.name = String(body.name).trim().slice(0, 60);
@@ -175,17 +177,56 @@ async function start(request, env, ctx) {
       throw err;
     }
   }
-  const token = randomHex(32);
-  await env.DB.prepare(`INSERT INTO login_tokens (token_hash, email, payload, expires_at) VALUES (?, ?, ?, datetime('now', '+${LINK_MINUTES} minutes'))`)
-    .bind(await sha256(token), email, JSON.stringify(payload)).run();
+  const code = randomCode();
+  await env.DB.batch([
+    env.DB.prepare("UPDATE login_tokens SET used_at = datetime('now') WHERE email = ? AND used_at IS NULL").bind(email),
+    env.DB.prepare(`INSERT INTO login_tokens (token_hash, email, payload, expires_at) VALUES (?, ?, ?, datetime('now', '+${CODE_MINUTES} minutes'))`)
+      .bind(await codeHash(email, code), email, JSON.stringify(payload)),
+  ]);
   const exists = await env.DB.prepare('SELECT id FROM accounts WHERE email = ?').bind(email).first();
   const site = env.SITE_URL.replace(/\/$/, '');
-  const mail = signInEmail({ site, link: `${site}/api/account/verify?token=${token}`, isNew: !exists });
+  const mail = signInEmail({ site, code, isNew: !exists });
   await sendEmail(env, { to: email, ...mail });
   return json({ ok: true, isNew: !exists });
 }
 
-// GET /api/account/verify?token=...
+export function randomCode() {
+  // Uniform 000000-999999 (rejects the top sliver of 2^32 so no number is more likely).
+  const a = new Uint32Array(1);
+  do crypto.getRandomValues(a); while (a[0] >= 4294000000);
+  return String(a[0] % 1000000).padStart(6, '0');
+}
+const codeHash = (email, code) => sha256(`code:${email}:${code}`);
+
+// POST /api/account/code { email, code } -> { ok, next } and the session cookies.
+async function verifyCode(request, env) {
+  const body = await request.json().catch(() => ({}));
+  const email = String(body.email || '').trim().toLowerCase();
+  const code = String(body.code || '').replace(/\D/g, '');
+  const again = 'Enter your email again for a new code.';
+  const row = await env.DB.prepare(
+    `SELECT token_hash, email, payload, attempts FROM login_tokens
+     WHERE email = ? AND used_at IS NULL AND expires_at > datetime('now') ORDER BY created_at DESC LIMIT 1`,
+  ).bind(email).first();
+  if (!row) return json({ error: `That code has expired. ${again}`, expired: true }, 400);
+  if (row.attempts >= CODE_TRIES) return json({ error: `Too many wrong tries. ${again}`, expired: true }, 429);
+  if (code.length !== 6 || (await codeHash(email, code)) !== row.token_hash) {
+    const used = await env.DB.prepare('UPDATE login_tokens SET attempts = attempts + 1 WHERE token_hash = ? RETURNING attempts').bind(row.token_hash).first();
+    const left = CODE_TRIES - (used?.attempts ?? CODE_TRIES);
+    if (left <= 0) return json({ error: `Too many wrong tries. ${again}`, expired: true }, 429);
+    return json({ error: `That code is not right. ${left} ${left === 1 ? 'try' : 'tries'} left.` }, 400);
+  }
+  const claimed = await env.DB.prepare(
+    "UPDATE login_tokens SET used_at = datetime('now') WHERE token_hash = ? AND used_at IS NULL RETURNING email, payload",
+  ).bind(row.token_hash).first();
+  if (!claimed) return json({ error: `That code was already used. ${again}`, expired: true }, 400);
+  const { sid, payload } = await signIn(env, claimed);
+  const headers = new Headers({ 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
+  for (const c of sessionCookies(sid, SESSION_DAYS * 86400)) headers.append('set-cookie', c);
+  return new Response(JSON.stringify({ ok: true, next: `/account${payload.plan ? `?plan=${payload.plan}` : '?welcome=1'}` }), { headers });
+}
+
+// GET /api/account/verify?token=... (links emailed before sign-in codes; they expire within 30 minutes)
 async function verify(url, env) {
   const site = env.SITE_URL.replace(/\/$/, '');
   const token = url.searchParams.get('token') || '';
@@ -197,6 +238,14 @@ async function verify(url, env) {
      WHERE token_hash = ? AND used_at IS NULL AND expires_at > datetime('now') RETURNING email, payload`,
   ).bind(hash).first();
   if (!row) return fail('expired');
+  const { sid, payload } = await signIn(env, row);
+  const headers = new Headers({ location: `${site}/account${payload.plan ? `?plan=${payload.plan}` : '?welcome=1'}`, 'cache-control': 'no-store' });
+  for (const c of sessionCookies(sid, SESSION_DAYS * 86400)) headers.append('set-cookie', c);
+  return new Response(null, { status: 303, headers });
+}
+
+// Creates the account on first sign-in, applies what was typed on the sign-up form, opens a session.
+async function signIn(env, row) {
   const payload = JSON.parse(row.payload || '{}');
 
   let acc = await env.DB.prepare('SELECT * FROM accounts WHERE email = ?').bind(row.email).first();
@@ -226,9 +275,7 @@ async function verify(url, env) {
   const sid = randomHex(32);
   await env.DB.prepare(`INSERT INTO sessions (id_hash, account_id, expires_at) VALUES (?, ?, datetime('now', '+${SESSION_DAYS} days'))`)
     .bind(await sha256(sid), acc.id).run();
-  const headers = new Headers({ location: `${site}/account${payload.plan ? `?plan=${payload.plan}` : '?welcome=1'}`, 'cache-control': 'no-store' });
-  for (const c of sessionCookies(sid, SESSION_DAYS * 86400)) headers.append('set-cookie', c);
-  return new Response(null, { status: 303, headers });
+  return { sid, payload };
 }
 
 async function logout(request, env) {

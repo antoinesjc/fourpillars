@@ -1,4 +1,4 @@
-// Account emails: the sign-in link and the Sunday weekly forecast (members only).
+// Account emails: the sign-in code and the Sunday weekly forecast (members only).
 // Same table-based, inline-styled look as the welcome series in email.js.
 
 import { shell, kicker, h1, p, label, cjk, button, section, esc, INK, PAPER, CARD, RED, MUTED, BODY, PIXEL, MONO, SMALL, CJK, CJK_PX } from './email.js';
@@ -7,18 +7,19 @@ import { fmtDay } from './forecast.js';
 const dots = (n) => '●'.repeat(n) + '○'.repeat(4 - n);
 const cap = (s) => s[0].toUpperCase() + s.slice(1);
 
-export function signInEmail({ site, link, isNew }) {
+export function signInEmail({ site, code, isNew }) {
+  const box = `<table role="presentation" cellpadding="0" cellspacing="0" style="margin-top:20px"><tr><td style="background:${CARD};border:3px solid ${INK};box-shadow:4px 4px 0 ${RED};padding:14px 24px;font-family:${PIXEL};font-weight:500;font-size:40px;letter-spacing:.18em;color:${INK}">${code}</td></tr></table>`;
   const rows = section(`${kicker(isNew ? 'CREATE YOUR ACCOUNT' : 'SIGN IN')}
-${h1(isNew ? 'One click and your chart is saved.' : 'Your sign-in link.', 34)}
-${p(isNew ? 'Press the button to confirm your email. Your account and chart are saved the moment you do.' : 'Press the button to sign in to Four Pillars on this device.')}
-${button(link, isNew ? 'CONFIRM & SIGN IN →' : 'SIGN IN →')}
-${p('The link works once, for 30 minutes. If you did not ask for it, ignore this email and nothing happens.', `font-size:14px;color:${MUTED}`)}`);
+${h1(isNew ? 'Your code to save your chart.' : 'Your sign-in code.', 34)}
+${p(isNew ? 'Type this code on the Four Pillars page you just left. Your account and chart are saved the moment you do.' : 'Type this code on the Four Pillars page to sign in.')}
+${box}
+${p('It works once, for 10 minutes. If you did not ask for it, ignore this email and nothing happens.', `font-size:14px;color:${MUTED}`)}`);
   const footer = `Reply to this email any time. It goes to a real person.<br><a href="${site}" style="color:${MUTED}">fourpillarsastro.com</a>`;
-  const subject = isNew ? 'Confirm your Four Pillars account' : 'Your Four Pillars sign-in link';
+  const subject = `${code} is your Four Pillars code`;
   return {
     subject,
-    html: shell({ site, unsub: site, preheader: 'One click to sign in. The link works for 30 minutes.', title: subject, rows, footer }),
-    text: `${isNew ? 'Confirm your email to create your Four Pillars account' : 'Sign in to Four Pillars'}:\n${link}\n\nThe link works once, for 30 minutes. If you did not ask for it, ignore this email.`,
+    html: shell({ site, unsub: site, preheader: `Your code is ${code}. It works for 10 minutes.`, title: subject, rows, footer }),
+    text: `Your Four Pillars ${isNew ? 'account' : 'sign-in'} code: ${code}\n\nType it on the Four Pillars page. It works once, for 10 minutes. If you did not ask for it, ignore this email.`,
   };
 }
 

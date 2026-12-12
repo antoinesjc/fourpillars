@@ -42,7 +42,7 @@
 <ul class="rd-list"><li>Everything in the free account</li><li>Your full forecast by email, every Sunday 8am</li><li>Day by day, against your own pillars</li><li>Past weeks on your account page</li></ul>
 </div>
 </div>
-<p class="rd-small">No password: we email you a sign-in link. Cancel the monthly plan any time.</p>
+<p class="rd-small">No password: we email you a 6-digit sign-in code. Cancel the monthly plan any time.</p>
 </div>
 
 <div>
@@ -62,14 +62,20 @@
 <label class="px-field" id="ac-name-field"><span class="px-label">FIRST NAME (OPTIONAL)</span><input type="text" name="name" autocomplete="given-name" maxlength="60" placeholder="So the email can say hi"></label>
 <label class="px-consent" id="ac-news-field"><input type="checkbox" name="news" value="1"> Also send me news now and then: new designs, the year ahead.</label>
 <input class="px-hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-<button type="submit" class="ac-btn">✉ EMAIL ME A SIGN-IN LINK</button>
+<button type="submit" class="ac-btn">✉ EMAIL ME A SIGN-IN CODE</button>
 <p class="px-error" id="ac-form-error" role="alert" hidden style="margin: 0"></p>
-<p class="rd-small" id="ac-form-note" style="margin: 0">Already have an account? Enter your email only and we'll send you a link. We keep your birth details only to compute your chart and forecasts; delete your account and they're gone. <a href="/privacy">Privacy</a></p>
+<p class="rd-small" id="ac-form-note" style="margin: 0">Already have an account? Enter your email only and we'll send you a code. We keep your birth details only to compute your chart and forecasts; delete your account and they're gone. <a href="/privacy">Privacy</a></p>
 </form>
 <div class="ac-sent" id="ac-sent" hidden role="status">
 <p class="rd-label" style="color: #D6D0C6">CHECK YOUR INBOX</p>
-<p class="ac-sent-title">We sent you a link<span class="px-blink">_</span></p>
-<p style="margin: 0; color: #D6D0C6">Open the email from Four Pillars sent to <b id="ac-sent-to"></b> and press the button. It works once, for 30 minutes. Nothing there? Check your spam folder.</p>
+<p class="ac-sent-title">Enter your code<span class="px-blink">_</span></p>
+<p style="margin: 0; color: #D6D0C6">We emailed a 6-digit code to <b id="ac-sent-to"></b>. It works for 10 minutes. Nothing there? Check your spam folder.</p>
+<form id="ac-code-form" class="ac-code-row" novalidate>
+<input id="ac-code" name="code" class="ac-code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="7" placeholder="000000" aria-label="6-digit code" required>
+<button type="submit" class="ac-btn">SIGN IN →</button>
+</form>
+<p class="px-error" id="ac-code-error" role="alert" hidden style="margin: 0"></p>
+<p style="margin: 0"><button type="button" class="ac-link" id="ac-code-back" style="color: #D6D0C6">Use another email or send a new code</button></p>
 </div>
 </div>
 </div>
