@@ -11,7 +11,8 @@ import { designCode } from './design/layout.js';
 import { weekForecast, teaser, mondayOf, nextMonday, fmtWeek } from './forecast.js';
 import { sendEmail } from './email.js';
 import { signInEmail, forecastEmail } from './account-email.js';
-import { stripe } from './shop/stripe.js';
+import { membershipConfirmEmail, sendConfirm } from './confirm-email.js';
+import { stripe, openCheckout } from './shop/stripe.js';
 
 export const PLANS = {
   monthly: { amount: 500, lookupKey: 'fp_membership_monthly_v1', name: 'Four Pillars Membership (monthly)', recurring: { interval: 'month' } },
@@ -427,7 +428,7 @@ export async function planPrice(env, plan) {
   return price.id;
 }
 
-// POST /api/account/membership { plan: 'monthly' | 'lifetime' } -> { url }
+// POST /api/account/membership { plan: 'monthly' | 'lifetime', embedded? } -> { url } or { clientSecret, publishableKey }
 async function membershipCheckout(request, env, acc) {
   const body = await request.json().catch(() => ({}));
   const plan = PLANS[body.plan] ? body.plan : null;
@@ -453,8 +454,8 @@ async function membershipCheckout(request, env, acc) {
   }
   if (plan === 'monthly') params.subscription_data = { metadata: meta, description: 'Four Pillars weekly forecast' };
   else params.payment_intent_data = { metadata: meta, description: 'Four Pillars lifetime membership' };
-  const session = await stripe(env, 'POST', '/checkout/sessions', { params });
-  return json({ url: session.url });
+  const { reply } = await openCheckout(env, params, { embedded: body.embedded === true });
+  return json(reply);
 }
 
 // POST /api/account/portal -> { url } (Stripe's page to cancel or change card)
@@ -529,8 +530,15 @@ export async function activateMembership(env, session, ctx) {
        WHERE id = ? AND (plan IS NULL OR plan = 'monthly')`,
     ).bind(until, subId, customer, accountId).run();
   }
-  // First forecast straight away (the rest of this week), if they have not had one this week.
   const acc = await env.DB.prepare('SELECT * FROM accounts WHERE id = ?').bind(accountId).first();
+  // Confirmation to the buyer: new member, or monthly -> lifetime. A retried webhook finds the plan already set.
+  if (acc && acc.plan === plan && (!isMember(before) || before.plan !== plan) && env.RESEND_API_KEY) {
+    const site = env.SITE_URL.replace(/\/$/, '');
+    const mail = membershipConfirmEmail(site, { plan, amount: session.amount_total ?? PLANS[plan].amount, currency: session.currency || 'usd', name: acc.name, upgraded: isMember(before) && before.plan === 'monthly' });
+    const job = sendConfirm(env, acc.email, mail).catch((e) => console.error('membership confirmation', e));
+    if (ctx?.waitUntil) ctx.waitUntil(job); else await job;
+  }
+  // First forecast straight away (the rest of this week), if they have not had one this week.
   if (acc && !isMember(before)) {
     const job = sendForecast(env, acc, currentWeek(acc), true).catch((e) => console.error('first forecast', e));
     if (ctx?.waitUntil) ctx.waitUntil(job); else await job;

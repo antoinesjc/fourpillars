@@ -1,5 +1,6 @@
 import { wireSignups, wirePlaceSearch } from '/js/signup.js';
 import { track } from '/js/hit.js';
+import { pay } from '/js/pay.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -375,10 +376,9 @@ function renderCollection(col, chart, signup) {
     btn.textContent = 'ONE MOMENT';
     addEventListener('pageshow', () => { btn.disabled = false; btn.textContent = 'ORDER'; }, { once: true });
     try {
-      const res = await fetch('/api/checkout', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ code: col.code, product: state.product, colour: state.colour, size: state.size, region: state.region }) });
-      const data = await res.json();
-      if (!res.ok || !data.url) throw new Error(data.error || 'Something went wrong. Please try again.');
-      location.href = data.url;
+      await pay('/api/checkout', { code: col.code, product: state.product, colour: state.colour, size: state.size, region: state.region });
+      btn.disabled = false;
+      btn.textContent = 'ORDER';
     } catch (err) {
       $('zc-error').textContent = err.message;
       $('zc-error').hidden = false;

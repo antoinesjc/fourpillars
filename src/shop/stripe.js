@@ -57,3 +57,27 @@ function timingSafeEqual(a, b) {
   for (let i = 0; i < a.length; i++) r |= a.charCodeAt(i) ^ b.charCodeAt(i);
   return r === 0;
 }
+
+// Checkout in a popup on our own pages (Stripe Embedded Checkout) when the browser asks for it and a
+// publishable key of the same mode (live/test) as the secret key is set. Otherwise the hosted Stripe page.
+export function canEmbed(env) {
+  const pk = env.STRIPE_PUBLISHABLE_KEY || '';
+  const sk = env.STRIPE_SECRET_KEY || '';
+  if (!pk || !sk) return false;
+  return pk.startsWith('pk_live_') === /^(sk|rk)_live_/.test(sk);
+}
+
+/** Create a Checkout Session; `params` carries success_url (used as the return page) and cancel_url. */
+export async function openCheckout(env, params, { embedded = false, idempotencyKey } = {}) {
+  if (embedded && canEmbed(env)) {
+    const { success_url: returnUrl, cancel_url: _cancel, ...rest } = params;
+    try {
+      const session = await createCheckoutSession(env, { ...rest, ui_mode: 'embedded_page', return_url: returnUrl }, idempotencyKey && `${idempotencyKey}-e`);
+      return { session, reply: { clientSecret: session.client_secret, publishableKey: env.STRIPE_PUBLISHABLE_KEY } };
+    } catch (err) {
+      console.error('embedded checkout failed, using the Stripe page', err);
+    }
+  }
+  const session = await createCheckoutSession(env, params, idempotencyKey);
+  return { session, reply: { url: session.url } };
+}

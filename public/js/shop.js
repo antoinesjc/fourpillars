@@ -3,6 +3,7 @@
 // ships (US or elsewhere); the buyer's choice is remembered between pages.
 import { gallery, wireGallery, still, fitStills } from '/js/gallery.js';
 import { track } from '/js/hit.js';
+import { pay } from '/js/pay.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -178,10 +179,9 @@ export async function initProduct() {
     btn.textContent = 'ONE MOMENT';
     addEventListener('pageshow', () => { btn.disabled = false; btn.textContent = label; }, { once: true });
     try {
-      const res = await fetch('/api/checkout', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ design: design(), product: l.product, colour: state.colour, size: state.size, region: reg() }) });
-      const data = await res.json();
-      if (!res.ok || !data.url) throw new Error(data.error || 'Something went wrong. Please try again.');
-      location.href = data.url;
+      await pay('/api/checkout', { design: design(), product: l.product, colour: state.colour, size: state.size, region: reg() });
+      btn.disabled = false;
+      btn.textContent = label;
     } catch (err) {
       $('pd-error').textContent = err.message;
       $('pd-error').hidden = false;
