@@ -6,14 +6,20 @@
 // Prices are in US cents and include shipping. Change them here.
 // Costs on 11 Dec 2026 (product + US shipping): tee $12.65 + $5.35 (2XL $13.89, 3XL $16.03);
 // poster 12x16 $9.97 + $7.39, 16x20 $10.77 + $7.39. Shipping abroad is about $10-12.
+// Costs on 12 Dec 2026: mug 11oz $5.03 + $5.79 US ($22.09 elsewhere, so US only);
+// hardcover journal $10.59 + $5.49 US ($14.59 most countries, $17.49 EU).
 
 const EU = ['AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR', 'DE', 'GR', 'HU', 'IE', 'IT', 'LV', 'LT', 'LU', 'MT', 'NL', 'PL', 'PT', 'RO', 'SK', 'SI', 'ES', 'SE'];
 // Tee and poster (Printify Choice) both ship worldwide for about $5-13.
 const TEE_COUNTRIES = ['US', 'CA', 'GB', 'AU', 'NZ', ...EU, 'CH', 'NO', 'IS', 'TW', 'HK', 'SG', 'JP', 'KR', 'MY', 'TH', 'PH', 'ID', 'VN', 'AE', 'IL', 'MX', 'BR', 'ZA'];
 
+// Mug (Printify Choice) ships cheaply only within the US.
+const MUG_COUNTRIES = ['US'];
+
 export const PRODUCTS = {
   tee: {
     name: 'Heavyweight tee',
+    tab: 'Tee',
     description: 'Comfort Colors 1717, 100% ring-spun cotton, garment-dyed. Your animal and four pillars, printed on the chest.',
     blueprintId: 706, // Unisex Garment-Dyed T-shirt (Comfort Colors 1717)
     printProviderId: 99, // Printify Choice
@@ -38,6 +44,7 @@ export const PRODUCTS = {
   },
   print: {
     name: 'Art print',
+    tab: 'Print',
     description: 'Unframed poster on thick matte paper. Your animal and four pillars, centred with generous white space.',
     blueprintId: 282, // Matte Vertical Posters
     printProviderId: 99, // Printify Choice
@@ -56,6 +63,45 @@ export const PRODUCTS = {
     price: { '12x16': 2800, '16x20': 3400 },
     variants: { paper: { '12x16': 101110, '16x20': 43141 } },
   },
+  mug: {
+    name: 'Mug',
+    description: 'White ceramic mug, 11 oz, glossy. Your animal and four pillars on both sides.',
+    blueprintId: 478, // Ceramic Mug (11oz, 15oz)
+    printProviderId: 99, // Printify Choice
+    position: 'front',
+    // The 11 oz wrap area (2475 x 1155) at 3x, so the design stays at the renderer's cell
+    // size; Printify scales it down. One copy on each face.
+    canvas: { width: 7425, height: 3465, cell: 90, centerY: 0.5, centers: [0.25, 0.75], dpi: 900 },
+    countries: MUG_COUNTRIES,
+    options: {
+      colour: { white: { label: 'White', ink: '#1A1A18', labelAlpha: 1, swatch: '#FFFFFF' } },
+      size: ['11oz'],
+    },
+    sizeLabels: { '11oz': '11 oz' },
+    price: { default: 2400 },
+    variants: { white: { '11oz': 65216 } },
+  },
+  journal: {
+    name: 'Journal',
+    description: 'Hardcover journal, matte cover, 150 lined pages. Your animal and four pillars on the front.',
+    blueprintId: 485, // Hardcover Journal Matte (Lined)
+    printProviderId: 28, // District Photo
+    position: 'front',
+    // The wrap-around cover (back, spine, front: 4065 x 2850) at 2x. The front cover's
+    // centre is at 73% of the width.
+    canvas: { width: 8130, height: 5700, cell: 90, centerY: 0.5, centers: [0.73], dpi: 600 },
+    countries: TEE_COUNTRIES,
+    options: {
+      colour: {
+        cream: { label: 'Cream', ink: '#1A1A18', paper: '#EFE9DD', labelAlpha: 1, swatch: '#EFE9DD' },
+        black: { label: 'Black', ink: '#ECE7DC', paper: '#1E1E1E', labelAlpha: 1, swatch: '#1E1E1E' },
+      },
+      size: ['A5'],
+    },
+    sizeLabels: { A5: '5.75 × 8 in' },
+    price: { default: 3400 },
+    variants: { cream: { A5: 65223 }, black: { A5: 65223 } },
+  },
 };
 
 // Resolve a buyer's choice to everything needed to render and order it, or null.
@@ -69,7 +115,7 @@ export function resolveItem({ product, colour, size }) {
   const price = p.price[size] ?? p.price.default;
   return {
     product, colour, size, variantId, price, canvas,
-    ink: c.ink, labelAlpha: c.labelAlpha,
+    ink: c.ink, paper: c.paper || null, labelAlpha: c.labelAlpha,
     title: `${p.name}, ${c.label.toLowerCase()}, ${p.sizeLabels?.[size] || size}`,
     blueprintId: p.blueprintId, printProviderId: p.printProviderId, position: p.position,
     countries: p.countries, description: p.description,
@@ -80,6 +126,7 @@ export function resolveItem({ product, colour, size }) {
 export function publicCatalog() {
   return Object.fromEntries(Object.entries(PRODUCTS).map(([id, p]) => [id, {
     name: p.name,
+    tab: p.tab || p.name,
     description: p.description,
     colours: Object.entries(p.options.colour).map(([k, c]) => ({ id: k, label: c.label, swatch: c.swatch, ink: c.ink })),
     sizes: p.options.size.map((s) => ({ id: s, label: p.sizeLabels?.[s] || s, price: p.price[s] ?? p.price.default })),

@@ -164,37 +164,63 @@ const TEE = {
 const TEE_AREA = { x: 312, y: 196, w: 376, h: 426 };
 const TEE_BODY = 'M392 74 C430 132 570 132 608 74 L742 108 C812 128 860 168 893 236 L962 392 L820 444 L788 400 L796 1052 Q500 1074 204 1052 L212 400 L180 444 L38 392 L107 236 C140 168 188 128 258 108 Z';
 
-// Printify's own photos of the blank tee (1200 x 1200), flat and worn. h maps a point of the
-// print canvas (3745 x 4248 px) to the photo: a homography measured from a calibration print
-// with coloured squares in each corner of the print area.
-const TEE_SHOTS = [
-  { cam: 'front', h: [0.121861,0.00142105,370.529,0.000118503,0.124603,336.659,2.47709e-07,1.44487e-06,1.0] },
-  { cam: 'person-4-front', h: [0.110145,0.0253832,419.22,0.00750331,0.142852,453.224,1.38126e-05,4.3309e-05,1.0] },
-  { cam: 'person-2', h: [0.0909913,-0.000900357,430.336,0.000616464,0.102095,461.161,-3.58141e-06,2.99394e-06,1.0] },
-  { cam: 'person-3-front', h: [0.0683163,-0.00218272,416.206,-0.023968,0.0877741,484.451,-3.35841e-05,-4.94695e-06,1.0] },
-  { cam: 'person-1-front', h: [0.112289,0.017211,407.754,0.0154039,0.148758,492.051,3.06819e-05,5.25617e-05,1.0] },
-];
+// Printify's own photos of each blank product (1200 x 1200 px), flat, worn and in rooms.
+// h maps a point of the print canvas, as fractions (0..1) of its width and height, to the
+// photo: a homography measured from calibration prints with coloured squares in the corners.
+// clip keeps only the part of the print on the side of the object facing the camera.
+const CLIP = { L: 'inset(0 50% 0 0)', R: 'inset(0 0 0 50%)', J: 'inset(6% 4% 6% 50%)' };
+const SHOTS = {
+  tee: { aspect: 1.134312, shots: [
+    { cam: 'front', h: [456.37,6.03661,370.529,0.443796,529.314,336.659,0.000927671,0.00613779,1.0] },
+    { cam: 'person-4-front', h: [412.493,107.828,419.22,28.0999,606.833,453.224,0.0517281,0.183977,1.0] },
+    { cam: 'person-2', h: [340.763,-3.82471,430.336,2.30866,433.701,461.161,-0.0134124,0.0127182,1.0] },
+    { cam: 'person-3-front', h: [255.844,-9.27221,416.206,-89.7603,372.865,484.451,-0.125773,-0.0210146,1.0] },
+    { cam: 'person-1-front', h: [420.521,73.1124,407.754,57.6875,631.923,492.051,0.114904,0.223282,1.0] },
+  ] },
+  print: { aspect: 1.333333, shots: [
+    { cam: 'context-5', h: [369.444,-1.33016,414.692,-0.277618,492.064,264.691,-0.000228849,-0.00213112,1.0] },
+    { cam: 'front', h: [738.118,0.155948,230.396,1.76112e-11,983.93,107.804,1.20671e-13,0.00061156,1.0] },
+    { cam: 'context-2', h: [454.83,-9.84858,391.244,55.2466,606.598,243.115,0.0611672,-0.0166101,1.0] },
+    { cam: 'context-3', h: [389.313,-3.29546,437.656,25.1215,507.005,222.877,0.0408418,-0.00545931,1.0] },
+    { cam: 'context-4', h: [368.176,-0.105334,361.722,-0.306332,491.462,121.721,-0.000687973,-1.96426e-07,1.0] },
+  ] },
+  mug: { aspect: 0.466667, shots: [
+    { cam: 'right', h: [1213.95,28.3236,-482.942,35.1402,700.925,217.888,-0.11236,0.0537397,1.0], clip: CLIP.R },
+    { cam: 'context-1', h: [966.454,43.8315,-161.596,88.7315,559.982,201.531,-0.100408,0.0703776,1.0], clip: CLIP.R },
+    { cam: 'context-4', h: [1114.33,5.26306,-336.481,-3.39841,617.389,350.836,-0.078062,0.0151892,1.0], clip: CLIP.R },
+    { cam: 'context-6', h: [1149.73,32.0451,-284.788,-33.3537,599.055,487.351,-0.0720524,0.0531065,1.0], clip: CLIP.R },
+    { cam: 'context-8', h: [1110.77,10.2296,488.318,33.2801,540.628,279.207,0.0627604,0.0133498,1.0], clip: CLIP.L },
+    { cam: 'context-7', h: [824.57,6.6366,356.964,-40.8444,468.001,303.235,-0.0815453,0.00334621,1.0], clip: CLIP.L },
+  ] },
+  journal: { aspect: 0.701107, shots: [
+    { cam: 'front', h: [1571.35,-1.79372,-545.076,0.792873,1098.93,48.3829,0.000809054,-0.0028316,1.0], clip: CLIP.J },
+    { cam: 'context', h: [860.157,-588.828,154.218,373.238,371.276,-63.6231,-0.183917,-0.182979,1.0], clip: CLIP.J },
+    { cam: 'opened', h: [1676.44,49.4758,-630.454,-8.86707,1125.58,140.374,0.00163567,0.0794737,1.0], clip: CLIP.J },
+    { cam: 'cover', h: [1152.51,-97.5607,16.5625,74.2094,577.219,210.39,0.0329787,-0.162458,1.0], clip: CLIP.J },
+  ] },
+};
 const SHOT_PX = 1200;
-const DESIGN_BASE = 600; // the design is laid out at this width, then warped onto the shirt
-const DESIGN_K = 3745 / DESIGN_BASE;
+const DESIGN_BASE = 600; // the design is laid out at this width, then warped onto the photo
 
-function shotMatrix(h) {
+function shotMatrix(h, w, ht) {
   const [a, b, c, d, e, f, g, hh, i] = h;
-  const k = DESIGN_K;
-  return `matrix3d(${a * k},${d * k},0,${g * k},${b * k},${e * k},0,${hh * k},0,0,1,0,${c},${f},0,${i})`;
+  return `matrix3d(${a / w},${d / w},0,${g / w},${b / ht},${e / ht},0,${hh / ht},0,0,1,0,${c},${f},0,${i})`;
 }
 
-function teeGallery(colour, href, alt) {
-  const slides = TEE_SHOTS.map((s, n) => `<div class="zc-shot" role="group" aria-roledescription="slide" aria-label="${n + 1} of ${TEE_SHOTS.length}">
+function gallery(product, colour, href, alt) {
+  const { aspect, shots } = SHOTS[product];
+  const w = DESIGN_BASE;
+  const ht = Math.round(DESIGN_BASE * aspect * 10) / 10;
+  const slides = shots.map((s, n) => `<div class="zc-shot" role="group" aria-roledescription="slide" aria-label="${n + 1} of ${shots.length}">
 <div class="zc-shot-inner">
-<img class="zc-shot-photo" src="/api/mockup/tee/${colour}/${s.cam}.jpg" alt="" width="${SHOT_PX}" height="${SHOT_PX}"${n ? ' loading="lazy"' : ''}>
-<img class="zc-shot-print" src="${href}" alt="" style="width:${DESIGN_BASE}px;height:${(DESIGN_BASE * 4248 / 3745).toFixed(1)}px;transform:${shotMatrix(s.h)}">
+<img class="zc-shot-photo" src="/api/mockup/${product}/${colour}/${s.cam}.jpg" alt="" width="${SHOT_PX}" height="${SHOT_PX}"${n ? ' loading="lazy"' : ''}>
+<img class="zc-shot-print" src="${href}" alt="" style="width:${w}px;height:${ht}px;transform:${shotMatrix(s.h, w, ht)}${s.clip ? `;clip-path:${s.clip}` : ''}">
 </div></div>`).join('');
   return `<div class="zc-gallery zc-gallery-${colour}" role="region" aria-roledescription="carousel" aria-label="${esc(alt)}">
 <div class="zc-track" tabindex="0">${slides}</div>
 <button type="button" class="zc-nav zc-prev" aria-label="Previous photo">‹</button>
 <button type="button" class="zc-nav zc-next" aria-label="Next photo">›</button>
-<div class="zc-dots">${TEE_SHOTS.map((_, n) => `<button type="button" class="zc-dot" data-shot="${n}" aria-label="Photo ${n + 1}"${n ? '' : ' aria-current="true"'}></button>`).join('')}</div>
+<div class="zc-dots">${shots.map((_, n) => `<button type="button" class="zc-dot" data-shot="${n}" aria-label="Photo ${n + 1}"${n ? '' : ' aria-current="true"'}></button>`).join('')}</div>
 </div>`;
 }
 
@@ -275,8 +301,8 @@ const money = (cents) => `$${(cents / 100).toFixed(cents % 100 ? 2 : 0)}`;
 function renderCollection(col, chart, signup) {
   const state = { product: 'tee', colour: 'ivory', size: 'M' };
   const ids = Object.keys(col.products);
-  $('zc-tabs').innerHTML = ids.map((id) => `<button type="button" role="tab" class="zc-tab" data-product="${id}">${esc(col.products[id].name)}</button>`).join('');
-  const preview = () => `/api/design/preview.svg?${new URLSearchParams({ code: col.code, product: state.product, colour: state.colour, size: state.size, v: col.v })}`;
+  $('zc-tabs').innerHTML = ids.map((id) => `<button type="button" role="tab" class="zc-tab" data-product="${id}">${esc(col.products[id].tab || col.products[id].name)}</button>`).join('');
+  const preview = (over = {}) => `/api/design/preview.svg?${new URLSearchParams({ code: col.code, product: state.product, colour: state.colour, size: state.size, v: col.v, ...over })}`;
 
   function draw() {
     const p = col.products[state.product];
@@ -289,19 +315,22 @@ function renderCollection(col, chart, signup) {
     $('zc-order').textContent = col.open ? 'ORDER' : 'NOTIFY ME';
     const alt = `${cap(chart.animal)} with your four pillars`;
     const oldTrack = $('zc-stage').querySelector('.zc-track');
-    const shot = oldTrack ? Math.round(oldTrack.scrollLeft / Math.max(1, oldTrack.clientWidth)) : 0;
-    $('zc-stage').classList.toggle('zc-stage-photo', state.product === 'tee');
-    $('zc-stage').innerHTML = state.product === 'tee'
-      ? teeGallery(state.colour, preview(), `${alt} on a ${state.colour} tee`)
-      : `<div class="zc-paper" style="width: ${state.size === '16x20' ? 62 : 54}%"><img src="${preview()}" alt="${esc(alt)}, art print" style="aspect-ratio: ${state.size === '16x20' ? '4 / 5' : '3 / 4'}"></div>`;
-    if (state.product === 'tee') {
-      wireGallery($('zc-stage'), () => {
-        $('zc-stage').classList.remove('zc-stage-photo');
-        $('zc-stage').innerHTML = teeSvg(state.colour, preview(), `${alt} on a ${state.colour} tee`);
-      });
-      const track = $('zc-stage').querySelector('.zc-track');
-      if (track && shot) track.scrollLeft = shot * track.clientWidth;
-    }
+    const shot = oldTrack && state.shown === state.product ? Math.round(oldTrack.scrollLeft / Math.max(1, oldTrack.clientWidth)) : 0;
+    state.shown = state.product;
+    const photos = Boolean(SHOTS[state.product]);
+    const flat = () => `<div class="zc-paper" style="width: ${state.size === '16x20' ? 62 : 54}%"><img src="${preview()}" alt="${esc(alt)}, art print" style="aspect-ratio: ${state.size === '16x20' ? '4 / 5' : '3 / 4'}"></div>`;
+    $('zc-stage').classList.toggle('zc-stage-photo', photos);
+    if (!photos) { $('zc-stage').innerHTML = flat(); return; }
+    // The gallery always shows the 12x16 layout of the print: the photos are of that size.
+    const art = state.product === 'print' ? preview({ size: '12x16' }) : preview({ paper: '0' });
+    $('zc-stage').innerHTML = gallery(state.product, state.colour, art, `${alt}, ${p.name.toLowerCase()} in ${state.colour}`);
+    wireGallery($('zc-stage'), () => {
+      $('zc-stage').classList.remove('zc-stage-photo');
+      $('zc-stage').innerHTML = state.product === 'tee' ? teeSvg(state.colour, preview(), `${alt} on a ${state.colour} tee`)
+        : `<div class="zc-paper" style="width: 70%"><img src="${preview()}" alt="${esc(alt)}"></div>`;
+    });
+    const track = $('zc-stage').querySelector('.zc-track');
+    if (track && shot) track.scrollLeft = Math.min(shot, track.children.length - 1) * track.clientWidth;
   }
 
   function pick(product) {

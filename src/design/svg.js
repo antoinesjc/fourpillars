@@ -2,7 +2,7 @@
 
 import { GLYPH_PATHS } from './glyphs.js';
 
-export function renderSvg(placed, { width, height, ink, labelAlpha = 1, crop = false }) {
+export function renderSvg(placed, { width, height, ink, paper = null, labelAlpha = 1, crop = false }) {
   let rects = '';
   for (const r of placed.rows) for (const [a, b] of r.spans) rects += `M${a} ${r.y}h${b - a}v${r.h}h${a - b}z`;
   const glyph = (g) => `<path transform="translate(${g.x} ${g.y}) scale(${g.em / 1000})" d="${GLYPH_PATHS[g.key]}"${g.key.startsWith('L') && labelAlpha !== 1 ? ` fill-opacity="${labelAlpha}"` : ''}/>`;
@@ -14,5 +14,5 @@ export function renderSvg(placed, { width, height, ink, labelAlpha = 1, crop = f
     const m = Math.round((x1 - x0) * 0.12);
     vb = `${x0 - m} ${placed.top - m} ${x1 - x0 + 2 * m} ${placed.height + 2 * m}`;
   }
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" fill="${ink}"><path d="${rects}"/>${placed.glyphs.map(glyph).join('')}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" fill="${ink}">${paper && !crop ? `<rect width="${width}" height="${height}" fill="${paper}"/>` : ''}<path d="${rects}"/>${placed.glyphs.map(glyph).join('')}</svg>`;
 }
