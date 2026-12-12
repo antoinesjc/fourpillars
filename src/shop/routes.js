@@ -56,6 +56,24 @@ export async function designPrint(request, url, ctx) {
   });
 }
 
+// Printify's own product photos of the blank tee (draft product "Site mockup: blank tee" in
+// the API shop). Proxied so the page loads them from our domain and the edge keeps a copy.
+const MOCKUP_PRODUCT = '6b1caf4b7771576db5098d7d';
+const MOCKUP_VARIANT = { ivory: 78993, black: 73204 };
+
+// GET /api/mockup/tee/:colour.jpg
+export async function teeMockup(request, url, ctx) {
+  const m = /^\/api\/mockup\/tee\/(\w+)\.jpg$/.exec(url.pathname);
+  const variant = m && MOCKUP_VARIANT[m[1]];
+  if (!variant) return json({ error: 'Unknown mockup.' }, 404);
+  return cached(request, ctx, async () => {
+    const src = `https://images-api.printify.com/mockup/${MOCKUP_PRODUCT}/${variant}/98445/site-mockup-blank-tee-do-not-publish.jpg?camera_label=front`;
+    const res = await fetch(src, { cf: { cacheTtl: 2592000, cacheEverything: true } }).catch(() => null);
+    if (!res || !res.ok) return new Response('Mockup unavailable', { status: 502 });
+    return new Response(res.body, { headers: { 'content-type': 'image/jpeg', 'cache-control': 'public, max-age=2592000' } });
+  });
+}
+
 // POST /api/checkout { code, product, colour, size }  ->  { url }
 export async function checkout(request, env) {
   const body = await request.json().catch(() => ({}));

@@ -164,6 +164,18 @@ const TEE = {
 const TEE_AREA = { x: 312, y: 196, w: 376, h: 426 };
 const TEE_BODY = 'M392 74 C430 132 570 132 608 74 L742 108 C812 128 860 168 893 236 L962 392 L820 444 L788 400 L796 1052 Q500 1074 204 1052 L212 400 L180 444 L38 392 L107 236 C140 168 188 128 258 108 Z';
 
+// Where Printify's mockup photo (1200 x 1200) puts the front print area, measured from a
+// calibration product with a frame filling the area: x 371-825, y 337-860.
+const PHOTO_AREA = { left: 30.92, top: 28.08, width: 37.92, height: 43.67 };
+
+function teePhoto(colour, href, alt) {
+  const a = PHOTO_AREA;
+  return `<figure class="zc-photo zc-photo-${colour}" role="img" aria-label="${esc(alt)}">
+<img class="zc-photo-tee" src="/api/mockup/tee/${colour}.jpg" alt="" width="1200" height="1200">
+<img class="zc-photo-print" src="${href}" alt="" style="left:${a.left}%;top:${a.top}%;width:${a.width}%;height:${a.height}%">
+</figure>`;
+}
+
 function teeSvg(colour, href, alt) {
   const t = TEE[colour];
   return `<svg class="zc-tee" viewBox="0 0 1000 1120" role="img" aria-label="${esc(alt)}">
@@ -217,9 +229,15 @@ function renderCollection(col, chart, signup) {
     $('zc-order').textContent = col.open ? 'ORDER' : 'NOTIFY ME';
     const alt = `${cap(chart.animal)} with your four pillars`;
     $('zc-stage').innerHTML = state.product === 'tee'
-      ? teeSvg(state.colour, preview(), `${alt} on a ${state.colour} tee`)
+      ? teePhoto(state.colour, preview(), `${alt} on a ${state.colour} tee`)
       : `<div class="zc-paper" style="width: ${state.size === '16x20' ? 62 : 54}%"><img src="${preview()}" alt="${esc(alt)}, art print" style="aspect-ratio: ${state.size === '16x20' ? '4 / 5' : '3 / 4'}"></div>`;
   }
+
+  // Fall back to the drawn tee if the photo can't load.
+  $('zc-stage').addEventListener('error', (ev) => {
+    if (!ev.target.classList || !ev.target.classList.contains('zc-photo-tee')) return;
+    $('zc-stage').innerHTML = teeSvg(state.colour, preview(), `${cap(chart.animal)} with your four pillars on a ${state.colour} tee`);
+  }, true);
 
   function pick(product) {
     const p = col.products[product];

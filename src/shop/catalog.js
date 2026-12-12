@@ -25,7 +25,7 @@ export const PRODUCTS = {
     countries: TEE_COUNTRIES,
     options: {
       colour: {
-        ivory: { label: 'Ivory', ink: '#1A1A18', labelAlpha: 1, swatch: '#EFE9DC' },
+        ivory: { label: 'Ivory', ink: '#1A1A18', labelAlpha: 1, swatch: '#EFE4C8' },
         black: { label: 'Black', ink: '#ECE7DC', labelAlpha: 1, swatch: '#1E1E1E' },
       },
       size: ['S', 'M', 'L', 'XL', '2XL', '3XL'],
