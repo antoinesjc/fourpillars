@@ -35,6 +35,7 @@ The day changes at midnight (the 23:00 Rat hour keeps the same day pillar).
 | `src/design/` | Zodiac Collection design: pixel animals, layout, print PNG and preview SVG |
 | `src/shop/` | Products and prices (`catalog.js`), Stripe Checkout and webhook, Printify orders |
 | `scripts/build-design-glyphs.py` | Rebuilds `src/design/glyphs.js` from the subset Noto Serif TC fonts |
+| `src/stats.js` | Private stats page `/stats?key=<STATS_KEY>`: free chart requests per day, animal, Day Master, sign-ups and orders |
 | `src/email.js` | Welcome email through Resend |
 | `migrations/` | D1 schema |
 

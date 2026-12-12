@@ -7,6 +7,7 @@ import { designPreview, designPrint, productMockup, checkout, stripeWebhook } fr
 import { search, resolvePlace } from './places.js';
 import { sendWelcome } from './email.js';
 import { runSeries } from './series.js';
+import { stats } from './stats.js';
 
 const json = (data, status = 200) => new Response(JSON.stringify(data), {
   status,
@@ -33,6 +34,7 @@ export default {
       if (url.pathname === '/api/checkout' && request.method === 'POST') return await checkout(request, env);
       if (url.pathname === '/api/stripe/webhook' && request.method === 'POST') return await stripeWebhook(request, env);
       if (url.pathname.startsWith('/api/')) return json({ error: 'Not found' }, 404);
+      if (url.pathname === '/stats') return await stats(url, env);
     } catch (err) {
       console.error(err);
       return json({ error: 'Something went wrong. Please try again.' }, 500);
@@ -79,9 +81,12 @@ async function reading(url, env, ctx) {
     if (err instanceof ChartInputError) return json({ error: err.message }, 400);
     throw err;
   }
-  if (env.DB) {
-    ctx.waitUntil(env.DB.prepare('INSERT INTO readings (animal, day_master, has_time, has_place) VALUES (?, ?, ?, ?)')
-      .bind(chart.animal, chart.dayMaster.stem, chart.input.time ? 1 : 0, timeZone ? 1 : 0).run().catch((e) => console.error(e)));
+  // Anonymous count for /stats. The site owner's own browser (owner=1) is left out;
+  // repeat=1 marks a recalculation or reload in a tab that already had a reading.
+  if (env.DB && q.get('owner') !== '1') {
+    ctx.waitUntil(env.DB.prepare('INSERT INTO readings (animal, day_master, has_time, has_place, repeat) VALUES (?, ?, ?, ?, ?)')
+      .bind(chart.animal, chart.dayMaster.stem, chart.input.time ? 1 : 0, timeZone ? 1 : 0, q.get('again') === '1' ? 1 : 0)
+      .run().catch((e) => console.error(e)));
   }
   const collection = { code: designCode(chart.pillars), v: DESIGN_VERSION, animal: chart.animal, products: publicCatalog(), open: Boolean(env.STRIPE_SECRET_KEY) };
   return json({ chart, reading: buildReading(chart), collection, place: place || null });
