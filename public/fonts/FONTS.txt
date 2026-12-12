@@ -1,0 +1,2 @@
+space-grotesk-*.woff2: Space Grotesk, (c) 2020 The Space Grotesk Project Authors, SIL Open Font License 1.1 (see SpaceGrotesk-OFL.txt).
+fp-body-tc-400.woff2: subset of Noto Sans TC, (c) 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name Source, SIL Open Font License 1.1 (same licence text as SpaceGrotesk-OFL.txt).
