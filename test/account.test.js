@@ -44,8 +44,10 @@ test('helpers', async () => {
 
 test('emails render', () => {
   const site = 'https://fourpillarsastro.com';
-  const s = signInEmail({ site, link: `${site}/api/account/verify?token=t`, isNew: true });
-  assert.match(s.html, /verify\?token=t/);
+  const s = signInEmail({ site, code: '042917', isNew: true });
+  assert.match(s.html, /042917/);
+  assert.equal(s.subject, '042917 is your Four Pillars code');
+  assert.match(s.text, /042917/);
   const chart = computeChart({ date: '1994-06-21', time: '08:30', timeZone: 'Asia/Taipei' });
   const e = forecastEmail({ site, name: 'Mei <b>', forecast: weekForecast(chart, '2026-12-14'), accountUrl: `${site}/account`, stopUrl: `${site}/stop` });
   assert.match(e.subject, /14–20 Dec/);
@@ -67,7 +69,7 @@ function fakeDb() {
     all: async () => ({ results: db.prepare(sql).all(...args) }),
     run: async () => { const r = db.prepare(sql).run(...args); return { meta: { changes: r.changes } }; },
   });
-  return { raw: db, prepare: (sql) => stmt(sql) };
+  return { raw: db, prepare: (sql) => stmt(sql), batch: async (list) => Promise.all(list.map((x) => x.run())) };
 }
 
 test('Sunday forecast goes to members at 8am their time, once', async () => {
@@ -96,5 +98,52 @@ test('Sunday forecast goes to members at 8am their time, once', async () => {
   } finally {
     globalThis.fetch = realFetch;
     globalThis.setTimeout = realTimeout;
+  }
+});
+
+test('sign-in code: 6 digits, wrong tries counted, works once', async () => {
+  const { accountRoutes, randomCode } = await import('../src/account.js');
+  for (let i = 0; i < 50; i++) assert.match(randomCode(), /^\d{6}$/);
+  const DB = fakeDb();
+  const env = { DB, SITE_URL: 'https://fourpillarsastro.com', RESEND_API_KEY: 'x', EMAIL_FROM: 'a@b.co' };
+  const sent = [];
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async (_u, init) => { sent.push(JSON.parse(init.body)); return new Response('{"id":"1"}'); };
+  const call = (path, body) => {
+    const req = new Request(`https://fourpillarsastro.com/api/account/${path}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+    return accountRoutes(req, env, { waitUntil() {} }, new URL(req.url));
+  };
+  try {
+    assert.equal((await call('start', { email: 'Mei@X.co', name: 'Mei' })).status, 200);
+    const code = sent[0].subject.slice(0, 6);
+    assert.match(code, /^\d{6}$/);
+    const wrong = code === '000000' ? '111111' : '000000';
+    let r = await call('code', { email: 'mei@x.co', code: wrong });
+    assert.equal(r.status, 400);
+    assert.match((await r.json()).error, /4 tries left/);
+    r = await call('code', { email: 'mei@x.co', code: `${code.slice(0, 3)} ${code.slice(3)}` });
+    assert.equal(r.status, 200);
+    assert.match(r.headers.get('set-cookie'), /fp_session=[a-f0-9]{64}/);
+    assert.equal((await r.json()).next, '/account?welcome=1');
+    assert.equal(DB.raw.prepare("SELECT name FROM accounts WHERE email = 'mei@x.co'").get().name, 'Mei');
+    r = await call('code', { email: 'mei@x.co', code });
+    assert.equal(r.status, 400); // used once already
+
+    // Five wrong tries lock the code, even the right one afterwards.
+    await call('start', { email: 'mei@x.co' });
+    const code2 = sent[1].subject.slice(0, 6);
+    const bad = code2 === '000000' ? '111111' : '000000';
+    for (let i = 0; i < 4; i++) assert.equal((await call('code', { email: 'mei@x.co', code: bad })).status, 400);
+    assert.equal((await call('code', { email: 'mei@x.co', code: bad })).status, 429);
+    assert.equal((await call('code', { email: 'mei@x.co', code: code2 })).status, 429);
+
+    // A fresh code still works after a locked one; the hourly limit is 3 codes.
+    await call('start', { email: 'mei@x.co' });
+    const old = sent[2].subject.slice(0, 6);
+    // third start this hour is allowed (limit 3); a fourth is refused
+    assert.equal((await call('start', { email: 'mei@x.co' })).status, 429);
+    assert.equal((await call('code', { email: 'mei@x.co', code: old })).status, 200);
+  } finally {
+    globalThis.fetch = realFetch;
   }
 });

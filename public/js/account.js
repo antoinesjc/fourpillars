@@ -1,4 +1,4 @@
-// /account: create an account or sign in (emailed link), then the account page:
+// /account: create an account or sign in (emailed 6-digit code), then the account page:
 // saved chart, this week's forecast (full for members, headline for free accounts),
 // membership, orders and email settings. Talks to /api/account/* (src/account.js).
 import { wirePlaceSearch } from '/js/signup.js';
@@ -18,7 +18,7 @@ async function api(path, body) {
     method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body),
   });
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw Object.assign(new Error(data.error || 'Something went wrong. Please try again.'), { status: res.status });
+  if (!res.ok) throw Object.assign(new Error(data.error || 'Something went wrong. Please try again.'), { status: res.status, data });
   return data;
 }
 
@@ -51,12 +51,43 @@ function showSignedOut() {
         birth, forecastTz: browserTz, plan: params.get('plan') || undefined,
       });
       form.hidden = true;
-      $('ac-sent-to').textContent = f.email.value;
+      $('ac-sent-to').textContent = f.email.value.trim();
+      $('ac-code-error').hidden = true;
+      $('ac-code').value = '';
       $('ac-sent').hidden = false;
+      $('ac-code').focus();
     } catch (e) {
       err.textContent = e.message;
       err.hidden = false;
     } finally {
+      btn.disabled = false;
+    }
+  });
+  const codeForm = $('ac-code-form');
+  const codeErr = $('ac-code-error');
+  const back = () => { $('ac-sent').hidden = true; form.hidden = false; form.elements.email.focus(); };
+  $('ac-code-back').addEventListener('click', back);
+  $('ac-code').addEventListener('input', (ev) => {
+    const digits = ev.target.value.replace(/\D/g, '').slice(0, 6);
+    if (ev.target.value !== digits) ev.target.value = digits;
+    if (digits.length === 6) codeForm.requestSubmit();
+  });
+  codeForm.addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const code = $('ac-code').value.replace(/\D/g, '');
+    if (code.length !== 6) { codeErr.textContent = 'The code has 6 digits.'; codeErr.hidden = false; return; }
+    const btn = codeForm.querySelector('button[type=submit]');
+    if (btn.disabled) return;
+    btn.disabled = true;
+    codeErr.hidden = true;
+    try {
+      const r = await api('code', { email: form.elements.email.value, code });
+      location.replace(r.next || '/account');
+    } catch (e) {
+      codeErr.textContent = e.message;
+      codeErr.hidden = false;
+      $('ac-code').value = '';
+      if (e.data?.expired) { back(); $('ac-form-error').textContent = e.message; $('ac-form-error').hidden = false; } else $('ac-code').focus();
       btn.disabled = false;
     }
   });
