@@ -169,3 +169,58 @@ test('addresses outside the US pay the international price and cannot pick the U
   assert.ok(!intl.countries.includes('US') && intl.countries.includes('DE'));
   assert.equal(resolveItem({ product: 'tee', colour: 'ivory', size: 'M', region: 'intl' }).price, 3800);
 });
+
+test('a paid order emails the owner once, with the design, amount and Printify link', async () => {
+  const calls = [];
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async (url, init) => { calls.push({ url, body: JSON.parse(init.body || 'null') }); return new Response(JSON.stringify({ id: 'pf_456' }), { status: 200 }); };
+  try {
+    const env = {
+      DB: fakeDb(), SITE_URL: 'https://fourpillarsastro.com', PRINTIFY_API_TOKEN: 't', PRINTIFY_SHOP_ID: '30106505',
+      PRINTIFY_SEND_TO_PRODUCTION: 'false', RESEND_API_KEY: 're_test', EMAIL_FROM: 'Four Pillars <hello@fourpillarsastro.com>', ORDER_NOTIFY_TO: 'owner@example.com',
+    };
+    const session = {
+      id: 'cs_test_2', payment_status: 'paid', amount_total: 2200, currency: 'usd',
+      metadata: { design: '10-3-36-17', product: 'mug', colour: 'white', size: '11oz' },
+      customer_details: { email: 'buyer@example.com', name: 'Ada Lovelace' },
+      collected_information: { shipping_details: { name: 'Ada Lovelace', address: { line1: '1 Main St', city: 'Austin', state: 'TX', postal_code: '78701', country: 'US' } } },
+    };
+    await fulfil(env, session);
+    await fulfil(env, session);
+    const mails = calls.filter((c) => c.url === 'https://api.resend.com/emails');
+    assert.equal(mails.length, 1);
+    const m = mails[0].body;
+    assert.deepEqual(m.to, ['owner@example.com']);
+    assert.match(m.subject, /approve it in Printify/);
+    assert.match(m.subject, /22\.00 USD/);
+    assert.match(m.html, /https:\/\/printify\.com\/app\/store\/30106505\/order\/pf_456/);
+    assert.match(m.html, /\/api\/design\/print\/v1\/mug\/white\/11oz\/10-3-36-17\.png/);
+    assert.match(m.text, /Ships to: US/);
+    assert.match(m.text, /Design: Dog 狗 · 甲戌 丁卯 庚子 辛巳/);
+  } finally { globalThis.fetch = realFetch; }
+});
+
+test('a failed Printify order emails the owner once, even when Stripe retries', async () => {
+  const calls = [];
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async (url, init) => {
+    calls.push({ url, body: JSON.parse(init.body || 'null') });
+    if (String(url).includes('printify')) return new Response('nope', { status: 500 });
+    return new Response('{}', { status: 200 });
+  };
+  try {
+    const env = { DB: fakeDb(), SITE_URL: 'https://fourpillarsastro.com', PRINTIFY_API_TOKEN: 't', PRINTIFY_SHOP_ID: '30106505', RESEND_API_KEY: 're_test', EMAIL_FROM: 'x' };
+    const session = {
+      id: 'cs_test_3', payment_status: 'paid', amount_total: 3800, currency: 'usd',
+      metadata: { design: '4-55-13-43', product: 'tee', colour: 'black', size: 'L' },
+      customer_details: { email: 'buyer@example.com' },
+      collected_information: { shipping_details: { name: 'Ada Lovelace', address: { country: 'DE' } } },
+    };
+    await assert.rejects(fulfil(env, session));
+    await assert.rejects(fulfil(env, session));
+    const mails = calls.filter((c) => c.url === 'https://api.resend.com/emails');
+    assert.equal(mails.length, 1);
+    assert.match(mails[0].body.subject, /NEEDS ATTENTION/);
+    assert.deepEqual(mails[0].body.to, ['hello@fourpillarsastro.com']);
+  } finally { globalThis.fetch = realFetch; }
+});
