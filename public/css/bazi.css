@@ -185,3 +185,43 @@
 @media (max-width:900px) and (min-width:561px){.wb-hours{grid-template-columns:repeat(4,1fr)}}
 @media (max-width:560px){.wb-col-cap{font-size:10px}}
 .wb-tile.is-yang .dot{box-shadow:0 0 0 1px #D6D0C6}
+
+/* 2027 Fire Goat page (/2027-fire-goat) */
+.fg-hero-art{flex-direction:column;align-items:center;justify-content:center;gap:12px;min-height:400px}
+.fg-goat{width:min(320px,70vw);height:auto;animation:fg-bob 2.4s steps(2) infinite}
+@keyframes fg-bob{50%{transform:translateY(-6px)}}
+.fg-hero-chars{font-size:64px;line-height:1;color:#A33A2C}
+.fg-dates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.fg-date{border:3px solid #F2EEE6;padding:22px 24px;display:flex;flex-direction:column;gap:6px}
+.fg-date.is-red{background:#A33A2C;border-color:#A33A2C}
+.fg-date.is-red .wb-label{color:#F6D8D0}
+.fg-day{font-family:'Pixelify Sans',monospace;font-size:44px;line-height:1}
+.fg-zh{font-size:24px}
+.fg-date p{color:#D6D0C6;font-size:20px;margin:6px 0 0}
+.fg-date.is-red p{color:#F6D8D0}
+.fg-anatomy{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.fg-part{border:3px solid #22211F;background:#FAF8F3;padding:20px;display:flex;gap:20px;align-items:flex-start}
+.fg-big{font-size:84px;line-height:1}
+.fg-part h3{margin:0 0 6px}
+.fg-part p{margin:0;color:#3D3A36;font-size:21px}
+.fg-signs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.fg-sign{border:3px solid #22211F;background:#FAF8F3;padding:16px;display:flex;flex-direction:column;gap:10px;scroll-margin-top:24px}
+.fg-sign.is-goat{box-shadow:6px 6px 0 #A33A2C}
+.fg-sign-top{display:flex;gap:14px;align-items:center}
+.fg-sign-top svg{width:56px;height:56px;flex:none}
+.fg-sign h3{margin:0 0 6px;font-family:'Pixelify Sans',monospace;font-size:26px;letter-spacing:0}
+.fg-sign h3 .cjk{font-size:22px}
+.fg-tag{display:inline-block;font-family:'Silkscreen',monospace;font-size:11px;color:#F2EEE6;padding:3px 8px}
+.fg-tag .cjk{font-size:13px}
+.fg-tag-plain{background:none;color:#4F4B46;border:2px solid #BDB6AB}
+.fg-sign p{margin:0;color:#3D3A36;font-size:20px;line-height:1.2}
+.fg-sign .fg-years{font-family:'Silkscreen',monospace;font-size:11px;color:#4F4B46;margin-top:auto}
+.fg-list{margin:0;padding-left:28px;display:flex;flex-direction:column;gap:10px;font-size:22px;color:#3D3A36}
+.fg-shop{border:3px solid #22211F;background:#FAF8F3;box-shadow:8px 8px 0 #A33A2C;padding:24px;display:flex;flex-direction:column;gap:10px}
+.fg-shop-zh{font-size:72px;line-height:1;color:#A33A2C}
+.fg-shop h3{margin:0;font-family:'Pixelify Sans',monospace;font-size:30px;letter-spacing:0}
+.fg-shop p{margin:0;color:#3D3A36;font-size:21px}
+.fg-link{font-family:'Silkscreen',monospace;font-size:14px;align-self:center}
+@media (max-width:900px){.fg-signs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:620px){.fg-signs,.fg-dates,.fg-anatomy{grid-template-columns:1fr}.fg-big{font-size:64px}}
+@media (prefers-reduced-motion:reduce){.fg-goat{animation:none}}
