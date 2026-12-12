@@ -36,6 +36,8 @@ export default {
       console.error(err);
       return json({ error: 'Something went wrong. Please try again.' }, 500);
     }
+    // Product pages share one HTML file; the script reads the slug from the path.
+    if (url.pathname.startsWith('/shop/')) return env.ASSETS.fetch(new Request(new URL('/product', url), request));
     return env.ASSETS.fetch(request);
   },
 };

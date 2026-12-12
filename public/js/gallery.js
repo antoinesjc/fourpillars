@@ -109,3 +109,22 @@ export function wireGallery(root, onEmpty) {
   }, true);
 }
 
+
+// One photo with the print on it, scaled to its box: for product cards.
+export function still(product, colour, href, cam, alt) {
+  const { aspect, shots } = SHOTS[product];
+  const s = shots.find((x) => x.cam === cam) || shots[0];
+  const w = DESIGN_BASE;
+  const ht = Math.round(DESIGN_BASE * aspect * 10) / 10;
+  return `<div class="zc-still zc-gallery-${colour}" role="img" aria-label="${esc(alt)}"><div class="zc-shot-inner">
+<img class="zc-shot-photo" src="/api/mockup/${product}/${colour}/${s.cam}.jpg" alt="" width="${SHOT_PX}" height="${SHOT_PX}" loading="lazy">
+<img class="zc-shot-print" src="${href}" alt="" loading="lazy" style="width:${w}px;height:${ht}px;transform:${shotMatrix(s.h, w, ht)}${s.clip ? `;clip-path:${s.clip}` : ''}">
+</div></div>`;
+}
+
+// Keep every .zc-still inside root scaled to its width.
+export function fitStills(root) {
+  const fit = (el) => el.style.setProperty('--zc-s', String(el.clientWidth / SHOT_PX));
+  const ro = window.ResizeObserver ? new ResizeObserver((es) => es.forEach((e) => fit(e.target))) : null;
+  root.querySelectorAll('.zc-still').forEach((el) => { fit(el); ro?.observe(el); });
+}

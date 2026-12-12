@@ -177,7 +177,7 @@ async function checkoutFixed(body, env) {
     metadata: meta,
     payment_intent_data: { metadata: meta, description: `Four Pillars ${item.designLabel} ${item.title}` },
     success_url: `${env.SITE_URL}/order?session_id={CHECKOUT_SESSION_ID}`,
-    cancel_url: `${env.SITE_URL}/#merch`,
+    cancel_url: `${env.SITE_URL}/shop`,
   });
   if (env.DB) {
     await env.DB.prepare(
