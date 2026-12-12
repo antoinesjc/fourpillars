@@ -155,6 +155,8 @@ def build(design, name=None):
     files = {}
     for product, variants in CANVASES.items():
         for suffix, W, H, ink in variants:
+            if product == 'mug' and name is None:
+                continue  # mugs carry one animal only
             if product == 'mug':
                 im = mug_twelve(W, H, ink) if name is None else mug_single(W, H, name, ink)
             elif product == 'tee':

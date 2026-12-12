@@ -16,6 +16,7 @@ test('every fixed design has a print file for every product, colour and size', (
       for (const c of p.colours) {
         for (const s of p.sizes) {
           const item = resolveFixed({ design, product, colour: c.id, size: s.id });
+          if (design === 'twelve' && product === 'mug') { assert.equal(item, null); continue; }
           assert.ok(item, `${design} ${product} ${c.id} ${s.id}`);
           const path = new URL(`../public${item.file}`, import.meta.url);
           assert.ok(existsSync(path), item.file);

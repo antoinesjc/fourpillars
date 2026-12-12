@@ -36,13 +36,12 @@ const DESC = {
     tote: 'All twelve animals with their characters. Heavy 12 oz cotton canvas, natural, 15 × 16 in.',
     tee: 'All twelve animals on the chest. Comfort Colors 1717, heavyweight garment-dyed cotton.',
     print: 'All twelve animals, centred with generous white space. Thick matte paper, unframed.',
-    mug: 'Six animals on each side, all twelve around the mug. White ceramic, 11 oz.',
   },
   animal: {
     tote: 'Your animal with its character under it. Heavy 12 oz cotton canvas, natural, 15 × 16 in.',
     tee: 'Your animal and its character on the chest. Comfort Colors 1717, heavyweight garment-dyed cotton.',
     print: 'Your animal and its character, with generous white space. Thick matte paper, unframed.',
-    mug: 'Your animal with its character beside it, on both sides. White ceramic, 11 oz.',
+    mug: 'Your animal with its character under it, on both sides. White ceramic, 11 oz.',
   },
 };
 
@@ -64,6 +63,7 @@ export function fixedFile(design, product, colour, size) {
 export function resolveFixed({ design, product, colour, size, region = 'us' }) {
   const d = parseFixed(design);
   if (!d || !SHOP.includes(product)) return null;
+  if (d.kind === 'twelve' && product === 'mug') return null; // mugs come with one animal only
   const intl = region === 'intl';
   let item;
   if (product === 'tote') {
