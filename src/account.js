@@ -103,6 +103,7 @@ export function chartOf(acc) {
 }
 
 /** Membership that currently unlocks the weekly forecast. */
+// member_status 'comp' = free lifetime access given by hand (e.g. the owner); left out of counts and revenue.
 export function isMember(acc, now = Date.now()) {
   if (!acc?.plan) return false;
   if (acc.plan === 'lifetime') return acc.member_status !== 'refunded';
@@ -625,10 +626,10 @@ export function accountsCsv(rows, now = Date.now()) {
   for (const r of rows) {
     const member = isMember(r, now);
     let status = 'free';
-    if (r.plan === 'lifetime') status = 'active';
+    if (r.plan === 'lifetime') status = r.member_status === 'comp' ? 'complimentary' : 'active';
     else if (r.plan === 'monthly') status = r.cancel_at_period_end && member ? 'cancels at period end' : (member ? r.member_status : 'ended');
     lines.push([
-      r.id, r.email, r.name, taipei(r.created_at), r.plan || 'free', status, taipei(r.member_since),
+      r.id, r.email, r.name, taipei(r.created_at), r.member_status === 'comp' ? 'comp' : (r.plan || 'free'), status, taipei(r.member_since),
       r.plan === 'monthly' ? taipei(r.member_until) : '', r.plan ? (r.weekly ? 'on' : 'off') : '', r.birth_date ? 'yes' : 'no', r.orders || 0, taipei(r.last_login_at),
     ].map(csvCell).join(','));
   }

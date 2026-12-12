@@ -63,7 +63,7 @@ export async function gatherStats(env) {
     all(`SELECT COUNT(*) AS n FROM orders WHERE status <> 'checkout'`),
     all(`SELECT COUNT(*) AS total, SUM(plan IS NULL) AS free,
         SUM(plan = 'monthly' AND (member_status IN ('active', 'trialing', 'past_due') OR member_until > datetime('now'))) AS monthly,
-        SUM(plan = 'lifetime') AS lifetime, SUM(${DAY} >= date('now', '${TZ}', '-6 days')) AS week,
+        SUM(plan = 'lifetime' AND COALESCE(member_status, '') <> 'comp') AS lifetime, SUM(${DAY} >= date('now', '${TZ}', '-6 days')) AS week,
         SUM(birth_date IS NOT NULL) AS withChart FROM accounts`).catch(() => [{}]),
   ]);
   return { charts, visits, withTime: readingMeta.withTime || 0, days: lastDays(30, { readingDays, visitDays, signupDays }), animals, dayMasters, pages, refs, merch, list, orders: orders.n, accounts: accounts || {} };
