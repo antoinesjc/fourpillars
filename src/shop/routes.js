@@ -9,6 +9,7 @@ import { resolveFixed } from './fixed.js';
 import { madeMockup } from './made.js';
 import { createCheckoutSession, verifyStripeSignature } from './stripe.js';
 import { buildOrder, createOrder, sendToProduction } from './printify.js';
+import { sendOrderEmail } from './notify.js';
 
 const json = (data, status = 200) => new Response(JSON.stringify(data), {
   status,
@@ -241,11 +242,26 @@ export async function fulfil(env, session) {
 
   const shipping = session.collected_information?.shipping_details || session.shipping_details;
   const cust = session.customer_details || {};
+  const imageUrl = fixed ? `${env.SITE_URL}${item.file}` : printUrl(env, item, design.code);
+  const notice = {
+    product: fixed ? `${item.title} (shop)` : `${item.title} (personalised)`,
+    design: fixed
+      ? `${item.designLabel || item.design}${item.designZh ? ` ${item.designZh}` : ''}`
+      : `${design.animal[0].toUpperCase()}${design.animal.slice(1)} ${ANIMAL_ZH[design.animal] || ''} · ${design.columns.map((c) => c.stem + c.branch).join(' ')}`,
+    imageUrl,
+    // Light ink (black tee, black journal) needs a dark backdrop to be seen in the email.
+    imageBg: item.paper || (/^#[cdef]/i.test(item.ink || '') ? '#1E1E1E' : '#FFFFFF'),
+    amount: session.amount_total,
+    currency: session.currency,
+    country: (shipping?.address || cust.address || {}).country,
+    customer: [shipping?.name || cust.name, cust.email].filter(Boolean).join(', '),
+    sessionId: session.id,
+  };
   try {
     const order = await createOrder(env, buildOrder({
       externalId: session.id,
       item,
-      imageUrl: fixed ? `${env.SITE_URL}${item.file}` : printUrl(env, item, design.code),
+      imageUrl,
       shipping: { name: shipping?.name || cust.name, address: shipping?.address || cust.address || {} },
       email: cust.email,
       phone: cust.phone,
@@ -256,9 +272,12 @@ export async function fulfil(env, session) {
       status = 'in_production';
     }
     await setStatus(status, { printifyId: order.id });
+    await sendOrderEmail(env, { ...notice, status, printifyId: order.id });
     return { ...row, printify_order_id: order.id, status };
   } catch (err) {
     await setStatus('printify_failed', { error: String(err.message).slice(0, 1000) });
+    // Tell the owner once; Stripe retries the webhook and later failures stay quiet.
+    if (row?.status !== 'printify_failed') await sendOrderEmail(env, { ...notice, status: 'failed', error: String(err.message).slice(0, 300) });
     throw err; // 500, so Stripe retries the webhook
   }
 }
