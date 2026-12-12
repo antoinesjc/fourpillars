@@ -32,7 +32,7 @@
   "vars": {
     "SITE_URL": "https://fourpillarsastro.com",
     // Verified Resend sending domain. Emails only go out once the RESEND_API_KEY secret is set.
-    "EMAIL_FROM": "Four Pillars <hello@fourpillarsastro.com>",
+    "EMAIL_FROM": "Four Pillars <reading@fourpillarsastro.com>",
     // Where replies go. Needs Cloudflare Email Routing to forward hello@ to a real inbox.
     "EMAIL_REPLY_TO": "hello@fourpillarsastro.com",
     // Printify shop that receives Zodiac Collection orders. Its sales channel must be "API".
