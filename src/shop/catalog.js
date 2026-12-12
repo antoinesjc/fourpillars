@@ -72,7 +72,7 @@ export const PRODUCTS = {
     position: 'front',
     // The 11 oz wrap area (2475 x 1155) at 3x, so the design stays at the renderer's cell
     // size; Printify scales it down. One copy on each face.
-    canvas: { width: 7425, height: 3465, cell: 90, centerY: 0.5, centers: [0.25, 0.75], dpi: 900 },
+    canvas: { width: 7425, height: 3465, cell: 90, centerY: 0.5, centers: [0.21, 0.79], dpi: 900 },
     countries: TEE_COUNTRIES,
     options: {
       colour: { white: { label: 'White', ink: '#1A1A18', labelAlpha: 1, swatch: '#FFFFFF' } },
