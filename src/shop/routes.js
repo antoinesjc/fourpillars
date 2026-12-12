@@ -10,6 +10,7 @@ import { madeMockup } from './made.js';
 import { createCheckoutSession, verifyStripeSignature } from './stripe.js';
 import { buildOrder, createOrder, sendToProduction } from './printify.js';
 import { sendOrderEmail } from './notify.js';
+import { currentAccount, activateMembership, applySubscription } from '../account.js';
 
 const json = (data, status = 200) => new Response(JSON.stringify(data), {
   status,
@@ -105,7 +106,10 @@ export async function productMockup(request, url, ctx) {
 // POST /api/checkout { code, product, colour, size }  ->  { url }
 export async function checkout(request, env) {
   const body = await request.json().catch(() => ({}));
-  if (body.design) return checkoutFixed(body, env);
+  // Signed in: the order shows up on the account page.
+  const acc = await currentAccount(request, env).catch(() => null);
+  const accountId = acc?.id ?? null;
+  if (body.design) return checkoutFixed(body, env, accountId);
   const design = parseCode(body.code);
   const item = resolveItem({ product: body.product, colour: body.colour, size: body.size, region: body.region === 'intl' ? 'intl' : 'us' });
   if (!design || !item) return json({ error: 'Please pick a product, colour and size.' }, 400);
@@ -141,9 +145,9 @@ export async function checkout(request, env) {
 
   if (env.DB) {
     await env.DB.prepare(
-      `INSERT INTO orders (stripe_session_id, design_code, product, colour, size, variant_id, amount, currency, status)
-       VALUES (?, ?, ?, ?, ?, ?, ?, 'usd', 'checkout')`,
-    ).bind(session.id, design.code, item.product, item.colour, item.size, item.variantId, item.price).run();
+      `INSERT INTO orders (stripe_session_id, design_code, product, colour, size, variant_id, amount, currency, status, account_id)
+       VALUES (?, ?, ?, ?, ?, ?, ?, 'usd', 'checkout', ?)`,
+    ).bind(session.id, design.code, item.product, item.colour, item.size, item.variantId, item.price, accountId).run();
   }
   return json({ url: session.url });
 }
@@ -158,7 +162,7 @@ const FREE_SHIPPING = [{
 }];
 
 // Fixed homepage merch: { design: 'twelve' | 'animal-<name>', product, colour, size, region }
-async function checkoutFixed(body, env) {
+async function checkoutFixed(body, env, accountId = null) {
   const item = resolveFixed({ design: body.design, product: body.product, colour: body.colour, size: body.size, region: body.region === 'intl' ? 'intl' : 'us' });
   if (!item) return json({ error: 'Please pick a design, product, colour and size.' }, 400);
   if (!env.STRIPE_SECRET_KEY) return json({ error: 'The shop opens very soon. Please try again in a few days.' }, 503);
@@ -184,22 +188,31 @@ async function checkoutFixed(body, env) {
   });
   if (env.DB) {
     await env.DB.prepare(
-      `INSERT INTO orders (stripe_session_id, design_code, product, colour, size, variant_id, amount, currency, status)
-       VALUES (?, ?, ?, ?, ?, ?, ?, 'usd', 'checkout')`,
-    ).bind(session.id, code, item.product, item.colour, item.size, item.variantId, item.price).run();
+      `INSERT INTO orders (stripe_session_id, design_code, product, colour, size, variant_id, amount, currency, status, account_id)
+       VALUES (?, ?, ?, ?, ?, ?, ?, 'usd', 'checkout', ?)`,
+    ).bind(session.id, code, item.product, item.colour, item.size, item.variantId, item.price, accountId).run();
   }
   return json({ url: session.url });
 }
 
 // POST /api/stripe/webhook
-export async function stripeWebhook(request, env) {
+export async function stripeWebhook(request, env, ctx) {
   const payload = await request.text();
   const ok = await verifyStripeSignature(payload, request.headers.get('stripe-signature'), env.STRIPE_WEBHOOK_SECRET);
   if (!ok) return json({ error: 'Bad signature.' }, 400);
   const event = JSON.parse(payload);
+  // Membership subscriptions: renewals, failed payments, cancellations.
+  if (['customer.subscription.updated', 'customer.subscription.deleted'].includes(event.type)) {
+    await applySubscription(env, event.data.object);
+    return json({ received: true });
+  }
   if (!['checkout.session.completed', 'checkout.session.async_payment_succeeded'].includes(event.type)) return json({ received: true });
   const session = event.data.object;
   if (session.payment_status !== 'paid') return json({ received: true, note: 'not paid yet' });
+  if (session.metadata?.kind === 'membership') {
+    await activateMembership(env, session, ctx);
+    return json({ received: true });
+  }
   await fulfil(env, session);
   return json({ received: true });
 }

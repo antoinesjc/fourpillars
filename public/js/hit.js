@@ -18,3 +18,8 @@ let ref = '';
 try { ref = document.referrer ? new URL(document.referrer).hostname : ''; } catch {}
 // A visit starts on a page reached from another site, a link in an app, or typed in.
 send({ kind: 'view', entry: own(ref) ? 0 : 1, ref: own(ref) ? '' : ref.replace(/^(www|m|l|lm)\./, '') });
+
+// Signed in (fp_in cookie, set with the account session): the menu says "my account".
+if (/(?:^|;\s*)fp_in=1/.test(document.cookie)) {
+  for (const a of document.querySelectorAll('a[data-account-link]')) a.textContent = '> my account';
+}

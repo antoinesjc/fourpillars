@@ -10,12 +10,12 @@
 // Gmail and Outlook. The pixel fonts load in Apple Mail and iOS; elsewhere they fall back
 // to a plain monospace face. Images are static files in public/email/.
 
-const INK = '#22211F';
-const PAPER = '#F2EEE6';
-const CARD = '#FAF8F3';
-const RED = '#A33A2C';
-const MUTED = '#4F4B46';
-const BODY = '#3D3A36';
+export const INK = '#22211F';
+export const PAPER = '#F2EEE6';
+export const CARD = '#FAF8F3';
+export const RED = '#A33A2C';
+export const MUTED = '#4F4B46';
+export const BODY = '#3D3A36';
 const WOOD = '#5E8A5C';
 const EARTH = '#5C3D24';
 
@@ -40,27 +40,27 @@ const LICHUN = Date.UTC(2027, 1, 4);
 const NEW_YEAR = Date.UTC(2027, 1, 6);
 const ORDER_BY = Date.UTC(2027, 0, 21); // last day to order for US delivery before New Year: 20 January
 
-const PIXEL = "'Pixelify Sans','Courier New',monospace";
-const MONO = "'Space Grotesk',Arial,Helvetica,sans-serif"; // readable body text (was VT323)
-const SMALL = "'Space Grotesk',Arial,Helvetica,sans-serif;font-weight:700;text-transform:uppercase"; // small labels (was Silkscreen)
-const CJK_PX = "'DotGothic16','Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif"; // big pixel characters
-const CJK = "'Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif";
+export const PIXEL = "'Pixelify Sans','Courier New',monospace";
+export const MONO = "'Space Grotesk',Arial,Helvetica,sans-serif"; // readable body text (was VT323)
+export const SMALL = "'Space Grotesk',Arial,Helvetica,sans-serif;font-weight:700;text-transform:uppercase"; // small labels (was Silkscreen)
+export const CJK_PX = "'DotGothic16','Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif"; // big pixel characters
+export const CJK = "'Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif";
 
-const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+export const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 // --- building blocks -----------------------------------------------------------------
 
-const kicker = (t) => `<table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="background:${INK};color:${PAPER};font-family:${SMALL};font-size:12px;letter-spacing:.04em;padding:5px 10px">${t}</td></tr></table>`;
-const h1 = (t, size = 38) => `<h1 style="margin:16px 0 0;font-family:${PIXEL};font-weight:500;font-size:${size}px;line-height:1.08;color:${INK}">${t}</h1>`;
-const h2 = (t) => `<h2 style="margin:8px 0 0;font-family:${PIXEL};font-weight:500;font-size:25px;line-height:1.12;color:${INK}">${t}</h2>`;
-const p = (t, style = '') => `<p style="margin:12px 0 0;font-family:${MONO};font-size:16px;line-height:1.5;color:${BODY};${style}">${t}</p>`;
-const label = (t, color = MUTED) => `<p style="margin:0;font-family:${SMALL};font-size:11px;letter-spacing:.06em;color:${color}">${t}</p>`;
-const cjk = (t, style = '') => `<span style="font-family:${CJK};${style}">${t}</span>`;
-const button = (href, t) => `<table role="presentation" cellpadding="0" cellspacing="0" style="margin-top:20px"><tr><td style="background:${RED};border:3px solid ${INK};box-shadow:4px 4px 0 ${INK}"><a href="${href}" style="display:inline-block;padding:14px 22px;font-family:${PIXEL};font-weight:500;font-size:17px;letter-spacing:.02em;color:${PAPER};text-decoration:none">${t}</a></td></tr></table>`;
-const section = (inner, style = '') => `<tr><td class="fp-pad" style="padding:28px;${style}">${inner}</td></tr>`;
+export const kicker = (t) => `<table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="background:${INK};color:${PAPER};font-family:${SMALL};font-size:12px;letter-spacing:.04em;padding:5px 10px">${t}</td></tr></table>`;
+export const h1 = (t, size = 38) => `<h1 style="margin:16px 0 0;font-family:${PIXEL};font-weight:500;font-size:${size}px;line-height:1.08;color:${INK}">${t}</h1>`;
+export const h2 = (t) => `<h2 style="margin:8px 0 0;font-family:${PIXEL};font-weight:500;font-size:25px;line-height:1.12;color:${INK}">${t}</h2>`;
+export const p = (t, style = '') => `<p style="margin:12px 0 0;font-family:${MONO};font-size:16px;line-height:1.5;color:${BODY};${style}">${t}</p>`;
+export const label = (t, color = MUTED) => `<p style="margin:0;font-family:${SMALL};font-size:11px;letter-spacing:.06em;color:${color}">${t}</p>`;
+export const cjk = (t, style = '') => `<span style="font-family:${CJK};${style}">${t}</span>`;
+export const button = (href, t) => `<table role="presentation" cellpadding="0" cellspacing="0" style="margin-top:20px"><tr><td style="background:${RED};border:3px solid ${INK};box-shadow:4px 4px 0 ${INK}"><a href="${href}" style="display:inline-block;padding:14px 22px;font-family:${PIXEL};font-weight:500;font-size:17px;letter-spacing:.02em;color:${PAPER};text-decoration:none">${t}</a></td></tr></table>`;
+export const section = (inner, style = '') => `<tr><td class="fp-pad" style="padding:28px;${style}">${inner}</td></tr>`;
 const next = (t) => `<tr><td class="fp-pad" style="padding:0 28px 28px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td style="border:3px dashed #8E887F;padding:14px 16px">${label('COMING NEXT')}${p(t, 'margin-top:6px')}</td></tr></table></td></tr>`;
 
-function shell({ site, unsub, preheader, title, rows }) {
+export function shell({ site, unsub, preheader, title, rows, footer }) {
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light only">
@@ -78,8 +78,8 @@ function shell({ site, unsub, preheader, title, rows }) {
 </tr></table></td></tr>
 ${rows}
 <tr><td class="fp-pad" style="padding:20px 28px;border-top:3px solid ${INK};font-family:${MONO};font-size:15px;line-height:1.5;color:${MUTED}">
-Reply to this email any time. It goes to a real person.<br>
-For reflection, not prediction. · <a href="${unsub}" style="color:${MUTED}">Unsubscribe</a> · <a href="${site}" style="color:${MUTED}">fourpillarsastro.com</a>
+${footer || `Reply to this email any time. It goes to a real person.<br>
+For reflection, not prediction. · <a href="${unsub}" style="color:${MUTED}">Unsubscribe</a> · <a href="${site}" style="color:${MUTED}">fourpillarsastro.com</a>`}
 </td></tr>
 </table></td></tr></table>
 </body></html>`;
@@ -322,3 +322,16 @@ export async function sendSeriesEmail(env, kind, { email, token }) {
 }
 
 export const sendWelcome = (env, { email, token }) => sendSeriesEmail(env, 'welcome', { email, token });
+
+// Send one email through Resend. Throws on failure.
+export async function sendEmail(env, { to, subject, html, text, headers }) {
+  const body = { from: env.EMAIL_FROM, to: [to], subject, html, text };
+  if (headers) body.headers = headers;
+  if (env.EMAIL_REPLY_TO) body.reply_to = env.EMAIL_REPLY_TO;
+  const res = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, 'content-type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  if (!res.ok) throw new Error(`Resend ${res.status}: ${await res.text()}`);
+}

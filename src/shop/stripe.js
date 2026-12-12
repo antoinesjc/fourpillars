@@ -15,7 +15,7 @@ export function formEncode(obj, prefix = '', out = new URLSearchParams()) {
   return out;
 }
 
-async function stripe(env, method, path, body) {
+export async function stripe(env, method, path, body) {
   const res = await fetch(`${API}${path}`, {
     method,
     headers: {

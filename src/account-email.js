@@ -1,0 +1,77 @@
+// Account emails: the sign-in link and the Sunday weekly forecast (members only).
+// Same table-based, inline-styled look as the welcome series in email.js.
+
+import { shell, kicker, h1, p, label, cjk, button, section, esc, INK, PAPER, CARD, RED, MUTED, BODY, PIXEL, MONO, SMALL, CJK, CJK_PX } from './email.js';
+import { fmtDay } from './forecast.js';
+
+const dots = (n) => '●'.repeat(n) + '○'.repeat(4 - n);
+const cap = (s) => s[0].toUpperCase() + s.slice(1);
+
+export function signInEmail({ site, link, isNew }) {
+  const rows = section(`${kicker(isNew ? 'CREATE YOUR ACCOUNT' : 'SIGN IN')}
+${h1(isNew ? 'One click and your chart is saved.' : 'Your sign-in link.', 34)}
+${p(isNew ? 'Press the button to confirm your email. Your account and chart are saved the moment you do.' : 'Press the button to sign in to Four Pillars on this device.')}
+${button(link, isNew ? 'CONFIRM & SIGN IN →' : 'SIGN IN →')}
+${p('The link works once, for 30 minutes. If you did not ask for it, ignore this email and nothing happens.', `font-size:14px;color:${MUTED}`)}`);
+  const footer = `Reply to this email any time. It goes to a real person.<br><a href="${site}" style="color:${MUTED}">fourpillarsastro.com</a>`;
+  const subject = isNew ? 'Confirm your Four Pillars account' : 'Your Four Pillars sign-in link';
+  return {
+    subject,
+    html: shell({ site, unsub: site, preheader: 'One click to sign in. The link works for 30 minutes.', title: subject, rows, footer }),
+    text: `${isNew ? 'Confirm your email to create your Four Pillars account' : 'Sign in to Four Pillars'}:\n${link}\n\nThe link works once, for 30 minutes. If you did not ask for it, ignore this email.`,
+  };
+}
+
+function dayRow(d, bestDate) {
+  const best = d.date === bestDate;
+  const low = d.rating === 1;
+  const bg = best ? INK : CARD;
+  const fg = best ? PAPER : INK;
+  const sub = best ? '#D6D0C6' : BODY;
+  const border = low ? `3px dashed ${RED}` : `3px solid ${INK}`;
+  const titleCol = best ? PAPER : (low ? RED : INK);
+  const notes = d.notes.length ? d.notes.join(' ') : d.text;
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:10px;background:${bg};border:${border}"><tr>
+<td width="74" align="center" valign="top" style="padding:12px 4px 12px 10px;color:${fg}"><div style="font-family:${SMALL};font-size:11px">${d.dow} ${Number(d.date.slice(8))}</div><div style="font-family:${CJK_PX};font-size:30px;line-height:1.05">${d.stem}<br>${d.branch}</div></td>
+<td valign="top" style="padding:12px 14px 12px 8px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
+<td style="font-family:${PIXEL};font-weight:500;font-size:21px;color:${titleCol}">${esc(d.title)} <span style="font-family:${CJK};font-size:15px;font-weight:400">${d.tenGod}</span></td>
+<td align="right" style="font-family:${MONO};font-size:15px;color:${fg};white-space:nowrap">${dots(d.rating)}</td></tr></table>
+<p style="margin:4px 0 0;font-family:${MONO};font-size:15px;line-height:1.45;color:${sub}">${esc(d.text)}${d.notes.length ? ` ${esc(notes)}` : ''}</p></td>
+</tr></table>`;
+}
+
+export function forecastEmail({ site, name, forecast: f, accountUrl, stopUrl, first }) {
+  const hi = name ? `Hi ${esc(name)}, ` : '';
+  const box = (bg, border, lab, labCol, val, valCol) => `<td class="fp-col" width="33%" valign="top" style="padding:0 4px 8px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td style="background:${bg};border:${border};padding:10px 12px">${label(lab, labCol)}<p style="margin:2px 0 0;font-family:${PIXEL};font-size:21px;line-height:1.1;color:${valCol}">${val}</p></td></tr></table></td>`;
+  const best = f.best ? box(INK, `3px solid ${INK}`, 'BEST DAY', '#D6D0C6', `${f.best.dow} ${Number(f.best.date.slice(8))} · ${cjk(f.best.pillar)}`, PAPER) : '';
+  const easy = f.easy ? box(CARD, `3px dashed ${RED}`, 'GO EASY', RED, `${f.easy.dow} ${Number(f.easy.date.slice(8))} · ${cjk(f.easy.pillar)}`, INK) : '';
+  const colour = box(CARD, `3px solid ${INK}`, 'COLOUR', MUTED, cap(f.colour.name), RED);
+  const headline = f.best && f.easy ? `${f.best.dow[0]}${f.best.dow.slice(1).toLowerCase()} is yours, ${f.easy.dow[0]}${f.easy.dow.slice(1).toLowerCase()} needs care.` : 'Your week ahead.';
+  const rows = section(`${kicker(`YOUR WEEK · ${f.label.toUpperCase()}`)}
+${h1(`${hi}${headline}`, 32)}
+${p(esc(f.intro))}
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:16px"><tr>${best}${easy}${colour}</tr></table>`)
+    + section(`${label("DAY BY DAY · THE DAY'S PILLAR AGAINST YOURS")}
+${f.days.map((d) => dayRow(d, f.best?.date)).join('\n')}
+${p('●●●● a day that works with your chart · ●○○○ a day that pushes against it.', `font-size:14px;color:${MUTED}`)}
+${button(accountUrl, 'OPEN MY CHART →')}`, 'padding-top:0');
+  const subject = `Your week, ${f.label}${f.best ? `: ${f.best.dow[0]}${f.best.dow.slice(1).toLowerCase()} is your day` : ''}`;
+  const footer = `${first ? 'Welcome to the membership. Your forecast arrives every Sunday morning.' : 'You get this because you are a Four Pillars member with weekly forecasts on.'} Reply any time: it goes to a real person.<br>
+For reflection, not prediction. · <a href="${accountUrl}" style="color:${MUTED}">Manage membership</a> · <a href="${stopUrl}" style="color:${MUTED}">Stop weekly emails</a>`;
+  const text = `${hi}${headline}
+${f.label}
+
+${f.intro}
+${f.best ? `Best day: ${f.best.dow} ${fmtDay(f.best.date)} (${f.best.pillar})\n` : ''}${f.easy ? `Go easy: ${f.easy.dow} ${fmtDay(f.easy.date)} (${f.easy.pillar})\n` : ''}Colour: ${f.colour.name}
+
+${f.days.map((d) => `${d.dow} ${fmtDay(d.date)} ${d.pillar} · ${d.title} (${d.tenGod}) ${dots(d.rating)}\n${d.text}${d.notes.length ? ` ${d.notes.join(' ')}` : ''}`).join('\n\n')}
+
+Your chart and membership: ${accountUrl}
+Stop weekly emails: ${stopUrl}
+For reflection, not prediction.`;
+  return {
+    subject,
+    html: shell({ site, unsub: stopUrl, preheader: f.intro, title: subject, rows, footer }),
+    text,
+  };
+}

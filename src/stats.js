@@ -38,7 +38,7 @@ export async function gatherStats(env) {
   const win = (cond) => `SUM(${cond} AND ${DAY} = date('now', '${TZ}')) AS today,
         SUM(${cond} AND ${DAY} >= date('now', '${TZ}', '-6 days')) AS week,
         SUM(${cond} AND ${LAST30}) AS month, SUM(${cond}) AS total`;
-  const [[charts], [visits], [readingMeta], readingDays, visitDays, signupDays, animals, dayMasters, pages, refs, merch, [list], [orders]] = await Promise.all([
+  const [[charts], [visits], [readingMeta], readingDays, visitDays, signupDays, animals, dayMasters, pages, refs, merch, [list], [orders], [accounts]] = await Promise.all([
     all(`SELECT ${win(PERSON)}, COUNT(*) AS readings, MIN(${DAY}) AS since FROM readings`),
     all(`SELECT ${win('(kind = \'view\' AND entry = 1)')}, SUM(kind = 'view' AND ${LAST30}) AS views, MIN(${DAY}) AS since FROM events`),
     all(`SELECT SUM(${PERSON} AND has_time = 1) AS withTime FROM readings`),
@@ -61,8 +61,12 @@ export async function gatherStats(env) {
         SUM(source = 'reading' AND email NOT LIKE '%@resend.dev') AS fromReading
       FROM subscribers`),
     all(`SELECT COUNT(*) AS n FROM orders WHERE status <> 'checkout'`),
+    all(`SELECT COUNT(*) AS total, SUM(plan IS NULL) AS free,
+        SUM(plan = 'monthly' AND (member_status IN ('active', 'trialing', 'past_due') OR member_until > datetime('now'))) AS monthly,
+        SUM(plan = 'lifetime') AS lifetime, SUM(${DAY} >= date('now', '${TZ}', '-6 days')) AS week,
+        SUM(birth_date IS NOT NULL) AS withChart FROM accounts`).catch(() => [{}]),
   ]);
-  return { charts, visits, withTime: readingMeta.withTime || 0, days: lastDays(30, { readingDays, visitDays, signupDays }), animals, dayMasters, pages, refs, merch, list, orders: orders.n };
+  return { charts, visits, withTime: readingMeta.withTime || 0, days: lastDays(30, { readingDays, visitDays, signupDays }), animals, dayMasters, pages, refs, merch, list, orders: orders.n, accounts: accounts || {} };
 }
 
 // One row per day for the last n days (Taiwan time), newest first, zeros where nothing happened.
@@ -109,7 +113,7 @@ function dayChart(days, key, colour, noun) {
   return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(noun)} per day, last 30 days">${grid}${marks}</svg>`;
 }
 
-export function renderStats({ charts, visits, withTime, days, animals, dayMasters, pages, refs, merch, list, orders }) {
+export function renderStats({ charts, visits, withTime, days, animals, dayMasters, pages, refs, merch, list, orders, accounts = {} }) {
   const c = charts || {}, v = visits || {}, l = list || {};
   const pct = (n, of) => (of ? `${Math.round((n / of) * 100)}%` : '–');
   const tile = (n, label) => `<div class="tile"><b>${n ?? 0}</b><span>${label}</span></div>`;
@@ -162,6 +166,10 @@ td:first-child{white-space:nowrap}.n{text-align:right;width:64px;white-space:now
 <h2>Email list</h2>
 <p class="muted">Everyone who can receive your emails: the imported waiting list plus sign-ups on the site, minus unsubscribes.</p>
 <div class="tiles">${tile(l.active, 'on the list')}${tile(l.waitlist, 'from the waiting list')}${tile(l.site, 'signed up on the site')}${tile(l.week, 'new this week')}${tile(l.unsubscribed, 'unsubscribed')}${tile(l.fromReading, `signed up from a reading (${pct(l.fromReading, c.total)} of chart makers)`)}</div>
+
+<h2>Accounts and members</h2>
+<p class="muted">Free accounts and paying members of the weekly forecast. Members = monthly still paid up, plus lifetime.</p>
+<div class="tiles">${tile(accounts.total, 'accounts')}${tile(accounts.free, 'free')}${tile(accounts.monthly, 'monthly members ($5)')}${tile(accounts.lifetime, 'lifetime members ($37)')}${tile(accounts.week, 'new this week')}${tile(accounts.withChart, 'with a saved chart')}</div>
 
 <h2>Day by day</h2>
 <table><tr><th>Day</th><th class="n">Visitors</th><th class="n">Charts</th><th class="n">Sign-ups</th><th class="n">Pages</th></tr>${dayRows || '<tr><td colspan="5" class="muted">Nothing yet.</td></tr>'}</table>
