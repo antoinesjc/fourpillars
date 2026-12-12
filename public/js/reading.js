@@ -155,9 +155,49 @@ function fmtOffset(min) {
 
 // ---- The Zodiac Collection -------------------------------------------------------
 
-const TEE = { ivory: '#EFE9DC', black: '#1E1E1E' };
-// Front print area on the tee drawing: same 0.8817 shape as the Printify area.
-const TEE_AREA = { x: 287, y: 178, w: 426, h: 483 };
+// Garment-dyed tee, drawn flat-lay with fabric shading so the print reads as printed.
+const TEE = {
+  ivory: { body: '#EEE8DA', shade: 'rgba(84,66,40,.34)', light: 'rgba(255,255,255,.55)', inside: '#D9D1BF', grain: 0.09, print: 0.93 },
+  black: { body: '#232323', shade: 'rgba(0,0,0,.55)', light: 'rgba(255,255,255,.07)', inside: '#141414', grain: 0.16, print: 0.9 },
+};
+// Front print area on the drawing: 15 x 17 in on a 22 in wide body, 0.8817 like Printify's.
+const TEE_AREA = { x: 312, y: 196, w: 376, h: 426 };
+const TEE_BODY = 'M392 74 C430 132 570 132 608 74 L742 108 C812 128 860 168 893 236 L962 392 L820 444 L788 400 L796 1052 Q500 1074 204 1052 L212 400 L180 444 L38 392 L107 236 C140 168 188 128 258 108 Z';
+
+function teeSvg(colour, href, alt) {
+  const t = TEE[colour];
+  return `<svg class="zc-tee" viewBox="0 0 1000 1120" role="img" aria-label="${esc(alt)}">
+<defs>
+<clipPath id="zt-clip"><path d="${TEE_BODY}"/></clipPath>
+<filter id="zt-shadow" x="-10%" y="-10%" width="120%" height="125%"><feGaussianBlur in="SourceAlpha" stdDeviation="14"/><feOffset dy="16"/><feComponentTransfer><feFuncA type="linear" slope=".22"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<filter id="zt-soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="18"/></filter>
+<filter id="zt-grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".95 .7" numOctaves="2" seed="7"/><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncA type="table" tableValues="0 ${t.grain}"/></feComponentTransfer></filter>
+<radialGradient id="zt-chest" cx=".5" cy=".36" r=".5"><stop offset="0" stop-color="${t.light}"/><stop offset="1" stop-color="${t.light}" stop-opacity="0"/></radialGradient>
+</defs>
+<g filter="url(#zt-shadow)"><path d="${TEE_BODY}" fill="${t.body}"/></g>
+<g clip-path="url(#zt-clip)">
+<rect width="1000" height="1120" fill="url(#zt-chest)"/>
+<g filter="url(#zt-soft)" fill="${t.shade}" opacity=".7"><path d="M150 400 L240 410 L250 1080 L150 1080 Z"/><path d="M850 400 L760 410 L750 1080 L850 1080 Z"/><path d="M20 400 L60 380 L70 430 Z M980 400 L940 380 L930 430 Z"/></g>
+<g filter="url(#zt-soft)" fill="${t.shade}" opacity=".55">
+<path d="M214 420 C300 520 280 700 236 860 L214 860 Z"/><path d="M786 420 C700 540 730 720 770 900 L786 900 Z"/>
+<path d="M150 240 C200 300 220 360 212 410 L180 440 Z"/><path d="M850 240 C800 300 780 360 788 410 L820 440 Z"/>
+<path d="M330 1000 C420 960 520 990 640 950 L700 1060 L300 1060 Z" opacity=".5"/>
+</g>
+<path d="M38 392 L180 444 L188 426 L52 376 Z M962 392 L820 444 L812 426 L948 376 Z" fill="${t.shade}" opacity=".35"/>
+<path d="M204 1052 Q500 1074 796 1052 L796 1026 Q500 1048 204 1026 Z" fill="${t.shade}" opacity=".3"/>
+<path d="M206 1030 Q500 1052 794 1030" fill="none" stroke="${t.shade}" stroke-width="2" stroke-dasharray="7 6" opacity=".7"/>
+<path d="M58 372 L188 420 M942 372 L812 420" stroke="${t.shade}" stroke-width="2" stroke-dasharray="7 6" opacity=".6"/>
+<image href="${href}" x="${TEE_AREA.x}" y="${TEE_AREA.y}" width="${TEE_AREA.w}" height="${TEE_AREA.h}" opacity="${t.print}"/>
+<rect width="1000" height="1120" filter="url(#zt-grain)"/>
+</g>
+<path d="M392 74 C440 96 560 96 608 74 C570 132 430 132 392 74 Z" fill="${t.inside}"/>
+<path d="M392 74 C430 132 570 132 608 74 L622 80 C580 152 420 152 378 80 Z" fill="${t.body}"/>
+<path d="M378 80 C420 152 580 152 622 80 L622 80 C580 152 420 152 378 80" fill="none"/>
+<path d="M378 80 C420 152 580 152 622 80" fill="none" stroke="${t.shade}" stroke-width="2.5" opacity=".9"/>
+<path d="M392 74 C430 132 570 132 608 74" fill="none" stroke="${t.shade}" stroke-width="1.5" opacity=".7"/>
+<path d="M384 86 C424 146 576 146 616 86" fill="none" stroke="${t.shade}" stroke-width="1.5" stroke-dasharray="6 5" opacity=".6"/>
+</svg>`;
+}
 const money = (cents) => `$${(cents / 100).toFixed(cents % 100 ? 2 : 0)}`;
 
 function renderCollection(col, chart, signup) {
@@ -177,10 +217,7 @@ function renderCollection(col, chart, signup) {
     $('zc-order').textContent = col.open ? 'ORDER' : 'NOTIFY ME';
     const alt = `${cap(chart.animal)} with your four pillars`;
     $('zc-stage').innerHTML = state.product === 'tee'
-      ? `<svg class="zc-tee" viewBox="0 0 1000 1080" role="img" aria-label="${esc(alt)} on a ${state.colour} tee">
-<path d="M335 62 C380 128 620 128 665 62 L842 128 L990 360 L846 432 L792 372 L792 1050 L208 1050 L208 372 L154 432 L10 360 L158 128 Z" fill="${TEE[state.colour]}" stroke="rgba(0,0,0,.10)" stroke-width="3"/>
-<path d="M335 62 C380 128 620 128 665 62" fill="none" stroke="rgba(0,0,0,.14)" stroke-width="10"/>
-<image href="${preview()}" x="${TEE_AREA.x}" y="${TEE_AREA.y}" width="${TEE_AREA.w}" height="${TEE_AREA.h}"/></svg>`
+      ? teeSvg(state.colour, preview(), `${alt} on a ${state.colour} tee`)
       : `<div class="zc-paper" style="width: ${state.size === '16x20' ? 62 : 54}%"><img src="${preview()}" alt="${esc(alt)}, art print" style="aspect-ratio: ${state.size === '16x20' ? '4 / 5' : '3 / 4'}"></div>`;
   }
 
