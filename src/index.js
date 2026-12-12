@@ -8,6 +8,7 @@ import { search, resolvePlace } from './places.js';
 import { sendWelcome } from './email.js';
 import { runSeries } from './series.js';
 import { stats } from './stats.js';
+import { accountRoutes, accountsExport, runForecasts } from './account.js';
 
 const json = (data, status = 200) => new Response(JSON.stringify(data), {
   status,
@@ -33,7 +34,9 @@ export default {
       if (url.pathname.startsWith('/api/design/print/') && request.method === 'GET') return await designPrint(request, url, ctx);
       if (url.pathname === '/api/shop' && request.method === 'GET') return json({ ...fixedCatalog(), open: Boolean(env.STRIPE_SECRET_KEY) });
       if (url.pathname === '/api/checkout' && request.method === 'POST') return await checkout(request, env);
-      if (url.pathname === '/api/stripe/webhook' && request.method === 'POST') return await stripeWebhook(request, env);
+      if (url.pathname === '/api/stripe/webhook' && request.method === 'POST') return await stripeWebhook(request, env, ctx);
+      if (url.pathname.startsWith('/api/account/')) return await accountRoutes(request, env, ctx, url);
+      if (url.pathname === '/api/admin/accounts.csv' && request.method === 'GET') return await accountsExport(url, env);
       if (url.pathname.startsWith('/api/')) return json({ error: 'Not found' }, 404);
       if (url.pathname === '/stats') return await stats(url, env);
     } catch (err) {
@@ -45,9 +48,11 @@ export default {
     return env.ASSETS.fetch(request);
   },
 
-  // Hourly cron (wrangler.jsonc): follow-up emails of the welcome series.
+  // Hourly cron (wrangler.jsonc): follow-up emails of the welcome series and the members' Sunday forecast.
   async scheduled(event, env, ctx) {
     ctx.waitUntil(runSeries(env).then((r) => console.log('series', r)).catch((e) => console.error('series run failed', e)));
+    // Members' weekly forecast, Sunday 08:00 in each member's time zone (src/account.js).
+    ctx.waitUntil(runForecasts(env).then((r) => console.log('forecasts', r)).catch((e) => console.error('forecast run failed', e)));
   },
 };
 

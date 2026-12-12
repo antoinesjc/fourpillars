@@ -22,6 +22,8 @@ for (const [k, v] of params) {
 if (params.get('tz') || params.get('solar')) $('rd-advanced').open = true;
 
 form.addEventListener('submit', (ev) => {
+  // "Save & create account" goes to /account with the birth details (a plain GET).
+  if (ev.submitter && ev.submitter.getAttribute('formaction') === '/account') return;
   // Drop empty fields so shared links stay short.
   ev.preventDefault();
   const q = new URLSearchParams();

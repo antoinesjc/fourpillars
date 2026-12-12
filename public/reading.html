@@ -19,7 +19,7 @@
 <div class="px-dots" aria-hidden="true" style="position: absolute; inset: 0; opacity: .06; pointer-events: none"></div>
 <header style="position: relative; max-width: 1200px; margin: 0 auto; padding: 24px 32px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
 <a href="/" class="fp-logo" aria-label="Four Pillars home"><svg width="25" height="27" viewBox="0 0 79 86" aria-hidden="true"><path d="M0 25h12v61H0zM22 1h12v85H22zM44 44h12v42H44zM66 13h12v73H66z" fill="currentColor"></path></svg><span>FOUR PILLARS</span></a>
-<nav aria-label="Main" style="display: flex; flex-wrap: wrap; gap: 24px; font-size: 24px"><a href="/#chart" style="text-decoration: none">&gt; free chart</a><a href="/#bazi" style="text-decoration: none">&gt; bazi</a><a href="/#elements" style="text-decoration: none">&gt; elements</a><a href="/shop" style="text-decoration: none">&gt; shop</a><a href="/#waitlist" style="text-decoration: none">&gt; join</a></nav>
+<nav aria-label="Main" style="display: flex; flex-wrap: wrap; gap: 24px; font-size: 24px"><a href="/#chart" style="text-decoration: none">&gt; free chart</a><a href="/#bazi" style="text-decoration: none">&gt; bazi</a><a href="/#elements" style="text-decoration: none">&gt; elements</a><a href="/shop" style="text-decoration: none">&gt; shop</a><a href="/account" data-account-link style="text-decoration: none">&gt; create account</a></nav>
 </header>
 <main>
 <section class="rd-wrap" style="padding-top: 40px; display: flex; flex-direction: column; gap: 22px">
@@ -42,7 +42,8 @@
 </details>
 <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 18px">
 <button type="submit" style="font-family: 'Silkscreen', monospace; font-size: 17px; background: #22211F; color: #F2EEE6; border: 3px solid #22211F; box-shadow: 4px 4px 0 #A33A2C; padding: 12px 22px; min-height: 52px; cursor: pointer">▶ REVEAL MY PILLARS</button>
-<span class="rd-small">No birth hour? Leave it blank. Nothing you enter is stored.</span>
+<button type="submit" formaction="/account" style="font-family: 'Silkscreen', monospace; font-size: 15px; background: #FAF8F3; color: #22211F; border: 3px solid #22211F; box-shadow: 4px 4px 0 #22211F; padding: 12px 18px; min-height: 52px; cursor: pointer">+ SAVE &amp; CREATE ACCOUNT</button>
+<span class="rd-small">No birth hour? Leave it blank. Nothing is stored unless you create an account.</span>
 </div>
 <p class="px-error" id="rd-error" role="alert" hidden style="margin: 0"></p>
 </form>

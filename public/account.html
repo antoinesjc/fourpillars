@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your account · Four Pillars</title>
+<meta name="description" content="Save your Four Pillars chart and get a personal BaZi forecast for your week, every Sunday.">
+<meta property="og:title" content="Your account · Four Pillars">
+<meta property="og:description" content="Save your chart and get a personal BaZi forecast for your week, every Sunday.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#F2EEE6">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600&amp;family=VT323&amp;family=Silkscreen&amp;family=DotGothic16&amp;family=Montserrat:wght@300;400&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/site.css">
+</head>
+<body>
+<div style="position: relative; overflow: hidden; background: #F2EEE6; color: #22211F; font-family: 'VT323', monospace; font-size: 24px; line-height: 1.3">
+<div class="px-dots" aria-hidden="true" style="position: absolute; inset: 0; opacity: .06; pointer-events: none"></div>
+<header style="position: relative; max-width: 1200px; margin: 0 auto; padding: 24px 32px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
+<a href="/" class="fp-logo" aria-label="Four Pillars home"><svg width="25" height="27" viewBox="0 0 79 86" aria-hidden="true"><path d="M0 25h12v61H0zM22 1h12v85H22zM44 44h12v42H44zM66 13h12v73H66z" fill="currentColor"></path></svg><span>FOUR PILLARS</span></a>
+<nav aria-label="Main" style="display: flex; flex-wrap: wrap; gap: 24px; font-size: 24px"><a href="/#chart" style="text-decoration: none">&gt; free chart</a><a href="/#bazi" style="text-decoration: none">&gt; bazi</a><a href="/#elements" style="text-decoration: none">&gt; elements</a><a href="/shop" style="text-decoration: none">&gt; shop</a><a href="/account" data-account-link style="text-decoration: none">&gt; create account</a></nav>
+</header>
+<main>
+<!-- Signed out: create an account or sign in -->
+<section class="rd-wrap ac-out" id="ac-out" hidden style="padding-top: 40px; padding-bottom: 72px">
+<div class="rd-two">
+<div style="display: flex; flex-direction: column; gap: 20px">
+<p class="ac-kicker"><span style="font-family: 'DotGothic16', sans-serif; font-size: 16px">週運</span> FREE ACCOUNT</p>
+<h1 class="rd-h1">Your chart, read for the week ahead<span class="px-blink">_</span></h1>
+<p style="margin: 0; color: #3D3A36">Each day has its own pillar, a stem and a branch, just like the four in your chart. Members get the seven days ahead lined up against <b>their</b> pillars every Sunday: which days push, which ones support, and where to tread lightly.</p>
+<div class="ac-plans">
+<div class="ac-plan">
+<p class="rd-label">FREE ACCOUNT</p>
+<p class="ac-price">$0</p>
+<ul class="rd-list"><li>Your chart saved: no retyping</li><li>Your merch orders in one place</li><li>This week's best day and the day to go easy</li></ul>
+</div>
+<div class="ac-plan is-member">
+<p class="rd-label">MEMBER</p>
+<p class="ac-price">$5<small>/month</small> <span>or $37 once, for life</span></p>
+<ul class="rd-list"><li>Everything in the free account</li><li>Your full forecast by email, every Sunday 8am</li><li>Day by day, against your own pillars</li><li>Past weeks on your account page</li></ul>
+</div>
+</div>
+<p class="rd-small">No password: we email you a sign-in link. Cancel the monthly plan any time.</p>
+</div>
+
+<div>
+<form class="rd-card" id="ac-form" novalidate style="display: flex; flex-direction: column; gap: 16px">
+<h2 class="rd-h2" id="ac-form-title" style="font-size: 32px">Create your account</h2>
+<fieldset class="ac-birth" id="ac-birth">
+<legend class="px-label">YOUR BIRTH DETAILS</legend>
+<div style="display: flex; flex-wrap: wrap; gap: 12px">
+<label class="px-field"><span class="px-label">BIRTH DATE</span><input type="date" name="date" min="1900-01-01" max="2100-12-31"></label>
+<label class="px-field"><span class="px-label">BIRTH TIME</span><input type="time" name="time"></label>
+</div>
+<label class="px-field"><span class="px-label">BIRTHPLACE</span><input type="text" name="place" list="cities" autocomplete="off" placeholder="Taipei"></label>
+<input type="hidden" name="tz"><input type="hidden" name="solar">
+<datalist id="cities"></datalist>
+</fieldset>
+<label class="px-field"><span class="px-label">EMAIL</span><input type="email" name="email" required autocomplete="email" placeholder="you@example.com"></label>
+<label class="px-field" id="ac-name-field"><span class="px-label">FIRST NAME (OPTIONAL)</span><input type="text" name="name" autocomplete="given-name" maxlength="60" placeholder="So the email can say hi"></label>
+<label class="px-consent" id="ac-news-field"><input type="checkbox" name="news" value="1"> Also send me news now and then: new designs, the year ahead.</label>
+<input class="px-hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+<button type="submit" class="ac-btn">✉ EMAIL ME A SIGN-IN LINK</button>
+<p class="px-error" id="ac-form-error" role="alert" hidden style="margin: 0"></p>
+<p class="rd-small" id="ac-form-note" style="margin: 0">Already have an account? Enter your email only and we'll send you a link. We keep your birth details only to compute your chart and forecasts; delete your account and they're gone. <a href="/privacy">Privacy</a></p>
+</form>
+<div class="ac-sent" id="ac-sent" hidden role="status">
+<p class="rd-label" style="color: #D6D0C6">CHECK YOUR INBOX</p>
+<p class="ac-sent-title">We sent you a link<span class="px-blink">_</span></p>
+<p style="margin: 0; color: #D6D0C6">Open the email from Four Pillars sent to <b id="ac-sent-to"></b> and press the button. It works once, for 30 minutes. Nothing there? Check your spam folder.</p>
+</div>
+</div>
+</div>
+</section>
+
+<!-- Signed in -->
+<section class="rd-wrap" id="ac-in" hidden style="padding-top: 32px; padding-bottom: 72px; display: flex; flex-direction: column; gap: 28px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 10px">
+<p class="ac-kicker">MY ACCOUNT</p>
+<h1 class="rd-h1" id="ac-hello">Hello<span class="px-blink">_</span></h1>
+</div>
+<span class="rd-small"><span id="ac-email"></span> · <button type="button" class="ac-link" id="ac-logout">sign out</button></span>
+</div>
+<p class="rd-note" id="ac-flash" role="status" hidden></p>
+<section class="rd-card" id="ac-chart"></section>
+<div class="ac-row">
+<section class="ac-box" id="ac-week" style="flex: 3 1 560px"></section>
+<section class="ac-box" id="ac-member" style="flex: 2 1 360px"></section>
+</div>
+<section class="ac-box" id="ac-orders"></section>
+<section class="ac-box" id="ac-settings"></section>
+<section class="ac-foot">
+<span>Your birth details are used only for your chart and forecasts.</span>
+<button type="button" class="ac-link" id="ac-delete" style="color: #A33A2C">delete my account &amp; birth details</button>
+</section>
+</section>
+
+<section class="rd-wrap" id="ac-loading" style="padding: 80px 32px"><p class="rd-small">Loading<span class="px-blink">_</span></p></section>
+</main>
+
+<footer style="position: relative; background: #22211F; color: #D6D0C6">
+<div style="max-width: 1200px; margin: 0 auto; padding: 24px 32px 0; display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: baseline"><a href="/zodiac" style="color: #D6D0C6; font-family: 'Silkscreen', monospace; font-size: 13px">CHINESE ZODIAC</a><a href="/zodiac/rat" style="color: #BDB6AB; text-decoration: none">rat</a><a href="/zodiac/ox" style="color: #BDB6AB; text-decoration: none">ox</a><a href="/zodiac/tiger" style="color: #BDB6AB; text-decoration: none">tiger</a><a href="/zodiac/rabbit" style="color: #BDB6AB; text-decoration: none">rabbit</a><a href="/zodiac/dragon" style="color: #BDB6AB; text-decoration: none">dragon</a><a href="/zodiac/snake" style="color: #BDB6AB; text-decoration: none">snake</a><a href="/zodiac/horse" style="color: #BDB6AB; text-decoration: none">horse</a><a href="/zodiac/goat" style="color: #BDB6AB; text-decoration: none">goat</a><a href="/zodiac/monkey" style="color: #BDB6AB; text-decoration: none">monkey</a><a href="/zodiac/rooster" style="color: #BDB6AB; text-decoration: none">rooster</a><a href="/zodiac/dog" style="color: #BDB6AB; text-decoration: none">dog</a><a href="/zodiac/pig" style="color: #BDB6AB; text-decoration: none">pig</a></div>
+<div style="max-width: 1200px; margin: 0 auto; padding: 28px 32px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px">
+<span style="font-family: 'Silkscreen', monospace; font-size: 14px">FOUR PILLARS · <span style="font-family: 'DotGothic16', sans-serif">四柱</span></span>
+<span>For reflection, not prediction. © 2026 · <a href="/privacy" style="color: #D6D0C6">privacy</a> · <a href="/terms" style="color: #D6D0C6">terms</a> · <a href="/shipping" style="color: #D6D0C6">shipping &amp; returns</a></span>
+</div>
+</footer>
+</div>
+<script type="module" src="/js/account.js"></script>
+<script type="module" src="/js/hit.js"></script>
+</body>
+</html>
