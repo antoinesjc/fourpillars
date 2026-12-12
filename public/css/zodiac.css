@@ -87,3 +87,16 @@
 .zd-other.is-me svg path{fill:#F2EEE6}
 @media (max-width:800px){.zd-others{grid-template-columns:repeat(6,minmax(0,1fr))}}
 @media (prefers-reduced-motion:reduce){.zd-hop,.zd-shadow,.zd-type,.zd-lines line,.zd-cursor,.zd-meet>svg,.zd-meet-tag{animation:none!important}.zd-lines line{stroke-dashoffset:0}}
+/* /zodiac hub */
+.zh-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.zh-card{border:3px solid #22211F;background:#FAF8F3;padding:20px;display:flex;flex-direction:column;gap:8px;text-decoration:none;transition:transform .15s steps(2),box-shadow .15s steps(2)}
+.zh-card:hover{transform:translate(-3px,-3px);box-shadow:6px 6px 0 #22211F;color:#22211F}
+.zh-card svg{width:96px;height:96px}
+.zh-card:hover svg{animation:zd-hop 1.2s steps(1) infinite}
+.zh-name{font-family:'Pixelify Sans',monospace;font-size:28px}
+.zh-meta{font-size:20px;color:#3D3A36}.zh-meta .cjk{font-size:22px}
+.zh-years{font-family:'Silkscreen',monospace;font-size:11px;color:#4F4B46}
+@media (max-width:1000px){.zh-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:700px){.zh-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.zh-find{align-self:center}
+.zh-find .px-field{flex:none}

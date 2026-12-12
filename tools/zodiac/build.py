@@ -1,8 +1,8 @@
-import json, sys, datetime
-sys.path.insert(0,'/tmp/zd')
+import json, sys, datetime, os
+import os; HERE=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,HERE)
 from data import ANIMALS
-P=json.load(open('/tmp/wb/parts.json'))
-LC=json.load(open('/tmp/lj/lichun.json'))
+P=json.load(open(os.path.join(HERE,'parts.json')))
+LC=json.load(open(os.path.join(HERE,'lichun.json')))
 IDS=['rat','ox','tiger','rabbit','dragon','snake','horse','goat','monkey','rooster','dog','pig']
 NAMES=[i.title() for i in IDS]
 ZH=['鼠','牛','虎','兔','龍','蛇','馬','羊','猴','雞','狗','豬']
@@ -69,7 +69,7 @@ def page(A):
      (f'What years are Rat years?'.replace('Rat',name), f'{", ".join(str(y) for y in recent)} and {years[-1]+12}. In BaZi each {name} year starts at Lichun, around 4 February, not on 1 January or at Lunar New Year.'),
      (f'What element is the {name}?', f'The {name}\'s branch {br} is {A["pol"]} {A["el"].title()}. Each {name} year also has its own element from the year\'s stem, so there are five kinds of {name}: Wood, Fire, Earth, Metal and Water.'),
      (f'Which signs are most compatible with the {name}?', f'Traditionally the {pairs_txt}. The {NAMES[clash]} is the {name}\'s opposite (clash).'),
-     (f'Is 2027 a good year for the {name}?', f'2027 is the Year of the Fire Goat (丁未). For the {name} it is a year of {tagen} ({tag}). How it plays out depends on your whole chart, not just your animal.'),
+     (f'Is 2027 a good year for the {name}?', f'2027 is the Year of the Fire Goat (丁未). ' + (f'For the Goat it is its own year (本命年).' if slug=='goat' else f'For the {name} the Goat brings {tagen}' + (f' ({tag}).' if tag else '.')) + ' How it plays out depends on your whole chart, not just your animal.'),
      (f'I was born in January. Am I a {name}?', f'Only if the year before was a {name} year. In BaZi the zodiac year changes at Lichun, around 4 February, so January and early February births belong to the previous year\'s animal.'),
      (f'Is my Chinese zodiac animal my whole chart?', f'No. Your animal is one of the eight characters in your BaZi chart: the branch of your year pillar. Your month, day and hour add seven more, and your Day Master matters most.'),
     ]
@@ -79,19 +79,20 @@ def page(A):
     title=f'Year of the {name} ({zh}): personality, years, elements and compatibility · Four Pillars'
     desc=f'Chinese zodiac {name} ({zh}, {br}): {A["lede"]}. {name} years and their elements, best and worst matches, and what the 2027 Fire Goat year means for the {name}.'
     shop=''.join(f'<a class="zd-shop wb-pop" href="/shop/zodiac-{p}?animal={slug}"><span class="zd-shop-img" style="background:{bg}"><img src="/merch/print/v1/animal-{slug}/{f}" alt="{name} {lab} design" width="400" height="400"></span><span class="zd-shop-name">{name} {lab}</span></a>' for p,f,lab,bg in [('tote','tote-natural.png','tote','#E9E1CF'),('tee','tee-black.png','tee','#22211F'),('print','print-paper-12x16.png','print','#FAF8F3'),('mug','mug-white.png','mug','#FFFFFF')])
-    t=open('/tmp/zd/page.html').read()
+    t=open(os.path.join(HERE,'page.html')).read()
     rep=dict(NAME=name,ZH=zh,BR=br,PY=A['py'],SLUG=slug,URL=url,TITLE=title,DESC=desc,LEDE=A['lede'],
       ANIMAL_HERO=svg(slug,'#22211F','zd-hero-animal',f'Pixel {name}'),ENSO=P['enso'].replace('style="position: absolute; left: 50%; top: 50%; width: 92%; margin-left: -46%; margin-top: -46%; opacity: .22"',''),
-      MTN=P['mtn'],EL=A['el'].title(),ELC=COL[A['el']],POL=A['pol'],HIDDEN=A['hidden'],HOUR=HOURS[i],MONTH=A['month'],JIE1=A['jie'][0],JIE2=A['jie'][1],SEASON=A['season'],DIR=A['dirn'],
+      MTN=P['mtn'],EL=A['el'].title(),ELC=COL[A['el']],POL=A['pol'],HOUR=HOURS[i],MONTH=A['month'],JIE1=A['jie'][0],JIE2=A['jie'][1],SEASON=A['season'],DIR=A['dirn'],
       FRIENDS=f'{NAMES[tri[0]]}, {NAMES[tri[1]]}, {NAMES[six]}',ROWS=rows,TYPES=types,STORY=A['story'],ELTEXT=A['water'],
       TRAITS=''.join(f'<li>{x}</li>' for x in A['traits']),SHADOWS=''.join(f'<li>{x}</li>' for x in A['shadows']),
-      NODES=nodes,LINES=lines,RELS=rel,HOURS=hours,TAG=tag,TAGEN=tagen.upper(),TAGCOL=tagcol,T27=t27,GOAT=svg('goat','#A33A2C','zd-goat'),
+      NODES=nodes,LINES=lines,RELS=rel,HOURS=hours,TAG=tag,TAGPILL=(f'<span class="cjk" lang="zh-Hant">{tag}</span> ' if tag else ''),MEETTAG=(tag or '和'),LINK27=f'/2027-fire-goat#{slug}',TAGEN=tagen.upper(),TAGCOL=tagcol,T27=t27,GOAT=svg('goat','#A33A2C','zd-goat'),
       SHOP=shop,OTHERS=others,FAQ=faq_html,FAQLD=faq_ld,FIRST=str(recent[-1]),NEXT=str(years[-1]+12),LASTYEAR=str(max(y for y in years if y<=2026)),
       LOWER=name.lower(),RECENT=', '.join(str(y) for y in years if 1970<=y<=2026))
     for k,v in rep.items(): t=t.replace('{{'+k+'}}',v)
     assert '{{' not in t, t[t.index('{{'):t.index('{{')+40]
     return t
-out=sys.argv[1]
-for A in ANIMALS:
+if __name__=="__main__":
+  out=sys.argv[1]
+  for A in ANIMALS:
     open(f'{out}/{A["id"]}.html','w').write(page(A))
-print('built',[a['id'] for a in ANIMALS])
+  print('built',[a['id'] for a in ANIMALS])
