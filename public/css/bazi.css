@@ -47,11 +47,6 @@
 @keyframes wb-rise{from{transform:scaleY(0)}to{transform:scaleY(1)}}
 @keyframes wb-blink-in{0%,45%{opacity:0}50%{opacity:1}55%{opacity:0}60%,100%{opacity:1}}
 
-/* Flying dragon over the mountains */
-.wb-fly{position:absolute;top:6px;width:170px;height:100px;animation:px-cloud 30s linear infinite;animation-delay:-8s;z-index:1}
-.wb-fly-bob{width:100%;height:100%;animation:px-bob 4s steps(8) infinite}
-.wb-fly-rot{position:absolute;left:50%;top:50%;width:100px;transform:translate(-50%,-50%) rotate(90deg)}
-.wb-fly-rot svg{width:100%;display:block}
 
 /* Timeline */
 .wb-time{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px;position:relative}
@@ -86,7 +81,7 @@
 .wb-tile .dot{display:inline-block;width:10px;height:10px;margin-right:6px;vertical-align:1px}
 .wb-tile svg{width:58px;height:58px;display:block}
 .wb-tile.is-yang svg path{fill:#F2EEE6}
-.el-wood{background:#5E8A5C}.el-fire{background:#A33A2C}.el-earth{background:#B08A4E}.el-metal{background:#9A948B}.el-water{background:#3B5B7A}
+.el-wood{background:#5E8A5C}.el-fire{background:#A33A2C}.el-earth{background:#5C3D24}.el-metal{background:#9A948B}.el-water{background:#3B5B7A}
 .wb-legend{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:20px;color:#3D3A36}
 .wb-legend .sw{display:inline-block;width:14px;height:14px;border:2px solid #22211F;margin-right:8px;vertical-align:-1px}
 
@@ -169,8 +164,7 @@
   .wb-pop{animation-timing-function:steps(4,end)}
 }
 @media (prefers-reduced-motion:reduce){
-  .wb-col-chars,.wb-col-bar,.wb-fly,.wb-fly-bob,.wb-walker,.wb-marquee-track,.wb-orbit,.wb-node,.wb-decade,.wb-pop{animation:none!important}
-  .wb-fly{display:none}
+  .wb-col-chars,.wb-col-bar,.wb-walker,.wb-marquee-track,.wb-orbit,.wb-node,.wb-decade,.wb-pop{animation:none!important}
 }
 @media (max-width:560px){
   .wb-wrap{padding:0 20px}
