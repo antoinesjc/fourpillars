@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { inflateSync } from 'node:zlib';
 import { computeChart } from '../src/bazi.js';
-import { designCode, parseCode, placeDesign, ganZhiIndex } from '../src/design/layout.js';
+import { designCode, parseCode, placeDesign, placePrint, ganZhiIndex } from '../src/design/layout.js';
 import { renderPng } from '../src/design/png.js';
 import { renderSvg } from '../src/design/svg.js';
 import { PRODUCTS, resolveItem } from '../src/shop/catalog.js';
@@ -140,4 +140,32 @@ test('buildOrder copes with one-word names', () => {
   const o = buildOrder({ externalId: 'x', item, imageUrl: 'u', shipping: { name: 'Cher', address: { country: 'FR' } }, email: 'e' });
   assert.equal(o.address_to.first_name, 'Cher');
   assert.equal(o.line_items[0].variant_id, 43141);
+});
+
+test('mug prints the design on both faces and the journal on an opaque cover', async () => {
+  const d = parseCode('4-56-33-43');
+  const mug = resolveItem({ product: 'mug', colour: 'white', size: '11oz' });
+  assert.equal(mug.variantId, 65216);
+  assert.deepEqual(mug.countries, ['US']);
+  const placed = placePrint(d, mug.canvas);
+  const xs = placed.rows.flatMap((r) => r.spans.flat());
+  assert.ok(Math.min(...xs) < mug.canvas.width / 2 && Math.max(...xs) > mug.canvas.width / 2);
+  const png = decodePng(await renderPng(placed, { ...mug.canvas, ink: mug.ink }));
+  assert.equal(png.w / png.h, 2475 / 1155);
+  const journal = resolveItem({ product: 'journal', colour: 'black', size: 'A5' });
+  assert.equal(journal.paper, '#1E1E1E');
+  const buf = await renderPng(placePrint(d, journal.canvas), { ...journal.canvas, ink: journal.ink, paper: journal.paper });
+  assert.ok(!Buffer.from(buf).includes(Buffer.from('tRNS')));
+  const j = decodePng(buf);
+  assert.equal(j.w / j.h, 4065 / 2850);
+});
+
+test('addresses outside the US pay the international price and cannot pick the US', () => {
+  const us = resolveItem({ product: 'journal', colour: 'cream', size: 'A5' });
+  const intl = resolveItem({ product: 'journal', colour: 'cream', size: 'A5', region: 'intl' });
+  assert.equal(us.price, 2900);
+  assert.equal(intl.price, 3900);
+  assert.deepEqual(us.countries, ['US']);
+  assert.ok(!intl.countries.includes('US') && intl.countries.includes('DE'));
+  assert.equal(resolveItem({ product: 'tee', colour: 'ivory', size: 'M', region: 'intl' }).price, 3800);
 });

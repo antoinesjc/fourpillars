@@ -2,7 +2,7 @@ import { computeChart, ChartInputError } from './bazi.js';
 import { buildReading } from './reading.js';
 import { designCode, DESIGN_VERSION } from './design/layout.js';
 import { publicCatalog } from './shop/catalog.js';
-import { designPreview, designPrint, checkout, stripeWebhook } from './shop/routes.js';
+import { designPreview, designPrint, productMockup, checkout, stripeWebhook } from './shop/routes.js';
 import { search, resolvePlace } from './places.js';
 import { sendWelcome } from './email.js';
 
@@ -25,6 +25,7 @@ export default {
       if (url.pathname === '/api/interest' && request.method === 'POST') return await interest(request, env);
       if (url.pathname === '/api/unsubscribe') return await unsubscribe(url, env);
       if (url.pathname === '/api/design/preview.svg' && request.method === 'GET') return await designPreview(request, url, ctx);
+      if (url.pathname.startsWith('/api/mockup/') && request.method === 'GET') return await productMockup(request, url, ctx);
       if (url.pathname.startsWith('/api/design/print/') && request.method === 'GET') return await designPrint(request, url, ctx);
       if (url.pathname === '/api/checkout' && request.method === 'POST') return await checkout(request, env);
       if (url.pathname === '/api/stripe/webhook' && request.method === 'POST') return await stripeWebhook(request, env);

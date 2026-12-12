@@ -103,7 +103,26 @@ details.rd-more summary{cursor:pointer;font-family:'Silkscreen',monospace;font-s
 .zc-btn[disabled]{opacity:.55;cursor:wait}
 .zc-fine{margin:0;font-size:13px;line-height:1.7;color:#6B665E}
 .zc-error{margin:0;font-size:14px;color:#A33A2C}
-.zc-tee{width:88%;max-width:520px}
+.zc-tee{width:84%;max-width:500px;overflow:visible}
+.zc-stage-photo{background:#FFF;position:relative}
+.zc-gallery{position:relative;width:100%;height:100%;--zc-s:.4}
+.zc-track{display:flex;width:100%;height:100%;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+.zc-track::-webkit-scrollbar{display:none}
+.zc-track:focus-visible{outline:1px solid #1A1A18;outline-offset:-1px}
+.zc-shot{flex:0 0 100%;height:100%;scroll-snap-align:start;position:relative;overflow:hidden}
+.zc-shot-inner{position:absolute;left:0;top:0;width:1200px;height:1200px;transform-origin:0 0;transform:scale(var(--zc-s));isolation:isolate}
+.zc-shot-inner img{position:absolute;left:0;top:0;display:block;max-width:none}
+.zc-shot-photo{width:1200px;height:1200px}
+.zc-shot-print{transform-origin:0 0}
+.zc-gallery-ivory .zc-shot-print{mix-blend-mode:multiply;opacity:.92}
+.zc-gallery-black .zc-shot-print{opacity:.9}
+.zc-nav{position:absolute;top:50%;transform:translateY(-50%);width:40px;height:40px;border:1px solid rgba(26,26,24,.15);border-radius:50%;background:rgba(255,255,255,.85);color:#1A1A18;font:300 22px/1 Montserrat,sans-serif;cursor:pointer;opacity:0;transition:opacity .2s}
+.zc-prev{left:12px}.zc-next{right:12px}
+.zc-gallery:hover .zc-nav,.zc-nav:focus-visible{opacity:1}
+.zc-dots{position:absolute;left:0;right:0;bottom:14px;display:flex;justify-content:center;gap:8px}
+.zc-dot{width:7px;height:7px;padding:0;border:0;border-radius:50%;background:rgba(26,26,24,.22);cursor:pointer}
+.zc-dot[aria-current]{background:#1A1A18}
+@media (hover:none){.zc-nav{display:none}}
 .zc-paper{max-width:380px;background:#FFF;box-shadow:0 14px 32px rgba(26,26,24,.14),0 1px 3px rgba(26,26,24,.12)}
 .zc-paper img{display:block;width:100%}
 .zc-animals{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:28px 12px;padding:40px clamp(16px,4vw,48px);background:#F7F5F0;border:1px solid #D8D3C9}

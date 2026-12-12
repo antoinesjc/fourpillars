@@ -172,7 +172,7 @@ function hexRgb(hex) {
   return [n >> 16, (n >> 8) & 0xFF, n & 0xFF];
 }
 
-// placed: output of placeDesign(); opts: { width, height, ink, labelAlpha (0..1), dpi }
+// placed: output of placeDesign(); opts: { width, height, ink, paper?, labelAlpha (0..1), dpi }
 export async function renderPng(placed, opts) {
   const { width: W, height: H } = opts;
   const glyphs = await glyphData();
@@ -231,10 +231,15 @@ export async function renderPng(placed, opts) {
   const dv = new DataView(ihdr.buffer);
   dv.setUint32(0, W); dv.setUint32(4, H);
   ihdr.set([8, 3, 0, 0, 0], 8); // 8-bit, palette
-  const [r, g, b] = hexRgb(opts.ink);
+  // With opts.paper the image is opaque: palette entry i is ink over paper at i/255.
+  const ink = hexRgb(opts.ink);
+  const paper = opts.paper ? hexRgb(opts.paper) : null;
   const plte = new Uint8Array(768);
   const trns = new Uint8Array(256);
-  for (let i = 0; i < 256; i++) { plte[i * 3] = r; plte[i * 3 + 1] = g; plte[i * 3 + 2] = b; trns[i] = i; }
+  for (let i = 0; i < 256; i++) {
+    for (let k = 0; k < 3; k++) plte[i * 3 + k] = paper ? Math.round(paper[k] + (ink[k] - paper[k]) * (i / 255)) : ink[k];
+    trns[i] = i;
+  }
   const ppm = Math.round((opts.dpi || 300) / 0.0254);
   const phys = new Uint8Array(9);
   const pv = new DataView(phys.buffer);
@@ -242,7 +247,7 @@ export async function renderPng(placed, opts) {
 
   const parts = [
     new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]),
-    chunk('IHDR', ihdr), chunk('PLTE', plte), chunk('tRNS', trns), chunk('pHYs', phys),
+    chunk('IHDR', ihdr), chunk('PLTE', plte), ...(paper ? [] : [chunk('tRNS', trns)]), chunk('pHYs', phys),
     chunk('IDAT', idat), chunk('IEND', new Uint8Array(0)),
   ];
   const out = new Uint8Array(parts.reduce((s, p) => s + p.length, 0));
