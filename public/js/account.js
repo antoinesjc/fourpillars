@@ -168,8 +168,8 @@ ${m.plan === 'monthly' && !m.cancelAtPeriodEnd ? `<button type="button" class="a
     box.innerHTML = `<h2>Become a member</h2>
 <p style="margin:0;color:#3D3A36">Your full forecast every Sunday at 8am: seven days, each read against your own pillars.</p>
 <div style="display:flex;flex-direction:column;gap:12px">
-<button type="button" class="ac-btn" data-plan="monthly">${money(m.prices.monthly)} / MONTH</button>
-<button type="button" class="ac-btn is-light" data-plan="lifetime">${money(m.prices.lifetime)} ONCE · LIFETIME</button>
+<button type="button" class="ac-btn" data-plan="monthly"><span class="ac-num">${money(m.prices.monthly)}</span>&nbsp;/ MONTH</button>
+<button type="button" class="ac-btn is-light" data-plan="lifetime"><span class="ac-num">${money(m.prices.lifetime)}</span>&nbsp;ONCE · LIFETIME</button>
 </div>
 <p class="rd-small" style="margin:0">Monthly: cancel any time, you keep access until the end of the month you paid for. Secure payment by Stripe.</p>
 ${d.chart ? '' : '<p class="px-error" style="margin:0">Add your birth details first: the forecast is built from your chart.</p>'}

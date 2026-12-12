@@ -194,7 +194,7 @@ details.rd-more summary{cursor:pointer;font-family:'Silkscreen',monospace;font-s
 .ac-plan{border:3px solid #22211F;background:#FAF8F3;padding:18px;display:flex;flex-direction:column;gap:8px}
 .ac-plan p{margin:0}.ac-plan.is-member{background:#22211F;color:#F2EEE6;box-shadow:6px 6px 0 #A33A2C}
 .ac-plan.is-member .rd-label,.ac-plan.is-member .ac-price span,.ac-plan.is-member small{color:#D6D0C6}
-.ac-price{font-family:'Pixelify Sans',monospace;font-size:34px;line-height:1.1}.ac-price small{font-size:20px}.ac-price span{display:block;font-family:'VT323',monospace;font-size:21px}
+.ac-price{font-family:'VT323',monospace;font-size:46px;line-height:1}.ac-price small{font-size:24px}.ac-price span{display:block;font-family:'VT323',monospace;font-size:21px}
 .ac-birth{border:3px dashed #8E887F;margin:0;padding:12px 14px 14px;display:flex;flex-direction:column;gap:12px}
 .ac-birth legend{padding:0 6px}
 .ac-btn{font-family:'Silkscreen',monospace;font-size:15px;background:#22211F;color:#F2EEE6;border:3px solid #22211F;box-shadow:4px 4px 0 #A33A2C;padding:12px 18px;min-height:52px;cursor:pointer;text-decoration:none;text-align:center;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box}
@@ -232,3 +232,4 @@ details.rd-more summary{cursor:pointer;font-family:'Silkscreen',monospace;font-s
 #ac-form>.px-field,.ac-birth>.px-field{flex:none}
 @media (max-width:640px){.ac-pill .rd-small,.ac-pill .rd-label{font-size:12px;line-height:1.2}.ac-box,.rd-card{padding:16px}.ac-dots{font-size:12px}}
 .ac-day.is-best .rd-small{color:#D6D0C6}
+.ac-num{font-family:'VT323',monospace;font-size:24px;letter-spacing:0;line-height:1}
