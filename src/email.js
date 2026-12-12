@@ -161,8 +161,8 @@ ${p(`Why two dates? BaZi counts the year from ${cjk('立春')}, the solar start 
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:12px">${pairs.join('')}</table>
 <p style="margin:16px 0 0">${label(tradition)}</p>
 <ol style="margin:8px 0 0;padding-left:24px;font-family:${MONO};font-size:20px;line-height:1.3;color:${BODY}"><li>Clear the clutter and settle small debts.</li><li>Born in a Goat year? Wear a little red for protection.</li><li>Write down one thing to grow this year.</li></ol>
-${button(reading, 'SEE HOW 2027 MEETS YOUR CHART →')}
-${p('Your animal is one pillar. The free reading checks the year against all four.', `font-size:18px;color:${MUTED}`)}`, `border-top:3px solid ${INK}`)
+${button(`${site}/2027-fire-goat`, 'READ THE FULL 2027 GUIDE →')}
+${p(`Your animal is one pillar of four. <a href="${reading}" style="color:${RED}">Get your free reading</a> to check 2027 against your whole chart.`, `font-size:18px;color:${MUTED}`)}`, `border-top:3px solid ${INK}`)
     + next(now < NEW_YEAR ? 'Next week: the Zodiac Collection, with time to arrive before Lunar New Year.' : 'Next week: the Zodiac Collection, twelve pixel animals for the Year of the Goat.');
   const meets = ORDER.map((a) => `- ${a[0].toUpperCase() + a.slice(1)} ${ZH[a]}: ${(GOAT_MEETS[a] || ['', EASY])[1]}`).join('\n');
   return {
@@ -185,6 +185,7 @@ ${tradition[0] + tradition.slice(1).toLowerCase()}:
 2. Born in a Goat year? Wear a little red for protection.
 3. Write down one thing to grow this year.
 
+The full 2027 guide: ${site}/2027-fire-goat
 See how 2027 meets your whole chart: ${reading}`,
   };
 }
