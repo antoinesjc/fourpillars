@@ -30,6 +30,7 @@ The day changes at midnight (the 23:00 Rat hour keeps the same day pillar).
 | `src/places.js` | Birthplace search (`/api/places`) and lookup |
 | `src/index.js` | Worker: `/api/reading`, `/api/subscribe`, `/api/interest`, `/api/unsubscribe`, `/api/design/*`, `/api/checkout`, `/api/stripe/webhook` |
 | `src/bazi.js` | Chart maths |
+| `data/cwa-solar-terms.json` | Official solar-term times from Taiwan's Central Weather Administration (Open Government Data License v1.0), checked in `test/cwa.test.js` |
 | `src/content.js`, `src/reading.js` | Interpretation text and how a reading is put together |
 | `src/design/` | Zodiac Collection design: pixel animals, layout, print PNG and preview SVG |
 | `src/shop/` | Products and prices (`catalog.js`), Stripe Checkout and webhook, Printify orders |
