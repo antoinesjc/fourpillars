@@ -1,4 +1,4 @@
-// Private stats page (/stats?key=...): how many people made a free chart, and what they did next.
+// Private stats page (/stats?key=...): visitors, free charts, merch clicks and the email list.
 // Protected by the STATS_KEY secret; without it the page does not exist.
 
 const TZ = '+8 hours'; // Antoine's time zone (Asia/Taipei) for "today" and daily rows.
@@ -29,69 +29,142 @@ export async function stats(url, env) {
 // A "person" is the first reading in a browser tab (repeat = 0). Older rows (repeat NULL)
 // were logged before repeats were told apart, so they count as people too.
 const PERSON = '(repeat IS NULL OR repeat = 0)';
+const LAST30 = `${DAY} >= date('now', '${TZ}', '-29 days')`;
+// Email list: everyone not unsubscribed, without the Resend test address.
+const LISTED = "unsubscribed_at IS NULL AND email NOT LIKE '%@resend.dev'";
 
 export async function gatherStats(env) {
   const all = (sql) => env.DB.prepare(sql).all().then((r) => r.results);
-  const [[totals], daily, animals, dayMasters, [signups], [orders]] = await Promise.all([
-    all(`SELECT
-        SUM(${PERSON}) AS people, COUNT(*) AS readings,
-        SUM(${PERSON} AND ${DAY} = date('now', '${TZ}')) AS today,
-        SUM(${PERSON} AND ${DAY} >= date('now', '${TZ}', '-6 days')) AS week,
-        SUM(${PERSON} AND ${DAY} >= date('now', '${TZ}', '-29 days')) AS month,
-        SUM(${PERSON} AND has_time = 1) AS withTime,
-        MIN(${DAY}) AS since
-      FROM readings`),
-    all(`SELECT ${DAY} AS day, SUM(${PERSON}) AS people, COUNT(*) AS readings
-      FROM readings WHERE ${DAY} >= date('now', '${TZ}', '-29 days') GROUP BY day ORDER BY day DESC`),
+  const win = (cond) => `SUM(${cond} AND ${DAY} = date('now', '${TZ}')) AS today,
+        SUM(${cond} AND ${DAY} >= date('now', '${TZ}', '-6 days')) AS week,
+        SUM(${cond} AND ${LAST30}) AS month, SUM(${cond}) AS total`;
+  const [[charts], [visits], [readingMeta], readingDays, visitDays, signupDays, animals, dayMasters, pages, refs, merch, [list], [orders]] = await Promise.all([
+    all(`SELECT ${win(PERSON)}, COUNT(*) AS readings, MIN(${DAY}) AS since FROM readings`),
+    all(`SELECT ${win('(kind = \'view\' AND entry = 1)')}, SUM(kind = 'view' AND ${LAST30}) AS views, MIN(${DAY}) AS since FROM events`),
+    all(`SELECT SUM(${PERSON} AND has_time = 1) AS withTime FROM readings`),
+    all(`SELECT ${DAY} AS day, SUM(${PERSON}) AS n FROM readings WHERE ${LAST30} GROUP BY day`),
+    all(`SELECT ${DAY} AS day, SUM(kind = 'view' AND entry = 1) AS n, SUM(kind = 'view') AS views FROM events WHERE ${LAST30} GROUP BY day`),
+    all(`SELECT ${DAY} AS day, COUNT(*) AS n FROM subscribers WHERE source NOT LIKE 'import%' AND email NOT LIKE '%@resend.dev' AND ${LAST30} GROUP BY day`),
     all(`SELECT animal AS k, COUNT(*) AS n FROM readings WHERE ${PERSON} GROUP BY k ORDER BY n DESC`),
     all(`SELECT day_master AS k, COUNT(*) AS n FROM readings WHERE ${PERSON} GROUP BY k ORDER BY n DESC`),
-    all(`SELECT COUNT(*) AS n FROM subscribers WHERE source = 'reading'`),
+    all(`SELECT path AS k, COUNT(*) AS n FROM events WHERE kind = 'view' AND ${LAST30} GROUP BY k ORDER BY n DESC LIMIT 15`),
+    all(`SELECT COALESCE(NULLIF(ref, ''), 'direct / app') AS k, COUNT(*) AS n FROM events WHERE kind = 'view' AND entry = 1 AND ${LAST30} GROUP BY k ORDER BY n DESC LIMIT 10`),
+    all(`SELECT COALESCE(label, substr(path, 7)) AS product,
+        SUM(kind = 'view') AS opened, SUM(kind = 'pick') AS picked, SUM(kind = 'buy') AS buy
+      FROM events WHERE ${LAST30} AND ((kind = 'view' AND path LIKE '/shop/_%') OR kind IN ('pick', 'buy'))
+      GROUP BY product ORDER BY opened + picked + buy DESC`),
+    all(`SELECT SUM(${LISTED}) AS active,
+        SUM(${LISTED} AND source LIKE 'import%') AS waitlist,
+        SUM(${LISTED} AND source NOT LIKE 'import%') AS site,
+        SUM(${LISTED} AND source NOT LIKE 'import%' AND ${DAY} >= date('now', '${TZ}', '-6 days')) AS week,
+        SUM(unsubscribed_at IS NOT NULL) AS unsubscribed,
+        SUM(source = 'reading' AND email NOT LIKE '%@resend.dev') AS fromReading
+      FROM subscribers`),
     all(`SELECT COUNT(*) AS n FROM orders WHERE status <> 'checkout'`),
   ]);
-  return { totals, daily, animals, dayMasters, signups: signups.n, orders: orders.n };
+  return { charts, visits, withTime: readingMeta.withTime || 0, days: lastDays(30, { readingDays, visitDays, signupDays }), animals, dayMasters, pages, refs, merch, list, orders: orders.n };
+}
+
+// One row per day for the last n days (Taiwan time), newest first, zeros where nothing happened.
+function lastDays(n, { readingDays, visitDays, signupDays }, now = Date.now()) {
+  const by = (rows) => Object.fromEntries(rows.map((r) => [r.day, r]));
+  const r = by(readingDays), v = by(visitDays), s = by(signupDays);
+  const out = [];
+  for (let i = 0; i < n; i++) {
+    const day = new Date(now + 8 * 3600e3 - i * 86400e3).toISOString().slice(0, 10);
+    out.push({ day, charts: r[day]?.n || 0, visitors: v[day]?.n || 0, views: v[day]?.views || 0, signups: s[day]?.n || 0 });
+  }
+  return out;
 }
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const cap = (s) => (s ? s[0].toUpperCase() + s.slice(1) : '');
+const PRODUCT_NAMES = { 'chart-tee': 'Your chart: tee', 'chart-print': 'Your chart: print', 'chart-mug': 'Your chart: mug', 'chart-journal': 'Your chart: journal' };
+const productName = (k) => PRODUCT_NAMES[k] || cap(String(k || '').replaceAll('-', ' '));
 
 function bars(rows, label) {
   const max = Math.max(1, ...rows.map((r) => r.n));
-  return rows.map((r) => `<tr><td>${esc(label(r.k))}</td><td class="bar"><span style="width:${Math.round((r.n / max) * 100)}%"></span></td><td class="n">${r.n}</td></tr>`).join('');
+  return rows.map((r) => `<tr><td>${esc(label(r.k))}</td><td class="bar"><span style="width:${Math.round((r.n / max) * 100)}%"></span></td><td class="n">${r.n}</td></tr>`).join('') || '<tr><td class="muted">Nothing yet.</td></tr>';
 }
 
-export function renderStats({ totals, daily, animals, dayMasters, signups, orders }) {
-  const t = totals || {};
-  const people = t.people || 0;
-  const pct = (n) => (people ? `${Math.round((n / people) * 100)}%` : '–');
+// Daily bar chart, oldest day on the left. Hover a bar for the day and number.
+function dayChart(days, key, colour, noun) {
+  const rows = [...days].reverse();
+  const W = 680, H = 160, top = 16, bottom = 22, left = 28;
+  const max = Math.max(1, ...rows.map((d) => d[key]));
+  const step = Math.pow(10, Math.floor(Math.log10(max)));
+  const tick = [1, 2, 5, 10].map((m) => m * step).find((t) => max / t <= 4);
+  const ceil = Math.ceil(max / tick) * tick;
+  const y = (n) => top + (H - top - bottom) * (1 - n / ceil);
+  const slot = (W - left) / rows.length, bw = Math.max(2, slot - 4);
+  let grid = '';
+  for (let t = 0; t <= ceil; t += tick) grid += `<line x1="${left}" x2="${W}" y1="${y(t)}" y2="${y(t)}" stroke="#E6DED1"/><text x="${left - 6}" y="${y(t) + 4}" text-anchor="end">${t}</text>`;
+  const marks = rows.map((d, i) => {
+    const x = left + i * slot + 2, h = y(0) - y(d[key]);
+    const bar = h > 0 ? `<path d="M${x},${y(0)} v${-Math.max(0, h - 3)} q0,-3 3,-3 h${bw - 6} q3,0 3,3 v${Math.max(0, h - 3)} z" fill="${colour}"/>` : '';
+    const last = i === rows.length - 1;
+    const label = (i % 5 === 4 && i < rows.length - 3) || last ? `<text x="${last ? x + bw : x + bw / 2}" y="${H - 6}" text-anchor="${last ? 'end' : 'middle'}">${d.day.slice(5).replace('-', '/')}</text>` : '';
+    return `<g class="hov"><title>${d.day}: ${d[key]} ${noun}</title><rect x="${x - 2}" y="${top}" width="${slot}" height="${H - top - bottom}" fill="transparent"/>${bar}</g>${label}`;
+  }).join('');
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(noun)} per day, last 30 days">${grid}${marks}</svg>`;
+}
+
+export function renderStats({ charts, visits, withTime, days, animals, dayMasters, pages, refs, merch, list, orders }) {
+  const c = charts || {}, v = visits || {}, l = list || {};
+  const pct = (n, of) => (of ? `${Math.round((n / of) * 100)}%` : '–');
   const tile = (n, label) => `<div class="tile"><b>${n ?? 0}</b><span>${label}</span></div>`;
-  const days = daily.map((d) => `<tr><td>${esc(d.day)}</td><td class="n">${d.people}</td><td class="n muted">${d.readings}</td></tr>`).join('');
+  const dayRows = days.filter((d) => d.visitors || d.charts || d.signups || d.views)
+    .map((d) => `<tr><td>${esc(d.day)}</td><td class="n">${d.visitors}</td><td class="n">${d.charts}</td><td class="n">${d.signups}</td><td class="n muted">${d.views}</td></tr>`).join('');
+  const merchRows = merch.map((m) => `<tr><td>${esc(productName(m.product))}</td><td class="n">${m.opened || '–'}</td><td class="n">${m.picked || '–'}</td><td class="n">${m.buy || '–'}</td></tr>`).join('');
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow"><title>Stats · Four Pillars</title>
 <style>
 body{font:16px/1.5 system-ui,sans-serif;background:#F4EFE6;color:#22211F;margin:0;padding:24px}
-main{max-width:720px;margin:auto}h1{font-size:24px;margin:0 0 4px}h2{font-size:16px;margin:32px 0 8px}
-.muted{color:#7A746B}.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-top:20px}
+main{max-width:760px;margin:auto}h1{font-size:24px;margin:0 0 4px}h2{font-size:18px;margin:40px 0 4px}h3{font-size:15px;margin:24px 0 8px}
+.muted{color:#7A746B}p.muted{margin:0 0 8px;font-size:14px}.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-top:12px}
 .tile{background:#fff;border-radius:10px;padding:14px}.tile b{display:block;font-size:30px}.tile span{color:#7A746B;font-size:14px}
 table{width:100%;border-collapse:collapse;background:#fff;border-radius:10px;overflow:hidden}
 td,th{padding:6px 12px;text-align:left;border-bottom:1px solid #EEE7DC;font-size:15px}th{font-weight:600;color:#7A746B}
-td:first-child{white-space:nowrap}.n{text-align:right;width:56px}.bar{width:50%}.bar span{display:block;height:10px;border-radius:5px;background:#A33A2C}
+td:first-child{white-space:nowrap}.n{text-align:right;width:64px;white-space:nowrap}.bar{width:50%}.bar span{display:block;height:10px;border-radius:5px;background:#A33A2C}
 .cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:600px){.cols{grid-template-columns:1fr}}
+.chart{background:#fff;border-radius:10px;padding:12px 12px 4px}svg{width:100%;height:auto;display:block}svg text{font-size:11px;fill:#7A746B}
+.hov:hover path{opacity:.75}
 </style></head><body><main>
-<h1>Free chart requests</h1>
-<p class="muted">Counted on the server each time someone gets a reading. A person = a new reading in a browser tab; recalculating or reloading in the same tab is not counted again. Your own browser is left out once you have opened this page. Days in Taiwan time${t.since ? `, since ${esc(t.since)}` : ''}.</p>
-<div class="tiles">
-${tile(t.today, 'today')}${tile(t.week, 'last 7 days')}${tile(t.month, 'last 30 days')}${tile(people, 'all time')}
-</div>
-<div class="tiles">
-${tile(pct(t.withTime || 0), 'gave a birth time')}${tile(signups, `joined the letter from a reading (${pct(signups)})`)}${tile(orders, 'paid orders')}${tile(t.readings, 'readings incl. recalculations')}
-</div>
-<h2>Last 30 days</h2>
-<table><tr><th>Day</th><th class="n">People</th><th class="n">All</th></tr>${days || '<tr><td colspan="3" class="muted">No readings yet.</td></tr>'}</table>
+<h1>Four Pillars stats</h1>
+<p class="muted">Counted on the site itself, without cookies. Bots and your own browser are left out (once you have opened this page). Days in Taiwan time.</p>
+
+<h2>Visitors</h2>
+<p class="muted">A visit starts when someone arrives from another site or app, or types the address. Clicking around the site is the same visit.${v.since ? ` Counting since ${esc(v.since)}.` : ''}</p>
+<div class="tiles">${tile(v.today, 'today')}${tile(v.week, 'last 7 days')}${tile(v.month, 'last 30 days')}${tile(v.views, 'pages viewed, 30 days')}</div>
+<h3>Visitors per day</h3><div class="chart">${dayChart(days, 'visitors', '#3B5B7A', 'visitors')}</div>
 <div class="cols">
-<div><h2>Zodiac animal</h2><table>${bars(animals, cap)}</table></div>
-<div><h2>Day Master</h2><table>${bars(dayMasters, (k) => `${k} ${DM_NAMES[k] || ''}`)}</table></div>
+<div><h3>Where they came from (30 days)</h3><table>${bars(refs, (k) => k)}</table></div>
+<div><h3>Pages viewed (30 days)</h3><table>${bars(pages, (k) => k)}</table></div>
 </div>
+
+<h2>Free charts</h2>
+<p class="muted">A person = a new reading in a browser tab; recalculating or reloading in the same tab is not counted again.${c.since ? ` Counting since ${esc(c.since)}.` : ''}</p>
+<div class="tiles">${tile(c.today, 'today')}${tile(c.week, 'last 7 days')}${tile(c.month, 'last 30 days')}${tile(c.total, 'all time')}</div>
+<div class="tiles">${tile(pct(withTime, c.total), 'gave a birth time')}${tile(pct(c.month, v.month), 'of visitors made a chart (30 days)')}${tile(c.readings, 'readings incl. recalculations')}</div>
+<h3>Free charts per day</h3><div class="chart">${dayChart(days, 'charts', '#A33A2C', 'free charts')}</div>
+<div class="cols">
+<div><h3>Zodiac animal</h3><table>${bars(animals, cap)}</table></div>
+<div><h3>Day Master</h3><table>${bars(dayMasters, (k) => `${k} ${DM_NAMES[k] || ''}`)}</table></div>
+</div>
+
+<h2>Merch</h2>
+<p class="muted">Last 30 days. Opened = someone opened the product page. Picked = tapped that product under their own reading. Buy = pressed Order or Buy now.</p>
+<div class="tiles">${tile(orders, 'paid orders, all time')}</div>
+<h3>Clicks by product</h3>
+<table><tr><th>Product</th><th class="n">Opened</th><th class="n">Picked</th><th class="n">Buy</th></tr>${merchRows || '<tr><td colspan="4" class="muted">No clicks yet.</td></tr>'}</table>
+
+<h2>Email list</h2>
+<p class="muted">Everyone who can receive your emails: the imported waiting list plus sign-ups on the site, minus unsubscribes.</p>
+<div class="tiles">${tile(l.active, 'on the list')}${tile(l.waitlist, 'from the waiting list')}${tile(l.site, 'signed up on the site')}${tile(l.week, 'new this week')}${tile(l.unsubscribed, 'unsubscribed')}${tile(l.fromReading, `signed up from a reading (${pct(l.fromReading, c.total)} of chart makers)`)}</div>
+
+<h2>Day by day</h2>
+<table><tr><th>Day</th><th class="n">Visitors</th><th class="n">Charts</th><th class="n">Sign-ups</th><th class="n">Pages</th></tr>${dayRows || '<tr><td colspan="5" class="muted">Nothing yet.</td></tr>'}</table>
 </main>
 <script>try{localStorage.setItem('fp-owner','1')}catch(e){}</script>
 </body></html>`;
