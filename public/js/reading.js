@@ -164,16 +164,76 @@ const TEE = {
 const TEE_AREA = { x: 312, y: 196, w: 376, h: 426 };
 const TEE_BODY = 'M392 74 C430 132 570 132 608 74 L742 108 C812 128 860 168 893 236 L962 392 L820 444 L788 400 L796 1052 Q500 1074 204 1052 L212 400 L180 444 L38 392 L107 236 C140 168 188 128 258 108 Z';
 
-// Where Printify's mockup photo (1200 x 1200) puts the front print area, measured from a
-// calibration product with a frame filling the area: x 371-825, y 337-860.
-const PHOTO_AREA = { left: 30.92, top: 28.08, width: 37.92, height: 43.67 };
+// Printify's own photos of the blank tee (1200 x 1200), flat and worn. h maps a point of the
+// print canvas (3745 x 4248 px) to the photo: a homography measured from a calibration print
+// with coloured squares in each corner of the print area.
+const TEE_SHOTS = [
+  { cam: 'front', h: [0.121861,0.00142105,370.529,0.000118503,0.124603,336.659,2.47709e-07,1.44487e-06,1.0] },
+  { cam: 'person-4-front', h: [0.110145,0.0253832,419.22,0.00750331,0.142852,453.224,1.38126e-05,4.3309e-05,1.0] },
+  { cam: 'person-2', h: [0.0909913,-0.000900357,430.336,0.000616464,0.102095,461.161,-3.58141e-06,2.99394e-06,1.0] },
+  { cam: 'person-3-front', h: [0.0683163,-0.00218272,416.206,-0.023968,0.0877741,484.451,-3.35841e-05,-4.94695e-06,1.0] },
+  { cam: 'person-1-front', h: [0.112289,0.017211,407.754,0.0154039,0.148758,492.051,3.06819e-05,5.25617e-05,1.0] },
+];
+const SHOT_PX = 1200;
+const DESIGN_BASE = 600; // the design is laid out at this width, then warped onto the shirt
+const DESIGN_K = 3745 / DESIGN_BASE;
 
-function teePhoto(colour, href, alt) {
-  const a = PHOTO_AREA;
-  return `<figure class="zc-photo zc-photo-${colour}" role="img" aria-label="${esc(alt)}">
-<img class="zc-photo-tee" src="/api/mockup/tee/${colour}.jpg" alt="" width="1200" height="1200">
-<img class="zc-photo-print" src="${href}" alt="" style="left:${a.left}%;top:${a.top}%;width:${a.width}%;height:${a.height}%">
-</figure>`;
+function shotMatrix(h) {
+  const [a, b, c, d, e, f, g, hh, i] = h;
+  const k = DESIGN_K;
+  return `matrix3d(${a * k},${d * k},0,${g * k},${b * k},${e * k},0,${hh * k},0,0,1,0,${c},${f},0,${i})`;
+}
+
+function teeGallery(colour, href, alt) {
+  const slides = TEE_SHOTS.map((s, n) => `<div class="zc-shot" role="group" aria-roledescription="slide" aria-label="${n + 1} of ${TEE_SHOTS.length}">
+<div class="zc-shot-inner">
+<img class="zc-shot-photo" src="/api/mockup/tee/${colour}/${s.cam}.jpg" alt="" width="${SHOT_PX}" height="${SHOT_PX}"${n ? ' loading="lazy"' : ''}>
+<img class="zc-shot-print" src="${href}" alt="" style="width:${DESIGN_BASE}px;height:${(DESIGN_BASE * 4248 / 3745).toFixed(1)}px;transform:${shotMatrix(s.h)}">
+</div></div>`).join('');
+  return `<div class="zc-gallery zc-gallery-${colour}" role="region" aria-roledescription="carousel" aria-label="${esc(alt)}">
+<div class="zc-track" tabindex="0">${slides}</div>
+<button type="button" class="zc-nav zc-prev" aria-label="Previous photo">‹</button>
+<button type="button" class="zc-nav zc-next" aria-label="Next photo">›</button>
+<div class="zc-dots">${TEE_SHOTS.map((_, n) => `<button type="button" class="zc-dot" data-shot="${n}" aria-label="Photo ${n + 1}"${n ? '' : ' aria-current="true"'}></button>`).join('')}</div>
+</div>`;
+}
+
+// Size the 1200 px shots to the stage, and keep the dots in step with swiping.
+function wireGallery(root, onEmpty) {
+  const g = root.querySelector('.zc-gallery');
+  if (!g) return;
+  const track = g.querySelector('.zc-track');
+  const fit = () => g.style.setProperty('--zc-s', String(track.clientWidth / SHOT_PX));
+  fit();
+  if (window.ResizeObserver) new ResizeObserver(fit).observe(track);
+  const at = () => Math.round(track.scrollLeft / Math.max(1, track.clientWidth));
+  const go = (n) => {
+    const count = track.children.length;
+    track.scrollTo({ left: ((n + count) % count) * track.clientWidth, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  };
+  const sync = () => {
+    const n = at();
+    g.querySelectorAll('.zc-dot').forEach((d, i) => d.toggleAttribute('aria-current', i === n));
+  };
+  track.addEventListener('scroll', () => requestAnimationFrame(sync), { passive: true });
+  g.querySelector('.zc-prev').addEventListener('click', () => go(at() - 1));
+  g.querySelector('.zc-next').addEventListener('click', () => go(at() + 1));
+  g.querySelector('.zc-dots').addEventListener('click', (ev) => { const d = ev.target.closest('[data-shot]'); if (d) go(Number(d.dataset.shot)); });
+  track.addEventListener('keydown', (ev) => {
+    if (ev.key === 'ArrowRight') { ev.preventDefault(); go(at() + 1); }
+    if (ev.key === 'ArrowLeft') { ev.preventDefault(); go(at() - 1); }
+  });
+  // A photo that can't load drops out; with none left, the drawn tee takes over.
+  g.addEventListener('error', (ev) => {
+    if (!ev.target.classList || !ev.target.classList.contains('zc-shot-photo')) return;
+    const slide = ev.target.closest('.zc-shot');
+    const i = [...track.children].indexOf(slide);
+    slide.remove();
+    g.querySelectorAll('.zc-dot')[i]?.remove();
+    g.querySelectorAll('.zc-dot').forEach((d, n) => { d.dataset.shot = String(n); d.setAttribute('aria-label', `Photo ${n + 1}`); });
+    if (!track.children.length) onEmpty();
+    else sync();
+  }, true);
 }
 
 function teeSvg(colour, href, alt) {
@@ -228,16 +288,21 @@ function renderCollection(col, chart, signup) {
     $('zc-price').textContent = money(size.price);
     $('zc-order').textContent = col.open ? 'ORDER' : 'NOTIFY ME';
     const alt = `${cap(chart.animal)} with your four pillars`;
+    const oldTrack = $('zc-stage').querySelector('.zc-track');
+    const shot = oldTrack ? Math.round(oldTrack.scrollLeft / Math.max(1, oldTrack.clientWidth)) : 0;
+    $('zc-stage').classList.toggle('zc-stage-photo', state.product === 'tee');
     $('zc-stage').innerHTML = state.product === 'tee'
-      ? teePhoto(state.colour, preview(), `${alt} on a ${state.colour} tee`)
+      ? teeGallery(state.colour, preview(), `${alt} on a ${state.colour} tee`)
       : `<div class="zc-paper" style="width: ${state.size === '16x20' ? 62 : 54}%"><img src="${preview()}" alt="${esc(alt)}, art print" style="aspect-ratio: ${state.size === '16x20' ? '4 / 5' : '3 / 4'}"></div>`;
+    if (state.product === 'tee') {
+      wireGallery($('zc-stage'), () => {
+        $('zc-stage').classList.remove('zc-stage-photo');
+        $('zc-stage').innerHTML = teeSvg(state.colour, preview(), `${alt} on a ${state.colour} tee`);
+      });
+      const track = $('zc-stage').querySelector('.zc-track');
+      if (track && shot) track.scrollLeft = shot * track.clientWidth;
+    }
   }
-
-  // Fall back to the drawn tee if the photo can't load.
-  $('zc-stage').addEventListener('error', (ev) => {
-    if (!ev.target.classList || !ev.target.classList.contains('zc-photo-tee')) return;
-    $('zc-stage').innerHTML = teeSvg(state.colour, preview(), `${cap(chart.animal)} with your four pillars on a ${state.colour} tee`);
-  }, true);
 
   function pick(product) {
     const p = col.products[product];

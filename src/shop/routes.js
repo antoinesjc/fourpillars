@@ -60,14 +60,18 @@ export async function designPrint(request, url, ctx) {
 // the API shop). Proxied so the page loads them from our domain and the edge keeps a copy.
 const MOCKUP_PRODUCT = '6b1caf4b7771576db5098d7d';
 const MOCKUP_VARIANT = { ivory: 78993, black: 73204 };
+// Printify camera ids for the shots the reading page shows (front print visible in full).
+const MOCKUP_CAMERA = { front: 98445, 'person-4-front': 100634, 'person-2': 98448, 'person-3-front': 100630, 'person-1-front': 112433 };
 
-// GET /api/mockup/tee/:colour.jpg
+// GET /api/mockup/tee/:colour/:camera.jpg  (and the older /api/mockup/tee/:colour.jpg = front)
 export async function teeMockup(request, url, ctx) {
-  const m = /^\/api\/mockup\/tee\/(\w+)\.jpg$/.exec(url.pathname);
+  const m = /^\/api\/mockup\/tee\/(\w+)(?:\/([\w-]+))?\.jpg$/.exec(url.pathname);
   const variant = m && MOCKUP_VARIANT[m[1]];
-  if (!variant) return json({ error: 'Unknown mockup.' }, 404);
+  const label = m && (m[2] || 'front');
+  const camera = m && MOCKUP_CAMERA[label];
+  if (!variant || !camera) return json({ error: 'Unknown mockup.' }, 404);
   return cached(request, ctx, async () => {
-    const src = `https://images-api.printify.com/mockup/${MOCKUP_PRODUCT}/${variant}/98445/site-mockup-blank-tee-do-not-publish.jpg?camera_label=front`;
+    const src = `https://images-api.printify.com/mockup/${MOCKUP_PRODUCT}/${variant}/${camera}/site-mockup-blank-tee-do-not-publish.jpg?camera_label=${label}`;
     const res = await fetch(src, { cf: { cacheTtl: 2592000, cacheEverything: true } }).catch(() => null);
     if (!res || !res.ok) return new Response('Mockup unavailable', { status: 502 });
     return new Response(res.body, { headers: { 'content-type': 'image/jpeg', 'cache-control': 'public, max-age=2592000' } });
