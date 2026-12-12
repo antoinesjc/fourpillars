@@ -40,3 +40,31 @@ test('series steps: 7 then 14 days, test addresses excluded', () => {
     assert.ok(q.includes('unsubscribed_at IS NULL'));
   }
 });
+
+test('launch email builds with the four steps and links', () => {
+  const site = 'https://fourpillarsastro.com';
+  const e = buildEmail('launch', { site, unsub: `${site}/api/unsubscribe?token=t` });
+  assert.match(e.subject, /Four Pillars is open/);
+  for (const path of ['/#chart', '/2027-fire-goat', '/what-is-bazi', '/shop', '/api/unsubscribe?token=t']) {
+    assert.ok(e.html.includes(site + path), path);
+    assert.ok(e.text.includes(site + path), `text ${path}`);
+  }
+});
+
+test('launch only picks unsent, subscribed waitlist imports, within the daily cap', async () => {
+  const { DatabaseSync } = await import('node:sqlite');
+  const { readFileSync, readdirSync } = await import('node:fs');
+  const { launchQuery, LAUNCH } = await import('../src/series.js');
+  const db = new DatabaseSync(':memory:');
+  for (const f of readdirSync('migrations').sort()) db.exec(readFileSync(`migrations/${f}`, 'utf8'));
+  const add = db.prepare(`INSERT INTO subscribers (email, source, consent_at, unsubscribe_token, welcome_sent_at, unsubscribed_at, launch_sent_at) VALUES (?, ?, datetime('now'), ?, ?, ?, ?)`);
+  add.run('a@x.com', 'import', 't1', null, null, null);
+  add.run('b@x.com', 'import-nosub', 't2', null, null, null);
+  add.run('c@x.com', 'import', 't3', null, null, '2026-12-12 00:00:00');
+  add.run('d@x.com', 'import', 't4', null, '2026-12-12 00:00:00', null);
+  add.run('e@x.com', 'site', 't5', '2026-12-12 00:00:00', null, null);
+  add.run('f@resend.dev', 'import', 't6', null, null, null);
+  const rows = db.prepare(launchQuery(10)).all().map((r) => r.email);
+  assert.deepEqual(rows, ['a@x.com', 'b@x.com']);
+  assert.ok(LAUNCH.daily <= 80 && LAUNCH.perRun <= LAUNCH.daily);
+});

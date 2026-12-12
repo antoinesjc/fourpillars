@@ -234,7 +234,65 @@ ${shipping[0]}: ${shipping[1]}`,
   };
 }
 
-const BUILDERS = { welcome, fireGoat, collection };
+// --- one-off: waitlist launch ------------------------------------------------------------
+
+function launch(site) {
+  const reading = `${site}/#chart`;
+  const ig = 'https://www.instagram.com/fourpillars.astro/';
+  const grid = [ORDER.slice(0, 6), ORDER.slice(6)].map((row) => `<tr>${row.map((a) => `<td align="center" valign="bottom" width="16%" style="padding:8px 2px">${animalImg(site, a, 0.7)}<div style="margin-top:6px;font-family:${CJK};font-size:17px;color:${INK}">${ZH[a]}</div></td>`).join('')}</tr>`).join('');
+  const item = (n, title, body, href, link) => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:10px;background:${CARD};border:2px solid ${INK}"><tr>
+<td width="30" valign="top" style="padding:14px 0 14px 16px;font-family:${PIXEL};font-size:30px;line-height:1;color:${RED}">${n}</td>
+<td valign="top" style="padding:14px 16px 14px 12px"><p style="margin:0;font-family:${PIXEL};font-size:22px;line-height:1.1;color:${INK}">${title}</p>${p(body, 'margin-top:4px;font-size:19px;line-height:1.2')}<p style="margin:6px 0 0"><a href="${href}" style="font-family:${SMALL};font-size:12px;color:${RED}">${link}</a></p></td>
+</tr></table>`;
+  const rows = section(`${kicker(`IT’S HERE · ${cjk('開張')}`)}
+${h1('You waited. Four Pillars is open.')}
+${p('You joined the waiting list for the Four Pillars app. Thank you for your patience. Instead of an app you have to download, we built it as a website, so it works on any phone or computer, free, with no account.')}
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:20px;background:${CARD};border:3px solid ${INK}"><tr><td style="padding:10px 8px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">${grid}</table></td></tr></table>`)
+    + section(`${label('WHAT YOU CAN DO TODAY')}
+${item('1', 'Get your free BaZi reading', 'Your four pillars, your Day Master, your five-element balance and your best matches. Birth date, plus time and place if you know them. Nothing is stored.', reading, 'GET YOUR READING →')}
+${item('2', 'See what 2027 holds', `The Fire Goat ${cjk('丁未')} arrives on 4 February (${cjk('立春')}) and Lunar New Year is 6 February. Our 2027 guide shows how the Goat meets each of the twelve signs.`, `${site}/2027-fire-goat`, 'READ THE 2027 GUIDE →')}
+${item('3', 'New to BaZi?', 'A 5-minute guide to the four pillars, the ten Day Masters and the five elements.', `${site}/what-is-bazi`, 'WHAT IS BAZI →')}
+${item('4', 'The Zodiac Collection', 'Twelve pixel animals on tees, totes, prints, mugs and New Year cards. Or put your own eight characters under your animal.', `${site}/shop`, 'VISIT THE SHOP →')}
+${button(site, 'OPEN FOUR PILLARS →')}`, `border-top:3px solid ${INK}`)
+    + section(`${p(`Follow <a href="${ig}" style="color:${INK};font-weight:bold">@fourpillars.astro</a> on Instagram for short notes on the elements, the animals and the year ahead.`, 'margin-top:0')}
+${p('We’ll write now and then when there’s something worth your time: new designs, the seasons, the year ahead. If that’s not for you, unsubscribe below. No hard feelings.', `color:${MUTED};font-size:19px`)}
+${p('Thank you for being here first.<br>Antoine · Four Pillars')}`, `border-top:3px solid ${INK}`);
+  return {
+    subject: 'Four Pillars is open: your free BaZi reading is ready',
+    preheader: 'You joined the waiting list. Here is what we built, and it is free.',
+    rows,
+    text: `You waited. Four Pillars is open.
+
+You joined the waiting list for the Four Pillars app. Thank you for your patience. Instead of an app you have to download, we built it as a website, so it works on any phone or computer, free, with no account.
+
+WHAT YOU CAN DO TODAY
+
+1. Get your free BaZi reading
+Your four pillars, your Day Master, your five-element balance and your best matches. Nothing is stored.
+${reading}
+
+2. See what 2027 holds
+The Fire Goat 丁未 arrives on 4 February (立春) and Lunar New Year is 6 February. Our 2027 guide shows how the Goat meets each of the twelve signs.
+${site}/2027-fire-goat
+
+3. New to BaZi?
+A 5-minute guide to the four pillars, the ten Day Masters and the five elements.
+${site}/what-is-bazi
+
+4. The Zodiac Collection
+Twelve pixel animals on tees, totes, prints, mugs and New Year cards.
+${site}/shop
+
+Follow @fourpillars.astro on Instagram: ${ig}
+
+We'll write now and then when there's something worth your time. If that's not for you, unsubscribe below. No hard feelings.
+
+Thank you for being here first.
+Antoine · Four Pillars`,
+  };
+}
+
+const BUILDERS = { welcome, fireGoat, collection, launch };
 export const SERIES = ['welcome', 'fireGoat', 'collection'];
 
 // Returns { subject, html, text } for one email of the series. `now` (ms) picks date-dependent copy.
