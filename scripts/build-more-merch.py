@@ -1,4 +1,4 @@
-"""Preview print files for more fixed merch (proposal, not on sale yet).
+"""Print and embroidery files for the second batch of fixed merch. Each file was\nuploaded to Printify once and baked into a product per animal (see src/shop/fixed.js);\norders reference those products, so these files are the source, not served live.
 
   sticker sheet   all twelve on rice-paper tiles, kiss-cut  (bp 5372, 1750 x 2482)
   new year card   the year's animal in cream on seal red    (bp 1094 5x7, 3075 x 2175 spread)
@@ -132,9 +132,10 @@ def sock(name):
 
 sticker_sheet()
 card('goat', '丁未')
-embroidery('dragon', 1200, 675, 26, INK, 'cap-dragon-ink.png')
-embroidery('dragon', 1200, 675, 26, CREAM, 'cap-dragon-cream.png')
-embroidery('rabbit', 1200, 1200, 30, INK, 'crew-rabbit-ink.png')
-phone('tiger')
-sock('goat')
+for a in ORDER:
+    # one embroidery file per thread colour, used on the cap front and the crewneck chest
+    embroidery(a, 1200, 675, 26, INK, f'emb-{a}-ink.png')
+    embroidery(a, 1200, 675, 26, CREAM, f'emb-{a}-cream.png')
+    phone(a)
+    sock(a)
 print('ok')
