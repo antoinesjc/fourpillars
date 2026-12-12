@@ -77,7 +77,7 @@
 .zd-shop{border:3px solid #22211F;background:#FAF8F3;text-decoration:none;display:flex;flex-direction:column;transition:transform .15s steps(2),box-shadow .15s steps(2)}
 .zd-shop:hover{transform:translate(-3px,-3px);box-shadow:6px 6px 0 #22211F}
 .zd-shop-img{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-bottom:3px solid #22211F}
-.zd-shop-img img{width:70%;height:70%;object-fit:contain}
+.zd-shop-img>img{width:70%;height:70%;object-fit:contain}
 .zd-shop-name{font-family:'Silkscreen',monospace;font-size:14px;padding:12px 14px}
 @media (max-width:800px){.zd-shops{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .zd-others{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:8px}
