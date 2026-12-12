@@ -7,9 +7,10 @@ import { renderSvg } from '../design/svg.js';
 import { resolveItem } from './catalog.js';
 import { resolveFixed } from './fixed.js';
 import { madeMockup } from './made.js';
-import { createCheckoutSession, verifyStripeSignature } from './stripe.js';
+import { openCheckout, verifyStripeSignature } from './stripe.js';
 import { buildOrder, createOrder, sendToProduction } from './printify.js';
 import { sendOrderEmail } from './notify.js';
+import { orderConfirmEmail, sendConfirm } from '../confirm-email.js';
 import { currentAccount, activateMembership, applySubscription } from '../account.js';
 
 const json = (data, status = 200) => new Response(JSON.stringify(data), {
@@ -110,6 +111,7 @@ export async function checkout(request, env) {
   const acc = await currentAccount(request, env).catch(() => null);
   const accountId = acc?.id ?? null;
   if (body.design) return checkoutFixed(body, env, accountId);
+  const embedded = body.embedded === true;
   const design = parseCode(body.code);
   const item = resolveItem({ product: body.product, colour: body.colour, size: body.size, region: body.region === 'intl' ? 'intl' : 'us' });
   if (!design || !item) return json({ error: 'Please pick a product, colour and size.' }, 400);
@@ -117,7 +119,7 @@ export async function checkout(request, env) {
 
   const chars = design.columns.map((c) => c.stem + c.branch).join(' ');
   const meta = { design: design.code, product: item.product, colour: item.colour, size: item.size, variant_id: String(item.variantId), region: item.region };
-  const session = await createCheckoutSession(env, {
+  const { session, reply } = await openCheckout(env, {
     mode: 'payment',
     line_items: [{
       quantity: 1,
@@ -141,7 +143,7 @@ export async function checkout(request, env) {
     payment_intent_data: { metadata: meta, description: `Zodiac Collection ${item.title} ${chars}` },
     success_url: `${env.SITE_URL}/order?session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${env.SITE_URL}/reading?resume=1#merch`,
-  });
+  }, { embedded });
 
   if (env.DB) {
     await env.DB.prepare(
@@ -149,7 +151,7 @@ export async function checkout(request, env) {
        VALUES (?, ?, ?, ?, ?, ?, ?, 'usd', 'checkout', ?)`,
     ).bind(session.id, design.code, item.product, item.colour, item.size, item.variantId, item.price, accountId).run();
   }
-  return json({ url: session.url });
+  return json(reply);
 }
 
 const FREE_SHIPPING = [{
@@ -168,7 +170,7 @@ async function checkoutFixed(body, env, accountId = null) {
   if (!env.STRIPE_SECRET_KEY) return json({ error: 'The shop opens very soon. Please try again in a few days.' }, 503);
   const code = `fixed:${item.design}`;
   const meta = { design: code, product: item.product, colour: item.colour, size: item.size, variant_id: String(item.variantId), region: item.region };
-  const session = await createCheckoutSession(env, {
+  const { session, reply } = await openCheckout(env, {
     mode: 'payment',
     line_items: [{
       quantity: 1,
@@ -185,14 +187,14 @@ async function checkoutFixed(body, env, accountId = null) {
     payment_intent_data: { metadata: meta, description: `Four Pillars ${item.designLabel} ${item.title}` },
     success_url: `${env.SITE_URL}/order?session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${env.SITE_URL}/shop`,
-  });
+  }, { embedded: body.embedded === true });
   if (env.DB) {
     await env.DB.prepare(
       `INSERT INTO orders (stripe_session_id, design_code, product, colour, size, variant_id, amount, currency, status, account_id)
        VALUES (?, ?, ?, ?, ?, ?, ?, 'usd', 'checkout', ?)`,
     ).bind(session.id, code, item.product, item.colour, item.size, item.variantId, item.price, accountId).run();
   }
-  return json({ url: session.url });
+  return json(reply);
 }
 
 // POST /api/stripe/webhook
@@ -236,6 +238,9 @@ export async function fulfil(env, session) {
   const setStatus = (status, extra = {}) => env.DB.prepare(
     `UPDATE orders SET status = ?, printify_order_id = COALESCE(?, printify_order_id), error = ?, updated_at = datetime('now') WHERE stripe_session_id = ?`,
   ).bind(status, extra.printifyId ?? null, extra.error ?? null, session.id).run();
+
+  // Thank the buyer once, whatever happens with Printify next.
+  if (item && (design || fixed)) await confirmToBuyer(env, session, item, design, fixed).catch((e) => console.error('order confirmation', e));
 
   if ((!design && !fixed) || !item) {
     await setStatus('needs_attention', { error: `Unknown item in session metadata: ${JSON.stringify(m)}` });
@@ -292,5 +297,35 @@ export async function fulfil(env, session) {
     // Tell the owner once; Stripe retries the webhook and later failures stay quiet.
     if (row?.status !== 'printify_failed') await sendOrderEmail(env, { ...notice, status: 'failed', error: String(err.message).slice(0, 300) });
     throw err; // 500, so Stripe retries the webhook
+  }
+}
+
+async function confirmToBuyer(env, session, item, design, fixed) {
+  const cust = session.customer_details || {};
+  if (!cust.email || !env.RESEND_API_KEY || !env.EMAIL_FROM) return;
+  const claim = await env.DB.prepare(
+    "UPDATE orders SET confirm_sent_at = datetime('now') WHERE stripe_session_id = ? AND confirm_sent_at IS NULL",
+  ).bind(session.id).run();
+  if (!claim.meta?.changes) return;
+  const shipping = session.collected_information?.shipping_details || session.shipping_details;
+  const site = env.SITE_URL.replace(/\/$/, '');
+  const name = shipping?.name || cust.name || '';
+  const mail = orderConfirmEmail(site, {
+    product: fixed ? `${item.designLabel || item.design}${item.designZh ? ` ${item.designZh}` : ''} · ${item.title}` : `The Zodiac Collection · ${item.title}`,
+    design: fixed ? (item.description || item.designLabel || item.design) : `${design.animal[0].toUpperCase()}${design.animal.slice(1)} ${ANIMAL_ZH[design.animal] || ''} · ${design.columns.map((c) => c.stem + c.branch).join(' ')}`,
+    imageUrl: fixed ? `${site}${item.file}` : printUrl(env, item, design.code),
+    imageBg: item.paper || (/^#[cdef]/i.test(item.ink || '') ? '#1E1E1E' : '#FFFFFF'),
+    amount: session.amount_total,
+    currency: session.currency,
+    shipName: shipping?.name,
+    shipAddress: shipping?.address,
+    ref: `FP-${session.id.slice(-8).toUpperCase()}`,
+    firstName: name.split(/\s+/)[0],
+  });
+  try {
+    await sendConfirm(env, cust.email, mail);
+  } catch (err) {
+    await env.DB.prepare('UPDATE orders SET confirm_sent_at = NULL WHERE stripe_session_id = ?').bind(session.id).run();
+    throw err;
   }
 }

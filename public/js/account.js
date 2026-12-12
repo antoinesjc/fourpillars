@@ -2,6 +2,7 @@
 // saved chart, this week's forecast (full for members, headline for free accounts),
 // membership, orders and email settings. Talks to /api/account/* (src/account.js).
 import { wirePlaceSearch } from '/js/signup.js';
+import { pay } from '/js/pay.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -210,7 +211,8 @@ ${m.open ? '' : '<p class="rd-small" style="margin:0">Memberships open very soon
     btn.disabled = !d.chart || !m.open;
     btn.addEventListener('click', async () => {
       btn.disabled = true;
-      try { location.href = (await api('membership', { plan: btn.dataset.plan })).url; } catch (e) { alertFlash(e.message); btn.disabled = false; }
+      try { await pay('/api/account/membership', { plan: btn.dataset.plan }); } catch (e) { alertFlash(e.message); }
+      btn.disabled = false;
     });
   }
   $('ac-portal')?.addEventListener('click', async (ev) => {
@@ -292,7 +294,7 @@ async function load(flash) {
   const plan = first ? params.get('plan') : null;
   if (plan && !d.membership.member && d.chart && d.membership.open) {
     history.replaceState(null, '', '/account');
-    try { location.href = (await api('membership', { plan })).url; } catch (e) { alertFlash(e.message); }
+    try { await pay('/api/account/membership', { plan }); } catch (e) { alertFlash(e.message); }
   } else if (first && location.search) history.replaceState(null, '', '/account');
 }
 

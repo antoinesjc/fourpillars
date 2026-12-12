@@ -44,7 +44,10 @@
     "ORDER_NOTIFY_TO": "hello@fourpillarsastro.com",
     // SHA-256 of the key in the tracking Google Sheet's IMPORTDATA link to /api/admin/accounts.csv?key=...
     // (the key itself lives only in that sheet). Change this hash to revoke the sheet's access.
-    "SHEET_KEY_SHA256": "bc5c370601ccea6e53a6d183b43d45bc120b66216728341745132985a9834d49"
+    "SHEET_KEY_SHA256": "bc5c370601ccea6e53a6d183b43d45bc120b66216728341745132985a9834d49",
+    // Public by design (shown to every browser). Must be the same mode (live/test) as STRIPE_SECRET_KEY,
+    // otherwise checkout falls back to the Stripe page. Enables the checkout popup.
+    "STRIPE_PUBLISHABLE_KEY": "pk_live_51UlRd3QWT4EDy89DMVJiAyBtDz1qp3YK07lJNrgc9JutymVqzX5vkiXzWeyb7Y2L6RYuBkJCFMYf4CIDCZnbibr9001EytqSV6"
   }
   // Secrets (dashboard → Settings → Variables and Secrets → type Secret, or wrangler secret put):
   //   RESEND_API_KEY, STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, PRINTIFY_API_TOKEN,
