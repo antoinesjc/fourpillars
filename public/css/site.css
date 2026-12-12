@@ -197,7 +197,7 @@ details.rd-more summary{cursor:pointer;font-family:'Silkscreen',monospace;font-s
 .ac-price{font-family:'Pixelify Sans',monospace;font-size:34px;line-height:1.1}.ac-price small{font-size:20px}.ac-price span{display:block;font-family:'VT323',monospace;font-size:21px}
 .ac-birth{border:3px dashed #8E887F;margin:0;padding:12px 14px 14px;display:flex;flex-direction:column;gap:12px}
 .ac-birth legend{padding:0 6px}
-.ac-btn{font-family:'Silkscreen',monospace;font-size:15px;background:#22211F;color:#F2EEE6;border:3px solid #22211F;box-shadow:4px 4px 0 #A33A2C;padding:12px 18px;min-height:52px;cursor:pointer;text-decoration:none;text-align:center;display:inline-block}
+.ac-btn{font-family:'Silkscreen',monospace;font-size:15px;background:#22211F;color:#F2EEE6;border:3px solid #22211F;box-shadow:4px 4px 0 #A33A2C;padding:12px 18px;min-height:52px;cursor:pointer;text-decoration:none;text-align:center;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box}
 .ac-btn:hover{color:#F2EEE6;background:#3D3A36}
 .ac-btn.is-light{background:#FAF8F3;color:#22211F;box-shadow:4px 4px 0 #22211F}.ac-btn.is-light:hover{background:#F2EEE6;color:#22211F}
 .ac-sent{background:#22211F;color:#F2EEE6;padding:24px;display:flex;flex-direction:column;gap:8px;box-shadow:8px 8px 0 #A33A2C}
@@ -231,3 +231,4 @@ details.rd-more summary{cursor:pointer;font-family:'Silkscreen',monospace;font-s
 .cjk-inline{font-family:'DotGothic16',sans-serif}
 #ac-form>.px-field,.ac-birth>.px-field{flex:none}
 @media (max-width:640px){.ac-pill .rd-small,.ac-pill .rd-label{font-size:12px;line-height:1.2}.ac-box,.rd-card{padding:16px}.ac-dots{font-size:12px}}
+.ac-day.is-best .rd-small{color:#D6D0C6}
