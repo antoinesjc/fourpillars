@@ -21,6 +21,9 @@ GRIDS = json.load(open(os.path.join(ROOT, 'public/merch/animals.json')))
 ORDER = ['rat', 'ox', 'tiger', 'rabbit', 'dragon', 'snake', 'horse', 'goat', 'monkey', 'rooster', 'dog', 'pig']
 ZH = dict(zip(ORDER, '鼠牛虎兔龍蛇馬羊猴雞狗豬'))
 OUT = os.path.join(ROOT, 'public/merch/print/v1')
+# Centre of each side of the mug as Printify's photos show it (handle at the seam):
+# measured on real Printify renders, slightly outside the halves' centres.
+FACES = (0.21, 0.79)
 DARK, LIGHT = '#1A1A18', '#ECE7DC'
 
 # product -> list of (file suffix, canvas w, h, ink)
@@ -127,7 +130,7 @@ def mug_twelve(W, H, ink):
     im = Image.new('RGBA', (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
     cell = H / 96
-    for k, fx in enumerate((0.25, 0.75)):
+    for k, fx in enumerate(FACES):
         grid(d, ORDER[k * 6:(k + 1) * 6], 3, W * fx, H * 0.5, cell, ink, pitch_x=20, pitch_y=23)
     return im
 
@@ -141,7 +144,7 @@ def mug_single(W, H, name, ink):
     gap = 2.4 * cell
     ah = box_h(name) * cell
     block = ah + gap + em * 0.9
-    for fx in (0.25, 0.75):
+    for fx in FACES:
         top = H / 2 - block / 2
         draw_animal(d, name, W * fx, top, cell, ink)
         draw_char(d, ZH[name], W * fx, top + ah + gap, em, ink)
