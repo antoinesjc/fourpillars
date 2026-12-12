@@ -5,6 +5,7 @@ import { parseCode, placePrint, DESIGN_VERSION } from '../design/layout.js';
 import { renderPng } from '../design/png.js';
 import { renderSvg } from '../design/svg.js';
 import { resolveItem } from './catalog.js';
+import { resolveFixed } from './fixed.js';
 import { createCheckoutSession, verifyStripeSignature } from './stripe.js';
 import { buildOrder, createOrder, sendToProduction } from './printify.js';
 
@@ -76,6 +77,10 @@ const MOCKUPS = {
     colours: { cream: ['6b1cba1ccf8c3ed42d00d7b1', 65223], black: ['6b1cba1d9b4f81664e0cd1ad', 65223] },
     cameras: { front: 7338, opened: 7340, cover: 7342, context: 7343 },
   },
+  tote: {
+    colours: { natural: ['6b1cbefe32f8c4fad2021dfb', 101409] },
+    cameras: { front: 93895, 'context-front': 94288, 'person-4-front': 109939, 'person-front': 94286, 'person-2-front': 109937, 'lifestyle-front': 109940 },
+  },
 };
 
 // GET /api/mockup/:product/:colour/:camera.jpg  (and the older /api/mockup/tee/:colour.jpg = front)
@@ -97,6 +102,7 @@ export async function productMockup(request, url, ctx) {
 // POST /api/checkout { code, product, colour, size }  ->  { url }
 export async function checkout(request, env) {
   const body = await request.json().catch(() => ({}));
+  if (body.design) return checkoutFixed(body, env);
   const design = parseCode(body.code);
   const item = resolveItem({ product: body.product, colour: body.colour, size: body.size, region: body.region === 'intl' ? 'intl' : 'us' });
   if (!design || !item) return json({ error: 'Please pick a product, colour and size.' }, 400);
@@ -139,6 +145,49 @@ export async function checkout(request, env) {
   return json({ url: session.url });
 }
 
+const FREE_SHIPPING = [{
+  shipping_rate_data: {
+    type: 'fixed_amount',
+    display_name: 'Free shipping',
+    fixed_amount: { amount: 0, currency: 'usd' },
+    delivery_estimate: { minimum: { unit: 'business_day', value: 5 }, maximum: { unit: 'business_day', value: 15 } },
+  },
+}];
+
+// Fixed homepage merch: { design: 'twelve' | 'animal-<name>', product, colour, size, region }
+async function checkoutFixed(body, env) {
+  const item = resolveFixed({ design: body.design, product: body.product, colour: body.colour, size: body.size, region: body.region === 'intl' ? 'intl' : 'us' });
+  if (!item) return json({ error: 'Please pick a design, product, colour and size.' }, 400);
+  if (!env.STRIPE_SECRET_KEY) return json({ error: 'The shop opens very soon. Please try again in a few days.' }, 503);
+  const code = `fixed:${item.design}`;
+  const meta = { design: code, product: item.product, colour: item.colour, size: item.size, variant_id: String(item.variantId), region: item.region };
+  const session = await createCheckoutSession(env, {
+    mode: 'payment',
+    line_items: [{
+      quantity: 1,
+      price_data: {
+        currency: 'usd',
+        unit_amount: item.price,
+        product_data: { name: `Four Pillars · ${item.designLabel} ${item.designZh} · ${item.title}`, description: item.description },
+      },
+    }],
+    shipping_address_collection: { allowed_countries: item.countries },
+    shipping_options: FREE_SHIPPING,
+    phone_number_collection: { enabled: true },
+    metadata: meta,
+    payment_intent_data: { metadata: meta, description: `Four Pillars ${item.designLabel} ${item.title}` },
+    success_url: `${env.SITE_URL}/order?session_id={CHECKOUT_SESSION_ID}`,
+    cancel_url: `${env.SITE_URL}/#merch`,
+  });
+  if (env.DB) {
+    await env.DB.prepare(
+      `INSERT INTO orders (stripe_session_id, design_code, product, colour, size, variant_id, amount, currency, status)
+       VALUES (?, ?, ?, ?, ?, ?, ?, 'usd', 'checkout')`,
+    ).bind(session.id, code, item.product, item.colour, item.size, item.variantId, item.price).run();
+  }
+  return json({ url: session.url });
+}
+
 // POST /api/stripe/webhook
 export async function stripeWebhook(request, env) {
   const payload = await request.text();
@@ -155,8 +204,11 @@ export async function stripeWebhook(request, env) {
 // Create the Printify order for a paid session. Safe to call more than once.
 export async function fulfil(env, session) {
   const m = session.metadata || {};
-  const design = parseCode(m.design);
-  const item = resolveItem({ product: m.product, colour: m.colour, size: m.size });
+  const fixed = String(m.design || '').startsWith('fixed:');
+  const design = fixed ? null : parseCode(m.design);
+  const item = fixed
+    ? resolveFixed({ design: m.design.slice(6), product: m.product, colour: m.colour, size: m.size })
+    : resolveItem({ product: m.product, colour: m.colour, size: m.size });
   const row = await env.DB.prepare('SELECT * FROM orders WHERE stripe_session_id = ?').bind(session.id).first();
   if (row?.printify_order_id) return row;
   if (!row) {
@@ -169,7 +221,7 @@ export async function fulfil(env, session) {
     `UPDATE orders SET status = ?, printify_order_id = COALESCE(?, printify_order_id), error = ?, updated_at = datetime('now') WHERE stripe_session_id = ?`,
   ).bind(status, extra.printifyId ?? null, extra.error ?? null, session.id).run();
 
-  if (!design || !item) {
+  if ((!design && !fixed) || !item) {
     await setStatus('needs_attention', { error: `Unknown item in session metadata: ${JSON.stringify(m)}` });
     return null;
   }
@@ -191,7 +243,7 @@ export async function fulfil(env, session) {
     const order = await createOrder(env, buildOrder({
       externalId: session.id,
       item,
-      imageUrl: printUrl(env, item, design.code),
+      imageUrl: fixed ? `${env.SITE_URL}${item.file}` : printUrl(env, item, design.code),
       shipping: { name: shipping?.name || cust.name, address: shipping?.address || cust.address || {} },
       email: cust.email,
       phone: cust.phone,
