@@ -1,0 +1,6 @@
+User-agent: *
+Disallow: /api/
+Disallow: /order
+Disallow: /unsubscribed
+
+Sitemap: https://fourpillarsastro.com/sitemap.xml

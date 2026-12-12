@@ -3,7 +3,8 @@ import { wireSignups, wirePlaceSearch } from '/js/signup.js';
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const cap = (s) => s[0].toUpperCase() + s.slice(1);
-const EL_HEX = { wood: '#2F6B45', fire: '#A33A2C', earth: '#9A7A3C', metal: '#6F6C68', water: '#22324A' };
+// Site-wide element colours (also in css/bazi.css and the homepage icons).
+const EL_HEX = { wood: '#5E8A5C', fire: '#A33A2C', earth: '#5C3D24', metal: '#22211F', water: '#3B5B7A' };
 const EL_CHAR = { wood: '木', fire: '火', earth: '土', metal: '金', water: '水' };
 
 const form = $('rd-form');

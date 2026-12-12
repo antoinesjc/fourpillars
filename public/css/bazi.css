@@ -1,0 +1,187 @@
+/* "What is BaZi" guide page. Builds on site.css (same palette, fonts and px-* animations). */
+.wb{position:relative;overflow:hidden;background:#F2EEE6;color:#22211F;font-family:'VT323',monospace;font-size:24px;line-height:1.3}
+.wb-wrap{position:relative;max-width:1200px;margin:0 auto;padding:0 32px}
+.wb-kicker{margin:0;display:inline-flex;align-self:flex-start;gap:12px;align-items:center;font-family:'Silkscreen',monospace;font-size:13px;background:#22211F;color:#F2EEE6;padding:6px 12px}
+.wb-kicker .cjk{font-family:'DotGothic16',sans-serif;font-size:16px}
+.wb-label{font-family:'Silkscreen',monospace;font-size:13px;letter-spacing:.06em;color:#4F4B46}
+.wb-red{color:#A33A2C}
+.cjk{font-family:'DotGothic16',sans-serif}
+.wb h1{margin:0;font-family:'Pixelify Sans',monospace;font-weight:500;font-size:clamp(40px,5.2vw,72px);line-height:1.05}
+.wb h2{margin:0;font-family:'Pixelify Sans',monospace;font-weight:500;font-size:clamp(32px,3.6vw,44px);line-height:1.1}
+.wb h3{margin:0;font-family:'Silkscreen',monospace;font-weight:400;font-size:17px;letter-spacing:.04em}
+.wb p{margin:0}
+.wb-muted{color:#3D3A36}
+.wb-dark{background:#22211F;color:#F2EEE6}
+.wb-dark .wb-muted,.wb-dark .wb-label{color:#D6D0C6}
+.wb-dark a{color:#F2EEE6}
+.wb-sec{padding-block:96px;display:flex;flex-direction:column;gap:36px}
+.wb-head{display:flex;flex-wrap:wrap;gap:24px 40px;align-items:flex-end;justify-content:space-between}
+.wb-head>h2{flex:1 1 460px}
+.wb-head>p{flex:1 1 400px}
+.wb-crumbs{font-family:'Silkscreen',monospace;font-size:12px;color:#4F4B46;display:flex;gap:8px;flex-wrap:wrap;list-style:none;margin:0;padding:0}
+.wb-crumbs li+li::before{content:'›';margin-right:8px}
+.wb-crumbs a{text-decoration:none}
+
+/* Hero */
+.wb-hero{display:flex;flex-wrap:wrap;gap:48px;align-items:center;padding:24px 0 0}
+.wb-hero-text{flex:1 1 520px;min-width:0;display:flex;flex-direction:column;gap:22px}
+.wb-hero-art{flex:1 1 420px;min-width:0;position:relative;display:flex;justify-content:center;align-items:flex-end;min-height:440px}
+.wb-hero-art>svg.px-spin{position:absolute;left:50%;top:50%;width:94%;max-width:460px;transform-origin:50% 50%;translate:-50% -50%;opacity:.2}
+.wb-answer{background:#FAF8F3;border:3px solid #22211F;box-shadow:8px 8px 0 #22211F;padding:22px 24px;display:flex;flex-direction:column;gap:8px}
+.wb-answer p{color:#22211F}
+.wb-toc{display:flex;flex-wrap:wrap;gap:8px 20px;margin:0;padding:0;list-style:none;font-size:22px}
+.wb-toc a{text-decoration:none}
+.wb-toc a::before{content:'> ';color:#A33A2C}
+
+/* Rising pillars in the hero (the four bars of the logo, as a chart) */
+.wb-cols{position:relative;display:flex;gap:18px;align-items:flex-end;height:400px}
+.wb-col{display:flex;flex-direction:column;align-items:center;gap:8px;width:84px}
+.wb-col-chars{font-family:'DotGothic16',sans-serif;font-size:44px;line-height:1.05;text-align:center;background:#FAF8F3;border:3px solid #22211F;padding:6px 0;width:100%;animation:wb-blink-in 3.2s steps(1) both}
+.wb-col.is-day .wb-col-chars{background:#22211F;color:#F2EEE6;box-shadow:5px 5px 0 #A33A2C}
+.wb-col-bar{width:46px;background:#22211F;transform-origin:50% 100%;animation:wb-rise 1.6s steps(8) both}
+.wb-col-cap{font-family:'Silkscreen',monospace;font-size:12px;color:#4F4B46}
+.wb-col-cap{white-space:nowrap}
+.wb-col:nth-child(2) .wb-col-bar,.wb-col:nth-child(2) .wb-col-chars{animation-delay:.25s}
+.wb-col:nth-child(3) .wb-col-bar,.wb-col:nth-child(3) .wb-col-chars{animation-delay:.5s}
+.wb-col:nth-child(4) .wb-col-bar,.wb-col:nth-child(4) .wb-col-chars{animation-delay:.75s}
+@keyframes wb-rise{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes wb-blink-in{0%,45%{opacity:0}50%{opacity:1}55%{opacity:0}60%,100%{opacity:1}}
+
+
+/* Timeline */
+.wb-time{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px;position:relative}
+.wb-time li{border:3px solid #22211F;background:#FAF8F3;padding:20px;display:flex;flex-direction:column;gap:8px;position:relative}
+.wb-time .era{font-family:'Silkscreen',monospace;font-size:13px;color:#A33A2C}
+.wb-time .big{font-family:'DotGothic16',sans-serif;font-size:34px;line-height:1.1}
+.wb-time p{font-size:21px;color:#3D3A36}
+.wb-walker{height:12px;background:repeating-linear-gradient(90deg,#22211F 0 12px,transparent 12px 24px);background-size:24px 12px;animation:wb-walk 1.2s steps(2) infinite;opacity:.5}
+@keyframes wb-walk{to{background-position:24px 0}}
+
+/* Pillar cards (dark section) */
+.wb-pillars{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px}
+.wb-pillar{background:#F2EEE6;color:#22211F;border:3px solid #F2EEE6;padding:24px 20px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.wb-pillar .chars{font-family:'DotGothic16',sans-serif;font-size:60px;line-height:1.1}
+.wb-pillar .chars small{display:block;font-family:'VT323',monospace;font-size:18px;color:#4F4B46;line-height:1.2}
+.wb-pillar p{font-size:21px;color:#3D3A36}
+.wb-pillar.is-day{background:#22211F;color:#F2EEE6;box-shadow:6px 6px 0 #A33A2C}
+.wb-pillar.is-day p,.wb-pillar.is-day .chars small,.wb-pillar.is-day .wb-label{color:#D6D0C6}
+.wb-anatomy{display:flex;flex-wrap:wrap;gap:24px;align-items:center;justify-content:center;font-size:22px}
+.wb-anatomy .stack{display:flex;flex-direction:column;align-items:center;border:3px dashed #8E887F;padding:10px 18px;font-family:'DotGothic16',sans-serif;font-size:52px;line-height:1.1}
+
+/* Stems and branches */
+.wb-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.wb-tile{border:3px solid #22211F;background:#FAF8F3;padding:16px 12px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;transition:transform .15s steps(2),box-shadow .15s steps(2)}
+.wb-tile:hover{transform:translate(-3px,-3px);box-shadow:6px 6px 0 #22211F}
+.wb-tile.is-yang{background:#22211F;color:#F2EEE6}
+.wb-tile.is-yang .sub,.wb-tile.is-yang .img{color:#D6D0C6}
+.wb-tile .ch{font-family:'DotGothic16',sans-serif;font-size:50px;line-height:1.1}
+.wb-tile .py{font-family:'VT323',monospace;font-size:20px;letter-spacing:.04em}
+.wb-tile .sub{font-size:20px;color:#3D3A36;line-height:1.15}
+.wb-tile .img{font-size:18px;color:#4F4B46;line-height:1.15}
+.wb-tile .dot{display:inline-block;width:10px;height:10px;margin-right:6px;vertical-align:1px}
+.wb-tile svg{width:58px;height:58px;display:block}
+.wb-tile.is-yang svg path{fill:#F2EEE6}
+.el-wood{background:#5E8A5C}.el-fire{background:#A33A2C}.el-earth{background:#5C3D24}.el-metal{background:#22211F}.el-water{background:#3B5B7A}
+.wb-legend{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:20px;color:#3D3A36}
+.wb-legend .sw{display:inline-block;width:14px;height:14px;border:2px solid #22211F;margin-right:8px;vertical-align:-1px}
+
+/* Sixty-pair marquee */
+.wb-marquee{position:relative;overflow:hidden;border-top:3px solid #22211F;border-bottom:3px solid #22211F;background:#22211F;color:#F2EEE6;padding:14px 0}
+.wb-marquee-track{display:flex;width:max-content;animation:wb-marquee 120s linear infinite}
+.wb-marquee span{font-family:'DotGothic16',sans-serif;font-size:30px;padding:0 18px;white-space:nowrap}
+.wb-marquee span b{font-family:'Silkscreen',monospace;font-weight:400;font-size:11px;color:#8E887F;margin-right:8px;vertical-align:4px}
+.wb-marquee span.now{color:#E07A68}
+@keyframes wb-marquee{to{transform:translateX(-50%)}}
+
+/* Day master */
+.wb-two{display:flex;flex-wrap:wrap;gap:48px;align-items:center}
+.wb-two>*{flex:1 1 420px;min-width:0}
+.wb-candle{display:flex;justify-content:center}
+.wb-candle svg{width:min(240px,60vw)}
+.wb-dm{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:6px 24px;margin:0;padding:0;list-style:none;font-size:21px}
+.wb-dm .cjk{font-size:22px;margin-right:6px}
+
+/* Five-phase wheel */
+.wb-wheel{position:relative;width:min(460px,86vw);aspect-ratio:1;margin:0 auto}
+.wb-wheel>svg.lines{position:absolute;inset:0;width:100%;height:100%}
+.wb-orbit{position:absolute;inset:0;animation:px-spin 10s steps(40) infinite}
+.wb-orbit i{position:absolute;left:50%;top:12%;width:14px;height:14px;margin:-7px 0 0 -7px;background:#A33A2C}
+.wb-node{position:absolute;width:96px;margin:-48px 0 0 -48px;display:flex;flex-direction:column;align-items:center;gap:2px;background:#FAF8F3;border:3px solid #22211F;padding:10px 4px;animation:wb-node 10s steps(1) infinite}
+.wb-node svg{width:36px;height:36px}
+.wb-node span{font-family:'Silkscreen',monospace;font-size:12px}
+.wb-node .cjk{font-size:20px}
+@keyframes wb-node{0%{box-shadow:6px 6px 0 #A33A2C;transform:translate(-3px,-3px)}14%,100%{box-shadow:none;transform:none}}
+.wb-cycles{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}
+.wb-cycle{border:3px solid #22211F;background:#FAF8F3;padding:20px;display:flex;flex-direction:column;gap:10px}
+.wb-cycle ol{margin:0;padding:0;list-style:none;font-size:21px;color:#3D3A36;display:flex;flex-direction:column;gap:4px}
+
+/* Luck pillars */
+.wb-decades{display:grid;grid-template-columns:repeat(8,1fr);gap:8px;position:relative}
+.wb-decade{border:3px solid #F2EEE6;padding:10px 4px;text-align:center;display:flex;flex-direction:column;gap:2px;animation:wb-decade 16s steps(1) infinite}
+.wb-decade .cjk{font-size:30px;line-height:1.1}
+.wb-decade small{font-family:'Silkscreen',monospace;font-size:10px;color:#BDB6AB}
+.wb-decade:nth-child(2){animation-delay:2s}.wb-decade:nth-child(3){animation-delay:4s}.wb-decade:nth-child(4){animation-delay:6s}.wb-decade:nth-child(5){animation-delay:8s}.wb-decade:nth-child(6){animation-delay:10s}.wb-decade:nth-child(7){animation-delay:12s}.wb-decade:nth-child(8){animation-delay:14s}
+@keyframes wb-decade{0%{background:#F2EEE6;color:#22211F;box-shadow:5px 5px 0 #A33A2C}12.5%,100%{background:transparent;color:#F2EEE6;box-shadow:none}}
+@media (max-width:640px){.wb-decades{grid-template-columns:repeat(4,1fr)}}
+.wb-year{display:flex;flex-wrap:wrap;gap:20px;align-items:center;border:3px dashed #8E887F;padding:18px 22px}
+.wb-year .cjk{font-size:56px;line-height:1}
+
+/* Comparison table */
+.wb-table-wrap{overflow-x:auto;border:3px solid #22211F;box-shadow:8px 8px 0 #22211F;background:#FAF8F3}
+.wb-table{border-collapse:collapse;width:100%;min-width:640px;font-size:21px}
+.wb-table th,.wb-table td{text-align:left;vertical-align:top;padding:12px 16px;border-bottom:2px dotted #BDB6AB}
+.wb-table thead th{font-family:'Silkscreen',monospace;font-weight:400;font-size:13px;background:#22211F;color:#F2EEE6}
+.wb-table thead th:last-child{background:#A33A2C}
+.wb-table tbody th{font-family:'Silkscreen',monospace;font-weight:400;font-size:12px;color:#4F4B46;width:18%}
+.wb-table td:last-child{background:#F2EEE6;color:#22211F}
+.wb-table tr:last-child>*{border-bottom:0}
+
+/* Hours clock */
+.wb-hours{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
+.wb-hour{border:2px solid #22211F;padding:8px;display:flex;gap:10px;align-items:center;font-size:19px;background:#FAF8F3}
+.wb-hour .cjk{font-size:28px}
+.wb-hour.is-now{background:#22211F;color:#F2EEE6}
+
+/* FAQ */
+.wb-faq{display:flex;flex-direction:column;gap:12px}
+.wb-faq details{border:3px solid #22211F;background:#FAF8F3}
+.wb-faq summary{cursor:pointer;list-style:none;padding:16px 20px;font-family:'Pixelify Sans',monospace;font-size:24px;display:flex;justify-content:space-between;gap:16px}
+.wb-faq summary::-webkit-details-marker{display:none}
+.wb-faq summary::after{content:'+';font-family:'Silkscreen',monospace;color:#A33A2C}
+.wb-faq details[open] summary::after{content:'−'}
+.wb-faq details[open] summary{border-bottom:2px dotted #BDB6AB}
+.wb-faq .ans{padding:14px 20px 18px;color:#3D3A36;font-size:22px}
+
+/* CTA */
+.wb-cta-form{background:#FAF8F3;color:#22211F;border:3px solid #F2EEE6;box-shadow:8px 8px 0 #A33A2C;padding:24px;display:flex;flex-direction:column;gap:18px}
+.wb-btn{font-family:'Silkscreen',monospace;font-size:17px;background:#22211F;color:#F2EEE6;border:3px solid #22211F;box-shadow:4px 4px 0 #A33A2C;padding:12px 22px;min-height:52px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.wb-btn:hover{color:#F2EEE6;background:#3D3A36}
+
+/* Pixel pop-in on scroll, where the browser supports scroll-driven animations */
+@supports (animation-timeline:view()){
+  .wb-pop{animation:wb-pop linear both;animation-timeline:view();animation-range:entry 0% entry 70%}
+  @keyframes wb-pop{0%{opacity:0;transform:translateY(24px)}25%{opacity:.4;transform:translateY(18px)}50%{opacity:.7;transform:translateY(12px)}75%{opacity:.9;transform:translateY(6px)}100%{opacity:1;transform:none}}
+  .wb-pop{animation-timing-function:steps(4,end)}
+}
+@media (prefers-reduced-motion:reduce){
+  .wb-col-chars,.wb-col-bar,.wb-walker,.wb-marquee-track,.wb-orbit,.wb-node,.wb-decade,.wb-pop{animation:none!important}
+}
+@media (max-width:560px){
+  .wb-wrap{padding:0 20px}
+  .wb-sec{padding-block:72px}
+  .wb-cols{gap:10px;height:340px}
+  .wb-col{width:64px}
+  .wb-col-chars{font-size:34px}
+  .wb-col-bar{width:34px}
+  .wb-hero-art{min-height:380px}
+  .wb-node{width:76px;margin:-38px 0 0 -38px}
+}
+.wb-pillar .wb-label{color:#4F4B46}
+.wb-hours{grid-template-columns:repeat(6,1fr)}
+.wb-tiles-10{grid-template-columns:repeat(5,1fr)}
+.wb-tiles-12{grid-template-columns:repeat(6,1fr)}
+@media (max-width:900px){.wb-tiles-10,.wb-tiles-12{grid-template-columns:repeat(4,1fr)}}
+@media (max-width:560px){.wb-tiles-10,.wb-tiles-12{grid-template-columns:repeat(2,1fr)}.wb-hours{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:900px) and (min-width:561px){.wb-hours{grid-template-columns:repeat(4,1fr)}}
+@media (max-width:560px){.wb-col-cap{font-size:10px}}
+.wb-tile.is-yang .dot{box-shadow:0 0 0 1px #D6D0C6}
