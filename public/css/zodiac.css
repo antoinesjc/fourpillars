@@ -1,0 +1,102 @@
+/* Chinese zodiac animal pages (/zodiac/<animal>). Builds on site.css and bazi.css. */
+.zd-hero{flex-direction:column;align-items:center;justify-content:center}
+.zd-hero-br{position:absolute;left:50%;top:44%;translate:-50% -50%;font-size:min(300px,60vw);line-height:1;color:#22211F;opacity:.06}
+.zd-hop{position:relative;width:min(300px,62vw);animation:zd-hop 2.4s steps(1) infinite;z-index:1}
+.zd-hop svg{width:100%;height:auto;display:block}
+@keyframes zd-hop{0%,40%,100%{transform:none}50%{transform:translateY(-10px)}60%{transform:translateY(-22px)}70%{transform:translateY(-10px)}80%{transform:none}}
+.zd-shadow{width:min(200px,40vw);height:10px;background:#22211F;opacity:.15;margin-top:8px;animation:zd-shadow 2.4s steps(1) infinite}
+@keyframes zd-shadow{0%,40%,100%{transform:none}50%,70%{transform:scaleX(.8)}60%{transform:scaleX(.6)}}
+.zd-facts{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.zd-facts li{border:3px solid #22211F;background:#FAF8F3;padding:14px;display:flex;flex-direction:column;gap:4px;font-size:19px;color:#3D3A36;line-height:1.15}
+.zd-big{font-family:'Pixelify Sans',monospace;font-size:24px;color:#22211F;line-height:1.1}
+.zd-big.cjk{font-family:'DotGothic16',sans-serif;font-size:30px}
+.zd-dot{display:inline-block;width:14px;height:14px;margin-right:8px;vertical-align:1px}
+@media (max-width:1000px){.zd-facts{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:560px){.zd-facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.zd-table .sw{display:inline-block;width:12px;height:12px;margin-right:8px;vertical-align:0}
+.zd-table td.cjk{font-size:26px}
+.zd-table tbody tr:hover td{background:#E6E1D8}
+.zd-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}
+.zd-list{background:#F2EEE6;color:#22211F;padding:22px;display:flex;flex-direction:column;gap:10px}
+.zd-list ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px;font-size:21px;color:#3D3A36}
+.zd-list li::before{content:'▪ ';color:#A33A2C}
+.zd-list p{font-size:21px;color:#3D3A36}
+.zd-el{background:var(--c);color:#F2EEE6}.zd-el p{color:#F2EEE6}
+.zd-types{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.zd-type{border:3px solid #22211F;background:#FAF8F3;padding:16px;display:flex;flex-direction:column;gap:8px;animation:zd-glow 10s steps(1) infinite}
+.zd-type svg{width:72px;height:72px}
+.zd-type h3{font-size:14px}
+.zd-type h3 .cjk{font-size:20px;margin-left:4px}
+.zd-type p{font-size:19px;color:#3D3A36;line-height:1.2}
+.zd-type .zd-years{font-family:'Silkscreen',monospace;font-size:12px;color:var(--c);margin-top:auto}
+@keyframes zd-glow{0%{box-shadow:6px 6px 0 var(--c);transform:translate(-3px,-3px)}18%,100%{box-shadow:none;transform:none}}
+@media (max-width:1000px){.zd-types{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:420px){.zd-types{grid-template-columns:minmax(0,1fr)}}
+.zd-wheel{position:relative;width:min(480px,88vw);aspect-ratio:1;margin:0 auto}
+.zd-lines{position:absolute;inset:0;width:100%;height:100%}
+.zd-lines line{stroke-width:1.1;stroke-dasharray:100;stroke-dashoffset:100;animation:zd-draw 8s steps(10) infinite}
+.zd-lines .l-tri{stroke:#5E8A5C}
+.zd-lines .l-six{stroke:#3B5B7A;animation-delay:1.5s}
+.zd-lines .l-clash{stroke:#A33A2C;animation-delay:3s}
+.zd-lines .l-harm{stroke:#8A6A2E;stroke-width:.8;animation-delay:4.5s}
+@keyframes zd-draw{0%{stroke-dashoffset:100}15%,85%{stroke-dashoffset:0}100%{stroke-dashoffset:0;opacity:0}}
+.zd-node{position:absolute;width:15%;aspect-ratio:1;translate:-50% -50%;background:#FAF8F3;border:3px solid #22211F;display:flex;align-items:center;justify-content:center;padding:4px;box-sizing:border-box}
+.zd-node svg{width:100%;height:100%}
+.zd-node:hover{background:#F2EEE6;box-shadow:4px 4px 0 #22211F}
+.zd-node.is-me{width:19%;background:#22211F;box-shadow:5px 5px 0 #A33A2C}
+.zd-node.is-me svg path{fill:#F2EEE6}
+.zd-node.is-tri{border-color:#5E8A5C;box-shadow:4px 4px 0 #5E8A5C}
+.zd-node.is-six{border-color:#3B5B7A;box-shadow:4px 4px 0 #3B5B7A}
+.zd-node.is-clash{border-color:#A33A2C;box-shadow:4px 4px 0 #A33A2C}
+.zd-node.is-harm{border-color:#8A6A2E;box-shadow:4px 4px 0 #8A6A2E}
+.zd-rels{display:flex;flex-direction:column;gap:14px}
+.zd-rel{border:3px solid #22211F;border-left:12px solid var(--c);background:#FAF8F3;padding:16px 18px;display:flex;flex-direction:column;gap:6px}
+.zd-rel p{font-size:20px;color:#3D3A36}
+.zd-rel .zd-mates{font-family:'Pixelify Sans',monospace;font-size:24px;color:#22211F}
+.zd-tag{display:inline-flex;align-self:flex-start;gap:8px;align-items:center;font-family:'Silkscreen',monospace;font-size:12px;background:var(--c);color:#F2EEE6;padding:4px 10px}
+.zd-tag .cjk{font-size:16px}
+.zd-clock{position:relative;border:3px solid #22211F;background:#FAF8F3;padding:10px}
+.zd-hours{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px}
+.zd-h{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 0;border:2px solid #DCD6CB}
+.zd-h .cjk{font-size:28px;line-height:1}
+.zd-h small{font-family:'Silkscreen',monospace;font-size:10px;color:#4F4B46}
+.zd-h.is-me{background:#22211F;color:#F2EEE6;border-color:#22211F}
+.zd-h.is-me small{color:#D6D0C6}
+.zd-cursor{position:absolute;left:10px;bottom:-14px;width:calc((100% - 20px)/12);height:8px;background:#A33A2C;animation:zd-sweep 12s steps(12) infinite}
+@keyframes zd-sweep{to{transform:translateX(1200%)}}
+@media (max-width:700px){.zd-hours{grid-template-columns:repeat(6,minmax(0,1fr))}.zd-cursor{display:none}}
+.zd-meet{display:flex;align-items:center;justify-content:center;gap:24px}
+.zd-meet svg{width:min(160px,30vw);height:auto}
+.zd-meet .zd-hero-animal path{fill:#F2EEE6}
+.zd-meet>svg:first-child{animation:zd-left 3s steps(3) infinite}
+.zd-meet>svg:last-child{animation:zd-right 3s steps(3) infinite}
+@keyframes zd-left{50%{transform:translateX(10px)}}
+@keyframes zd-right{50%{transform:translateX(-10px)}}
+.zd-meet-tag{font-size:48px;color:#E07A68;animation:px-blink 1.5s steps(1) infinite}
+.zd-shops{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.zd-shop{border:3px solid #22211F;background:#FAF8F3;text-decoration:none;display:flex;flex-direction:column;transition:transform .15s steps(2),box-shadow .15s steps(2)}
+.zd-shop:hover{transform:translate(-3px,-3px);box-shadow:6px 6px 0 #22211F}
+.zd-shop-img{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-bottom:3px solid #22211F}
+.zd-shop-img img{width:70%;height:70%;object-fit:contain}
+.zd-shop-name{font-family:'Silkscreen',monospace;font-size:14px;padding:12px 14px}
+@media (max-width:800px){.zd-shops{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.zd-others{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:8px}
+.zd-other{border:2px solid #22211F;background:#FAF8F3;padding:8px 4px;display:flex;flex-direction:column;align-items:center;gap:4px;text-decoration:none;font-family:'Silkscreen',monospace;font-size:10px}
+.zd-other svg{width:70%;height:auto}
+.zd-other.is-me{background:#22211F;color:#F2EEE6}
+.zd-other.is-me svg path{fill:#F2EEE6}
+@media (max-width:800px){.zd-others{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media (prefers-reduced-motion:reduce){.zd-hop,.zd-shadow,.zd-type,.zd-lines line,.zd-cursor,.zd-meet>svg,.zd-meet-tag{animation:none!important}.zd-lines line{stroke-dashoffset:0}}
+/* /zodiac hub */
+.zh-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.zh-card{border:3px solid #22211F;background:#FAF8F3;padding:20px;display:flex;flex-direction:column;gap:8px;text-decoration:none;transition:transform .15s steps(2),box-shadow .15s steps(2)}
+.zh-card:hover{transform:translate(-3px,-3px);box-shadow:6px 6px 0 #22211F;color:#22211F}
+.zh-card svg{width:96px;height:96px}
+.zh-card:hover svg{animation:zd-hop 1.2s steps(1) infinite}
+.zh-name{font-family:'Pixelify Sans',monospace;font-size:28px}
+.zh-meta{font-size:20px;color:#3D3A36}.zh-meta .cjk{font-size:22px}
+.zh-years{font-family:'Silkscreen',monospace;font-size:11px;color:#4F4B46}
+@media (max-width:1000px){.zh-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:700px){.zh-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.zh-find{align-self:center}
+.zh-find .px-field{flex:none}
