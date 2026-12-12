@@ -2,6 +2,7 @@
 // (/shop/<slug>), shown on Printify's own product photos. Prices depend on where it
 // ships (US or elsewhere); the buyer's choice is remembered between pages.
 import { gallery, wireGallery, still, fitStills } from '/js/gallery.js';
+import { track } from '/js/hit.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -167,6 +168,7 @@ export async function initProduct() {
     const btn = $('pd-order');
     const label = btn.textContent;
     $('pd-error').hidden = true;
+    track('buy', l.slug);
     if (!cat.open) {
       fetch('/api/interest', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ productId: `fixed-${design()}-${l.product}` }) }).catch(() => {});
       location.href = '/#waitlist';

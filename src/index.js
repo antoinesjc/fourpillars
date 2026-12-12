@@ -26,6 +26,7 @@ export default {
       if (url.pathname === '/api/places' && request.method === 'GET') return await places(url, env);
       if (url.pathname === '/api/subscribe' && request.method === 'POST') return await subscribe(request, env, ctx);
       if (url.pathname === '/api/interest' && request.method === 'POST') return await interest(request, env);
+      if (url.pathname === '/api/hit' && request.method === 'POST') return await hit(request, env, ctx);
       if (url.pathname === '/api/unsubscribe') return await unsubscribe(url, env);
       if (url.pathname === '/api/design/preview.svg' && request.method === 'GET') return await designPreview(request, url, ctx);
       if (url.pathname.startsWith('/api/mockup/') && request.method === 'GET') return await productMockup(request, url, ctx);
@@ -136,6 +137,20 @@ async function interest(request, env) {
   await env.DB.prepare('INSERT INTO merch_interest (product_id, animal, day_master) VALUES (?, ?, ?)')
     .bind(productId, animal, dayMaster).run();
   return json({ ok: true });
+}
+
+// Anonymous page view or merch click from public/js/hit.js, for /stats.
+const HIT_KINDS = ['view', 'pick', 'buy'];
+async function hit(request, env, ctx) {
+  const body = await request.json().catch(() => ({}));
+  const kind = HIT_KINDS.includes(body.kind) ? body.kind : null;
+  const path = typeof body.path === 'string' && /^\/[\w\-/.]{0,100}$/.test(body.path) ? body.path : null;
+  if (!kind || !path || !env.DB) return new Response(null, { status: 204 });
+  const label = typeof body.label === 'string' && /^[\w-]{1,60}$/.test(body.label) ? body.label : null;
+  const ref = typeof body.ref === 'string' && /^[a-z0-9.-]{1,80}$/i.test(body.ref) ? body.ref.toLowerCase() : null;
+  ctx.waitUntil(env.DB.prepare('INSERT INTO events (kind, path, label, entry, ref) VALUES (?, ?, ?, ?, ?)')
+    .bind(kind, path, label, kind === 'view' && body.entry ? 1 : 0, ref).run().catch((e) => console.error(e)));
+  return new Response(null, { status: 204 });
 }
 
 async function unsubscribe(url, env) {

@@ -1,4 +1,5 @@
 import { wireSignups, wirePlaceSearch } from '/js/signup.js';
+import { track } from '/js/hit.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -351,13 +352,14 @@ function renderCollection(col, chart, signup) {
     draw();
   }
 
-  $('zc-tabs').addEventListener('click', (ev) => { const b = ev.target.closest('[data-product]'); if (b) pick(b.dataset.product); });
+  $('zc-tabs').addEventListener('click', (ev) => { const b = ev.target.closest('[data-product]'); if (b) { pick(b.dataset.product); track('pick', `chart-${b.dataset.product}`); } });
   $('zc-colours').addEventListener('click', (ev) => { const b = ev.target.closest('[data-colour]'); if (b) { state.colour = b.dataset.colour; draw(); } });
   $('zc-sizes').addEventListener('click', (ev) => { const b = ev.target.closest('[data-size]'); if (b) { state.size = b.dataset.size; draw(); } });
   $('zc-ship').addEventListener('click', (ev) => { const b = ev.target.closest('[data-region]'); if (b) { state.region = b.dataset.region; draw(); } });
   $('zc-order').addEventListener('click', async () => {
     const btn = $('zc-order');
     $('zc-error').hidden = true;
+    track('buy', `chart-${state.product}`);
     if (!col.open) {
       // Shop not switched on yet: count interest and offer the letter.
       const productId = `zodiac-${state.product}`;

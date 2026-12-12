@@ -5,7 +5,7 @@ Runs on Cloudflare Workers (static assets + a small API) with a D1 database.
 
 - **No AI.** The chart is calculated in code and the reading is assembled from static text in `src/content.js`.
 - **Revenue** comes from the Zodiac Collection: a tee, art print, mug or journal generated from each chart, paid through Stripe Checkout and printed to order by Printify.
-- **Birth data is never stored.** D1 keeps emails, anonymous reading counts and "Notify me" clicks.
+- **Birth data is never stored.** D1 keeps emails, anonymous reading counts, page views and product clicks.
 
 ## How the chart is calculated
 
@@ -35,7 +35,7 @@ The day changes at midnight (the 23:00 Rat hour keeps the same day pillar).
 | `src/design/` | Zodiac Collection design: pixel animals, layout, print PNG and preview SVG |
 | `src/shop/` | Products and prices (`catalog.js`), Stripe Checkout and webhook, Printify orders |
 | `scripts/build-design-glyphs.py` | Rebuilds `src/design/glyphs.js` from the subset Noto Serif TC fonts |
-| `src/stats.js` | Private stats page `/stats?key=<STATS_KEY>`: free chart requests per day, animal, Day Master, sign-ups and orders |
+| `src/stats.js`, `public/js/hit.js` | Private stats page `/stats?key=<STATS_KEY>`: visitors, free charts, merch clicks and the email list. `hit.js` (on every page) sends anonymous page views and product clicks to `/api/hit` |
 | `src/email.js` | Welcome email through Resend |
 | `migrations/` | D1 schema |
 
