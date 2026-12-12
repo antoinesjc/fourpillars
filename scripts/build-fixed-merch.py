@@ -106,8 +106,8 @@ def mug_twelve(W, H, ink):
 def mug_single(W, H, name, ink):
     im = Image.new('RGBA', (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
-    cell = H / 30
-    em = 7.5 * cell
+    cell = H / 42
+    em = 7 * cell
     x0, y0, x1, y1 = box(GRIDS[name])
     aw = (x1 - x0) * cell
     gap = 3 * cell
@@ -131,9 +131,9 @@ def build(design, name=None):
             elif product == 'tee':
                 im = twelve(W, H, ink, W / 150, H * 0.30) if name is None else single(W, H, name, ink, W / 46, H * 0.27)
             elif product == 'print':
-                im = twelve(W, H, ink, W / 140, H * 0.46) if name is None else single(W, H, name, ink, W / 52, H * 0.46)
+                im = twelve(W, H, ink, W / 112, H * 0.46) if name is None else single(W, H, name, ink, W / 38, H * 0.46)
             else:  # tote
-                im = twelve(W, H, ink, W / 100, H * 0.48) if name is None else single(W, H, name, ink, W / 40, H * 0.47)
+                im = twelve(W, H, ink, W / 100, H * 0.48) if name is None else single(W, H, name, ink, W / 31, H * 0.47)
             path = os.path.join(OUT, design, f'{product}-{suffix}.png')
             os.makedirs(os.path.dirname(path), exist_ok=True)
             # one ink colour: store as palette PNG (alpha only matters) to keep files small
