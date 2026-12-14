@@ -102,3 +102,62 @@
 @keyframes bl-sky-x{from{transform:translateX(-260px)}to{transform:translateX(100vw)}}
 .wb-crumbs{position:relative;z-index:1}
 .bl-river-sky{position:absolute;top:0;left:0;right:0;bottom:46px;overflow:hidden}
+
+/* Chinese New Year guide (cn-) */
+.mo-liondance{--fw:32;--fh:38;--n:8;--d:960ms;background-image:url(/img/motifs/liondance.png)}
+.mo-fan{--fw:32;--fh:24;--n:10;--d:1200ms;background-image:url(/img/motifs/fan.png)}
+.cn-art{position:relative;min-height:380px;padding-top:120px;display:flex;align-items:flex-end;justify-content:center;gap:28px}
+.cn-art .bl-lan{z-index:1}
+.cn-fu{position:absolute;top:34px;left:50%;width:84px;height:84px;margin-left:-42px;background:#A33A2C;transform:rotate(45deg);box-shadow:5px 5px 0 #22211F;display:flex;align-items:center;justify-content:center;animation:cn-fu 2.4s steps(2) infinite}
+.cn-fu span{transform:rotate(135deg);font-family:'DotGothic16',sans-serif;font-size:52px;line-height:1;color:#F2EEE6}
+@keyframes cn-fu{50%{transform:rotate(45deg) translateY(-4px)}}
+.cn-lion{animation:mo-play var(--d) steps(var(--n)) infinite,bl-bob 1.2s steps(2) infinite}
+.cn-stage{display:flex;flex-direction:column;align-items:center;gap:14px}
+.cn-coins{display:flex;gap:18px}
+.cn-cal-label{margin:8px 0 12px;color:#C9C3B9}
+.cn-cal{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:28px!important}
+.cn-day{display:flex;gap:14px;align-items:flex-start;border:3px solid #F2EEE6;background:#2E2C29;padding:14px}
+.cn-date{flex:none;width:58px;display:flex;flex-direction:column;align-items:center;background:#F2EEE6;color:#22211F;padding:6px 0 4px;box-shadow:4px 4px 0 #A33A2C}
+.cn-date span{font-family:'Space Grotesk','Noto Sans TC',sans-serif;font-size:11px;font-weight:600;letter-spacing:.06em}
+.cn-date b{font-family:'Pixelify Sans',monospace;font-weight:500;font-size:34px;line-height:1}
+.cn-zh{font-family:'DotGothic16',sans-serif;font-size:18px;color:#E07A68}
+.cn-day h3{margin:2px 0 4px;font-family:'Pixelify Sans',monospace;font-weight:500;font-size:22px;color:#F2EEE6}
+.cn-day p{margin:0;font-size:18px;line-height:1.2;color:#C9C3B9}
+.cn-day.is-red{background:#A33A2C;border-color:#A33A2C}
+.cn-day.is-red .cn-zh,.cn-day.is-red p{color:#F2EEE6}
+.cn-day.is-red .cn-date{box-shadow:4px 4px 0 #22211F}
+.cn-day.is-gold{border-color:#C9A24A}.cn-day.is-gold .cn-zh{color:#C9A24A}.cn-day.is-gold .cn-date{box-shadow:4px 4px 0 #C9A24A}
+.cn-day.is-ink{border-style:dashed}
+.cn-dd{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.cn-dd-col{border:3px solid #22211F;background:#FAF8F3;padding:22px 24px}
+.cn-dd-head{display:flex;align-items:center;gap:14px;margin-bottom:12px}
+.cn-dd-head span{font-family:'DotGothic16',sans-serif;font-size:44px;line-height:1;color:#F2EEE6;padding:6px 10px}
+.cn-dd-head h3{margin:0;font-family:'Space Grotesk','Noto Sans TC',sans-serif;font-size:16px;font-weight:600;letter-spacing:.08em}
+.is-do .cn-dd-head span{background:#5E8A5C}.is-avoid .cn-dd-head span{background:#A33A2C}
+.is-do{box-shadow:6px 6px 0 #5E8A5C}.is-avoid{box-shadow:6px 6px 0 #A33A2C}
+.cn-dd ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:12px}
+.cn-dd li{position:relative;padding-left:30px;font-size:20px;line-height:1.25;color:#3D3A36}
+.cn-dd li b{color:#22211F;font-weight:500}
+.cn-dd li::before{position:absolute;left:0;top:0;font-family:'Pixelify Sans',monospace;font-size:22px;line-height:1.1}
+.is-do li::before{content:'✓';color:#5E8A5C}.is-avoid li::before{content:'✕';color:#A33A2C}
+.cn-env-wrap{display:grid;grid-template-columns:240px 1fr;gap:48px;align-items:center}
+.cn-env{position:relative;width:200px;height:300px;margin:0 auto;background:#A33A2C;box-shadow:8px 8px 0 #22211F;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:22px 0 26px;box-sizing:border-box;animation:bl-bob 2.4s steps(2) infinite}
+.cn-env span{font-family:'DotGothic16',sans-serif;font-size:20px;color:#C9A24A;letter-spacing:.2em}
+.cn-env-goat{width:96px;height:96px}
+.cn-env b{font-family:'DotGothic16',sans-serif;font-weight:400;font-size:34px;line-height:1.15;color:#F2EEE6;text-align:center}
+.cn-ts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.cn-ts a{display:flex;flex-direction:column;align-items:center;gap:6px;border:3px solid #F2EEE6;background:#F2EEE6;color:#22211F;padding:18px 10px;text-decoration:none;height:100%;box-sizing:border-box}
+.cn-ts a:hover{transform:translate(-3px,-3px);box-shadow:6px 6px 0 #A33A2C}
+.cn-ts svg{width:72px;height:72px}
+.cn-ts b{font-family:'Pixelify Sans',monospace;font-weight:500;font-size:26px}
+.cn-ts span{font-family:'DotGothic16',sans-serif;font-size:22px;color:#A33A2C}
+.cn-ts em{font-style:normal;font-family:'Space Grotesk','Noto Sans TC',sans-serif;font-size:12px;font-weight:600;letter-spacing:.06em;color:#4F4B46}
+.cn-line{position:relative;margin:8px 0 20px;padding:44px 0 0}
+.cn-line-bar{margin:0 12%;border:3px solid #22211F;background:#A33A2C;color:#F2EEE6;text-align:center;padding:14px 10px;font-family:'Space Grotesk','Noto Sans TC',sans-serif;font-size:13px;font-weight:600;letter-spacing:.06em}
+.cn-line-pin{position:absolute;top:0;width:11%;display:flex;flex-direction:column;align-items:center;gap:2px;border-left:3px dashed #22211F;padding-left:6px;height:100%;box-sizing:border-box}
+.cn-line-pin[style*="right"]{border-left:0;border-right:3px dashed #22211F;padding:0 6px 0 0}
+.cn-line-pin b{font-family:'DotGothic16',sans-serif;font-weight:400;font-size:26px;color:#5E8A5C}
+.cn-line-pin span{font-family:'Space Grotesk','Noto Sans TC',sans-serif;font-size:11px;font-weight:600;letter-spacing:.06em}
+@media (max-width:900px){.cn-cal{grid-template-columns:repeat(2,minmax(0,1fr))}.cn-ts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:620px){.cn-cal,.cn-dd,.cn-env-wrap{grid-template-columns:1fr}.cn-art{min-height:300px;gap:14px}.cn-lion{--s:4!important}.cn-fu{width:64px;height:64px;margin-left:-32px;top:20px}.cn-fu span{font-size:40px}.cn-env{width:160px;height:240px}.cn-line-bar{margin:0 22%;font-size:11px}.cn-line-pin{width:21%}}
+@media (prefers-reduced-motion:reduce){.cn-fu,.cn-lion,.cn-env{animation:none}}
