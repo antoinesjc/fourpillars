@@ -227,3 +227,8 @@
 @media (max-width:900px){.dm-ten{grid-template-columns:repeat(5,minmax(0,1fr))}.dm-traits,.dm-seasons{grid-template-columns:repeat(2,minmax(0,1fr))}.dm-wheel{grid-template-columns:1fr;justify-items:center}}
 @media (prefers-reduced-motion:reduce){.dm-tree,.dm-f{animation:none!important}}
 @media (max-width:620px){.dm-traits,.dm-seasons,.dm-els,.dm-lw{grid-template-columns:1fr}.dm-art{min-height:300px}.dm-tree-wrap{--px:3.25px;--base:205px}.dm-tree.is-big{--px:4.5px}.dm-tree{left:55%}.dm-tree.is-right{left:40%}.dm-seal{transform:scale(.4)}}
+
+.bl-tiles-10{grid-template-columns:repeat(5,minmax(0,1fr))}
+.bl-tile .bl-dm{font-family:'DotGothic16',sans-serif;font-size:52px;line-height:1.1;color:#22211F;letter-spacing:0}
+.bl-tiles-10 .bl-tile b{font-size:20px}
+@media (max-width:620px){.bl-tiles-10{grid-template-columns:repeat(2,minmax(0,1fr))}}
