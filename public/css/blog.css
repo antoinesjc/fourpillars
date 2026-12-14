@@ -163,10 +163,12 @@
 @media (prefers-reduced-motion:reduce){.cn-fu,.cn-lion,.cn-env{animation:none}}
 
 /* Day Master guides (dm-) */
-.dm-art{position:relative;min-height:360px;display:flex;align-items:center;justify-content:center}
-.dm-forest{width:100%;max-width:620px;aspect-ratio:1072/640;background:url(/img/motifs/bamboo-forest.png) center/contain no-repeat;image-rendering:pixelated;transform-origin:50% 100%;animation:dm-wind 4s steps(2) infinite}
-@keyframes dm-wind{50%{transform:skewX(-1.2deg)}}
-.dm-seal{position:absolute;left:50%;bottom:14%;transform:translateX(-50%) scale(.62);transform-origin:50% 100%;display:flex;flex-direction:column;align-items:center;gap:8px;background:#5E8A5C;color:#F2EEE6;padding:18px 22px 14px;box-shadow:6px 6px 0 #22211F;margin-bottom:24px}
+.dm-art{position:relative;min-height:420px}
+.dm-tree-wrap{position:relative;height:0;z-index:1}
+.dm-tree{position:absolute;left:75%;top:-330px;width:320px;height:600px;margin-left:-160px;transform-origin:50% 100%;animation:dm-wind 4s steps(2) infinite}
+@keyframes dm-wind{50%{transform:skewX(-1.5deg)}}
+.wb:has(.dm-tree) div[role=img][aria-label^="Pixel ink-wash mountains"]{z-index:2}
+.dm-seal{position:absolute;left:4%;top:8%;transform:scale(.55);transform-origin:0 0;display:flex;flex-direction:column;align-items:center;gap:8px;background:#5E8A5C;color:#F2EEE6;padding:18px 22px 14px;box-shadow:6px 6px 0 #22211F;margin-bottom:24px}
 .dm-seal span{font-family:'DotGothic16',sans-serif;font-size:110px;line-height:1}
 .dm-seal small{font-family:'Space Grotesk','Noto Sans TC',sans-serif;font-size:12px;font-weight:600;letter-spacing:.08em}
 .dm-ten{display:grid!important;grid-template-columns:repeat(10,minmax(0,1fr));gap:8px;margin-top:28px}
@@ -211,5 +213,5 @@
 .dm-y27 b{font-family:'Pixelify Sans',monospace;font-weight:500;font-size:24px;color:#F2EEE6}
 .dm-y27 small{font-family:'Space Grotesk','Noto Sans TC',sans-serif;font-size:12px;font-weight:600;letter-spacing:.06em;color:#C9C3B9;text-transform:uppercase}
 @media (max-width:900px){.dm-ten{grid-template-columns:repeat(5,minmax(0,1fr))}.dm-traits,.dm-seasons{grid-template-columns:repeat(2,minmax(0,1fr))}.dm-wheel{grid-template-columns:1fr;justify-items:center}}
-@media (prefers-reduced-motion:reduce){.dm-forest{animation:none}}
-@media (max-width:620px){.dm-traits,.dm-seasons,.dm-els,.dm-lw{grid-template-columns:1fr}.dm-art{min-height:220px}.dm-seal{transform:translateX(-50%) scale(.42)}}
+@media (prefers-reduced-motion:reduce){.dm-tree{animation:none}}
+@media (max-width:620px){.dm-traits,.dm-seasons,.dm-els,.dm-lw{grid-template-columns:1fr}.dm-art{min-height:300px}.dm-tree{left:55%;width:208px;height:390px;margin-left:-104px;top:-170px}.dm-seal{transform:scale(.4)}}
