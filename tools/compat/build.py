@@ -153,7 +153,7 @@ def areas(dom, a, b):
         tb = low(A[IDS[b]]['traits'][1])
     A_, B_ = NAMES[a], NAMES[b]
     lines = {
-        'six': (f'One of the most traditional marriage matches. The {A_} brings {ta}; the {B_} brings {tb}. Each covers what the other lacks. Say the kind things out loud so it never becomes a comfortable silence.',
+        'six': (f'One of the most traditional marriage matches. The {A_} ({ta}) and the {B_} ({tb}) each cover what the other lacks. Say the kind things out loud so it never becomes a comfortable silence.',
                 'The friend who just gets it. Long talks, easy loyalty, and a friendship that survives years apart.',
                 'Complementary skills: one starts, the other finishes. A strong pair for a small business or a shared project.',
                 'You plan well together. Give each one a clear role over the money and this pair saves easily.'),
@@ -161,7 +161,7 @@ def areas(dom, a, b):
                   'Allies more than just friends: you back each other in public and tell the truth in private.',
                   'A pair that shares a vision. Good co-founders and teammates; add someone who handles the details you both skip.',
                   'Similar values around money. Watch that you do not both make the same mistake at the same time.'),
-        'season': (f'A gentle match with a shared rhythm. The {A_} brings {ta}; the {B_} brings {tb}. Small daily habits line up easily.',
+        'season': (f'A gentle match with a shared rhythm between the {A_} ({ta}) and the {B_} ({tb}). Small daily habits line up easily.',
                    'Comfortable company: same pace, same jokes, same idea of a good weekend.',
                    'You work at the same tempo, which makes deadlines easy. Bring in an outside view now and then.',
                    'Spending habits match. Fine in good times; agree on a cushion for lean ones.'),
@@ -173,19 +173,19 @@ def areas(dom, a, b):
                   'Friends who argue and come back. You will push each other to try things neither would try alone.',
                   'Good for debate, hard for daily routine. Split the work into clear areas and meet in the middle on decisions.',
                   'Opposite money styles. Keep some accounts separate and agree before big purchases.'),
-        'punish': (f'Real chemistry with a test built in. The {A_} brings {ta}, the {B_} brings {tb}, and both can get proud or hurt. Keep score of nothing.',
+        'punish': (f'Real chemistry with a test built in. The {A_} ({ta}) and the {B_} ({tb}) both can get proud or hurt. Keep score of nothing.',
                    'Close, but touchy. Say thank you, return favours, and the friendship stays easy.',
                    'Clear roles and written agreements save this pair a lot of trouble. Avoid working for each other.',
                    'Lend carefully and write it down. Money is where small grudges start.'),
-        'harm': (f'Warm, with small misunderstandings. The {A_} brings {ta}, the {B_} brings {tb}; problems usually come from other people getting between you. Talk directly, not through friends.',
+        'harm': (f'Warm, with small misunderstandings. The {A_} ({ta}) and the {B_} ({tb}) get on well; problems usually come from other people getting between you. Talk directly, not through friends.',
                  'Good company in small doses. Keep third parties out of your disagreements.',
                  'Fine as colleagues when goals are written down. Check that you both mean the same thing by "done".',
                  'Keep money talk plain and explicit. Most friction here is about assumptions.'),
-        'break': (f'A pleasant match with a small crack. The {A_} brings {ta}, the {B_} brings {tb}. Follow through on plans you make together.',
+        'break': (f'A pleasant match with a small crack between the {A_} ({ta}) and the {B_} ({tb}). Follow through on plans you make together.',
                   'Easy friendship; just confirm the plans.',
                   'Good collaborators who need a finish line. Agree on deadlines.',
                   'Fine with money once plans stop changing at the last minute.'),
-        'neutral': (f'No strong pull either way, which leaves room to choose. The {A_} brings {ta}, the {B_} brings {tb}: it works as well as you both make it.',
+        'neutral': (f'No strong pull either way, which leaves room to choose. The {A_} ({ta}) and the {B_} ({tb}): it works as well as you both make it.',
                     'Easy, relaxed company. A friendship that grows with time rather than in a rush.',
                     'Steady and professional. Clear roles help you find each other\'s strengths.',
                     'No particular friction around money. Agree on goals early.'),
@@ -262,7 +262,7 @@ def wheel(a, b, rels):
 
 
 # ---------------------------------------------------------------- hero options
-HERO = 'thread'
+HERO = 'cards'
 
 
 def hero_thread(a, b, dom, s, tcol):
@@ -299,7 +299,6 @@ def hero_cards(a, b, dom, s, tcol):
                 + blog.sprites_svg('{{SPRITE:%s:%s:}}' % (IDS[i], fill))
                 + f'<b>{NAMES[i]}</b><span class="cp-card-el">{A[IDS[i]]["pol"].upper()} {EL[i].upper()} {ELZH[EL[i]]}</span></div>')
     return (f'<div class="wb-hero-art cp-cards" role="img" aria-label="Two cards, a pixel {NAMES[a]} and a pixel {NAMES[b]}, stamped with a seal reading {s}">'
-            '<i class="mo mo-teapot cp-cards-tea" style="--s:2.5" aria-hidden="true"></i>'
             + card(a, '#22211F', 'cp-card-l') + card(b, '#A33A2C', 'cp-card-r')
             + f'<div class="cp-stamp" style="--c:{REL_COL[dom]}"><span class="cjk" lang="zh-Hant">{SEAL[dom]}</span><b>{s}</b></div>'
             '</div>')
@@ -397,13 +396,15 @@ def pair_page(a, b):
     eh, etext = element_text(a, b)
 
     # short answer
-    rel_phrase = ' and '.join(f'{n} ({cjk(z)})' for n, z in zip(rel_names, rel_zh)) if rel_names else 'no strong combination or clash'
+    ART = {'secret friends': 'a secret-friend pair', 'triangle of affinity': 'a triangle of affinity', 'same season': 'a same-season pair'}
+    parts = [f'{ART.get(n, "a " + n)} ({cjk(z)})' for n, z in zip(rel_names, rel_zh)]
+    rel_phrase = (', '.join(parts[:-1]) + ' and ' + parts[-1] if len(parts) > 1 else parts[0]) if parts else 'no strong combination or clash'
     if same:
         answer = (f'Two {A_}s score <strong>{s}/100</strong>: <strong>{tname.lower()}</strong>. Same branch, same instincts: '
                   f'{"a quick understanding, with a shared weak spot to watch" if "selfpunish" not in dict(rels) else "a deep understanding, and a habit of getting stuck in the same loop"}.')
     else:
         answer = (f'The {A_} {cjk(ZH[a])} and the {B_} {cjk(ZH[b])} score <strong>{s}/100</strong>: <strong>{tname.lower()}</strong>. '
-                  f'On the zodiac wheel the two form {rel_phrase}. In the elements, {eh}.')
+                  f'On the zodiac wheel the two form {rel_phrase}. In the elements, {eh.replace("Both ", "both are ") + " signs" if eh.startswith("Both") else eh}.')
     love, friend, work, money = areas(dom, a, b)
     advice = tips(dom, rels, a, b) + [shadow_line(a, b)]
 

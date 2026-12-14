@@ -150,6 +150,5 @@ fieldset:nth-of-type(2) .cp-pick:has(input:checked) .cjk{color:#F6D8D0}
 .cp-stamp .cjk{font-family:'DotGothic16',sans-serif;font-size:40px;line-height:1}
 .cp-stamp b{font-family:'Pixelify Sans',monospace;font-size:30px;line-height:1}
 @keyframes cp-stamp{0%{scale:1.6;opacity:0}8%{scale:1.15;opacity:1}12%,100%{scale:1}}
-.cp-cards-tea{position:absolute;left:50%;bottom:10px;translate:-50% 0}
-@media (max-width:620px){.cp-cards{min-height:380px}.cp-card{top:30px}.cp-stamp{top:210px}.cp-ring-c{font-size:16px}.cp-ring-c.is-a,.cp-ring-c.is-b{font-size:20px}}
+@media (max-width:620px){.cp-cards{min-height:360px}.cp-card{top:20px;width:45%;padding:12px 8px 14px}.cp-card-l{left:2%}.cp-card-r{right:2%}.cp-card b{font-size:24px}.cp-card-el{font-size:10px}.cp-stamp{top:250px}.cp-ring-c{font-size:16px}.cp-ring-c.is-a,.cp-ring-c.is-b{font-size:20px}}
 @media (prefers-reduced-motion:reduce){.cp-ring,.cp-ring-c,.cp-string polyline,.cp-bob,.cp-flip,.cp-card,.cp-stamp{animation:none}.cp-string polyline{stroke-dashoffset:0}}
