@@ -11,6 +11,10 @@ import html
 import json
 import pathlib
 import re
+import sys
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import dm_art  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 SRC = ROOT / "tools/blog/articles"
@@ -173,6 +177,7 @@ def article(a):
     crumbs = (f'<nav aria-label="Breadcrumb"><ol class="wb-crumbs"><li><a href="/">HOME</a></li>'
               f'<li><a href="/blog">BLOG</a></li><li aria-current="page">{html.escape(a["crumb"].upper())}</li></ol></nav>')
     body = body.replace('{{CRUMBS}}', crumbs)
+    body = re.sub(r'\{\{DMART:(.)\}\}', lambda m: dm_art.svg(m.group(1)), body)
     return (head(a['title'], a['description'], url, a['og_title'], a['og_desc'], jsonld(a))
             + '\n<main>\n<article>\n' + body + '\n</article>\n\n'
             + cta(a['cta_title'], a['cta_text']) + '\n</main>\n' + TAIL)

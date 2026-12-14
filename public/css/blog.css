@@ -165,7 +165,14 @@
 /* Day Master guides (dm-) */
 .dm-art{position:relative;min-height:420px}
 .dm-tree-wrap{position:relative;height:0;z-index:1}
-.dm-tree{position:absolute;left:75%;top:-330px;width:320px;height:600px;margin-left:-160px;transform-origin:50% 100%;animation:dm-wind 4s steps(2) infinite}
+.dm-tree{position:absolute;left:75%;--px:5px;width:calc(var(--w) * var(--px));height:calc(var(--h) * var(--px));margin-left:calc(var(--w) * var(--px) / -2);top:calc(252px - var(--h) * var(--px));transform-origin:50% 100%}
+.dm-tree.is-sway{animation:dm-wind 4s steps(2) infinite}
+.dm-f{animation:dm-f2 1.2s steps(1,end) infinite}
+.dm-f2-2{animation-delay:-.6s}
+@keyframes dm-f2{0%{opacity:1}50%{opacity:0}}
+.dm-f1-3,.dm-f2-3,.dm-f3-3{animation:dm-f3 .9s steps(1,end) infinite}
+.dm-f2-3{animation-delay:-.3s}.dm-f3-3{animation-delay:-.6s}
+@keyframes dm-f3{0%{opacity:1}33.333%{opacity:0}}
 @keyframes dm-wind{50%{transform:skewX(-1.5deg)}}
 .wb:has(.dm-tree) div[role=img][aria-label^="Pixel ink-wash mountains"]{z-index:2}
 .dm-seal{position:absolute;left:4%;top:8%;transform:scale(.55);transform-origin:0 0;display:flex;flex-direction:column;align-items:center;gap:8px;background:#5E8A5C;color:#F2EEE6;padding:18px 22px 14px;box-shadow:6px 6px 0 #22211F;margin-bottom:24px}
@@ -213,5 +220,5 @@
 .dm-y27 b{font-family:'Pixelify Sans',monospace;font-weight:500;font-size:24px;color:#F2EEE6}
 .dm-y27 small{font-family:'Space Grotesk','Noto Sans TC',sans-serif;font-size:12px;font-weight:600;letter-spacing:.06em;color:#C9C3B9;text-transform:uppercase}
 @media (max-width:900px){.dm-ten{grid-template-columns:repeat(5,minmax(0,1fr))}.dm-traits,.dm-seasons{grid-template-columns:repeat(2,minmax(0,1fr))}.dm-wheel{grid-template-columns:1fr;justify-items:center}}
-@media (prefers-reduced-motion:reduce){.dm-tree{animation:none}}
-@media (max-width:620px){.dm-traits,.dm-seasons,.dm-els,.dm-lw{grid-template-columns:1fr}.dm-art{min-height:300px}.dm-tree{left:55%;width:208px;height:390px;margin-left:-104px;top:-170px}.dm-seal{transform:scale(.4)}}
+@media (prefers-reduced-motion:reduce){.dm-tree,.dm-f{animation:none!important}}
+@media (max-width:620px){.dm-traits,.dm-seasons,.dm-els,.dm-lw{grid-template-columns:1fr}.dm-art{min-height:300px}.dm-tree{left:55%;--px:3.25px;top:calc(205px - var(--h) * var(--px))}.dm-seal{transform:scale(.4)}}
