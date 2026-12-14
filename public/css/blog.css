@@ -63,7 +63,6 @@
 .mo-teapot{--fw:32;--fh:26;--n:8;--d:960ms;background-image:url(/img/motifs/teapot.png)}
 .mo-incense-d{--fw:215;--fh:206;--n:8;--d:1120ms;background-image:url(/img/motifs/incense_d.png)}
 .mo-boat{--fw:40;--fh:30;--n:8;--d:1200ms;background-image:url(/img/motifs/boat.png)}
-.mo-clouds-d{--fw:229;--fh:157;--n:18;--d:3060ms;background-image:url(/img/motifs/clouds_d.png)}
 @media (prefers-reduced-motion:reduce){.mo{animation:none}}
 
 /* Motif placements on articles */
@@ -72,20 +71,16 @@
 .bl-lan{position:absolute;top:0;transform-origin:50% 0;animation:mo-play var(--d) steps(var(--n)) infinite,bl-sway 3s steps(4) infinite alternate}
 .bl-lan-l{left:4%}.bl-lan-r{right:4%;animation-delay:-.5s,-1.5s}
 @keyframes bl-sway{from{rotate:-4deg}to{rotate:4deg}}
-.bl-drift{position:absolute;top:24px;left:0;right:0;overflow:hidden;height:80px;pointer-events:none}
-.bl-drift .mo{position:absolute;animation:mo-play var(--d) steps(var(--n)) infinite,bl-cross 40s steps(80) infinite;opacity:.55}
-@keyframes bl-cross{from{transform:translateX(-80px)}to{transform:translateX(480px)}}
 @keyframes bl-bob{50%{translate:0 -8px}}
 .bl-area-top{height:84px;display:flex;justify-content:space-between;align-items:flex-end;gap:8px}
 .bl-trad-head{display:flex;gap:18px;align-items:flex-end}
 .bl-river{position:relative;height:190px;overflow:hidden;background:linear-gradient(to bottom,transparent calc(100% - 46px),#22211F 0)}
 .bl-river::after{content:'';position:absolute;left:0;right:0;bottom:40px;height:6px;background:repeating-linear-gradient(90deg,#5B7B9A 0 12px,transparent 12px 30px);animation:bl-wave 1.2s steps(5) infinite}
 @keyframes bl-wave{to{background-position:30px 0}}
-.bl-river-clouds{position:absolute;top:0;left:0;animation:bl-across 70s steps(140) -30s infinite}
 .bl-river-boat{position:absolute;bottom:-2px;left:0;animation:bl-across 30s steps(120) -12s infinite}
 @keyframes bl-across{from{transform:translateX(-260px)}to{transform:translateX(100vw)}}
 @media (max-width:620px){.bl-lan{--s:2!important}}
-@media (prefers-reduced-motion:reduce){.bl-lan,.bl-drift .mo,.bl-river-clouds,.bl-river-boat,.bl-river::after{animation:none}}
+@media (prefers-reduced-motion:reduce){.bl-lan,.bl-c,.bl-river-boat,.bl-river::after{animation:none}}
 .bl-vs-mid.is-two{font-size:44px;line-height:1.05;writing-mode:vertical-rl;padding:12px 10px}
 .bl-vs.is-calm .bl-vs-mid{animation:none;box-shadow:5px 5px 0 #22211F}
 .bl-sub{margin:12px 0 0;font-size:30px}
@@ -97,3 +92,13 @@
 .bl-tile span{font-family:'Space Grotesk','Noto Sans TC',sans-serif;font-size:12px;font-weight:600;letter-spacing:.06em;color:#4F4B46}
 @media (max-width:900px){.bl-tiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media (max-width:620px){.bl-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* Hero sky: Antoine's small pixel cloud (cloud_s), light grey, three rows drifting across the full screen width */
+.wb{overflow-x:clip}
+.wb-hero{position:relative}
+.wb-hero>*:not(.bl-sky){position:relative;z-index:1}
+.bl-sky{position:absolute;top:-60px;bottom:-30px;left:50%;width:100vw;margin-left:-50vw;overflow:hidden;z-index:0;pointer-events:none}
+.bl-c{position:absolute;left:0;top:var(--y);width:var(--w);aspect-ratio:32/20;background:url(/img/motifs/cloud-light.png) center/contain no-repeat;image-rendering:pixelated;animation:bl-sky-x var(--t) steps(400) var(--d) infinite}
+@keyframes bl-sky-x{from{transform:translateX(-260px)}to{transform:translateX(100vw)}}
+.wb-crumbs{position:relative;z-index:1}
+.bl-river-sky{position:absolute;top:0;left:0;right:0;bottom:46px;overflow:hidden}
