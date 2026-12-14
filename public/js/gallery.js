@@ -76,7 +76,7 @@ export function gallery(product, colour, href, alt, key = product, scene = null)
   const ht = Math.round(DESIGN_BASE * aspect * 10) / 10;
   const all = scene ? [{ scene }, ...shots] : shots;
   const slides = all.map((s, n) => `<div class="zc-shot" role="group" aria-roledescription="slide" aria-label="${n + 1} of ${all.length}">
-<div class="zc-shot-inner">
+<div class="zc-shot-inner${s.scene ? ' zc-shot-scene' : ''}">
 <img class="zc-shot-photo" src="${s.scene || `/api/mockup/${key}/${colour}/${s.cam}.jpg`}" alt="" width="${SHOT_PX}" height="${SHOT_PX}"${n ? ' loading="lazy"' : ''}>
 ${s.scene ? '' : printImg(s, href, w, ht, false)}
 </div></div>`).join('');

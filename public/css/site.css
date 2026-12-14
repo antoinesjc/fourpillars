@@ -120,6 +120,10 @@ details.rd-more summary{cursor:pointer;font-family:'Space Grotesk', 'Noto Sans T
 .zc-shot-inner img{position:absolute;left:0;top:0;display:block;max-width:none}
 .zc-shot-photo{width:1200px;height:1200px}
 .zc-shot-print{transform-origin:0 0}
+/* Printify's studio photos sit on rice paper: white turns to paper, a seal on top */
+.zc-shot-inner:not(.zc-shot-scene){background:#F3EDE2 url(/merch/scene/v1/backdrop.jpg) 0 0/1200px 1200px}
+.zc-shot-inner:not(.zc-shot-scene) .zc-shot-photo{mix-blend-mode:multiply}
+.zc-shot-inner:not(.zc-shot-scene)::after{content:'';position:absolute;left:1057px;top:1057px;width:71px;height:71px;background:url(/merch/scene/v1/seal.png) 0 0/100% 100%;pointer-events:none}
 .zc-gallery-ivory .zc-shot-print{mix-blend-mode:multiply;opacity:.92}
 .zc-gallery-black .zc-shot-print{opacity:.9}
 .zc-nav{position:absolute;top:50%;transform:translateY(-50%);width:40px;height:40px;border:1px solid rgba(26,26,24,.15);border-radius:50%;background:rgba(255,255,255,.85);color:#1A1A18;font:300 22px/1 Montserrat,sans-serif;cursor:pointer;opacity:0;transition:opacity .2s}
