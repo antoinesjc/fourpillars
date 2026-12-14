@@ -47,6 +47,9 @@ const photoKey = (cat, product, design) => (cat.products[product].made ? `${prod
 const printFile = (cat, design, product, colour, size) => (cat.products[product].made
   ? `/merch/print/v${cat.v}/more/${cat.products[product].art[colour].replace('{a}', design.replace(/^animal-/, ''))}`
   : `/merch/print/v${cat.v}/${design}/${product}-${colour}${product === 'print' ? `-${size}` : ''}.png`);
+// Branded rice-paper photo of a printed piece (tote, tee, print, mug); made pieces have none.
+const SCENE_VERSION = 1;
+const scenePhoto = (cat, design, product, colour) => (cat.products[product].made ? null : `/merch/scene/v${SCENE_VERSION}/${design}/${product}-${colour}.jpg`);
 const usOnly = (p) => p.sizes.every((s) => s.priceIntl == null);
 const fromPrice = (p) => Math.min(...p.sizes.map((s) => (region === 'intl' && !usOnly(p) ? s.priceIntl : s.price)));
 
@@ -147,7 +150,7 @@ export async function initProduct() {
     const old = $('pd-media').querySelector('.zc-track');
     const shot = old ? Math.round(old.scrollLeft / Math.max(1, old.clientWidth)) : 0;
     const art = printFile(cat, design(), l.product, state.colour, l.product === 'print' ? '12x16' : state.size);
-    $('pd-media').innerHTML = gallery(l.product, state.colour, art, title, photoKey(cat, l.product, design()));
+    $('pd-media').innerHTML = gallery(l.product, state.colour, art, title, photoKey(cat, l.product, design()), scenePhoto(cat, design(), l.product, state.colour));
     $('pd-media').classList.add('zc-stage-photo');
     wireGallery($('pd-media'), () => {
       $('pd-media').classList.remove('zc-stage-photo');

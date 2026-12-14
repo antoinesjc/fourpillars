@@ -68,21 +68,23 @@ function shotMatrix(h, w, ht) {
 const printImg = (s, href, w, ht, lazy) => (s.h ? `<img class="zc-shot-print" src="${href}" alt=""${lazy ? ' loading="lazy"' : ''} style="width:${w}px;height:${ht}px;transform:${shotMatrix(s.h, w, ht)}${s.clip ? `;clip-path:${s.clip}` : ''}">` : '');
 
 // key: the photo set in /api/mockup/<key>/..., the product itself unless it is a made piece
-// such as cap-dragon.
-export function gallery(product, colour, href, alt, key = product) {
+// such as cap-dragon. scene: an optional branded photo shown first (rice-paper scene with the
+// print already on it, from scripts/shop-scenes/build.py).
+export function gallery(product, colour, href, alt, key = product, scene = null) {
   const { aspect, shots } = SHOTS[product];
   const w = DESIGN_BASE;
   const ht = Math.round(DESIGN_BASE * aspect * 10) / 10;
-  const slides = shots.map((s, n) => `<div class="zc-shot" role="group" aria-roledescription="slide" aria-label="${n + 1} of ${shots.length}">
+  const all = scene ? [{ scene }, ...shots] : shots;
+  const slides = all.map((s, n) => `<div class="zc-shot" role="group" aria-roledescription="slide" aria-label="${n + 1} of ${all.length}">
 <div class="zc-shot-inner">
-<img class="zc-shot-photo" src="/api/mockup/${key}/${colour}/${s.cam}.jpg" alt="" width="${SHOT_PX}" height="${SHOT_PX}"${n ? ' loading="lazy"' : ''}>
-${printImg(s, href, w, ht, false)}
+<img class="zc-shot-photo" src="${s.scene || `/api/mockup/${key}/${colour}/${s.cam}.jpg`}" alt="" width="${SHOT_PX}" height="${SHOT_PX}"${n ? ' loading="lazy"' : ''}>
+${s.scene ? '' : printImg(s, href, w, ht, false)}
 </div></div>`).join('');
   return `<div class="zc-gallery zc-gallery-${colour}" role="region" aria-roledescription="carousel" aria-label="${esc(alt)}">
 <div class="zc-track" tabindex="0">${slides}</div>
 <button type="button" class="zc-nav zc-prev" aria-label="Previous photo">‹</button>
 <button type="button" class="zc-nav zc-next" aria-label="Next photo">›</button>
-<div class="zc-dots">${shots.map((_, n) => `<button type="button" class="zc-dot" data-shot="${n}" aria-label="Photo ${n + 1}"${n ? '' : ' aria-current="true"'}></button>`).join('')}</div>
+<div class="zc-dots">${all.map((_, n) => `<button type="button" class="zc-dot" data-shot="${n}" aria-label="Photo ${n + 1}"${n ? '' : ' aria-current="true"'}></button>`).join('')}</div>
 </div>`;
 }
 
