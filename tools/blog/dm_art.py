@@ -237,28 +237,41 @@ def ding():
 
 # 戊 Yang Earth: the great mountain, a peak with snow and pines
 def wu():
-    """Antoine's ink mountain with pavilion and pine (traced), mist drifting past."""
-    rows = MOUNTAIN.strip('\n').split('\n')
-    a = Art(len(rows[0]), len(rows) + 8, 2)
+    """Antoine's ink mountain with pavilion and pine (traced); its foot runs on down behind the ridge."""
+    rows = MOUNTAIN.strip('\n').split('\n')[:-1]   # drop the flat ground line
+    W, extra = len(rows[0]), 26
+    a = Art(W + 16, len(rows) + extra, 2)
+    o = 8                                        # room for the slopes to widen
     for y, row in enumerate(rows):
         ink = [x for x, ch in enumerate(row) if ch == '#']
         if not ink:
             continue
-        lo = min(x for x, ch in enumerate(row) if ch == '#' and x > 20) if y < 26 else ink[0]
+        lo = min(x for x in ink if x > 20) if y < 26 else ink[0]
         for x in range(lo, ink[-1] + 1):
-            a.put(x, y, CREAM)
+            a.put(o + x, y, CREAM)
         for x in ink:
             c = INK
             if 26 <= y <= 31 and x < 26:
                 c = DGREEN                        # the little pine
-            if 37 <= y <= 45 and 38 <= x <= 50 and row[x] == '#':
+            if 37 <= y <= 45 and 38 <= x <= 50:
                 c = RED if y <= 40 or y == 44 else INK   # pavilion roof
-            a.put(x, y, c)
-    for y in range(len(rows), len(rows) + 8):
-        a.rect(0, y, len(rows[0]) - 1, y, INK if y == len(rows) else CREAM)
+            a.put(o + x, y, c)
+    last = rows[-1]
+    ink = [x for x, ch in enumerate(last) if ch == '#']
+    lx, rx = o + ink[0], o + ink[-1]
+    for i in range(extra):                       # the foot of the mountain, widening
+        y = len(rows) + i
+        lx2, rx2 = lx - (i + 1), rx + (i + 1) // 2
+        for x in range(max(0, lx2), min(W + 15, rx2) + 1):
+            a.put(x, y, CREAM)
+        a.put(lx2, y, INK); a.put(lx2 + 1, y, INK)
+        for x in range(rx2 - 3, rx2 + 1):        # dark right flank
+            a.put(x, y, INK)
+        if i % 7 == 3:                           # a few ground strokes
+            a.rect(lx2 + 6, y, lx2 + 12, y, INK)
     for f in range(2):
-        for x in range(0, len(rows[0]), 2):
-            for xx, yy in ((x + f, 34 + (x // 12) % 2), (x + 1 - f, 50 + (x // 9) % 2)):
+        for x in range(0, W + 16, 2):
+            for xx, yy in ((x + f, 34 + (x // 12) % 2), (x + 1 - f, 50 + (x // 9) % 2), (x + f, 64 + (x // 11) % 2)):
                 if a.get(xx, yy) == CREAM:
                     a.put(xx, yy, PALE, f)
     return a
@@ -268,7 +281,12 @@ def wu():
 def ji():
     """Antoine's floating rice terrace (traced), doubled: green rice rows, brown earth below."""
     random.seed(4)
-    rows = RICE.strip('\n').split('\n')
+    rows = [list(r) for r in RICE.strip('\n').split('\n')]
+    plant = [(3, 0), (2, 1), (0, 2), (2, 2), (0, 3), (2, 3), (1, 4), (2, 4), (1, 5), (2, 5)]   # his rice plant
+    for bx, by in [(12, 6), (21, 6), (29, 6), (37, 6), (4, 6)]:
+        for dx, dy in plant:
+            rows[by + dy][bx + dx] = '#'
+    rows = [''.join(r) for r in rows]
     a = Art(len(rows[0]) * 2, len(rows) * 2 + 34, 2)
     for y, row in enumerate(rows):
         ink = [x for x, ch in enumerate(row) if ch == '#']
@@ -281,18 +299,6 @@ def ji():
                 a.rect(2 * x, 2 * y, 2 * x + 1, 2 * y + 1, c)
             elif 3 < y < 18 and ink and ink[0] < x < ink[-1]:
                 a.rect(2 * x, 2 * y, 2 * x + 1, 2 * y + 1, CREAM)
-    for k, y2 in enumerate(range(11, 26, 3)):     # rows of rice plants across the field
-        row = rows[y2 // 2]
-        ink = [x for x, ch in enumerate(row) if ch == '#']
-        lo, hi = 2 * ink[0] + 4, 2 * ink[-1] - 3
-        for x2 in range(lo + (k % 2) * 2, hi, 4):
-            if a.get(x2, y2) != CREAM:
-                continue
-            h = random.choice((2, 3))
-            for i in range(h):
-                a.put(x2, y2 - i, DGREEN)
-            a.put(x2 - 1, y2 - h, GREEN); a.put(x2 + 1, y2 - h, GREEN)
-            a.put(x2 - 2, y2 - h - 1, GREEN, k % 2); a.put(x2 + 2, y2 - h - 1, GREEN, (k + 1) % 2)
     for f in range(2):                           # sprout tips sway
         for x, ch in enumerate(rows[0]):
             if ch == '#':
@@ -428,7 +434,7 @@ def gui():
 ART = {'甲': jia, '乙': yi, '丙': bing, '丁': ding, '戊': wu, '己': ji, '庚': geng, '辛': xin, '壬': ren, '癸': gui}
 
 
-CLS = {'甲': 'is-sway', '乙': 'is-sway', '己': 'is-bob', '庚': 'is-bob', '辛': 'is-bob', '癸': 'is-bob'}
+CLS = {'戊': 'is-big', '甲': 'is-sway', '乙': 'is-sway', '己': 'is-bob', '庚': 'is-bob', '辛': 'is-bob', '癸': 'is-bob'}
 
 
 def svg(stem):

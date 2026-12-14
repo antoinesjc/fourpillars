@@ -169,6 +169,7 @@
 .dm-tree.dm-rays{z-index:0;top:calc(var(--base) - 198 * var(--px));animation:none}
 .dm-tree.dm-rays .dm-f{animation-duration:2.4s}
 .dm-tree.is-right{left:52%;margin-left:calc(-30 * var(--px))}
+.dm-tree.is-big{--px:7px}
 .dm-tree.is-bob{animation:bl-bob 2.4s steps(2) infinite}
 .dm-tree.is-sway{animation:dm-wind 4s steps(2) infinite}
 .dm-f{animation:dm-f2 1.2s steps(1,end) infinite}
@@ -225,4 +226,4 @@
 .dm-y27 small{font-family:'Space Grotesk','Noto Sans TC',sans-serif;font-size:12px;font-weight:600;letter-spacing:.06em;color:#C9C3B9;text-transform:uppercase}
 @media (max-width:900px){.dm-ten{grid-template-columns:repeat(5,minmax(0,1fr))}.dm-traits,.dm-seasons{grid-template-columns:repeat(2,minmax(0,1fr))}.dm-wheel{grid-template-columns:1fr;justify-items:center}}
 @media (prefers-reduced-motion:reduce){.dm-tree,.dm-f{animation:none!important}}
-@media (max-width:620px){.dm-traits,.dm-seasons,.dm-els,.dm-lw{grid-template-columns:1fr}.dm-art{min-height:300px}.dm-tree-wrap{--px:3.25px;--base:205px}.dm-tree{left:55%}.dm-tree.is-right{left:40%}.dm-seal{transform:scale(.4)}}
+@media (max-width:620px){.dm-traits,.dm-seasons,.dm-els,.dm-lw{grid-template-columns:1fr}.dm-art{min-height:300px}.dm-tree-wrap{--px:3.25px;--base:205px}.dm-tree.is-big{--px:4.5px}.dm-tree{left:55%}.dm-tree.is-right{left:40%}.dm-seal{transform:scale(.4)}}
