@@ -48,3 +48,47 @@
 @media (max-width:900px){.bl-areas,.bl-months{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:620px){.bl-areas,.bl-months,.bl-cards{grid-template-columns:1fr}.bl-vs{gap:10px;min-height:260px}.bl-vs-mid{font-size:52px}}
 @media (prefers-reduced-motion:reduce){.bl-vs-ox,.bl-vs-goat,.bl-vs-mid{animation:none}}
+
+/* Antoine's animated pixel motifs (public/img/motifs, stepped sprite strips).
+   <i class="mo mo-lantern" style="--s:4"></i> ; --s = pixel scale */
+.mo{display:inline-block;--s:3;width:calc(var(--fw) * var(--s) * 1px);height:calc(var(--fh) * var(--s) * 1px);background-repeat:no-repeat;background-size:calc(var(--fw) * var(--n) * var(--s) * 1px) 100%;image-rendering:pixelated;animation:mo-play var(--d) steps(var(--n)) infinite;flex:none}
+@keyframes mo-play{to{background-position:calc(var(--fw) * var(--n) * var(--s) * -1px) 0}}
+.mo-light{filter:invert(93%) sepia(6%) saturate(200%)}
+
+.mo-lantern{--fw:36;--fh:32;--n:8;--d:1120ms;background-image:url(/img/motifs/lantern.png)}
+.mo-cloud-s{--fw:96;--fh:24;--n:24;--d:3840ms;background-image:url(/img/motifs/cloud_s.png)}
+.mo-dragon{--fw:212;--fh:211;--n:8;--d:1200ms;background-image:url(/img/motifs/dragon.png)}
+.mo-bamboo{--fw:36;--fh:32;--n:8;--d:1200ms;background-image:url(/img/motifs/bamboo.png)}
+.mo-knot{--fw:40;--fh:34;--n:10;--d:1400ms;background-image:url(/img/motifs/knot.png)}
+.mo-coin{--fw:28;--fh:30;--n:8;--d:880ms;background-image:url(/img/motifs/coin.png)}
+.mo-teapot{--fw:32;--fh:26;--n:8;--d:960ms;background-image:url(/img/motifs/teapot.png)}
+.mo-incense-d{--fw:215;--fh:206;--n:8;--d:1120ms;background-image:url(/img/motifs/incense_d.png)}
+.mo-phoenix-s{--fw:36;--fh:38;--n:8;--d:880ms;background-image:url(/img/motifs/phoenix_s.png)}
+.mo-boat{--fw:40;--fh:30;--n:8;--d:1200ms;background-image:url(/img/motifs/boat.png)}
+.mo-clouds-d{--fw:229;--fh:157;--n:18;--d:3060ms;background-image:url(/img/motifs/clouds_d.png)}
+@media (prefers-reduced-motion:reduce){.mo{animation:none}}
+
+/* Motif placements on articles */
+.bl-vs{position:relative;padding-top:120px}
+.bl-vs-side,.bl-vs-mid,.bl-lan{z-index:1}.bl-vs-side,.bl-vs-mid{position:relative}
+.bl-lan{position:absolute;top:0;transform-origin:50% 0;animation:mo-play var(--d) steps(var(--n)) infinite,bl-sway 3s steps(4) infinite alternate}
+.bl-lan-l{left:4%}.bl-lan-r{right:4%;animation-delay:-.5s,-1.5s}
+@keyframes bl-sway{from{rotate:-4deg}to{rotate:4deg}}
+.bl-drift{position:absolute;top:24px;left:0;right:0;overflow:hidden;height:80px;pointer-events:none}
+.bl-drift .mo{position:absolute;animation:mo-play var(--d) steps(var(--n)) infinite,bl-cross 40s steps(80) infinite;opacity:.55}
+@keyframes bl-cross{from{transform:translateX(-80px)}to{transform:translateX(480px)}}
+#clash .wb-wrap{position:relative}
+.bl-dragon{position:absolute;right:24px;top:24px;opacity:.9;animation:mo-play var(--d) steps(var(--n)) infinite,bl-bob 2.4s steps(2) infinite}
+#clash .wb-head{padding-right:200px}
+@keyframes bl-bob{50%{translate:0 -8px}}
+.bl-area-top{height:84px;display:flex;justify-content:space-between;align-items:flex-end;gap:8px}
+.bl-trad-head{display:flex;gap:18px;align-items:flex-end}
+.bl-faq-head{display:flex;justify-content:space-between;align-items:flex-end;gap:18px}
+.bl-river{position:relative;height:190px;overflow:hidden;background:linear-gradient(to bottom,transparent calc(100% - 46px),#22211F 0)}
+.bl-river::after{content:'';position:absolute;left:0;right:0;bottom:40px;height:6px;background:repeating-linear-gradient(90deg,#5B7B9A 0 12px,transparent 12px 30px);animation:bl-wave 1.2s steps(5) infinite}
+@keyframes bl-wave{to{background-position:30px 0}}
+.bl-river-clouds{position:absolute;top:0;left:0;animation:bl-across 70s steps(140) -30s infinite}
+.bl-river-boat{position:absolute;bottom:-2px;left:0;animation:bl-across 30s steps(120) -12s infinite}
+@keyframes bl-across{from{transform:translateX(-260px)}to{transform:translateX(100vw)}}
+@media (max-width:620px){#clash .wb-head{padding-right:0}.bl-dragon{position:static;align-self:flex-end;--s:.5!important;order:-1}.bl-lan{--s:2!important}}
+@media (prefers-reduced-motion:reduce){.bl-lan,.bl-drift .mo,.bl-dragon,.bl-river-clouds,.bl-river-boat,.bl-river::after{animation:none}}
