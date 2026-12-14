@@ -10,6 +10,7 @@ import math
 import pathlib
 import random
 
+DGREEN, LGREEN, DRED, RUBY = '#3E6B45', '#8DB07F', '#6E2219', '#C4573F'
 INK, CREAM, RED, GOLD, GREEN, BROWN, BLUE, GREY, PALE, PINK = (
     '#22211F', '#F2EEE6', '#A33A2C', '#C9A24A', '#5E8A5C', '#5C3D24', '#3B5B7A', '#8E918F', '#C9C3B9', '#D98A7A')
 
@@ -61,7 +62,11 @@ class Art:
                         i += 1
                     d.append(f'M{s} {y}h{xs[i] - s + 1}v1h-{xs[i] - s + 1}z')
                     i += 1
-            out.append(f'<path d="{"".join(d)}" fill="{col}"/>')
+            if '/' in col:
+                hexc, op = col.split('/')
+                out.append(f'<path d="{"".join(d)}" fill="{hexc}" fill-opacity="{op}"/>')
+            else:
+                out.append(f'<path d="{"".join(d)}" fill="{col}"/>')
         return ''.join(out)
 
     def svg(self, cls='', label=''):
@@ -98,10 +103,14 @@ def jia():
             span = int(w * (1 - (yy / (h + .5)) ** 2) ** .5)
             for xx in range(-span, span + 1):
                 edge = abs(xx) >= span - 1 or yy == -h
-                if yy >= -1 or edge or (xx + yy) % 2 == 0 and random.random() < .8 or random.random() < .45:
-                    a.put(px + xx, py + yy, INK)
+                if yy >= -1:
+                    a.put(px + xx, py + yy, DGREEN)
+                elif edge or (xx + yy) % 2 == 0 and random.random() < .8 or random.random() < .45:
+                    a.put(px + xx, py + yy, GREEN if random.random() < .8 else DGREEN)
+                elif a.get(px + xx, py + yy) is None:
+                    a.put(px + xx, py + yy, LGREEN)
         for _ in range(w // 3):
-            a.put(px + random.randint(-w + 3, w - 3), py - h - 1, INK)
+            a.put(px + random.randint(-w + 3, w - 3), py - h - 1, GREEN)
 
     def branch(y, side, length, rise):
         x, yy = xs[y], y
@@ -114,6 +123,7 @@ def jia():
     for y, s, L, pw, ph in [(96, -1, 13, 11, 5), (86, 1, 14, 12, 5), (74, -1, 13, 11, 5), (64, 1, 12, 10, 4), (53, -1, 11, 10, 4),
                             (44, 1, 10, 9, 4), (34, -1, 8, 8, 3), (26, 1, 8, 7, 3), (18, -1, 5, 6, 3)]:
         x, yy = branch(y, s, L, 4)
+        x, yy = x, yy
         pad(x, yy, pw, ph)
         pad(xs[y] + s * 3, y - 2, 5, 2)
         pad(x - s * 5, yy - 3, 5, 2)
@@ -158,117 +168,167 @@ def yi():
 
 # 丙 Yang Fire: the sun rising behind the mountains, rays pulsing
 def bing():
-    a = Art(110, 110, 2)
+    a = Art(110, 110)
     cx, cy = 55, 62
     a.disc(cx, cy, 30, RED)
     for y in range(int(cy - 30), int(cy + 31)):  # dithered highlight band
         for x in range(cx - 30, cx + 31):
             if a.get(x, y) == RED and (x + y) % 2 == 0 and x - cx + (y - cy) < -26:
-                a.put(x, y, '#C4573F')
-    for k in range(12):
-        ang = k * math.pi / 6
-        for r in range(35, 41):
-            a.put(cx + r * math.cos(ang), cy + r * math.sin(ang), RED, 0)
-        for r in range(37, 47):
-            a.put(cx + r * math.cos(ang + math.pi / 12), cy + r * math.sin(ang + math.pi / 12), RED, 1)
+                a.put(x, y, RUBY)
+    return a
+
+
+def bing_rays():
+    """Long pixel rays for the sun, fading with distance; drawn behind the page."""
+    n, c = 300, 150
+    a = Art(n, n, 2)
+    for k in range(24):
+        ang = k * math.pi / 12
+        f = k % 2
+        for r in range(36, 148):
+            y = c + r * math.sin(ang)
+            if y > c + 40:
+                break
+            fade = 1 - (r - 36) / 112
+            if (r // 3) % 2 and fade < .6:
+                continue
+            op = round(.15 + .75 * fade ** 1.5, 2)
+            col = f'{RED}/{op:.2f}'
+            for w in (0, 1) if r < 90 else (0,):
+                a.put(c + r * math.cos(ang) - w * math.sin(ang), y + w * math.cos(ang), col, f)
     return a
 
 
 # 丁 Yin Fire: a candle on a stand, flame flickering
 def ding():
-    a = Art(44, 120, 2)
-    a.rect(14, 46, 29, 104, RED)                 # red new-year candle
-    for y in range(46, 105):
-        a.put(14, y, INK); a.put(29, y, INK)
+    a = Art(48, 150, 2)
+    cx = 23.5
+    a.rect(16, 50, 31, 149, RED)                 # red candle, down behind the mountains
+    for y in range(50, 150):
+        a.put(16, y, INK); a.put(31, y, INK)
         if (y // 3) % 2 == 0:
-            a.put(16, y, '#C4573F')
-    a.rect(14, 45, 29, 45, INK)
-    for x, l in [(16, 8), (22, 14), (26, 6)]:   # gold drips
-        a.rect(x, 46, x + 1, 46 + l, GOLD)
-        a.rect(x, 47 + l, x + 1, 47 + l, INK)
-    a.rect(21, 40, 22, 45, INK)                  # wick
-    a.rect(6, 104, 37, 106, GOLD); a.rect(6, 107, 37, 107, INK)
-    a.rect(19, 108, 24, 119, GOLD)
-    a.rect(12, 112, 31, 113, GOLD)
+            a.put(18, y, RUBY)
+    a.rect(16, 49, 31, 49, INK)
+    for x, l in [(18, 9), (24, 16), (28, 6)]:   # gold drips
+        a.rect(x, 50, x + 1, 50 + l, GOLD)
+        a.rect(x, 51 + l, x + 1, 51 + l, INK)
+    a.rect(23, 44, 24, 49, INK)                  # wick
+    for f, grow in enumerate([0, 2]):            # glow around the flame
+        for y in range(4, 50):
+            for x in range(0, 48):
+                d = math.hypot((x - cx) / 1.0, (y - 30) / 1.35)
+                if d < 9 + grow or d > 21 + grow:
+                    continue
+                band = (d - 9 - grow) / 12
+                if (x + y + f) % 2 == 0 and (band < .45 or (x * 3 + y) % 4 == 0):
+                    a.put(x, y, f'{GOLD}/{0.55 - band * .4:.2f}', f)
     for f, (h, lean) in enumerate([(26, 0), (22, 1.5)]):
         for i in range(h):
-            y = 40 - i
+            y = 44 - i
             w = int(7 * math.sin(math.pi * min(1, (i + 4) / (h + 2))) ** .7)
-            sx = 21.5 + lean * (i / h) * 2
+            sx = cx + lean * (i / h) * 2
             for dx in range(-w, w + 1):
-                c = CREAM if abs(dx) < w - 3 and i < h * .55 else GOLD if abs(dx) < w - 1 else INK
+                c = CREAM if abs(dx) < w - 3 and i < h * .55 else GOLD if abs(dx) < w - 1 else RED
                 a.put(sx + dx, y, c, f)
-        a.put(21.5 + lean * 2, 40 - h, INK, f)
     return a
 
 
 # 戊 Yang Earth: the great mountain, a peak with snow and pines
 def wu():
     random.seed(5)
-    a = Art(110, 110, 2)
-    top = 14
-    for y in range(top, 110):
-        t = (y - top) / (110 - top)
-        half = int(3 + t * 52 + 3 * math.sin(y / 3.1))
-        cx = 55 + int(2 * math.sin(y / 9))
-        for x in range(cx - half, cx + half + 1):
-            right = x > cx + int(4 * math.sin(y / 5))
-            c = INK if not right or (x + y) % 2 == 0 or x == cx + half else CREAM
+    a = Art(130, 110, 2)
+    peaks = [(65, 6, 1.7), (41, 30, 1.5), (91, 22, 1.6), (21, 56, 1.4), (111, 50, 1.5), (77, 40, 1.8)]
+    for x in range(130):
+        best, owner = 999, None
+        for px, top, sl in peaks:
+            y = top + abs(x - px) * sl
+            if y < best:
+                best, owner = y, (px, top, sl)
+        px, top, sl = owner
+        y0 = int(best + max(0, 14 - x) * 2.5 + max(0, x - 115) * 2.5)
+        for y in range(y0, 110):
+            right = x > px
+            c = INK if not right or (x + y) % 2 == 0 else CREAM
+            if y == y0:
+                c = INK
+            if y - top < 9 and top < 35:          # snow on the high peaks
+                c = CREAM if y != y0 and (not right or (x + y) % 3) else INK
             a.put(x, y, c)
-        if y < top + 18:                          # snow cap
-            for x in range(cx - half + 1, cx + half):
-                if y < top + 11 or ((x * 3 + y) % 5) < 2:
-                    a.put(x, y, CREAM)
-            a.put(cx - half, y, INK); a.put(cx + half, y, INK)
-    a.rect(52, top - 1, 58, top - 1, INK)
-    for f in range(2):                           # mist band drifting
-        for x in range(0, 110, 2):
-            a.put(x + f, 58 + (x // 14) % 2, PALE, f)
-            a.put(x + 1 - f, 76 + (x // 10) % 2, PALE, f)
+    for f in range(2):                           # mist drifting between the peaks
+        for x in range(0, 130, 2):
+            for xx, yy in ((x + f, 60 + (x // 14) % 2), (x + 1 - f, 80 + (x // 10) % 2)):
+                if a.get(xx, yy):
+                    a.put(xx, yy, PALE, f)
     return a
 
 
 # 己 Yin Earth: terraced fields with sprouts swaying
 def ji():
-    a = Art(110, 100, 2)
-    for k in range(7):
-        y0 = 26 + k * 11
-        half = 16 + k * 7
-        for y in range(y0, y0 + 11):
-            for x in range(55 - half, 55 + half + 1):
-                c = CREAM
-                if y == y0 or x in (55 - half, 55 + half) or y >= y0 + 9:
-                    c = INK
-                elif (y - y0) % 3 == 2 and x % 2 == 0:
-                    c = BROWN
+    random.seed(11)
+    a = Art(110, 120)
+    for cx, y0, half in [(66, 34, 22), (32, 62, 22), (76, 90, 26)]:
+        for y in range(y0, y0 + 5):              # field slab
+            for x in range(cx - half, cx + half + 1):
+                c = INK if y in (y0, y0 + 4) or x in (cx - half, cx + half) else BROWN if (x + y) % 3 == 0 else CREAM
                 a.put(x, y, c)
-        for x in range(55 - half + 3, 55 + half - 2, 4):   # rice sprouts swaying
-            a.put(x, y0 - 1, GREEN); a.put(x, y0 - 2, GREEN)
-            a.put(x - 1, y0 - 3, GREEN, 0); a.put(x - 2, y0 - 4, GREEN, 0)
-            a.put(x + 1, y0 - 3, GREEN, 1); a.put(x + 2, y0 - 4, GREEN, 1)
-    a.disc(55, 13, 7, GOLD, outline=INK)
+        for i in range(1, 14):                   # floating rock underside
+            w = int(half * (1 - i / 14) ** 1.3)
+            for x in range(cx - w, cx + w + 1):
+                edge = x in (cx - w, cx + w)
+                a.put(x, y0 + 4 + i, INK if edge or (x + i) % 2 == 0 else BROWN)
+        for x in range(cx - half + 5, cx + half - 3, 10):  # big leaves
+            h = random.randint(12, 16)
+            a.rect(x, y0 - h, x + 1, y0 - 1, DGREEN)
+            for side, y1 in ((-1, y0 - h + 1), (1, y0 - h + 5)):
+                for i in range(9):
+                    hw = [1, 2, 2, 3, 3, 3, 2, 2, 1][i]
+                    for j in range(hw):
+                        a.put(x + (side * (i + 1) if side < 0 else 1 + i + 1), y1 + i // 2 + j, GREEN)
+                    a.put(x + (side * (i + 1) if side < 0 else 1 + i + 1), y1 + i // 2, DGREEN if 0 < i < 8 else GREEN)
     return a
 
 
 # 庚 Yang Metal: a great sword driven into the mountain, red tassel, glint
 def geng():
-    a = Art(40, 120, 2)
-    for y in range(22, 120):                     # blade
-        a.put(16, y, INK); a.put(24, y, INK)
-        for x in range(17, 24):
-            a.put(x, y, '#B9BDBF' if x < 20 else GREY)
-        a.put(20, y, INK if y % 2 else GREY)
-    a.rect(8, 18, 32, 21, INK); a.rect(9, 19, 31, 20, GOLD)        # guard
-    a.rect(18, 4, 22, 17, INK)                                     # grip
-    for y in range(5, 17, 2):
-        a.rect(19, y, 21, y, BROWN)
-    a.disc(20, 3, 3, GOLD, outline=INK)                            # pommel
-    for f, sw in enumerate([0, 2]):                                # tassel swing
-        a.line(23, 3, 26 + sw, 8, RED, f)
-        a.rect(25 + sw, 8, 28 + sw, 14, RED, f)
-        a.rect(26 + sw, 15, 27 + sw, 17, RED, f)
-    for f, gy in enumerate([40, 70]):                              # glint
-        a.put(18, gy, CREAM, f); a.put(17, gy + 1, CREAM, f); a.put(19, gy - 1, CREAM, f)
+    up = Art(40, 120)
+    for y in range(26, 118):                     # blade, tapering to a point
+        hw = 4 if y < 106 else max(0, 4 - (y - 106) // 3)
+        for x in range(20 - hw, 21 + hw):
+            c = INK if abs(x - 20) == hw else ('#D7DADB' if x < 20 else GREY)
+            if x == 20 and hw > 1:
+                c = INK if y % 2 else GREY
+            up.put(x, y, c)
+    up.rect(8, 21, 32, 25, INK); up.rect(9, 22, 31, 24, GOLD)
+    up.rect(18, 7, 22, 20, INK)
+    for y in range(8, 20, 2):
+        up.rect(19, y, 21, y, BROWN)
+    up.disc(20, 5, 3, GOLD, outline=INK)
+    a = Art(100, 132, 2)
+    ang = math.radians(32)
+    ca, sa = math.cos(ang), math.sin(ang)
+    for y in range(120):                         # rotate, nearest neighbour
+        for x in range(100):
+            ux = (x - 50) * ca + (y - 52) * sa + 20
+            uy = -(x - 50) * sa + (y - 52) * ca + 62
+            col = up.get(round(ux), round(uy))
+            if col:
+                a.put(x, y, col)
+    px = 50 + (20 - 20) * ca - (5 - 62) * sa     # pommel position after rotation
+    py = 52 + (20 - 20) * sa + (5 - 62) * ca
+    for f, sw in enumerate([0, 3]):              # big red tassel hanging from the pommel
+        a.line(px, py + 2, px + sw, py + 10, GOLD, f)
+        a.disc(px + sw, py + 12, 2.5, RED, f, outline=INK)
+        for i in range(14):
+            w = 3 + i // 4
+            for dx in range(-w, w + 1):
+                c = RED if abs(dx) < w else DRED
+                if i == 13 and dx % 2:
+                    continue
+                a.put(px + sw + dx + (sw * i) // 14, py + 15 + i, c, f)
+    for f, t in enumerate([.3, .7]):             # glint travelling along the blade
+        gx, gy = 50 + ((t * 80 + 26) - 62) * -sa, 52 + ((t * 80 + 26) - 62) * ca
+        for dx, dy in [(0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)]:
+            a.put(gx + dx - 2, gy + dy, CREAM, f)
     return a
 
 
@@ -281,11 +341,10 @@ def xin():
         for x in range(int(cx - half), int(cx + half) + 1):
             dx = x - cx
             edge = abs(dx) >= half - 1 or y in (top, top + crown)
-            if y < top + crown:
-                facet = abs(dx) in (int(half * .45), 0)
-            else:
-                facet = abs(dx) == int(half * .45) or dx == 0
-            c = INK if edge or facet else ('#E6E8E6' if dx < -half * .45 else CREAM if dx < 0 else '#B9BDBF' if dx < half * .45 else GREY)
+            facet = abs(dx) in (int(half * .45), 0) if y < top + crown else (abs(dx) == int(half * .45) or dx == 0)
+            c = DRED if edge or facet else (PINK if dx < -half * .45 else RUBY if dx < 0 else RED if dx < half * .45 else DRED)
+            if not (edge or facet) and y < top + crown and dx < 0 and (x + y) % 3 == 0:
+                c = CREAM
             a.put(x, y, c)
     for f, pts in enumerate([[(12, 10), (68, 30), (20, 58)], [(66, 8), (14, 36), (62, 60)]]):
         for px, py in pts:
@@ -293,7 +352,7 @@ def xin():
             for d in (1, 2, 3):
                 for ddx, ddy in [(d, 0), (-d, 0), (0, d), (0, -d)]:
                     a.put(px + ddx, py + ddy, GOLD if d > 1 else CREAM, f)
-    for y in range(top + crown + depth + 3, 100, 3):   # light falling to the peak
+    for y in range(top + crown + depth + 3, 100, 3):
         a.put(cx, y, GOLD)
     return a
 
@@ -301,53 +360,67 @@ def xin():
 # 壬 Yang Water: a great waterfall pouring between two cliffs
 def ren():
     random.seed(9)
-    a = Art(70, 120, 2)
-    for y in range(8, 120):
-        lw = 18 + int(3 * math.sin(y / 6)) + y // 12
-        rw = 18 + int(3 * math.cos(y / 7)) + y // 12
-        th = 6 + y // 10 + int(2 * math.sin(y / 4))
-        for x in range(lw - th, lw):
-            a.put(x, y, INK if x >= lw - 2 or x == lw - th or (x + y) % 2 == 0 else CREAM)
-        th = 6 + y // 10 + int(2 * math.cos(y / 5))
-        for x in range(70 - rw, 70 - rw + th):
-            a.put(x, y, INK if x <= 70 - rw + 1 or x == 70 - rw + th - 1 or (x + y) % 2 == 0 else CREAM)
-        for x in range(lw, 70 - rw):
-            a.put(x, y, BLUE)
+    W, H = 240, 110
+    a = Art(W, H, 2)
+    def mid(x):                                  # river centre line, entering from the right
+        return 34 + 10 * math.sin(x / 26) + (W - x) * .04
+    lip = 30
+    for x in range(lip, W):
+        m, hw = mid(x), 7 + int(2 * math.sin(x / 9))
+        for y in range(int(m - hw - 4), int(m + hw + 5)):
+            d = abs(y - m)
+            if d <= hw:
+                c = BLUE
+                for f in range(2):
+                    if (x + f * 4 + (y * 5) % 7) % 9 == 0:
+                        a.put(x, y, CREAM, f)
+            else:
+                c = INK if d <= hw + 1 or (x + y) % 2 == 0 else None
+            if c:
+                a.put(x, y, c)
+    m = mid(lip)
+    for y in range(int(m - 8), H):               # the fall, down behind the mountains
+        hw = 8 + (y - m) * .08
+        for x in range(int(lip - hw), int(lip + hw) + 1):
+            edge = abs(x - lip) > hw - 1.5
+            a.put(x, y, INK if edge else BLUE)
             for f in range(2):
-                if (y + f * 3 + (x * 7) % 5) % 6 == 0:
+                if not edge and (y + f * 3 + (x * 7) % 5) % 6 == 0:
                     a.put(x, y, CREAM, f)
-    for x in range(14, 56):
-        a.put(x, 7, INK)
     for f in range(2):
-        for _ in range(26):
-            a.put(random.randint(20, 50), random.randint(96, 112), CREAM, f)
+        for _ in range(30):
+            a.put(random.randint(lip - 16, lip + 16), random.randint(90, 108), CREAM, f)
     return a
 
 
 # 癸 Yin Water: a rain cloud, drops falling
 def gui():
+    from PIL import Image
     a = Art(80, 110, 3)
-    for cx, cy, r in [(24, 22, 11), (40, 16, 14), (56, 22, 11), (34, 28, 10), (48, 28, 10)]:
-        a.disc(cx, cy, r, PALE)
-    for (x, y) in list(a.base):                  # outline + flat base
-        if any((x + dx, y + dy) not in a.base for dx, dy in [(1, 0), (-1, 0), (0, 1), (0, -1)]):
-            a.put(x, y, INK)
-    a.rect(14, 33, 66, 33, INK)
-    for (x, y), c in list(a.base.items()):
-        if y > 33:
-            a.base.pop((x, y))
+    cloud = Image.open(pathlib.Path(__file__).resolve().parents[2] / 'public/img/motifs/cloud-light.png').convert('RGBA')
+    for y in range(cloud.height):                # Antoine's small pixel cloud, doubled
+        for x in range(cloud.width):
+            r, g, b, al = cloud.getpixel((x, y))
+            if al > 128:
+                a.rect(8 + 2 * x, 4 + 2 * y, 9 + 2 * x, 5 + 2 * y, f'#{r:02X}{g:02X}{b:02X}')
     for f in range(3):
-        for i, x in enumerate(range(18, 64, 6)):
-            for y in range(40 + ((i * 7 + f * 8) % 24), 110, 24):
-                a.rect(x, y, x, y + 3, BLUE, f)
+        for i, x in enumerate(range(16, 70, 6)):
+            for y in range(48 + ((i * 7 + f * 8) % 24), 110, 24):
+                a.rect(x, y, x, y + 3, '#9FB0BE', f)
     return a
 
 
 ART = {'甲': jia, '乙': yi, '丙': bing, '丁': ding, '戊': wu, '己': ji, '庚': geng, '辛': xin, '壬': ren, '癸': gui}
 
 
+CLS = {'甲': 'is-sway', '乙': 'is-sway', '己': 'is-bob', '庚': 'is-bob', '辛': 'is-bob', '癸': 'is-bob', '壬': 'is-right'}
+
+
 def svg(stem):
-    return ART[stem]().svg('is-sway' if stem in '甲乙' else '')
+    out = ART[stem]().svg(CLS.get(stem, ''))
+    if stem == '丙':
+        out = bing_rays().svg('dm-rays') + out
+    return out
 
 
 if __name__ == '__main__':
