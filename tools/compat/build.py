@@ -261,6 +261,50 @@ def wheel(a, b, rels):
             f'stroke-width=".5" stroke-dasharray="1.5 1.5"/>{lines}</svg>{nodes}</div>')
 
 
+# ---------------------------------------------------------------- hero options
+HERO = 'thread'
+
+
+def hero_thread(a, b, dom, s, tcol):
+    """Red thread of fate (紅線) tying the two animals, inside a ring of the twelve branches."""
+    ring = ''
+    for j in range(12):
+        ang = math.radians(-90 + 30 * j)
+        x, y = 50 + 46 * math.cos(ang), 50 + 46 * math.sin(ang)
+        cls = ' is-a' if j == a else (' is-b' if j == b else '')
+        ring += f'<span class="cp-ring-c{cls}" style="left:{x:.1f}%;top:{y:.1f}%">{BR[j]}</span>'
+    # sagging thread, sampled on a 2-unit grid so it reads as pixels
+    pts = []
+    for k in range(0, 41):
+        x = 28 + k * 1.1
+        t = (x - 28) / 44
+        y = 58 + 14 * math.sin(math.pi * t)
+        pts.append(f'{round(x / 1.1) * 1.1:.1f},{round(y / 1.1) * 1.1:.1f}')
+    seal = SEAL[dom]
+    same = a == b
+    return (f'<div class="wb-hero-art cp-thread" role="img" aria-label="A pixel {NAMES[a]} and a red pixel {NAMES[b]} tied by a red thread, inside the ring of the twelve branches">'
+            f'<div class="cp-ring cjk" lang="zh-Hant" aria-hidden="true">{ring}</div>'
+            f'<svg class="cp-string" viewBox="0 0 100 100" aria-hidden="true"><polyline points="{" ".join(pts)}" fill="none" stroke="#A33A2C" stroke-width="1.3" shape-rendering="crispEdges" pathLength="100"/></svg>'
+            f'<div class="cp-th-a">{blog.sprites_svg("{{SPRITE:%s:#22211F:cp-bob}}" % IDS[a])}</div>'
+            f'<div class="cp-th-b">{blog.sprites_svg("{{SPRITE:%s:#A33A2C:cp-bob cp-flip}}" % IDS[b])}</div>'
+            f'<div class="cp-th-knot"><i class="mo mo-knot" style="--s:2" aria-hidden="true"></i>'
+            f'<span class="cp-th-seal cjk" lang="zh-Hant" style="background:{REL_COL[dom]}">{seal}</span></div>'
+            '</div>')
+
+
+def hero_cards(a, b, dom, s, tcol):
+    """Two name-plate cards leaning in, stamped with the score seal."""
+    def card(i, fill, cls):
+        return (f'<div class="cp-card {cls}"><span class="cp-card-top cjk" lang="zh-Hant">{ZH[i]} · {BR[i]}</span>'
+                + blog.sprites_svg('{{SPRITE:%s:%s:}}' % (IDS[i], fill))
+                + f'<b>{NAMES[i]}</b><span class="cp-card-el">{A[IDS[i]]["pol"].upper()} {EL[i].upper()} {ELZH[EL[i]]}</span></div>')
+    return (f'<div class="wb-hero-art cp-cards" role="img" aria-label="Two cards, a pixel {NAMES[a]} and a pixel {NAMES[b]}, stamped with a seal reading {s}">'
+            '<i class="mo mo-teapot cp-cards-tea" style="--s:2.5" aria-hidden="true"></i>'
+            + card(a, '#22211F', 'cp-card-l') + card(b, '#A33A2C', 'cp-card-r')
+            + f'<div class="cp-stamp" style="--c:{REL_COL[dom]}"><span class="cjk" lang="zh-Hant">{SEAL[dom]}</span><b>{s}</b></div>'
+            '</div>')
+
+
 # ---------------------------------------------------------------- shared bits
 SKY = ('<div class="bl-sky" aria-hidden="true"><i class="bl-c" style="--y:2%;--w:192px;--t:95s;--d:-10s"></i><i class="bl-c" style="--y:4%;--w:128px;--t:95s;--d:-58s"></i>'
        '<i class="bl-c" style="--y:36%;--w:96px;--t:70s;--d:-30s"></i><i class="bl-c" style="--y:40%;--w:160px;--t:70s;--d:-65s"></i>'
@@ -393,6 +437,10 @@ def pair_page(a, b):
                 f'<span class="bl-vs-mid cjk" lang="zh-Hant" style="background:{REL_COL[dom]}">{seal}</span>'
                 f'<div class="bl-vs-side">{blog.sprites_svg("{{SPRITE:%s:#A33A2C:%s}}" % (IDS[b], hop_b))}<span class="cjk" lang="zh-Hant" style="color: #A33A2C">{BR[b]}</span></div>'
                 '</div>')
+    if HERO == 'thread':
+        hero_art = hero_thread(a, b, dom, s, tcol)
+    elif HERO == 'cards':
+        hero_art = hero_cards(a, b, dom, s, tcol)
     rel_html = ''.join(
         f'<li class="cp-rel wb-pop" style="--c:{REL_COL[k]}"><span class="zd-tag cp-tag">{cjk(z)} {t}</span><p>{txt}</p></li>'
         for (k, _), (z, t, txt) in zip(rels, cards))
@@ -625,6 +673,9 @@ def hub():
 
 
 def main(only=None):
+    global HERO
+    if only and any(o.startswith('hero=') for o in only):
+        HERO = next(o for o in only if o.startswith('hero='))[5:]; only = {o for o in only if not o.startswith('hero=')}
     OUT.mkdir(exist_ok=True)
     (OUT / 'index.html').write_text(hub())
     n = 0
