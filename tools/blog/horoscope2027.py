@@ -428,6 +428,7 @@ META-->
 {{{{CRUMBS}}}}
 
 <section class="wb-hero" aria-labelledby="top">
+<div class="bl-sky" aria-hidden="true"><i class="bl-c" style="--y:2%;--w:210px;--t:95s;--d:-10s"></i><i class="bl-c" style="--y:4%;--w:150px;--t:95s;--d:-58s"></i><i class="bl-c" style="--y:36%;--w:120px;--t:70s;--d:-30s"></i><i class="bl-c" style="--y:40%;--w:170px;--t:70s;--d:-65s"></i><i class="bl-c" style="--y:70%;--w:240px;--t:120s;--d:-80s"></i><i class="bl-c" style="--y:74%;--w:140px;--t:120s;--d:-20s"></i></div>
 <div class="wb-hero-text">
 <p class="wb-kicker"><span class="cjk" lang="zh-Hant">{KICK.get(k, br + " · 未")}</span> 2027 HOROSCOPE · {A.upper()}</p>
 <h1 id="top">{fmt(T["h1"])}</h1>
@@ -440,7 +441,6 @@ META-->
 </ul></nav>
 </div>
 <div class="wb-hero-art bl-vs{flash}" role="img" aria-label="A pixel {A} and a red pixel Goat on either side of the character {glyph}, under two swaying lanterns">
-<div class="bl-drift" aria-hidden="true"><i class="mo mo-cloud-s" style="--s:3"></i></div>
 <i class="mo mo-lantern bl-lan bl-lan-l" style="--s:3" aria-hidden="true"></i><i class="mo mo-lantern bl-lan bl-lan-r" style="--s:3" aria-hidden="true"></i>
 <div class="bl-vs-side">{hero_left}</div>
 <span class="{mid_cls} cjk" lang="zh-Hant"{mid_bg}>{glyph}</span>
