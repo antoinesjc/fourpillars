@@ -10,6 +10,8 @@ import math
 import pathlib
 import random
 
+from dm_art_traced import RICE, RIVER
+
 DGREEN, LGREEN, DRED, RUBY = '#3E6B45', '#8DB07F', '#6E2219', '#C4573F'
 INK, CREAM, RED, GOLD, GREEN, BROWN, BLUE, GREY, PALE, PINK = (
     '#22211F', '#F2EEE6', '#A33A2C', '#C9A24A', '#5E8A5C', '#5C3D24', '#3B5B7A', '#8E918F', '#C9C3B9', '#D98A7A')
@@ -235,28 +237,27 @@ def ding():
 
 # 戊 Yang Earth: the great mountain, a peak with snow and pines
 def wu():
-    random.seed(5)
-    a = Art(130, 110, 2)
-    peaks = [(65, 6, 1.7), (41, 30, 1.5), (91, 22, 1.6), (21, 56, 1.4), (111, 50, 1.5), (77, 40, 1.8)]
-    for x in range(130):
+    a = Art(84, 80, 2)
+    peaks = [(42, 6, 1.7), (26, 24, 1.5), (60, 18, 1.6), (11, 44, 1.4), (74, 38, 1.5)]
+    for x in range(84):
         best, owner = 999, None
         for px, top, sl in peaks:
             y = top + abs(x - px) * sl
             if y < best:
                 best, owner = y, (px, top, sl)
         px, top, sl = owner
-        y0 = int(best + max(0, 14 - x) * 2.5 + max(0, x - 115) * 2.5)
-        for y in range(y0, 110):
+        y0 = int(best + max(0, 8 - x) * 3 + max(0, x - 75) * 3)
+        for y in range(y0, 80):
             right = x > px
             c = INK if not right or (x + y) % 2 == 0 else CREAM
             if y == y0:
                 c = INK
-            if y - top < 9 and top < 35:          # snow on the high peaks
+            if y - top < 7 and top < 30:          # snow on the high peaks
                 c = CREAM if y != y0 and (not right or (x + y) % 3) else INK
             a.put(x, y, c)
     for f in range(2):                           # mist drifting between the peaks
-        for x in range(0, 130, 2):
-            for xx, yy in ((x + f, 60 + (x // 14) % 2), (x + 1 - f, 80 + (x // 10) % 2)):
+        for x in range(0, 84, 2):
+            for xx, yy in ((x + f, 46 + (x // 14) % 2), (x + 1 - f, 62 + (x // 10) % 2)):
                 if a.get(xx, yy):
                     a.put(xx, yy, PALE, f)
     return a
@@ -264,27 +265,22 @@ def wu():
 
 # 己 Yin Earth: terraced fields with sprouts swaying
 def ji():
-    random.seed(11)
-    a = Art(110, 120)
-    for cx, y0, half in [(66, 34, 22), (32, 62, 22), (76, 90, 26)]:
-        for y in range(y0, y0 + 5):              # field slab
-            for x in range(cx - half, cx + half + 1):
-                c = INK if y in (y0, y0 + 4) or x in (cx - half, cx + half) else BROWN if (x + y) % 3 == 0 else CREAM
-                a.put(x, y, c)
-        for i in range(1, 14):                   # floating rock underside
-            w = int(half * (1 - i / 14) ** 1.3)
-            for x in range(cx - w, cx + w + 1):
-                edge = x in (cx - w, cx + w)
-                a.put(x, y0 + 4 + i, INK if edge or (x + i) % 2 == 0 else BROWN)
-        for x in range(cx - half + 5, cx + half - 3, 10):  # big leaves
-            h = random.randint(12, 16)
-            a.rect(x, y0 - h, x + 1, y0 - 1, DGREEN)
-            for side, y1 in ((-1, y0 - h + 1), (1, y0 - h + 5)):
-                for i in range(9):
-                    hw = [1, 2, 2, 3, 3, 3, 2, 2, 1][i]
-                    for j in range(hw):
-                        a.put(x + (side * (i + 1) if side < 0 else 1 + i + 1), y1 + i // 2 + j, GREEN)
-                    a.put(x + (side * (i + 1) if side < 0 else 1 + i + 1), y1 + i // 2, DGREEN if 0 < i < 8 else GREEN)
+    """Antoine's floating rice terrace (traced), doubled, sprouts in green."""
+    rows = RICE.strip('\n').split('\n')
+    a = Art(len(rows[0]) * 2, len(rows) * 2 + 34, 2)
+    for y, row in enumerate(rows):
+        ink = [x for x, ch in enumerate(row) if ch == '#']
+        for x, ch in enumerate(row):
+            if ch == '#':
+                sprout = y < 3 or (3 < y < 13 and x not in (ink[0], ink[-1]))
+                a.rect(2 * x, 2 * y, 2 * x + 1, 2 * y + 1, GREEN if sprout else INK)
+            elif 3 < y < 18 and ink and ink[0] < x < ink[-1]:
+                a.rect(2 * x, 2 * y, 2 * x + 1, 2 * y + 1, CREAM)
+    for f in range(2):                           # sprout tips sway
+        for y, row in enumerate(rows[:3]):
+            for x, ch in enumerate(row):
+                if ch == '#' and y == 0:
+                    a.rect(2 * x + (2 if f else -2), 0, 2 * x + (3 if f else -1), 1, DGREEN, f)
     return a
 
 
@@ -334,62 +330,65 @@ def geng():
 
 # 辛 Yin Metal: a cut jewel floating above the peak, sparkling
 def xin():
-    a = Art(80, 100, 2)
-    cx, top, crown, depth, wide = 40, 16, 12, 34, 28
-    for y in range(top, top + crown + depth + 1):
-        half = 12 + (y - top) * (wide - 12) / crown if y <= top + crown else wide * (1 - (y - top - crown) / depth)
-        for x in range(int(cx - half), int(cx + half) + 1):
-            dx = x - cx
-            edge = abs(dx) >= half - 1 or y in (top, top + crown)
-            facet = abs(dx) in (int(half * .45), 0) if y < top + crown else (abs(dx) == int(half * .45) or dx == 0)
-            c = DRED if edge or facet else (PINK if dx < -half * .45 else RUBY if dx < 0 else RED if dx < half * .45 else DRED)
-            if not (edge or facet) and y < top + crown and dx < 0 and (x + y) % 3 == 0:
-                c = CREAM
-            a.put(x, y, c)
-    for f, pts in enumerate([[(12, 10), (68, 30), (20, 58)], [(66, 8), (14, 36), (62, 60)]]):
+    """A long ruby crystal, two pyramids meeting at the girdle."""
+    a = Art(60, 100, 2)
+    ox, oy = 12, 10
+    A, L, R, M1, M2, B = (18, 0), (0, 24), (36, 24), (12, 26), (27, 26), (17, 66)
+    faces = [((A, L, M1), '#8E2B3A'), ((A, M1, M2), '#E59AA6'), ((A, M2, R), '#B0485E'),
+             ((L, M1, B), '#C2304A'), ((M1, M2, B), '#6E1E2A'), ((M2, R, B), '#8A3C63')]
+
+    def inside(p, t):
+        (x1, y1), (x2, y2), (x3, y3) = t
+        d = (y2 - y3) * (x1 - x3) + (x3 - x2) * (y1 - y3)
+        l1 = ((y2 - y3) * (p[0] - x3) + (x3 - x2) * (p[1] - y3)) / d
+        l2 = ((y3 - y1) * (p[0] - x3) + (x1 - x3) * (p[1] - y3)) / d
+        return l1 >= -.02 and l2 >= -.02 and 1 - l1 - l2 >= -.02
+    for y in range(0, 67):
+        for x in range(0, 37):
+            for t, c in faces:
+                if inside((x + .5, y + .5), t):
+                    if c == '#E59AA6' and (x + y) % 4 == 0 and y < 14:
+                        c = CREAM
+                    a.put(ox + x, oy + y, c)
+                    break
+    for p, q in [(A, M1), (A, M2), (M1, B), (M2, B), (L, M1), (M1, M2), (M2, R)]:
+        a.line(ox + p[0], oy + p[1], ox + q[0], oy + q[1], '#F4C9CF')
+    for p, q in [(A, L), (L, B), (B, R), (R, A)]:
+        a.line(ox + p[0], oy + p[1], ox + q[0], oy + q[1], '#5A1620')
+    for f, pts in enumerate([[(6, 8), (54, 34), (10, 64)], [(52, 6), (4, 38), (50, 70)]]):
         for px, py in pts:
             a.put(px, py, CREAM, f)
             for d in (1, 2, 3):
                 for ddx, ddy in [(d, 0), (-d, 0), (0, d), (0, -d)]:
                     a.put(px + ddx, py + ddy, GOLD if d > 1 else CREAM, f)
-    for y in range(top + crown + depth + 3, 100, 3):
-        a.put(cx, y, GOLD)
     return a
 
 
 # 壬 Yang Water: a great waterfall pouring between two cliffs
 def ren():
-    random.seed(9)
-    W, H = 240, 110
+    """Antoine's floating river island (traced); the fall pours on down behind the mountains."""
+    rows = RIVER.strip('\n').split('\n')[:76]
+    W, H = len(rows[0]), 118
     a = Art(W, H, 2)
-    def mid(x):                                  # river centre line, entering from the right
-        return 34 + 10 * math.sin(x / 26) + (W - x) * .04
-    lip = 30
-    for x in range(lip, W):
-        m, hw = mid(x), 7 + int(2 * math.sin(x / 9))
-        for y in range(int(m - hw - 4), int(m + hw + 5)):
-            d = abs(y - m)
-            if d <= hw:
-                c = BLUE
-                for f in range(2):
-                    if (x + f * 4 + (y * 5) % 7) % 9 == 0:
-                        a.put(x, y, CREAM, f)
-            else:
-                c = INK if d <= hw + 1 or (x + y) % 2 == 0 else None
-            if c:
-                a.put(x, y, c)
-    m = mid(lip)
-    for y in range(int(m - 8), H):               # the fall, down behind the mountains
-        hw = 8 + (y - m) * .08
-        for x in range(int(lip - hw), int(lip + hw) + 1):
-            edge = abs(x - lip) > hw - 1.5
-            a.put(x, y, INK if edge else BLUE)
-            for f in range(2):
-                if not edge and (y + f * 3 + (x * 7) % 5) % 6 == 0:
+    col = {'K': INK, 'B': BLUE, 'C': CREAM}
+    for y, row in enumerate(rows[:61]):          # opaque island top and sides
+        ink = [x for x, ch in enumerate(row) if ch != '.']
+        if ink:
+            for x in range(ink[0], ink[-1] + 1):
+                a.put(x, y, CREAM)
+    for y, row in enumerate(rows):
+        for x, ch in enumerate(row):
+            if ch != '.' and not (y > 64 and not (13 <= x <= 28)):
+                a.put(x, y, col[ch])
+    for y in range(60, H):                       # the fall continues down
+        a.put(13, y, INK); a.put(28, y, INK)
+        for x in range(14, 28):
+            a.put(x, y, BLUE)
+    for f in range(2):                           # streaks running down the fall
+        for y in range(34, H):
+            for x in (16, 19, 22, 25):
+                if (y + f * 4 + x * 3) % 8 < 3:
                     a.put(x, y, CREAM, f)
-    for f in range(2):
-        for _ in range(30):
-            a.put(random.randint(lip - 16, lip + 16), random.randint(90, 108), CREAM, f)
     return a
 
 
@@ -402,7 +401,7 @@ def gui():
         for x in range(cloud.width):
             r, g, b, al = cloud.getpixel((x, y))
             if al > 128:
-                a.rect(8 + 2 * x, 4 + 2 * y, 9 + 2 * x, 5 + 2 * y, f'#{r:02X}{g:02X}{b:02X}')
+                a.rect(8 + 2 * x, 4 + 2 * y, 9 + 2 * x, 5 + 2 * y, '#8C877F' if y > 2 or (x + y) % 3 else '#A8A298')
     for f in range(3):
         for i, x in enumerate(range(16, 70, 6)):
             for y in range(48 + ((i * 7 + f * 8) % 24), 110, 24):
@@ -413,7 +412,7 @@ def gui():
 ART = {'甲': jia, '乙': yi, '丙': bing, '丁': ding, '戊': wu, '己': ji, '庚': geng, '辛': xin, '壬': ren, '癸': gui}
 
 
-CLS = {'甲': 'is-sway', '乙': 'is-sway', '己': 'is-bob', '庚': 'is-bob', '辛': 'is-bob', '癸': 'is-bob', '壬': 'is-right'}
+CLS = {'甲': 'is-sway', '乙': 'is-sway', '己': 'is-bob', '庚': 'is-bob', '辛': 'is-bob', '癸': 'is-bob'}
 
 
 def svg(stem):
