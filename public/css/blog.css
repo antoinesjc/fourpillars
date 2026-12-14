@@ -95,11 +95,11 @@
 @media (max-width:900px){.bl-tiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media (max-width:620px){.bl-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
 
-/* Hero sky: Antoine's cloud, light grey, three rows drifting across the full screen width */
+/* Hero sky: Antoine's small pixel cloud (cloud_s), light grey, three rows drifting across the full screen width */
 .wb{overflow-x:clip}
 .wb-hero{position:relative}
 .wb-hero>*:not(.bl-sky){position:relative;z-index:1}
 .bl-sky{position:absolute;top:-60px;bottom:-30px;left:50%;width:100vw;margin-left:-50vw;overflow:hidden;z-index:0;pointer-events:none}
-.bl-c{position:absolute;left:0;top:var(--y);width:var(--w);aspect-ratio:197/149;background:url(/img/motifs/clouds-big-still.png) center/contain no-repeat;image-rendering:pixelated;animation:bl-sky-x var(--t) steps(400) var(--d) infinite}
+.bl-c{position:absolute;left:0;top:var(--y);width:var(--w);aspect-ratio:32/20;background:url(/img/motifs/cloud-light.png) center/contain no-repeat;image-rendering:pixelated;animation:bl-sky-x var(--t) steps(400) var(--d) infinite}
 @keyframes bl-sky-x{from{transform:translateX(-260px)}to{transform:translateX(100vw)}}
 .wb-crumbs{position:relative;z-index:1}
