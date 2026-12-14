@@ -11,6 +11,10 @@ import html
 import json
 import pathlib
 import re
+import sys
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import dm_art  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 SRC = ROOT / "tools/blog/articles"
@@ -173,6 +177,7 @@ def article(a):
     crumbs = (f'<nav aria-label="Breadcrumb"><ol class="wb-crumbs"><li><a href="/">HOME</a></li>'
               f'<li><a href="/blog">BLOG</a></li><li aria-current="page">{html.escape(a["crumb"].upper())}</li></ol></nav>')
     body = body.replace('{{CRUMBS}}', crumbs)
+    body = re.sub(r'\{\{DMART:(.)\}\}', lambda m: dm_art.svg(m.group(1)), body)
     return (head(a['title'], a['description'], url, a['og_title'], a['og_desc'], jsonld(a))
             + '\n<main>\n<article>\n' + body + '\n</article>\n\n'
             + cta(a['cta_title'], a['cta_text']) + '\n</main>\n' + TAIL)
@@ -199,8 +204,13 @@ def hub(articles):
         + f'<b>{k.title()}</b><span>{horo[k]["kicker"].split(" · ")[1]} · 2027</span></a></li>'
         for k in order if k in horo)
     cards = [{"href": f"/blog/{a['slug']}", "kicker": a['kicker'], "title": a['card_title'],
-              "blurb": a['og_desc'], "date": a['date']} for a in articles if not a['slug'].endswith('-2027-horoscope')] + EXTRA
+              "blurb": a['og_desc'], "date": a['date']} for a in articles if not a['slug'].endswith(('-2027-horoscope', '-day-master'))] + EXTRA
     cards.sort(key=lambda c: c['date'], reverse=True)
+    dm_order = '甲乙丙丁戊己庚辛壬癸'
+    dms = sorted([a for a in articles if a['slug'].endswith('-day-master')], key=lambda a: dm_order.index(a['kicker'][-1]))
+    dm_tiles = '\n'.join(
+        f'<li class="bl-tile wb-pop"><a href="/blog/{a["slug"]}"><span class="bl-dm cjk" lang="zh-Hant">{a["kicker"][-1]}</span>'
+        f'<b>{a["crumb"].replace(" Day Master", "")}</b><span>{a["card_title"].split(": ")[1].upper()}</span></a></li>' for a in dms)
     li = '\n'.join(
         f'<li class="bl-card wb-pop"><a href="{c["href"]}"><span class="wb-label">{c["kicker"]}</span>'
         f'<h2>{c["title"]}</h2><p>{c["blurb"]}</p><span class="bl-more">READ →</span></a></li>'
@@ -219,6 +229,10 @@ def hub(articles):
 <ul class="bl-tiles" style="list-style: none; margin: 0; padding: 0">
 {tiles}
 </ul>
+<h2 class="bl-sub" id="day-masters">The ten Day Masters</h2>
+<ul class="bl-tiles bl-tiles-10" style="list-style: none; margin: 0; padding: 0">
+{dm_tiles}
+</ul>
 <h2 class="bl-sub">Guides</h2>
 <ul class="bl-cards" style="list-style: none; margin: 0; padding: 0">
 {li}
@@ -227,7 +241,7 @@ def hub(articles):
 </div>
 '''
     return (head("Blog: BaZi and Chinese zodiac guides · Four Pillars",
-                 "2027 Chinese horoscopes for all twelve signs, plus guides to BaZi, the Fire Goat year and the Chinese zodiac.",
+                 "2027 Chinese horoscopes for all twelve signs, the ten Day Masters, Chinese New Year 2027, and guides to BaZi and the Chinese zodiac.",
                  url, "The Four Pillars blog", "Guides to BaZi and the Chinese zodiac.", ld, og_type="website")
             + '\n<main>\n' + body + MOUNTAINS + '\n'
             + cta("Read your own four pillars.", "Your animal is one of eight characters. The free reading shows all four pillars, your Day Master and your element balance. Free, no sign-up.")
