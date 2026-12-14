@@ -6,6 +6,10 @@ with soft shadows. The real print file is warped onto it with the same homograph
 site's gallery uses (public/js/gallery.js). Behind it, Antoine's pixel bamboo forest
 and cloud (motifs/) are printed faintly like ink wash, with a small red 四柱 seal.
 
+Made pieces (cap, crewneck, phone case, socks, sticker sheet, cards) are real Printify
+products with the art already on them: their photos (made/<product>-<animal>-<colour>.jpg,
+cropped from /api/mockup/<product>-<animal>/<colour>/front.jpg) are cut out the same way.
+
 Writes public/merch/scene/v1/<design>/<product>-<colour>.jpg (1200 x 1200).
 
 Run:  python3 scripts/shop-scenes/build.py [design ...]     (needs numpy, scipy, opencv, Pillow)
@@ -41,6 +45,15 @@ SCENES = {
     ('tote', 'natural'): dict(photo='tote', cx=1000, bottom=1800, height=1640),
     ('mug', 'white'): dict(photo='mug', cx=1040, bottom=1640, height=1080, drop=(34, 30, 34, .28), contact=(12, 10, .5)),
     ('print', 'paper'): dict(),
+}
+# Made pieces: size (longest side of the product on the 2000 px sheet) and where it stands.
+MADE = {
+    'cap': dict(colours=['stone', 'white', 'black'], cx=1000, bottom=1560, height=1000, drop=(30, 34, 34, .26), contact=(10, 10, .45), motifs='mug'),
+    'crew': dict(colours=['sand', 'white', 'black'], cx=1000, bottom=1800, height=1560, motifs='tee'),
+    'phone': dict(colours=['glossy'], cx=1000, bottom=1780, height=1560, drop=(18, 26, 26, .26), motifs='tote'),
+    'socks': dict(colours=['red'], cx=1000, bottom=1800, height=1560, motifs='tee'),
+    'sticker': dict(colours=['white'], designs=['twelve'], cx=1000, bottom=1760, height=1480, drop=(14, 22, 22, .22), motifs='print'),
+    'card': dict(colours=['red'], designs=['animal-goat'], cx=1000, bottom=1700, height=1300, motifs='mug'),
 }
 MOTIFS = {   # (kind, x, y, scale, strength, flip)
     'tee': [('bamboo', -140, 1080, 1.35, .13, False), ('cloud', 1500, 170, .95, .2, False)],
@@ -151,10 +164,68 @@ def product_layer(design, product, colour, photo):
     return ph, ratio, soft, bbox
 
 
-def place_product(img, design, product, colour, cfg):
-    ph, ratio, soft, (bx0, by0, bx1, by1) = product_layer(design, product, colour, cfg['photo'])
-    scale = cfg['height'] / (by1 - by0)
-    sz = int(1200 * scale)
+def cfg_strong(product):
+    # pieces whose own colours are neutral (sticker sheet): plain contrast as well
+    return product in ('sticker',)
+
+
+def made_photo(product, animal, colour):
+    return np.asarray(Image.open(os.path.join(HERE, 'made', f'{product}-{animal}-{colour}.jpg')).convert('RGB')).astype(np.float32)
+
+
+def made_layer(product, animal, colour):
+    """A made piece's own photo (art already on it), cut out of Printify's studio white."""
+    ph = made_photo(product, animal, colour)
+    h, w = ph.shape[:2]
+    bgc = np.array([251, 255, 255], np.float32)
+    if colour != 'black' and 'black' in MADE[product]['colours']:
+        # every colour is the same blank in the same shot: cut along the black one's clear outline
+        m = made_mask(product, made_photo(product, animal, 'black'), bgc)
+    else:
+        m = made_mask(product, ph, bgc)
+    return finish_made(ph, m, bgc)
+
+
+def made_mask(product, ph, bgc):
+    diff = np.abs(ph - bgc).max(-1)
+    # Printify's studio white is a little cyan and its shadows are perfectly neutral grey, while
+    # the products (white ones too) are a touch warm: keep what is warm and off-white, or very dark.
+    b = cv2.GaussianBlur(ph, (0, 0), 2.5)
+    warm = (b[..., 0] - b[..., 2] > 0.9) & (np.abs(b - bgc).max(-1) > 5)
+    m = warm | (b.mean(-1) < 80) | (cfg_strong(product) & (diff > 9))
+    m = ndimage.binary_opening(cv2.medianBlur(m.astype(np.uint8), 5).astype(bool), iterations=2)
+    # white pieces have neutral patches inside: close the outline, then fill it
+    ks = 31 if product == "cap" else 9
+    k = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (ks, ks))
+    m = cv2.morphologyEx(np.pad(m, 40).astype(np.uint8), cv2.MORPH_CLOSE, k)[40:-40, 40:-40].astype(bool)
+    m = ndimage.binary_fill_holes(m)
+    lab, n = ndimage.label(m)
+    if n > 1:                                        # keep the big pieces (two socks), drop specks
+        sizes = ndimage.sum(m, lab, range(1, n + 1))
+        m = np.isin(lab, 1 + np.nonzero(sizes > sizes.max() * .2)[0])
+    return m
+
+
+def finish_made(ph, m, bgc):
+    h, w = ph.shape[:2]
+    # pad to a square canvas of studio white so placement works like the 1200 px photos
+    side = max(h, w) + 40
+    sq = np.ones((side, side, 3), np.float32) * bgc
+    mm = np.zeros((side, side), bool)
+    oy, ox = (side - h) // 2, (side - w) // 2
+    sq[oy:oy + h, ox:ox + w] = ph; mm[oy:oy + h, ox:ox + w] = m
+    ratio = np.clip(sq / bgc, 0, 1.05)
+    ys, xs = np.nonzero(mm)
+    core = ndimage.binary_erosion(mm, iterations=3)
+    soft = cv2.GaussianBlur(core.astype(np.float32), (0, 0), 1.6)
+    return sq, ratio, soft, (xs.min(), ys.min(), xs.max(), ys.max())
+
+
+def place_product(img, design, product, colour, cfg, layer=None):
+    ph, ratio, soft, (bx0, by0, bx1, by1) = layer or product_layer(design, product, colour, cfg['photo'])
+    n0 = ph.shape[0]
+    scale = cfg['height'] / max(by1 - by0, (bx1 - bx0) * .9)
+    sz = int(n0 * scale)
     ph = cv2.resize(ph, (sz, sz), interpolation=cv2.INTER_AREA)
     ratio = cv2.resize(ratio, (sz, sz), interpolation=cv2.INTER_AREA)
     soft = cv2.resize(soft, (sz, sz), interpolation=cv2.INTER_AREA)
@@ -213,12 +284,36 @@ def render(design, product, colour):
     return path
 
 
-def main(designs):
+def render_made(product, design, colour):
+    cfg = MADE[product]
+    rng = np.random.default_rng(7)
+    img = paper_bg(rng)
+    motifs(img, cfg['motifs'], rng)
+    animal = design.replace('animal-', '')
+    place_product(img, design, product, colour, cfg, layer=made_layer(product, animal, colour))
+    stamp(img, SEAL_M, 1762, 1762, .92, SEAL, rng)
+    out = Image.fromarray(np.clip(img, 0, 255).astype(np.uint8)).resize((OUT_PX, OUT_PX), Image.LANCZOS)
+    d = os.path.join(OUT, design); os.makedirs(d, exist_ok=True)
+    path = os.path.join(d, f'{product}-{colour}.jpg')
+    out.save(path, quality=84, optimize=True, progressive=True)
+    return path
+
+
+def main(designs, products=None):
     for design in designs:
         for (product, colour) in SCENES:
+            if products and product not in products: continue
             if design == 'twelve' and product == 'mug': continue    # mugs are single-animal only
             print(render(design, product, colour))
+        for product, cfg in MADE.items():
+            if products and product not in products: continue
+            if design not in cfg.get('designs', [f'animal-{a}' for a in ANIMALS]): continue
+            for colour in cfg['colours']:
+                print(render_made(product, design, colour))
 
 
 if __name__ == '__main__':
-    main(sys.argv[1:] or ['twelve'] + [f'animal-{a}' for a in ANIMALS])
+    args = sys.argv[1:]
+    only = [a[2:] for a in args if a.startswith('--')]           # e.g. --cap --socks
+    designs = [a for a in args if not a.startswith('--')]
+    main(designs or ['twelve'] + [f'animal-{a}' for a in ANIMALS], only or None)

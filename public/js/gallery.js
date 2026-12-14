@@ -139,6 +139,11 @@ ${printImg(s, href, w, ht, true)}
 </div></div>`;
 }
 
+// A branded rice-paper photo (print already on it) as a product card image.
+export function sceneStill(src, alt) {
+  return `<div class="zc-still zc-still-scene" role="img" aria-label="${esc(alt)}"><img src="${src}" alt="" width="${SHOT_PX}" height="${SHOT_PX}" loading="lazy"></div>`;
+}
+
 // Keep every .zc-still inside root scaled to its width.
 export function fitStills(root) {
   const fit = (el) => el.style.setProperty('--zc-s', String(el.clientWidth / SHOT_PX));

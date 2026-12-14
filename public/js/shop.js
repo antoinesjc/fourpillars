@@ -1,7 +1,7 @@
 // The shop: a grid of fixed Zodiac Collection pieces (/shop) and a page for each
 // (/shop/<slug>), shown on Printify's own product photos. Prices depend on where it
 // ships (US or elsewhere); the buyer's choice is remembered between pages.
-import { gallery, wireGallery, still, fitStills } from '/js/gallery.js';
+import { gallery, wireGallery, sceneStill, fitStills } from '/js/gallery.js';
 import { track } from '/js/hit.js';
 import { pay } from '/js/pay.js';
 
@@ -47,20 +47,18 @@ const photoKey = (cat, product, design) => (cat.products[product].made ? `${prod
 const printFile = (cat, design, product, colour, size) => (cat.products[product].made
   ? `/merch/print/v${cat.v}/more/${cat.products[product].art[colour].replace('{a}', design.replace(/^animal-/, ''))}`
   : `/merch/print/v${cat.v}/${design}/${product}-${colour}${product === 'print' ? `-${size}` : ''}.png`);
-// Branded rice-paper photo of a printed piece (tote, tee, print, mug); made pieces have none.
+// Branded rice-paper photo of each piece in each colour (scripts/shop-scenes/build.py).
 const SCENE_VERSION = 1;
-const scenePhoto = (cat, design, product, colour) => (cat.products[product].made ? null : `/merch/scene/v${SCENE_VERSION}/${design}/${product}-${colour}.jpg`);
+const scenePhoto = (design, product, colour) => `/merch/scene/v${SCENE_VERSION}/${design}/${product}-${colour}.jpg`;
 const usOnly = (p) => p.sizes.every((s) => s.priceIntl == null);
 const fromPrice = (p) => Math.min(...p.sizes.map((s) => (region === 'intl' && !usOnly(p) ? s.priceIntl : s.price)));
 
 function card(cat, l) {
   const p = cat.products[l.product];
   const colour = l.colour || p.colours[0].id;
-  const size = p.sizes[0].id;
-  const art = printFile(cat, designId(l), l.product, colour, l.product === 'print' ? '12x16' : size);
   const many = new Set(p.sizes.map((s) => (region === 'intl' && !usOnly(p) ? s.priceIntl : s.price))).size > 1;
   return `<a class="shop-card" href="/shop/${l.slug}" data-kind="${l.product}">
-${still(l.product, colour, art, l.cam, `${l.title}`, photoKey(cat, l.product, designId(l)))}
+${sceneStill(scenePhoto(designId(l), l.product, colour), l.title)}
 <p class="shop-card-name"><span class="shop-card-zh">${esc(l.zh)}</span>${esc(l.title)}</p>
 <p class="shop-card-sub">${esc(l.sub)}</p>
 <p class="shop-card-price">${many ? 'from ' : ''}${money(fromPrice(p))}${usOnly(p) ? ' · ships to the US only' : ''}</p>
@@ -150,7 +148,7 @@ export async function initProduct() {
     const old = $('pd-media').querySelector('.zc-track');
     const shot = old ? Math.round(old.scrollLeft / Math.max(1, old.clientWidth)) : 0;
     const art = printFile(cat, design(), l.product, state.colour, l.product === 'print' ? '12x16' : state.size);
-    $('pd-media').innerHTML = gallery(l.product, state.colour, art, title, photoKey(cat, l.product, design()), scenePhoto(cat, design(), l.product, state.colour));
+    $('pd-media').innerHTML = gallery(l.product, state.colour, art, title, photoKey(cat, l.product, design()), scenePhoto(design(), l.product, state.colour));
     $('pd-media').classList.add('zc-stage-photo');
     wireGallery($('pd-media'), () => {
       $('pd-media').classList.remove('zc-stage-photo');
