@@ -20,7 +20,7 @@ G27={
  'goat':('本命年','your own year','#A33A2C','2027 is the Goat\'s own year (本命年), when the year meets your birth animal. Tradition says to wear something red and move steadily: a year of meeting yourself.'),
  'monkey':('','easy company','#5E8A5C','The Goat and the Monkey get along easily. A calm, steady year to focus on what you care about.'),
  'rooster':('','easy company','#5E8A5C','The Goat and the Rooster get along easily. A calm year to polish your craft and tidy your plans.'),
- 'dog':('','easy company','#5E8A5C','The Goat and the Dog get along easily. A calm, steady year to look after home and the people close to you.'),
+ 'dog':('刑','punishment','#8A6A2E','The Dog and the Goat form a punishment (刑, with the Ox). A year that tests rules and pride: play it straight, avoid disputes, and let others overplay their hand.'),
  'pig':('三合','affinity','#5E8A5C','The Goat belongs to the Pig\'s triangle of affinity (三合, with the Rabbit). A natural year to build momentum and join forces with others.'),
 }
 def A_(**k): k['y2027']=G27[k['id']]; return k

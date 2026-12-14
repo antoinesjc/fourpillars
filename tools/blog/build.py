@@ -191,16 +191,23 @@ EXTRA = [
 
 def hub(articles):
     url = SITE + "/blog"
+    order = ["rat", "ox", "tiger", "rabbit", "dragon", "snake", "horse", "goat", "monkey", "rooster", "dog", "pig"]
+    horo = {a['slug'].split('-')[0]: a for a in articles if a['slug'].endswith('-2027-horoscope')}
+    tiles = '\n'.join(
+        f'<li class="bl-tile wb-pop"><a href="/blog/{k}-2027-horoscope">'
+        + sprites_svg('{{SPRITE:%s:#22211F:}}' % k)
+        + f'<b>{k.title()}</b><span>{horo[k]["kicker"].split(" · ")[1]} · 2027</span></a></li>'
+        for k in order if k in horo)
     cards = [{"href": f"/blog/{a['slug']}", "kicker": a['kicker'], "title": a['card_title'],
-              "blurb": a['og_desc'], "date": a['date']} for a in articles] + EXTRA
+              "blurb": a['og_desc'], "date": a['date']} for a in articles if not a['slug'].endswith('-2027-horoscope')] + EXTRA
     cards.sort(key=lambda c: c['date'], reverse=True)
     li = '\n'.join(
         f'<li class="bl-card wb-pop"><a href="{c["href"]}"><span class="wb-label">{c["kicker"]}</span>'
         f'<h2>{c["title"]}</h2><p>{c["blurb"]}</p><span class="bl-more">READ →</span></a></li>'
         for c in cards)
     ld = json.dumps({"@context": "https://schema.org", "@type": "Blog", "name": "Four Pillars blog",
-                     "url": url, "blogPost": [{"@type": "BlogPosting", "headline": c['title'], "url": SITE + c['href']}
-                                              for c in cards]}, ensure_ascii=False, indent=1)
+                     "url": url, "blogPost": [{"@type": "BlogPosting", "headline": a['headline'], "url": f"{SITE}/blog/{a['slug']}"} for a in articles]
+                                + [{"@type": "BlogPosting", "headline": c['title'], "url": SITE + c['href']} for c in EXTRA]}, ensure_ascii=False, indent=1)
     body = f'''<div class="wb-wrap">
 <nav aria-label="Breadcrumb"><ol class="wb-crumbs"><li><a href="/">HOME</a></li><li aria-current="page">BLOG</li></ol></nav>
 <section class="wb-sec" style="padding-top: 24px" aria-labelledby="top">
@@ -208,6 +215,11 @@ def hub(articles):
 <h1 id="top">The Four Pillars blog</h1>
 <p class="wb-muted">Guides to BaZi and the Chinese zodiac: the year ahead, your animal, your elements. Every one ends with a free reading of your own chart.</p>
 </div>
+<h2 class="bl-sub" id="horoscopes">2027 horoscopes, sign by sign</h2>
+<ul class="bl-tiles" style="list-style: none; margin: 0; padding: 0">
+{tiles}
+</ul>
+<h2 class="bl-sub">Guides</h2>
 <ul class="bl-cards" style="list-style: none; margin: 0; padding: 0">
 {li}
 </ul>
@@ -215,7 +227,7 @@ def hub(articles):
 </div>
 '''
     return (head("Blog: BaZi and Chinese zodiac guides · Four Pillars",
-                 "Guides to BaZi and the Chinese zodiac: 2027 horoscopes, the Fire Goat year, your animal and your elements.",
+                 "2027 Chinese horoscopes for all twelve signs, plus guides to BaZi, the Fire Goat year and the Chinese zodiac.",
                  url, "The Four Pillars blog", "Guides to BaZi and the Chinese zodiac.", ld, og_type="website")
             + '\n<main>\n' + body + MOUNTAINS + '\n'
             + cta("Read your own four pillars.", "Your animal is one of eight characters. The free reading shows all four pillars, your Day Master and your element balance. Free, no sign-up.")
