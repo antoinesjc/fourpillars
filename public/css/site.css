@@ -255,3 +255,29 @@ details.rd-more summary{cursor:pointer;font-family:'Space Grotesk', 'Noto Sans T
 .pay-wait{font-family:'Pixelify Sans',monospace;font-size:22px;text-align:center;margin:48px 0}
 .pay-note{margin:0;padding:10px 16px;font-family:'Space Grotesk','Noto Sans TC',sans-serif;font-size:13px;color:#4F4B46;border-top:3px solid #22211F}
 @media (max-width:600px){.pay-modal{padding:0}.pay-box{max-width:none;min-height:100%;border:0;box-shadow:none}}
+/* Phone menu: pixel MENU button + dropdown (button added by /js/menu.js). Desktop unchanged. */
+.fp-menu-btn{display:none}
+@media (max-width:760px){
+header.fp-has-menu{flex-wrap:nowrap!important;z-index:20}
+header.fp-has-menu .fp-logo{min-width:0}
+.fp-menu-btn{display:inline-flex;align-items:center;gap:10px;flex:none;font-family:'Pixelify Sans',monospace;font-size:16px;font-weight:600;letter-spacing:.08em;color:#22211F;background:#FAF8F3;border:3px solid #22211F;border-radius:0;box-shadow:4px 4px 0 #22211F;padding:8px 12px;min-height:44px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.fp-menu-btn:active{transform:translate(2px,2px);box-shadow:2px 2px 0 #22211F}
+.fp-menu-btn:focus-visible{outline:3px solid #A33A2C;outline-offset:3px}
+.fp-burger{display:flex;flex-direction:column;gap:3px;width:16px}
+.fp-burger i{display:block;height:3px;background:currentColor}
+header.fp-menu-open .fp-menu-btn{background:#22211F;color:#F2EEE6;box-shadow:4px 4px 0 #A33A2C}
+header.fp-menu-open .fp-burger i:nth-child(2){opacity:0}
+header.fp-menu-open .fp-burger i:first-child{transform:translateY(6px) rotate(45deg)}
+header.fp-menu-open .fp-burger i:last-child{transform:translateY(-6px) rotate(-45deg)}
+header > nav[aria-label="Main"]{display:none!important}
+header:has(> nav[aria-label="Main"]){flex-wrap:nowrap!important}
+header.fp-menu-open > nav[aria-label="Main"]{display:flex!important;flex-direction:column;gap:0!important;position:absolute;top:calc(100% - 8px);left:20px;right:20px;background:#FAF8F3;border:3px solid #22211F;box-shadow:8px 8px 0 #22211F;padding:6px 0;font-size:22px!important}
+header.fp-menu-open > nav[aria-label="Main"] a{display:block;padding:14px 20px;color:#22211F;border-bottom:2px dashed #DCD6CB}
+header.fp-menu-open > nav[aria-label="Main"] a:last-child{border-bottom:0}
+header.fp-menu-open > nav[aria-label="Main"] a[aria-current]{color:#A33A2C!important}
+header.fp-menu-open > nav[aria-label="Main"] a:active{background:#22211F;color:#F2EEE6!important}
+}
+@media (max-width:760px) and (prefers-reduced-motion:no-preference){header.fp-menu-open > nav[aria-label="Main"]{animation:fp-drop .14s steps(3) both}}
+@keyframes fp-drop{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 0 0)}}
+/* Phones: Instagram section keeps only the @fourpillars.astro button */
+@media (max-width:760px){.ig-posts{display:none!important}}

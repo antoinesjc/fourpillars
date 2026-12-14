@@ -1,3 +1,4 @@
+import './menu.js';
 // Anonymous page views and merch clicks for the owner's /stats page.
 // No cookies, no identifiers, never the query string (it can hold a birth date).
 const own = (h) => h === location.hostname;
