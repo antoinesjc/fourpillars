@@ -85,7 +85,7 @@ def page(A):
       MTN=P['mtn'],EL=A['el'].title(),ELC=COL[A['el']],POL=A['pol'],HOUR=HOURS[i],MONTH=A['month'],JIE1=A['jie'][0],JIE2=A['jie'][1],SEASON=A['season'],DIR=A['dirn'],
       FRIENDS=f'{NAMES[tri[0]]}, {NAMES[tri[1]]}, {NAMES[six]}',ROWS=rows,TYPES=types,STORY=A['story'],ELTEXT=A['water'],
       TRAITS=''.join(f'<li>{x}</li>' for x in A['traits']),SHADOWS=''.join(f'<li>{x}</li>' for x in A['shadows']),
-      NODES=nodes,LINES=lines,RELS=rel,HOURS=hours,TAG=tag,TAGPILL=(f'<span class="cjk" lang="zh-Hant">{tag}</span> ' if tag else ''),MEETTAG=(tag or '和'),LINK27=f'/2027-fire-goat#{slug}',TAGEN=tagen.upper(),TAGCOL=tagcol,T27=t27,GOAT=svg('goat','#A33A2C','zd-goat'),
+      NODES=nodes,LINES=lines,RELS=rel,HOURS=hours,TAG=tag,TAGPILL=(f'<span class="cjk" lang="zh-Hant">{tag}</span> ' if tag else ''),MEETTAG=(tag or '和'),LINK27=f'/blog/{slug}-2027-horoscope',TAGEN=tagen.upper(),TAGCOL=tagcol,T27=t27,GOAT=svg('goat','#A33A2C','zd-goat'),
       SHOP=shop,OTHERS=others,FAQ=faq_html,FAQLD=faq_ld,FIRST=str(recent[-1]),NEXT=str(years[-1]+12),LASTYEAR=str(max(y for y in years if y<=2026)),
       LOWER=name.lower(),RECENT=', '.join(str(y) for y in years if 1970<=y<=2026))
     for k,v in rep.items(): t=t.replace('{{'+k+'}}',v)
