@@ -96,6 +96,7 @@ export const PRINTIFY_PRODUCTS = {
     rat: '6b1cce1e106e39543402d49c', ox: '6b1cce3432f8c4fad2023213', tiger: '6b1cce36f675756e7d07de3e', rabbit: '6b1cce377771576db509b4f8',
     dragon: '6b1cce388827d9c11300aeda', snake: '6b1cce39f675756e7d07de42', horse: '6b1cce3a8827d9c11300aedc', goat: '6b1cce4e9b4f81664e0cebc7',
     monkey: '6b1cce4f7ee43857f0013709', rooster: '6b1cce50f675756e7d07de6e', dog: '6b1cce519b4f81664e0cebcb', pig: '6b1cce5232f8c4fad2023242',
+    cloud: '6b209be29c31bec6f504ef03',
   },
   crew: {
     rat: '6b1cce60e340341f46062887', ox: '6b1cce7bed8d7d245209d34e', tiger: '6b1cce7ec4eb5e354901f28d', rabbit: '6b1cce7fe5091360bb0d52fb',

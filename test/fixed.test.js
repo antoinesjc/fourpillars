@@ -84,7 +84,8 @@ test('a paid fixed order goes to Printify with the static print file', async () 
 
 test('every made piece has a Printify product for each animal it is sold in', () => {
   for (const [product, p] of Object.entries(MADE)) {
-    const keys = p.designs ? p.designs.map((d) => (d === 'twelve' ? 'twelve' : d.slice(7))) : ANIMALS;
+    const motifs = Object.keys(MOTIFS).filter((m) => MOTIFS[m].products.includes(product));
+    const keys = p.designs ? p.designs.map((d) => (d === 'twelve' ? 'twelve' : d.slice(7))) : [...ANIMALS, ...motifs];
     assert.deepEqual(Object.keys(PRINTIFY_PRODUCTS[product]).sort(), [...keys].sort(), product);
     for (const k of keys) {
       const m = madeMockup(`${product}-${k}`);
