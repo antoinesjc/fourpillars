@@ -12,7 +12,7 @@ const cap = (s) => s[0].toUpperCase() + s.slice(1);
 const US_ZONE = /^America\/(New_York|Chicago|Denver|Phoenix|Los_Angeles|Anchorage|Detroit|Boise|Indiana|Kentucky|North_Dakota|Juneau|Sitka|Nome|Adak|Yakutat|Metlakatla|Menominee)|^Pacific\/Honolulu/;
 const KIND = { tote: 'Totes', tee: 'Tees', crew: 'Crewnecks', cap: 'Caps', print: 'Prints', mug: 'Mugs', phone: 'Phone cases', socks: 'Socks', sticker: 'Stickers', card: 'Cards' };
 
-// Each listing: a design (all twelve, or one animal the buyer picks) on a product.
+// Each listing: a design (all twelve, one animal the buyer picks, or one of the motifs) on a product.
 // demo/colour/cam choose the card photo.
 export const LISTINGS = [
   { slug: 'twelve-tote', design: 'twelve', product: 'tote', zh: '十二', title: 'The Twelve tote', sub: 'All twelve animals', cam: 'context-front' },
@@ -27,6 +27,9 @@ export const LISTINGS = [
   { slug: 'zodiac-phone-case', design: 'animal', product: 'phone', zh: '生肖', title: 'Zodiac phone case', sub: 'Choose your animal', demo: 'tiger', cam: 'context-1' },
   { slug: 'zodiac-socks', design: 'animal', product: 'socks', zh: '生肖', title: 'Red zodiac socks', sub: 'Choose your animal', demo: 'goat', cam: 'woman-right' },
   { slug: 'twelve-stickers', design: 'twelve', product: 'sticker', zh: '十二', title: 'The Twelve sticker sheet', sub: 'All twelve animals', cam: 'front' },
+  { slug: 'cloud-tee', design: 'motif', motif: 'cloud', product: 'tee', zh: '祥雲', title: 'Pixel cloud tee', sub: 'Auspicious cloud, no words', colour: 'black' },
+  { slug: 'cloud-tote', design: 'motif', motif: 'cloud', product: 'tote', zh: '祥雲', title: 'Pixel cloud tote', sub: 'Auspicious cloud, no words' },
+  { slug: 'cloud-cap', design: 'motif', motif: 'cloud', product: 'cap', zh: '祥雲', title: 'Embroidered cloud cap', sub: 'Auspicious cloud, no words', colour: 'black' },
   { slug: 'goat-new-year-cards', design: 'animal', fixed: 'goat', product: 'card', zh: '丁未', title: 'Year of the Goat cards', sub: 'Ten cards for Lunar New Year 2027', cam: 'set' },
 ];
 
@@ -41,11 +44,12 @@ async function catalog() {
   return res.json();
 }
 
-const designId = (l, animal) => (l.design === 'twelve' ? 'twelve' : `animal-${l.fixed || animal || l.demo}`);
+const designId = (l, animal) => (l.design === 'twelve' ? 'twelve' : l.design === 'motif' ? `motif-${l.motif}` : `animal-${l.fixed || animal || l.demo}`);
+const bare = (design) => design.replace(/^(animal|motif)-/, '');
 // Made pieces (cap, crewneck, ...) are Printify products of their own, one per animal.
-const photoKey = (cat, product, design) => (cat.products[product].made ? `${product}-${design.replace(/^animal-/, '')}` : product);
+const photoKey = (cat, product, design) => (cat.products[product].made ? `${product}-${bare(design)}` : product);
 const printFile = (cat, design, product, colour, size) => (cat.products[product].made
-  ? `/merch/print/v${cat.v}/more/${cat.products[product].art[colour].replace('{a}', design.replace(/^animal-/, ''))}`
+  ? `/merch/print/v${cat.v}/more/${cat.products[product].art[colour].replace('{a}', bare(design))}`
   : `/merch/print/v${cat.v}/${design}/${product}-${colour}${product === 'print' ? `-${size}` : ''}.png`);
 // Branded rice-paper photo of each piece in each colour (scripts/shop-scenes/build.py).
 const SCENE_VERSION = 1;
@@ -118,7 +122,7 @@ export async function initProduct() {
   $('pd-size-opt').querySelector('.zc-optlabel').textContent = p.sizeName || 'SIZE';
   $('pd-kind').href = `/shop#${l.product}`;
   $('pd-details').innerHTML = DETAILS[l.product].concat([['SHIPPING', 'Free. Printed to order and shipped in 1 to 3 weeks']]).map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('');
-  $('pd-more').innerHTML = LISTINGS.filter((x) => x.design === l.design && x.slug !== l.slug).map((x) => card(cat, x)).join('');
+  $('pd-more').innerHTML = LISTINGS.filter((x) => x.design === l.design && x.motif === l.motif && x.slug !== l.slug).map((x) => card(cat, x)).join('');
   fitStills($('pd-more'));
   if (l.design === 'animal' && !l.fixed) {
     $('pd-animal-opt').hidden = false;
@@ -130,7 +134,7 @@ export async function initProduct() {
     const title = state.animal && !l.fixed ? `The ${cap(state.animal)} ${p.tab.toLowerCase()}` : l.title;
     $('pd-zh').textContent = state.animal && !l.fixed ? zh[state.animal] : l.zh;
     $('pd-title').textContent = title;
-    $('pd-desc').textContent = cat.descriptions[l.design === 'twelve' ? 'twelve' : 'animal'][l.product];
+    $('pd-desc').textContent = cat.descriptions[l.design === 'animal' ? 'animal' : l.design][l.product];
     for (const b of $('pd-animals').children) b.setAttribute('aria-pressed', String(b.dataset.animal === state.animal));
     $('pd-colour-opt').hidden = p.colours.length < 2;
     $('pd-size-opt').hidden = p.sizes.length < 2;

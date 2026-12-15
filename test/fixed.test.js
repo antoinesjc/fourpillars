@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import { resolveFixed, fixedCatalog, parseFixed, ANIMALS, TOTE } from '../src/shop/fixed.js';
+import { resolveFixed, fixedCatalog, parseFixed, ANIMALS, MOTIFS, TOTE } from '../src/shop/fixed.js';
 import { MADE, PRINTIFY_PRODUCTS, madeMockup } from '../src/shop/made.js';
 import { fulfil } from '../src/shop/routes.js';
 
@@ -14,11 +14,11 @@ const COST = {
 };
 const BASE = { tee: (s) => ({ '2XL': 1389, '3XL': 1603 })[s] ?? 1265, crew: (s) => ({ '2XL': 2895, '3XL': 3119 })[s] ?? 2674, phone: (s) => (s === 'galaxy-s26' ? 161 : 0) };
 // Which designs each product is sold in.
-const sold = (design, product) => (MADE[product]?.designs ? MADE[product].designs.includes(design) : MADE[product] || product === 'mug' ? design !== 'twelve' : true);
+const sold = (design, product) => (design.startsWith('motif-') ? MOTIFS[design.slice(6)].products.includes(product) : MADE[product]?.designs ? MADE[product].designs.includes(design) : MADE[product] || product === 'mug' ? design !== 'twelve' : true);
 
 test('every fixed design has a print file for every product, colour and size', () => {
   const cat = fixedCatalog();
-  for (const design of ['twelve', ...ANIMALS.map((a) => `animal-${a}`)]) {
+  for (const design of ['twelve', ...ANIMALS.map((a) => `animal-${a}`), ...Object.keys(MOTIFS).map((m) => `motif-${m}`)]) {
     for (const [product, p] of Object.entries(cat.products)) {
       for (const c of p.colours) {
         for (const s of p.sizes) {
@@ -34,6 +34,7 @@ test('every fixed design has a print file for every product, colour and size', (
     }
   }
   assert.equal(parseFixed('animal-cat'), null);
+  assert.equal(parseFixed('motif-toString'), null);
   assert.equal(resolveFixed({ design: 'twelve', product: 'journal', colour: 'cream', size: 'A5' }), null);
 });
 

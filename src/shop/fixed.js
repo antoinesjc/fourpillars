@@ -1,6 +1,7 @@
 // Fixed merch on the homepage: the same pieces for everyone, not made from a chart.
 //   twelve         all twelve animals, each with its character
 //   animal-<name>  one animal with its character (under it; beside it on the mug)
+//   motif-<name>   one of Antoine's pixel motifs on its own, no character, on a few pieces
 // Print files are pre-drawn by scripts/build-fixed-merch.py and served from
 // /merch/print/v1/<design>/<product>-<colour>[-<size>].png, so ordering only needs the
 // Printify blueprint, provider and variant. Tee, print and mug reuse the Zodiac
@@ -12,6 +13,10 @@ import { MADE, PRINTIFY_PRODUCTS, MADE_COUNTRIES, madeKey } from './made.js';
 export const ANIMALS = ['rat', 'ox', 'tiger', 'rabbit', 'dragon', 'snake', 'horse', 'goat', 'monkey', 'rooster', 'dog', 'pig'];
 const ZH = '鼠牛虎兔龍蛇馬羊猴雞狗豬';
 export const PRINT_VERSION = 1;
+// Motif designs (scripts/build-motif-merch.py): label, zh for the order name, products sold.
+export const MOTIFS = {
+  cloud: { label: 'The Cloud', zh: '祥雲', products: ['tee', 'tote', 'cap'] },
+};
 
 // Cotton Canvas Tote (Liberty Bags OAD113), Printify Choice. 12 Dec 2026: $9.67 + shipping
 // $4.19-4.95 US, up to $12.99 abroad (Australia). At $24 / $32 each order keeps at least
@@ -51,13 +56,20 @@ const DESC = {
     socks: 'Red socks with your animal and its character on each leg, and three small animals below.',
   },
 };
+DESC.motif = {
+  tee: 'A pixel cloud on the chest, no words. Comfort Colors 1717, heavyweight garment-dyed cotton.',
+  tote: 'A pixel cloud, no words. Heavy 12 oz cotton canvas, natural, 15 × 16 in.',
+  cap: 'A pixel cloud, embroidered on the front. Ink thread on stone and white, cream thread on black.',
+};
 DESC.twelve.sticker = 'All twelve animals with their characters, as twelve stickers on one sheet.';
 
 const productDef = (id) => (id === 'tote' ? TOTE : MADE[id] ? { ...MADE[id], options: { colour: MADE[id].colour, size: MADE[id].size } } : PRINTED.includes(id) ? PRODUCTS[id] : null);
-const madeFile = (product, d, colour) => `/merch/print/v${PRINT_VERSION}/more/${MADE[product].art(d.animal, colour)}`;
+const madeFile = (product, d, colour) => `/merch/print/v${PRINT_VERSION}/more/${MADE[product].art(d.animal || d.motif, colour)}`;
 
 export function parseFixed(design) {
   if (design === 'twelve') return { id: 'twelve', kind: 'twelve', label: 'The Twelve', zh: '十二' };
+  const mo = /^motif-(\w+)$/.exec(String(design || ''));
+  if (mo) return Object.hasOwn(MOTIFS, mo[1]) ? { id: design, kind: 'motif', motif: mo[1], label: MOTIFS[mo[1]].label, zh: MOTIFS[mo[1]].zh } : null;
   const m = /^animal-(\w+)$/.exec(String(design || ''));
   const i = m ? ANIMALS.indexOf(m[1]) : -1;
   if (i < 0) return null;
@@ -73,14 +85,15 @@ export function resolveFixed({ design, product, colour, size, region = 'us' }) {
   const d = parseFixed(design);
   if (!d || !SHOP.includes(product)) return null;
   if (d.kind === 'twelve' && product === 'mug') return null; // mugs come with one animal only
+  if (d.kind === 'motif' && !MOTIFS[d.motif].products.includes(product)) return null;
   const intl = region === 'intl';
   let item;
   if (MADE[product]) {
     const p = MADE[product];
-    if (p.designs ? !p.designs.includes(d.id) : d.kind !== 'animal') return null;
+    if (p.designs ? !p.designs.includes(d.id) : d.kind === 'twelve') return null;
     const c = p.colour[colour];
     const variantId = p.variants[colour]?.[size];
-    const productId = PRINTIFY_PRODUCTS[product][d.kind === 'twelve' ? 'twelve' : d.animal];
+    const productId = PRINTIFY_PRODUCTS[product][d.kind === 'twelve' ? 'twelve' : d.animal || d.motif];
     const table = intl ? p.priceIntl : p.price;
     if (!c || !variantId || !productId || !table) return null;
     const label = p.sizeLabels[size] && p.size.length > 1 ? `, ${p.sizeLabels[size]}` : p.size.length > 1 ? `, ${size}` : '';
@@ -130,5 +143,5 @@ export function fixedCatalog() {
       designs: MADE[id]?.designs || null,
     }];
   }));
-  return { products, descriptions: DESC, animals: ANIMALS.map((a, i) => ({ id: a, zh: ZH[i] })), v: PRINT_VERSION };
+  return { products, descriptions: DESC, animals: ANIMALS.map((a, i) => ({ id: a, zh: ZH[i] })), motifs: MOTIFS, v: PRINT_VERSION };
 }

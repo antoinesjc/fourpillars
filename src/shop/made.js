@@ -87,7 +87,8 @@ export const MADE = {
   },
 };
 
-// Printify product id for each piece and animal ('twelve' for the sticker sheet).
+// Printify product id for each piece and animal ('twelve' for the sticker sheet, motif names
+// such as 'cloud' for the motif designs in fixed.js).
 export const PRINTIFY_PRODUCTS = {
   sticker: { twelve: '6b1ccc5ccf8c3ed42d00ee66' },
   card: { goat: '6b1ccc5d7771576db509b2b9' },
@@ -115,8 +116,8 @@ export const PRINTIFY_PRODUCTS = {
 
 export const MADE_COUNTRIES = TEE_COUNTRIES;
 
-// The key a piece's photos and Printify product go by: 'cap-dragon', 'sticker-twelve'.
-export const madeKey = (product, design) => `${product}-${design === 'twelve' ? 'twelve' : design.replace(/^animal-/, '')}`;
+// The key a piece's photos and Printify product go by: 'cap-dragon', 'sticker-twelve', 'cap-cloud'.
+export const madeKey = (product, design) => `${product}-${design === 'twelve' ? 'twelve' : design.replace(/^(animal|motif)-/, '')}`;
 
 // Photos of one made piece for the mockup proxy: { colours: { colour: [productId, variantId] }, cameras }.
 export function madeMockup(key) {
