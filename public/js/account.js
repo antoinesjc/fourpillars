@@ -48,7 +48,7 @@ function showSignedOut() {
     try {
       const birth = f.date.value ? { date: f.date.value, time: f.time.value || null, place: f.place.value || null, tz: f.tz.value || null, solar: f.solar.value === '1' } : null;
       await api('start', {
-        email: f.email.value, name: f.name.value, news: f.news.checked, website: f.website.value,
+        email: f.email.value, name: f.name.value, website: f.website.value,
         birth, forecastTz: browserTz, plan: params.get('plan') || undefined,
       });
       form.hidden = true;
@@ -246,12 +246,13 @@ function renderSettings(d) {
 <label class="px-field" style="flex:1 1 200px"><span class="px-label">FIRST NAME</span><input type="text" name="name" maxlength="60" value="${esc(d.name || '')}"></label>
 <label class="px-field" style="flex:1 1 260px"><span class="px-label">SUNDAY 8AM IN</span><select name="tz">${zones.map((z) => `<option value="${esc(z)}"${z === tz ? ' selected' : ''}>${esc(z.replaceAll('_', ' '))}</option>`).join('')}</select></label>
 <label class="px-consent" style="flex:1 1 260px"><input type="checkbox" name="weekly"${d.weekly ? ' checked' : ''}> Weekly forecast email${d.membership.member ? '' : ' (for members)'}</label>
+<label class="px-consent" style="flex:1 1 260px"><input type="checkbox" name="news"${d.news ? ' checked' : ''}> Four Pillars letter: news, new designs, the year ahead (untick to unsubscribe)</label>
 <button type="submit" class="ac-btn">SAVE</button>
 </form>`;
   $('ac-settings-form').addEventListener('submit', async (ev) => {
     ev.preventDefault();
     const f = ev.target.elements;
-    try { await api('update', { name: f.name.value, forecastTz: f.tz.value, weekly: f.weekly.checked }); load('Settings saved.'); } catch (e) { alertFlash(e.message); }
+    try { await api('update', { name: f.name.value, forecastTz: f.tz.value, weekly: f.weekly.checked, news: f.news.checked }); load('Settings saved.'); } catch (e) { alertFlash(e.message); }
   });
 }
 

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { isMember, accountsCsv, localNow, currentWeek, sha256, cookies } from '../src/account.js';
+import { isMember, accountsCsv, subscribersCsv, localNow, currentWeek, sha256, cookies } from '../src/account.js';
 import { forecastEmail, signInEmail } from '../src/account-email.js';
 import { computeChart } from '../src/bazi.js';
 import { weekForecast } from '../src/forecast.js';
@@ -113,9 +113,10 @@ test('sign-in code: 6 digits, wrong tries counted, works once', async () => {
     const req = new Request(`https://fourpillarsastro.com/api/account/${path}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
     return accountRoutes(req, env, { waitUntil() {} }, new URL(req.url));
   };
+  const codes = () => sent.filter((m) => /^\d{6}/.test(m.subject));
   try {
     assert.equal((await call('start', { email: 'Mei@X.co', name: 'Mei' })).status, 200);
-    const code = sent[0].subject.slice(0, 6);
+    const code = codes()[0].subject.slice(0, 6);
     assert.match(code, /^\d{6}$/);
     const wrong = code === '000000' ? '111111' : '000000';
     let r = await call('code', { email: 'mei@x.co', code: wrong });
@@ -131,7 +132,7 @@ test('sign-in code: 6 digits, wrong tries counted, works once', async () => {
 
     // Five wrong tries lock the code, even the right one afterwards.
     await call('start', { email: 'mei@x.co' });
-    const code2 = sent[1].subject.slice(0, 6);
+    const code2 = codes()[1].subject.slice(0, 6);
     const bad = code2 === '000000' ? '111111' : '000000';
     for (let i = 0; i < 4; i++) assert.equal((await call('code', { email: 'mei@x.co', code: bad })).status, 400);
     assert.equal((await call('code', { email: 'mei@x.co', code: bad })).status, 429);
@@ -139,11 +140,71 @@ test('sign-in code: 6 digits, wrong tries counted, works once', async () => {
 
     // A fresh code still works after a locked one; the hourly limit is 3 codes.
     await call('start', { email: 'mei@x.co' });
-    const old = sent[2].subject.slice(0, 6);
+    const old = codes()[2].subject.slice(0, 6);
     // third start this hour is allowed (limit 3); a fourth is refused
     assert.equal((await call('start', { email: 'mei@x.co' })).status, 429);
     assert.equal((await call('code', { email: 'mei@x.co', code: old })).status, 200);
   } finally {
     globalThis.fetch = realFetch;
   }
+});
+
+test('new accounts join the email list once, with the welcome email; toggle and export', async () => {
+  const { accountRoutes } = await import('../src/account.js');
+  const DB = fakeDb();
+  const env = { DB, SITE_URL: 'https://fourpillarsastro.com', RESEND_API_KEY: 'x', EMAIL_FROM: 'a@b.co' };
+  const sent = [];
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async (_u, init) => { sent.push(JSON.parse(init.body)); return new Response('{"id":"1"}'); };
+  const pending = [];
+  const ctx = { waitUntil: (p) => pending.push(p) };
+  const call = async (path, body, cookie) => {
+    const headers = { 'content-type': 'application/json' };
+    if (cookie) headers.cookie = cookie;
+    const req = new Request(`https://fourpillarsastro.com/api/account/${path}`, { method: body ? 'POST' : 'GET', headers, body: body ? JSON.stringify(body) : undefined });
+    const r = await accountRoutes(req, env, ctx, new URL(req.url));
+    await Promise.all(pending);
+    return r;
+  };
+  const signIn = async (email) => {
+    await call('start', { email });
+    const code = sent.filter((m) => /^\d{6}/.test(m.subject)).at(-1).subject.slice(0, 6);
+    const r = await call('code', { email, code });
+    return r.headers.get('set-cookie').match(/fp_session=[a-f0-9]{64}/)[0];
+  };
+  const sub = (email) => DB.raw.prepare('SELECT * FROM subscribers WHERE email = ?').get(email);
+  try {
+    // A waitlister who unsubscribed stays unsubscribed when they make an account.
+    DB.raw.prepare("INSERT INTO subscribers (email, source, consent_at, unsubscribe_token, unsubscribed_at) VALUES ('old@x.co', 'import', '2026-12-01', 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', '2026-12-02')").run();
+    await signIn('old@x.co');
+    assert.ok(sub('old@x.co').unsubscribed_at);
+
+    const cookie = await signIn('new@x.co');
+    assert.equal(sub('new@x.co').source, 'account');
+    assert.ok(sub('new@x.co').welcome_sent_at);
+    assert.equal(sent.filter((m) => m.to[0] === 'new@x.co' && /Welcome/.test(m.subject)).length, 1);
+    assert.equal((await (await call('me', null, cookie)).json()).news, true);
+
+    await call('update', { news: false }, cookie);
+    assert.ok(sub('new@x.co').unsubscribed_at);
+    assert.equal((await (await call('me', null, cookie)).json()).news, false);
+    await signIn('new@x.co'); // signing in again does not re-subscribe
+    assert.ok(sub('new@x.co').unsubscribed_at);
+    await call('update', { news: true }, cookie);
+    assert.equal(sub('new@x.co').unsubscribed_at, null);
+    assert.equal(sent.filter((m) => /Welcome/.test(m.subject)).length, 1); // no second welcome
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+});
+
+test('mailing list CSV leaves out test addresses', () => {
+  const csv = subscribersCsv([
+    { id: 1, email: 'delivered@resend.dev', source: 'waitlist', created_at: '2026-12-11 00:00:00' },
+    { id: 2, email: 'mei@x.co', source: 'import', created_at: '2026-12-12 00:00:00', has_account: 1, launch_sent_at: '2026-12-12 07:30:00' },
+    { id: 3, email: '=cmd@x.co', source: 'account', created_at: '2026-12-15 00:00:00', unsubscribed_at: '2026-12-15 01:00:00' },
+  ]).trim().split('\n');
+  assert.equal(csv.length, 3);
+  assert.match(csv[1], /^2,mei@x\.co,subscribed,waiting list,2026-12-12 08:00,,yes,,,,2026-12-12 15:30$/);
+  assert.match(csv[2], /^3,'=cmd@x\.co,unsubscribed,account,/);
 });
