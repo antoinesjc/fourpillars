@@ -7,6 +7,7 @@
 // (null: US only). Costs on 12 Dec 2026 (product + worst standard shipping, US / abroad):
 //   sticker sheet $5.14 + $4.59 / $10.99      10 cards $15.32 + $6.99 (US and Canada only)
 //   cap $21.36 + $5.09 / $12.99               crewneck $26.74-31.19 + $8.79 / $22.79
+//   hoodie $21.58-25.34 + $9.19 / $22.79
 //   phone case $11.22 ($12.83 Galaxy S26) + $4.99 / $15.99      socks $7.44 + $5.29 / $14.49
 // Each keeps at least about $8 after Printify and Stripe (see test/fixed.test.js).
 
@@ -28,6 +29,9 @@ const PHONES = [
 ];
 
 const CREW_SIZES = ['S', 'M', 'L', 'XL', '2XL', '3XL'];
+// Gildan 18500 hoodie, Printify Choice (bp 77). 15 Dec 2026: $21.58 S-XL, $23.89 2XL, $25.34 3XL
+// + standard shipping up to $9.19 US / $22.79 abroad.
+const HOODIE = { black: [32918, 32919, 32920, 32921, 32922, 32923], sand: [42164, 42165, 42166, 42167, 42168, 42169] };
 const CREW = { sand: [25394, 25425, 25456, 25487, 25518, 25549], white: [25396, 25427, 25458, 25489, 25520, 25551], black: [25397, 25428, 25459, 25490, 25521, 25552] };
 
 export const MADE = {
@@ -67,6 +71,16 @@ export const MADE = {
     cams: { front: 98502, 'person-1': 98504, 'person-2': 98505, 'person-3': 105618, folded: 100648, lifestyle: 98508 },
     art: (a, c) => `emb-${a}-${c === 'black' ? 'cream' : 'ink'}.png`,
   },
+  hoodie: {
+    name: 'Hoodie', tab: 'Hoodie', kind: 'Hoodies', designs: ['motif-gate', 'motif-lionhead'],
+    colour: { black: { label: 'Black', swatch: '#1E1E1E' }, sand: { label: 'Sand', swatch: '#DCD2BE' } },
+    size: CREW_SIZES, sizeLabels: {},
+    variants: Object.fromEntries(Object.entries(HOODIE).map(([c, ids]) => [c, Object.fromEntries(CREW_SIZES.map((s, i) => [s, ids[i]]))])),
+    price: { default: 5000, '2XL': 5200, '3XL': 5400 }, priceIntl: { default: 6200, '2XL': 6400, '3XL': 6600 },
+    photos: { black: 32920, sand: 42166 },
+    cams: { front: 98424, 'person-1': 98427, 'person-2': 98428, folded: 98432, lifestyle: 102766 },
+    art: (a, c) => `hoodie-${a}-${c}.png`,
+  },
   phone: {
     name: 'Phone case', tab: 'Phone case', kind: 'Phone cases', sizeName: 'MODEL',
     colour: { glossy: { label: 'Glossy', swatch: '#F7F5F0' } },
@@ -87,7 +101,8 @@ export const MADE = {
   },
 };
 
-// Printify product id for each piece and animal ('twelve' for the sticker sheet).
+// Printify product id for each piece and animal ('twelve' for the sticker sheet, motif names
+// such as 'cloud' for the motif designs in fixed.js).
 export const PRINTIFY_PRODUCTS = {
   sticker: { twelve: '6b1ccc5ccf8c3ed42d00ee66' },
   card: { goat: '6b1ccc5d7771576db509b2b9' },
@@ -101,6 +116,7 @@ export const PRINTIFY_PRODUCTS = {
     dragon: '6b1cce81106e39543402d512', snake: '6b1cced08827d9c11300afbf', horse: '6b1ccef7f675756e7d07df6e', goat: '6b1ccefa8827d9c11300b007',
     monkey: '6b1ccefb8827d9c11300b00a', rooster: '6b1ccefd7af0efc5df022000', dog: '6b1cceff7ee43857f00137db', pig: '6b1ccf007af0efc5df022010',
   },
+  hoodie: { gate: '6b20a031a9fae8508c0e85da', lionhead: '6b20a033f78814ddfa0d3e95' },
   phone: {
     rat: '6b1ccf0e7771576db509b618', ox: '6b1ccf42106e39543402d658', tiger: '6b1ccf448827d9c11300b093', rabbit: '6b1ccf457af0efc5df02206c',
     dragon: '6b1ccf47106e39543402d65f', snake: '6b1ccf49106e39543402d661', horse: '6b1ccf4b106e39543402d665', goat: '6b1ccf77b0f79b8c1a0a4182',
@@ -115,8 +131,8 @@ export const PRINTIFY_PRODUCTS = {
 
 export const MADE_COUNTRIES = TEE_COUNTRIES;
 
-// The key a piece's photos and Printify product go by: 'cap-dragon', 'sticker-twelve'.
-export const madeKey = (product, design) => `${product}-${design === 'twelve' ? 'twelve' : design.replace(/^animal-/, '')}`;
+// The key a piece's photos and Printify product go by: 'cap-dragon', 'sticker-twelve', 'cap-cloud'.
+export const madeKey = (product, design) => `${product}-${design === 'twelve' ? 'twelve' : design.replace(/^(animal|motif)-/, '')}`;
 
 // Photos of one made piece for the mockup proxy: { colours: { colour: [productId, variantId] }, cameras }.
 export function madeMockup(key) {

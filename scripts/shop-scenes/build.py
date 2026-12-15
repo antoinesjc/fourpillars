@@ -29,6 +29,8 @@ OUT_PX = 1200
 PAPER = np.array([243, 237, 226], np.float32)
 WASH = np.array([96, 86, 74], np.float32)      # warm ink-wash grey for the motifs
 SEAL = np.array([163, 58, 44], np.float32)     # the site's fire red
+# Motif designs (src/shop/fixed.js MOTIFS) and the products each is sold on.
+MOTIF_DESIGNS = {'motif-cloud': ['tee', 'tote'], 'motif-gate': ['tee', 'hoodie'], 'motif-lionhead': ['tee', 'hoodie']}
 ANIMALS = ['rat', 'ox', 'tiger', 'rabbit', 'dragon', 'snake', 'horse', 'goat', 'monkey', 'rooster', 'dog', 'pig']
 
 # Homographies from public/js/gallery.js (print canvas fractions -> 1200 px photo).
@@ -50,6 +52,7 @@ SCENES = {
 MADE = {
     'cap': dict(colours=['stone', 'white', 'black'], cx=1000, bottom=1560, height=1000, drop=(30, 34, 34, .26), contact=(10, 10, .45), motifs='mug'),
     'crew': dict(colours=['sand', 'white', 'black'], cx=1000, bottom=1800, height=1560, motifs='tee'),
+    'hoodie': dict(colours=['black', 'sand'], designs=['motif-gate', 'motif-lionhead'], cx=1000, bottom=1800, height=1560, motifs='tee'),
     'phone': dict(colours=['glossy'], cx=1000, bottom=1780, height=1560, drop=(18, 26, 26, .26), motifs='tote'),
     'socks': dict(colours=['red'], cx=1000, bottom=1800, height=1560, motifs='tee'),
     'sticker': dict(colours=['white'], designs=['twelve'], cx=1000, bottom=1760, height=1480, drop=(14, 22, 22, .22), motifs='print'),
@@ -289,7 +292,7 @@ def render_made(product, design, colour):
     rng = np.random.default_rng(7)
     img = paper_bg(rng)
     motifs(img, cfg['motifs'], rng)
-    animal = design.replace('animal-', '')
+    animal = design.replace('animal-', '').replace('motif-', '')
     place_product(img, design, product, colour, cfg, layer=made_layer(product, animal, colour))
     stamp(img, SEAL_M, 1762, 1762, .92, SEAL, rng)
     out = Image.fromarray(np.clip(img, 0, 255).astype(np.uint8)).resize((OUT_PX, OUT_PX), Image.LANCZOS)
@@ -304,10 +307,11 @@ def main(designs, products=None):
         for (product, colour) in SCENES:
             if products and product not in products: continue
             if design == 'twelve' and product == 'mug': continue    # mugs are single-animal only
+            if design in MOTIF_DESIGNS and product not in MOTIF_DESIGNS[design]: continue
             print(render(design, product, colour))
         for product, cfg in MADE.items():
             if products and product not in products: continue
-            if design not in cfg.get('designs', [f'animal-{a}' for a in ANIMALS]): continue
+            if design not in cfg.get('designs', [f'animal-{a}' for a in ANIMALS] + [m for m in MOTIF_DESIGNS if product in MOTIF_DESIGNS[m]]): continue
             for colour in cfg['colours']:
                 print(render_made(product, design, colour))
 
@@ -316,4 +320,4 @@ if __name__ == '__main__':
     args = sys.argv[1:]
     only = [a[2:] for a in args if a.startswith('--')]           # e.g. --cap --socks
     designs = [a for a in args if not a.startswith('--')]
-    main(designs or ['twelve'] + [f'animal-{a}' for a in ANIMALS], only or None)
+    main(designs or ['twelve'] + [f'animal-{a}' for a in ANIMALS] + list(MOTIF_DESIGNS), only or None)

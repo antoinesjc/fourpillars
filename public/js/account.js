@@ -229,7 +229,7 @@ function renderOrders(d) {
   const link = d.chart ? `<a href="/reading?date=${encodeURIComponent(d.birth.date)}${d.birth.time ? `&time=${encodeURIComponent(d.birth.time)}` : ''}${d.birth.place ? `&place=${encodeURIComponent(d.birth.place)}` : ''}#merch">shop with my chart &gt;</a>` : '<a href="/shop">visit the shop &gt;</a>';
   const items = d.orders.map((o) => {
     const mine = o.design_code && o.design_code === d.designCode;
-    const design = String(o.design_code || '').startsWith('fixed:') ? cap(o.design_code.slice(6).replace('animal-', '').replaceAll('-', ' ')) : (mine ? 'Your chart' : 'A chart');
+    const design = String(o.design_code || '').startsWith('fixed:') ? cap(o.design_code.slice(6).replace(/^(animal|motif)-/, '').replaceAll('-', ' ')) : (mine ? 'Your chart' : 'A chart');
     return `<div class="ac-order"><span class="rd-label">${esc(fmtDate(o.created_at))}${o.amount ? ` · ${money(o.amount)}` : ''}</span><b>${esc(PRODUCT[o.product] || cap(o.product))}</b><span>${esc(design)} · ${esc(cap(o.colour))}${o.size && o.size !== 'one' ? `, ${esc(o.size)}` : ''}</span><span class="rd-label" style="color:#5E8A5C">■ ${esc(STATUS[o.status] || cap(o.status))}</span></div>`;
   }).join('');
   box.innerHTML = `<div class="ac-head"><h2>My orders</h2><span class="rd-small">${link}</span></div>
