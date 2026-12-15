@@ -38,8 +38,9 @@
     // Printify shop that receives Zodiac Collection orders. Its sales channel must be "API".
     "PRINTIFY_SHOP_ID": "30106505",
     // "false": paid orders wait in Printify (On hold) until approved there by hand.
-    // "true": they go straight to production. Switch only after test orders look right.
-    "PRINTIFY_SEND_TO_PRODUCTION": "false",
+    // "true": they go straight to production (live since Dec 15 2026). Needs a Printify payment method;
+    // if the send fails, the order stays On hold and the owner gets a NEEDS ATTENTION email.
+    "PRINTIFY_SEND_TO_PRODUCTION": "true",
     // Gets a "new order" email (product, design, amount, Printify link) after each paid order.
     "ORDER_NOTIFY_TO": "hello@fourpillarsastro.com",
     // SHA-256 of the key in the tracking Google Sheet's IMPORTDATA link to /api/admin/accounts.csv?key=...

@@ -5,6 +5,7 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 const STATUS = {
   on_hold: { title: 'New order: approve it in Printify', line: 'It is waiting On hold in Printify. Check the design, then send it to production.', button: 'Approve in Printify' },
   in_production: { title: 'New order: sent to production', line: 'It went straight to production in Printify.', button: 'Open in Printify' },
+  send_failed: { title: 'New order NEEDS ATTENTION: approve it in Printify', line: 'The Printify order was created, but sending it to production failed (often a missing Printify payment method or balance). It is waiting On hold: fix the cause, then send it to production by hand.', button: 'Open in Printify' },
   failed: { title: 'New order NEEDS ATTENTION', line: 'The customer paid, but the Printify order could not be created. Stripe will retry; if this keeps failing, place it by hand.', button: 'Open Printify orders' },
 };
 
