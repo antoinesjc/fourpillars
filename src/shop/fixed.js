@@ -15,7 +15,7 @@ const ZH = '鼠牛虎兔龍蛇馬羊猴雞狗豬';
 export const PRINT_VERSION = 1;
 // Motif designs (scripts/build-motif-merch.py): label, zh for the order name, products sold.
 export const MOTIFS = {
-  cloud: { label: 'The Cloud', zh: '祥雲', products: ['tee', 'tote', 'cap'] },
+  cloud: { label: 'The Cloud', zh: '祥雲', products: ['tee', 'tote'] },
 };
 
 // Cotton Canvas Tote (Liberty Bags OAD113), Printify Choice. 12 Dec 2026: $9.67 + shipping
@@ -59,7 +59,6 @@ const DESC = {
 DESC.motif = {
   tee: 'A pixel cloud on the chest, no words. Comfort Colors 1717, heavyweight garment-dyed cotton.',
   tote: 'A pixel cloud, no words. Heavy 12 oz cotton canvas, natural, 15 × 16 in.',
-  cap: 'A pixel cloud, embroidered on the front. Ink thread on stone and white, cream thread on black.',
 };
 DESC.twelve.sticker = 'All twelve animals with their characters, as twelve stickers on one sheet.';
 

@@ -30,7 +30,7 @@ PAPER = np.array([243, 237, 226], np.float32)
 WASH = np.array([96, 86, 74], np.float32)      # warm ink-wash grey for the motifs
 SEAL = np.array([163, 58, 44], np.float32)     # the site's fire red
 # Motif designs (src/shop/fixed.js MOTIFS) and the products each is sold on.
-MOTIF_DESIGNS = {'motif-cloud': ['tee', 'tote', 'cap']}
+MOTIF_DESIGNS = {'motif-cloud': ['tee', 'tote']}
 ANIMALS = ['rat', 'ox', 'tiger', 'rabbit', 'dragon', 'snake', 'horse', 'goat', 'monkey', 'rooster', 'dog', 'pig']
 
 # Homographies from public/js/gallery.js (print canvas fractions -> 1200 px photo).
