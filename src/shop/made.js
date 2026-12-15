@@ -76,7 +76,7 @@ export const MADE = {
     colour: { black: { label: 'Black', swatch: '#1E1E1E' }, sand: { label: 'Sand', swatch: '#DCD2BE' } },
     size: CREW_SIZES, sizeLabels: {},
     variants: Object.fromEntries(Object.entries(HOODIE).map(([c, ids]) => [c, Object.fromEntries(CREW_SIZES.map((s, i) => [s, ids[i]]))])),
-    price: { default: 5000, '2XL': 5200, '3XL': 5400 }, priceIntl: { default: 6200, '2XL': 6400, '3XL': 6600 },
+    price: { default: 5800, '2XL': 6100, '3XL': 6200 }, priceIntl: { default: 7200, '2XL': 7500, '3XL': 7600 }, // about $25 margin (Antoine, 15 Dec)
     photos: { black: 32920, sand: 42166 },
     cams: { front: 98424, 'person-1': 98427, 'person-2': 98428, folded: 98432, lifestyle: 102766 },
     art: (a, c) => `hoodie-${a}-${c}.png`,
