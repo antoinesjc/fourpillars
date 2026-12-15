@@ -284,13 +284,24 @@ export async function fulfil(env, session) {
       email: cust.email,
       phone: cust.phone,
     }));
+    // Record the Printify order straight away, so a retried webhook can never place it twice.
+    await setStatus('on_hold', { printifyId: order.id });
     let status = 'on_hold';
+    let mailStatus = 'on_hold';
+    let sendError = null;
     if (env.PRINTIFY_SEND_TO_PRODUCTION === 'true') {
-      await sendToProduction(env, order.id);
-      status = 'in_production';
+      try {
+        await sendToProduction(env, order.id);
+        status = mailStatus = 'in_production';
+        await setStatus(status, { printifyId: order.id });
+      } catch (err) {
+        // The order exists On hold; the owner approves it by hand.
+        mailStatus = 'send_failed';
+        sendError = String(err.message).slice(0, 300);
+        await setStatus('on_hold', { printifyId: order.id, error: String(err.message).slice(0, 1000) });
+      }
     }
-    await setStatus(status, { printifyId: order.id });
-    await sendOrderEmail(env, { ...notice, status, printifyId: order.id });
+    await sendOrderEmail(env, { ...notice, status: mailStatus, printifyId: order.id, error: sendError || undefined });
     return { ...row, printify_order_id: order.id, status };
   } catch (err) {
     await setStatus('printify_failed', { error: String(err.message).slice(0, 1000) });

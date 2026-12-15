@@ -135,6 +135,39 @@ test('a paid session becomes one Printify order, on hold, with the print URL', a
   } finally { globalThis.fetch = realFetch; }
 });
 
+test('production mode sends to production, and a failed send leaves one order On hold', async () => {
+  const realFetch = globalThis.fetch;
+  const session = (id) => ({
+    id, payment_status: 'paid', amount_total: 4800, currency: 'usd',
+    metadata: { design: '4-55-13-43', product: 'tee', colour: 'black', size: 'L' },
+    customer_details: { email: 'buyer@example.com', name: 'Ada Lovelace' },
+    collected_information: { shipping_details: { name: 'Ada Lovelace', address: { line1: '1 Main St', city: 'Austin', state: 'TX', postal_code: '78701', country: 'US' } } },
+  });
+  const env = { DB: fakeDb(), SITE_URL: 'https://fourpillarsastro.com', PRINTIFY_API_TOKEN: 't', PRINTIFY_SHOP_ID: '30106505', PRINTIFY_SEND_TO_PRODUCTION: 'true' };
+  try {
+    let calls = [];
+    globalThis.fetch = async (url) => { calls.push(String(url)); return new Response(JSON.stringify({ id: 'pf_1' }), { status: 200 }); };
+    await fulfil(env, session('cs_ok'));
+    assert.equal(calls.length, 2);
+    assert.match(calls[1], /orders\/pf_1\/send_to_production\.json$/);
+    assert.equal(env.DB.rows.get('cs_ok').status, 'in_production');
+
+    calls = [];
+    globalThis.fetch = async (url) => {
+      calls.push(String(url));
+      if (String(url).includes('send_to_production')) return new Response('{"error":"no payment method"}', { status: 400 });
+      return new Response(JSON.stringify({ id: 'pf_2' }), { status: 200 });
+    };
+    await fulfil(env, session('cs_fail'));
+    await fulfil(env, session('cs_fail')); // Stripe retry must not create a second order
+    assert.equal(calls.filter((u) => u.endsWith('/orders.json')).length, 1);
+    const row = env.DB.rows.get('cs_fail');
+    assert.equal(row.status, 'on_hold');
+    assert.equal(row.printify_order_id, 'pf_2');
+    assert.ok(row.error);
+  } finally { globalThis.fetch = realFetch; }
+});
+
 test('buildOrder copes with one-word names', () => {
   const item = resolveItem({ product: 'print', colour: 'paper', size: '16x20' });
   const o = buildOrder({ externalId: 'x', item, imageUrl: 'u', shipping: { name: 'Cher', address: { country: 'FR' } }, email: 'e' });
