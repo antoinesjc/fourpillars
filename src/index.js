@@ -8,7 +8,7 @@ import { search, resolvePlace } from './places.js';
 import { sendWelcome } from './email.js';
 import { runSeries } from './series.js';
 import { stats } from './stats.js';
-import { accountRoutes, accountsExport, runForecasts } from './account.js';
+import { accountRoutes, accountsExport, subscribersExport, runForecasts } from './account.js';
 
 const json = (data, status = 200) => new Response(JSON.stringify(data), {
   status,
@@ -37,6 +37,7 @@ export default {
       if (url.pathname === '/api/stripe/webhook' && request.method === 'POST') return await stripeWebhook(request, env, ctx);
       if (url.pathname.startsWith('/api/account/')) return await accountRoutes(request, env, ctx, url);
       if (url.pathname === '/api/admin/accounts.csv' && request.method === 'GET') return await accountsExport(url, env);
+      if (url.pathname === '/api/admin/subscribers.csv' && request.method === 'GET') return await subscribersExport(url, env);
       if (url.pathname.startsWith('/api/')) return json({ error: 'Not found' }, 404);
       if (url.pathname === '/stats') return await stats(url, env);
     } catch (err) {

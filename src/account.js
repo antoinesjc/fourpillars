@@ -9,7 +9,7 @@ import { computeChart, ChartInputError } from './bazi.js';
 import { resolvePlace } from './places.js';
 import { designCode } from './design/layout.js';
 import { weekForecast, teaser, mondayOf, nextMonday, fmtWeek } from './forecast.js';
-import { sendEmail } from './email.js';
+import { sendEmail, sendWelcome } from './email.js';
 import { signInEmail, forecastEmail } from './account-email.js';
 import { membershipConfirmEmail, sendConfirm } from './confirm-email.js';
 import { stripe, openCheckout } from './shop/stripe.js';
@@ -135,8 +135,8 @@ export async function accountRoutes(request, env, ctx, url) {
   const m = request.method;
   if (m === 'POST' && !sameOrigin(request, env)) return json({ error: 'Bad origin.' }, 403);
   if (path === '/start' && m === 'POST') return start(request, env, ctx);
-  if (path === '/code' && m === 'POST') return verifyCode(request, env);
-  if (path === '/verify' && m === 'GET') return verify(url, env);
+  if (path === '/code' && m === 'POST') return verifyCode(request, env, ctx);
+  if (path === '/verify' && m === 'GET') return verify(url, env, ctx);
   if (path === '/stop-weekly' && m === 'GET') return stopWeekly(url, env);
 
   const acc = await currentAccount(request, env);
@@ -156,7 +156,7 @@ export async function accountRoutes(request, env, ctx, url) {
   return json({ error: 'Not found' }, 404);
 }
 
-// POST /api/account/start { email, name?, news?, birth?: { date, time, place, tz, solar }, plan? }
+// POST /api/account/start { email, name?, birth?: { date, time, place, tz, solar }, plan? }
 async function start(request, env, ctx) {
   const body = await request.json().catch(() => ({}));
   if (body.website) return json({ ok: true }); // honeypot
@@ -170,7 +170,6 @@ async function start(request, env, ctx) {
 
   const payload = {};
   if (body.name) payload.name = String(body.name).trim().slice(0, 60);
-  if (body.news) payload.news = true;
   if (PLANS[body.plan]) payload.plan = body.plan;
   if (body.forecastTz) payload.forecastTz = String(body.forecastTz).slice(0, 60);
   if (body.birth?.date) {
@@ -201,7 +200,7 @@ export function randomCode() {
 const codeHash = (email, code) => sha256(`code:${email}:${code}`);
 
 // POST /api/account/code { email, code } -> { ok, next } and the session cookies.
-async function verifyCode(request, env) {
+async function verifyCode(request, env, ctx) {
   const body = await request.json().catch(() => ({}));
   const email = String(body.email || '').trim().toLowerCase();
   const code = String(body.code || '').replace(/\D/g, '');
@@ -222,14 +221,14 @@ async function verifyCode(request, env) {
     "UPDATE login_tokens SET used_at = datetime('now') WHERE token_hash = ? AND used_at IS NULL RETURNING email, payload",
   ).bind(row.token_hash).first();
   if (!claimed) return json({ error: `That code was already used. ${again}`, expired: true }, 400);
-  const { sid, payload } = await signIn(env, claimed);
+  const { sid, payload } = await signIn(env, claimed, ctx);
   const headers = new Headers({ 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
   for (const c of sessionCookies(sid, SESSION_DAYS * 86400)) headers.append('set-cookie', c);
   return new Response(JSON.stringify({ ok: true, next: `/account${payload.plan ? `?plan=${payload.plan}` : '?welcome=1'}` }), { headers });
 }
 
 // GET /api/account/verify?token=... (links emailed before sign-in codes; they expire within 30 minutes)
-async function verify(url, env) {
+async function verify(url, env, ctx) {
   const site = env.SITE_URL.replace(/\/$/, '');
   const token = url.searchParams.get('token') || '';
   const fail = (why) => Response.redirect(`${site}/account?link=${why}`, 303);
@@ -240,18 +239,19 @@ async function verify(url, env) {
      WHERE token_hash = ? AND used_at IS NULL AND expires_at > datetime('now') RETURNING email, payload`,
   ).bind(hash).first();
   if (!row) return fail('expired');
-  const { sid, payload } = await signIn(env, row);
+  const { sid, payload } = await signIn(env, row, ctx);
   const headers = new Headers({ location: `${site}/account${payload.plan ? `?plan=${payload.plan}` : '?welcome=1'}`, 'cache-control': 'no-store' });
   for (const c of sessionCookies(sid, SESSION_DAYS * 86400)) headers.append('set-cookie', c);
   return new Response(null, { status: 303, headers });
 }
 
 // Creates the account on first sign-in, applies what was typed on the sign-up form, opens a session.
-async function signIn(env, row) {
+async function signIn(env, row, ctx) {
   const payload = JSON.parse(row.payload || '{}');
 
   let acc = await env.DB.prepare('SELECT * FROM accounts WHERE email = ?').bind(row.email).first();
-  if (!acc) {
+  const isNew = !acc;
+  if (isNew) {
     acc = await env.DB.prepare('INSERT INTO accounts (email, email_token) VALUES (?, ?) RETURNING *').bind(row.email, randomHex(16)).first();
   }
   const b = payload.birth;
@@ -266,12 +266,19 @@ async function signIn(env, row) {
   if (ftz && !acc.forecast_tz) { sets.push('forecast_tz = ?'); vals.push(ftz); }
   await env.DB.prepare(`UPDATE accounts SET ${sets.join(', ')} WHERE id = ?`).bind(...vals, acc.id).run();
 
-  // Ticked "send me news" on sign-up: join the email list too (same table as the homepage sign-up).
-  if (payload.news) {
-    await env.DB.prepare(
+  // Every new account joins the email list (the sign-up form says so) and gets the welcome series.
+  // Someone already on the list keeps their state: an earlier unsubscribe is respected.
+  if (isNew) {
+    const sub = await env.DB.prepare(
       `INSERT INTO subscribers (email, source, consent_at, unsubscribe_token) VALUES (?, 'account', datetime('now'), ?)
-       ON CONFLICT(email) DO UPDATE SET unsubscribed_at = NULL`,
-    ).bind(row.email, randomHex(16)).run();
+       ON CONFLICT(email) DO NOTHING RETURNING id, unsubscribe_token`,
+    ).bind(row.email, randomHex(16)).first();
+    if (sub && env.RESEND_API_KEY && env.EMAIL_FROM) {
+      const send = sendWelcome(env, { email: row.email, token: sub.unsubscribe_token })
+        .then(() => env.DB.prepare("UPDATE subscribers SET welcome_sent_at = datetime('now') WHERE id = ?").bind(sub.id).run())
+        .catch((e) => console.error('welcome email failed', e));
+      if (ctx?.waitUntil) ctx.waitUntil(send); else await send;
+    }
   }
 
   const sid = randomHex(32);
@@ -326,6 +333,7 @@ async function me(env, acc, url) {
     week,
     past,
     weekly: Boolean(acc.weekly),
+    news: await onList(env, acc.email),
     forecastTz: acc.forecast_tz || acc.birth_tz || null,
     membership: {
       member,
@@ -343,7 +351,23 @@ async function me(env, acc, url) {
   };
 }
 
-// POST /api/account/update { name?, weekly?, forecastTz?, birth? }
+const onList = async (env, email) => Boolean(await env.DB.prepare(
+  'SELECT 1 AS y FROM subscribers WHERE email = ? AND unsubscribed_at IS NULL',
+).bind(email).first());
+
+// The "Four Pillars letter" toggle on the account page: the same list the unsubscribe links use.
+export async function setNews(env, email, on) {
+  if (on) {
+    await env.DB.prepare(
+      `INSERT INTO subscribers (email, source, consent_at, unsubscribe_token) VALUES (?, 'account', datetime('now'), ?)
+       ON CONFLICT(email) DO UPDATE SET unsubscribed_at = NULL, consent_at = datetime('now')`,
+    ).bind(email, randomHex(16)).run();
+  } else {
+    await env.DB.prepare("UPDATE subscribers SET unsubscribed_at = datetime('now') WHERE email = ? AND unsubscribed_at IS NULL").bind(email).run();
+  }
+}
+
+// POST /api/account/update { name?, weekly?, news?, forecastTz?, birth? }
 async function update(request, env, acc) {
   const body = await request.json().catch(() => ({}));
   const sets = ["updated_at = datetime('now')"];
@@ -366,6 +390,7 @@ async function update(request, env, acc) {
     if (!acc.forecast_tz && b.birth_tz) { sets.push('forecast_tz = ?'); vals.push(b.birth_tz); }
   }
   await env.DB.prepare(`UPDATE accounts SET ${sets.join(', ')} WHERE id = ?`).bind(...vals, acc.id).run();
+  if (typeof body.news === 'boolean') await setNews(env, acc.email, body.news);
   return json({ ok: true });
 }
 
@@ -636,18 +661,49 @@ export function accountsCsv(rows, now = Date.now()) {
   return `${lines.join('\n')}\n`;
 }
 
+const SOURCES = {
+  import: 'waiting list', 'import-nosub': 'waiting list (Linktree: not subscribed)', waitlist: 'homepage',
+  reading: 'free reading', merch: 'merch', account: 'account',
+};
+
+export function subscribersCsv(rows) {
+  const head = ['#', 'Email', 'Status', 'Joined from', 'Joined (Taipei)', 'Unsubscribed (Taipei)', 'Has account', 'Animal', 'Day Master', 'Welcome sent (Taipei)', 'Launch email sent (Taipei)'];
+  const lines = [head.map(csvCell).join(',')];
+  for (const r of rows) {
+    if (/@resend\.dev$/i.test(r.email)) continue;
+    lines.push([
+      r.id, r.email, r.unsubscribed_at ? 'unsubscribed' : 'subscribed', SOURCES[r.source] || r.source, taipei(r.created_at), taipei(r.unsubscribed_at),
+      r.has_account ? 'yes' : 'no', r.animal, r.day_master, taipei(r.welcome_sent_at), taipei(r.launch_sent_at),
+    ].map(csvCell).join(','));
+  }
+  return `${lines.join('\n')}\n`;
+}
+
+const sheetKeyOk = async (url, env) => {
+  const key = url.searchParams.get('key') || '';
+  return Boolean(env.SHEET_KEY_SHA256 && key.length >= 32 && (await sha256(key)) === env.SHEET_KEY_SHA256);
+};
+const csvResponse = (body) => new Response(body, {
+  headers: { 'content-type': 'text/csv; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex' },
+});
+
+// GET /api/admin/subscribers.csv?key=...  Same key as the accounts export ("Mailing list" tab of the sheet).
+export async function subscribersExport(url, env) {
+  if (!(await sheetKeyOk(url, env))) return new Response('Not found', { status: 404 });
+  const { results } = await env.DB.prepare(
+    `SELECT s.*, EXISTS (SELECT 1 FROM accounts a WHERE a.email = s.email) AS has_account
+     FROM subscribers s WHERE s.email NOT LIKE '%@resend.dev' ORDER BY s.id`,
+  ).all();
+  return csvResponse(subscribersCsv(results));
+}
+
 // GET /api/admin/accounts.csv?key=...  The key's SHA-256 is SHEET_KEY_SHA256 in wrangler.jsonc, so the
 // key itself is never in the repo. The Google Sheet reads this with IMPORTDATA.
 export async function accountsExport(url, env) {
-  const key = url.searchParams.get('key') || '';
-  if (!env.SHEET_KEY_SHA256 || key.length < 32 || (await sha256(key)) !== env.SHEET_KEY_SHA256) {
-    return new Response('Not found', { status: 404 });
-  }
+  if (!(await sheetKeyOk(url, env))) return new Response('Not found', { status: 404 });
   const { results } = await env.DB.prepare(
     `SELECT a.*, (SELECT COUNT(*) FROM orders o WHERE o.account_id = a.id AND o.status <> 'checkout') AS orders
      FROM accounts a ORDER BY a.id`,
   ).all();
-  return new Response(accountsCsv(results), {
-    headers: { 'content-type': 'text/csv; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex' },
-  });
+  return csvResponse(accountsCsv(results));
 }
