@@ -10,7 +10,7 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 const money = (cents) => `$${(cents / 100).toFixed(cents % 100 ? 2 : 0)}`;
 const cap = (s) => s[0].toUpperCase() + s.slice(1);
 const US_ZONE = /^America\/(New_York|Chicago|Denver|Phoenix|Los_Angeles|Anchorage|Detroit|Boise|Indiana|Kentucky|North_Dakota|Juneau|Sitka|Nome|Adak|Yakutat|Metlakatla|Menominee)|^Pacific\/Honolulu/;
-const KIND = { tote: 'Totes', tee: 'Tees', crew: 'Crewnecks', cap: 'Caps', print: 'Prints', mug: 'Mugs', phone: 'Phone cases', socks: 'Socks', sticker: 'Stickers', card: 'Cards' };
+const KIND = { tote: 'Totes', tee: 'Tees', hoodie: 'Hoodies', crew: 'Crewnecks', cap: 'Caps', print: 'Prints', mug: 'Mugs', phone: 'Phone cases', socks: 'Socks', sticker: 'Stickers', card: 'Cards' };
 
 // Each listing: a design (all twelve, one animal the buyer picks, or one of the motifs) on a product.
 // demo/colour/cam choose the card photo.
@@ -29,6 +29,10 @@ export const LISTINGS = [
   { slug: 'twelve-stickers', design: 'twelve', product: 'sticker', zh: '十二', title: 'The Twelve sticker sheet', sub: 'All twelve animals', cam: 'front' },
   { slug: 'cloud-tee', design: 'motif', motif: 'cloud', product: 'tee', zh: '祥雲', title: 'Pixel cloud tee', sub: 'Auspicious cloud, no words', colour: 'black' },
   { slug: 'cloud-tote', design: 'motif', motif: 'cloud', product: 'tote', zh: '祥雲', title: 'Pixel cloud tote', sub: 'Auspicious cloud, no words' },
+  { slug: 'gate-tee', design: 'motif', motif: 'gate', product: 'tee', zh: '牌坊', title: 'Temple gate tee', sub: 'Pixel temple gate, no words', colour: 'black' },
+  { slug: 'gate-hoodie', design: 'motif', motif: 'gate', product: 'hoodie', zh: '牌坊', title: 'Temple gate hoodie', sub: 'Pixel temple gate, no words', colour: 'black' },
+  { slug: 'lion-head-tee', design: 'motif', motif: 'lionhead', product: 'tee', zh: '醒獅', title: 'Lion head tee', sub: 'Pixel lion-dance head, no words', colour: 'black' },
+  { slug: 'lion-head-hoodie', design: 'motif', motif: 'lionhead', product: 'hoodie', zh: '醒獅', title: 'Lion head hoodie', sub: 'Pixel lion-dance head, no words', colour: 'black' },
   { slug: 'goat-new-year-cards', design: 'animal', fixed: 'goat', product: 'card', zh: '丁未', title: 'Year of the Goat cards', sub: 'Ten cards for Lunar New Year 2027', cam: 'set' },
 ];
 
@@ -94,6 +98,7 @@ const DETAILS = {
   tee: [['MATERIAL', 'Comfort Colors 1717, 100% ring-spun cotton, garment-dyed, 6.1 oz'], ['FIT', 'Relaxed unisex fit. Take your usual size'], ['PRINT', 'Chest, direct-to-garment ink'], ['CARE', 'Machine wash cold, inside out']],
   print: [['PAPER', 'Thick matte poster paper, unframed'], ['SIZE', '12 × 16 in or 16 × 20 in'], ['PRINT', 'Archival inks'], ['FRAME', 'Fits standard frames of the same size']],
   mug: [['MATERIAL', 'White ceramic, glossy, 11 oz'], ['PRINT', 'Both sides'], ['CARE', 'Dishwasher and microwave safe']],
+  hoodie: [['MATERIAL', 'Gildan 18500 heavy blend fleece, 50% cotton, 50% polyester'], ['FIT', 'Classic unisex fit. Take your usual size'], ['PRINT', 'Front, direct-to-garment ink'], ['CARE', 'Machine wash cold, inside out']],
   crew: [['MATERIAL', 'Gildan 18000 heavy blend fleece, 50% cotton, 50% polyester'], ['FIT', 'Classic unisex fit. Take your usual size'], ['DECORATION', 'Embroidered on the left chest'], ['CARE', 'Machine wash cold, inside out']],
   cap: [['DECORATION', 'Embroidered on the front'], ['SIZE', 'One size']],
   phone: [['CASE', 'Tough two-layer case, glossy finish'], ['MODELS', 'Recent iPhone and Samsung Galaxy models']],
@@ -133,7 +138,7 @@ export async function initProduct() {
     const title = state.animal && !l.fixed ? `The ${cap(state.animal)} ${p.tab.toLowerCase()}` : l.title;
     $('pd-zh').textContent = state.animal && !l.fixed ? zh[state.animal] : l.zh;
     $('pd-title').textContent = title;
-    $('pd-desc').textContent = cat.descriptions[l.design === 'animal' ? 'animal' : l.design][l.product];
+    $('pd-desc').textContent = cat.descriptions[l.design === 'animal' ? 'animal' : l.design][l.product].replace('{m}', cat.motifNames?.[l.motif] || '');
     for (const b of $('pd-animals').children) b.setAttribute('aria-pressed', String(b.dataset.animal === state.animal));
     $('pd-colour-opt').hidden = p.colours.length < 2;
     $('pd-size-opt').hidden = p.sizes.length < 2;

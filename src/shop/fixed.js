@@ -16,6 +16,8 @@ export const PRINT_VERSION = 1;
 // Motif designs (scripts/build-motif-merch.py): label, zh for the order name, products sold.
 export const MOTIFS = {
   cloud: { label: 'The Cloud', zh: '祥雲', products: ['tee', 'tote'] },
+  gate: { label: 'The Gate', zh: '牌坊', products: ['tee', 'hoodie'] },
+  lionhead: { label: 'The Lion Head', zh: '醒獅', products: ['tee', 'hoodie'] },
 };
 
 // Cotton Canvas Tote (Liberty Bags OAD113), Printify Choice. 12 Dec 2026: $9.67 + shipping
@@ -56,10 +58,14 @@ const DESC = {
     socks: 'Red socks with your animal and its character on each leg, and three small animals below.',
   },
 };
+// Motif descriptions by product; {m} is the motif's name ('cloud', 'temple gate', ...).
 DESC.motif = {
-  tee: 'A pixel cloud on the chest, no words. Comfort Colors 1717, heavyweight garment-dyed cotton.',
-  tote: 'A pixel cloud, no words. Heavy 12 oz cotton canvas, natural, 15 × 16 in.',
+  tee: 'A pixel {m} on the chest, no words. Comfort Colors 1717, heavyweight garment-dyed cotton.',
+  tote: 'A pixel {m}, no words. Heavy 12 oz cotton canvas, natural, 15 × 16 in.',
+  hoodie: 'A pixel {m} on the front, no words. Gildan heavy blend hoodie, cream ink on black, ink on sand.',
 };
+const MOTIF_NAME = { cloud: 'cloud', gate: 'temple gate', lionhead: 'lion-dance head' };
+const describe = (d, product) => (d.kind === 'motif' ? DESC.motif[product].replace('{m}', MOTIF_NAME[d.motif] || d.motif) : DESC[d.kind][product]);
 DESC.twelve.sticker = 'All twelve animals with their characters, as twelve stickers on one sheet.';
 
 const productDef = (id) => (id === 'tote' ? TOTE : MADE[id] ? { ...MADE[id], options: { colour: MADE[id].colour, size: MADE[id].size } } : PRINTED.includes(id) ? PRODUCTS[id] : null);
@@ -103,7 +109,7 @@ export function resolveFixed({ design, product, colour, size, region = 'us' }) {
       countries: intl ? MADE_COUNTRIES.filter((x) => x !== 'US') : ['US'],
       region: intl ? 'intl' : 'us',
     };
-    return { ...item, design: d.id, designLabel: d.label, designZh: d.zh, description: DESC[d.kind][product], file: madeFile(product, d, colour), key: madeKey(product, d.id) };
+    return { ...item, design: d.id, designLabel: d.label, designZh: d.zh, description: describe(d, product), file: madeFile(product, d, colour), key: madeKey(product, d.id) };
   }
   if (product === 'tote') {
     const c = TOTE.options.colour[colour];
@@ -121,7 +127,7 @@ export function resolveFixed({ design, product, colour, size, region = 'us' }) {
     item = resolveItem({ product, colour, size, region });
     if (!item) return null;
   }
-  return { ...item, design: d.id, designLabel: d.label, designZh: d.zh, description: DESC[d.kind][product], file: fixedFile(d.id, product, colour, size) };
+  return { ...item, design: d.id, designLabel: d.label, designZh: d.zh, description: describe(d, product), file: fixedFile(d.id, product, colour, size) };
 }
 
 // What the homepage shop needs to draw its picker.
@@ -142,5 +148,5 @@ export function fixedCatalog() {
       designs: MADE[id]?.designs || null,
     }];
   }));
-  return { products, descriptions: DESC, animals: ANIMALS.map((a, i) => ({ id: a, zh: ZH[i] })), motifs: MOTIFS, v: PRINT_VERSION };
+  return { products, descriptions: DESC, motifNames: MOTIF_NAME, animals: ANIMALS.map((a, i) => ({ id: a, zh: ZH[i] })), motifs: MOTIFS, v: PRINT_VERSION };
 }

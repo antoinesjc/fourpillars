@@ -30,7 +30,7 @@ PAPER = np.array([243, 237, 226], np.float32)
 WASH = np.array([96, 86, 74], np.float32)      # warm ink-wash grey for the motifs
 SEAL = np.array([163, 58, 44], np.float32)     # the site's fire red
 # Motif designs (src/shop/fixed.js MOTIFS) and the products each is sold on.
-MOTIF_DESIGNS = {'motif-cloud': ['tee', 'tote']}
+MOTIF_DESIGNS = {'motif-cloud': ['tee', 'tote'], 'motif-gate': ['tee', 'hoodie'], 'motif-lionhead': ['tee', 'hoodie']}
 ANIMALS = ['rat', 'ox', 'tiger', 'rabbit', 'dragon', 'snake', 'horse', 'goat', 'monkey', 'rooster', 'dog', 'pig']
 
 # Homographies from public/js/gallery.js (print canvas fractions -> 1200 px photo).
@@ -52,6 +52,7 @@ SCENES = {
 MADE = {
     'cap': dict(colours=['stone', 'white', 'black'], cx=1000, bottom=1560, height=1000, drop=(30, 34, 34, .26), contact=(10, 10, .45), motifs='mug'),
     'crew': dict(colours=['sand', 'white', 'black'], cx=1000, bottom=1800, height=1560, motifs='tee'),
+    'hoodie': dict(colours=['black', 'sand'], designs=['motif-gate', 'motif-lionhead'], cx=1000, bottom=1800, height=1560, motifs='tee'),
     'phone': dict(colours=['glossy'], cx=1000, bottom=1780, height=1560, drop=(18, 26, 26, .26), motifs='tote'),
     'socks': dict(colours=['red'], cx=1000, bottom=1800, height=1560, motifs='tee'),
     'sticker': dict(colours=['white'], designs=['twelve'], cx=1000, bottom=1760, height=1480, drop=(14, 22, 22, .22), motifs='print'),

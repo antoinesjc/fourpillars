@@ -10,9 +10,9 @@ const STRIPE = (p) => p * 0.029 + 30;
 const COST = {
   tee: [535, 1299], print: [1077 + 739, 1077 + 1219], mug: [503 + 769, 503 + 2209], tote: [967 + 495, 967 + 1299],
   sticker: [514 + 459, 514 + 1099], card: [1532 + 699, null], cap: [2136 + 509, 2136 + 1299],
-  crew: [879, 2279], phone: [1122 + 499, 1122 + 1599], socks: [744 + 529, 744 + 1449],
+  crew: [879, 2279], hoodie: [2158 + 919, 2158 + 2279], phone: [1122 + 499, 1122 + 1599], socks: [744 + 529, 744 + 1449],
 };
-const BASE = { tee: (s) => ({ '2XL': 1389, '3XL': 1603 })[s] ?? 1265, crew: (s) => ({ '2XL': 2895, '3XL': 3119 })[s] ?? 2674, phone: (s) => (s === 'galaxy-s26' ? 161 : 0) };
+const BASE = { hoodie: (s) => ({ '2XL': 231, '3XL': 376 })[s] ?? 0, tee: (s) => ({ '2XL': 1389, '3XL': 1603 })[s] ?? 1265, crew: (s) => ({ '2XL': 2895, '3XL': 3119 })[s] ?? 2674, phone: (s) => (s === 'galaxy-s26' ? 161 : 0) };
 // Which designs each product is sold in.
 const sold = (design, product) => (design.startsWith('motif-') ? MOTIFS[design.slice(6)].products.includes(product) : MADE[product]?.designs ? MADE[product].designs.includes(design) : MADE[product] || product === 'mug' ? design !== 'twelve' : true);
 
@@ -85,7 +85,7 @@ test('a paid fixed order goes to Printify with the static print file', async () 
 test('every made piece has a Printify product for each animal it is sold in', () => {
   for (const [product, p] of Object.entries(MADE)) {
     const motifs = Object.keys(MOTIFS).filter((m) => MOTIFS[m].products.includes(product));
-    const keys = p.designs ? p.designs.map((d) => (d === 'twelve' ? 'twelve' : d.slice(7))) : [...ANIMALS, ...motifs];
+    const keys = p.designs ? p.designs.map((d) => (d === 'twelve' ? 'twelve' : d.replace(/^(animal|motif)-/, ''))) : [...ANIMALS, ...motifs];
     assert.deepEqual(Object.keys(PRINTIFY_PRODUCTS[product]).sort(), [...keys].sort(), product);
     for (const k of keys) {
       const m = madeMockup(`${product}-${k}`);

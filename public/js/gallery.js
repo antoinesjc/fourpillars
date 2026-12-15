@@ -53,6 +53,7 @@ const PHOTOS = {
   card: ['front', 'open-cover', 'inside-open', 'set', 'back', 'envelopes'],
   cap: ['front', 'person-1-front', 'person-2-front', 'left', 'back'],
   crew: ['front', 'person-1', 'person-2', 'person-3', 'folded', 'lifestyle'],
+  hoodie: ['front', 'person-1', 'person-2', 'folded', 'lifestyle'],
   phone: ['front', 'close-up', 'close-up-2', 'context-1', 'layers'],
   socks: ['front', 'woman-right', 'man-left', 'context-1', 'context-2', 'back'],
 };
