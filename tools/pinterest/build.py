@@ -14,8 +14,8 @@ PCSS='''
 .pin .vis{flex:1;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:30px;position:relative}
 .pin .sub{font-size:52px;line-height:1.08;color:#3D3A36;margin-bottom:44px}
 .pin .bar{margin:0 -72px;background:#22211F;color:#F2EEE6;padding:40px 72px 48px;display:flex;justify-content:space-between;align-items:center}
-.pin .bar .u{font-family:'Pixelify Sans';font-size:46px}
-.pin .bar .b{font-family:Silkscreen;font-size:26px;letter-spacing:.06em;background:#F2EEE6;color:#22211F;padding:18px 22px;box-shadow:8px 8px 0 #A33A2C}
+.pin .bar .u{font-family:'Pixelify Sans';font-size:44px;white-space:nowrap}
+.pin .bar .b{font-family:Silkscreen;font-size:24px;letter-spacing:.03em;white-space:nowrap;background:#F2EEE6;color:#22211F;padding:18px 22px;box-shadow:8px 8px 0 #A33A2C}
 .mo{image-rendering:pixelated;flex:none}
 .cl{image-rendering:pixelated;position:absolute;opacity:.9}
 .tag{font-family:Silkscreen;font-size:26px;letter-spacing:.08em;background:#A33A2C;color:#F2EEE6;padding:12px 18px}
