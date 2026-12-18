@@ -126,12 +126,12 @@ export const ELEMENT_INFO = {
 
 export const TEN_GOD_MEANING = {
   比肩: 'independence, peers and self-reliance',
-  劫财: 'competition, boldness and shared resources',
+  劫財: 'competition, boldness and shared resources',
   食神: 'creativity, enjoyment and gentle self-expression',
-  伤官: 'talent, rebellion and expression that breaks rules',
-  偏财: 'opportunity, networks and windfall wealth',
-  正财: 'steady income, diligence and responsibility',
-  七杀: 'pressure, ambition and the drive to conquer',
+  傷官: 'talent, rebellion and expression that breaks rules',
+  偏財: 'opportunity, networks and windfall wealth',
+  正財: 'steady income, diligence and responsibility',
+  七殺: 'pressure, ambition and the drive to conquer',
   正官: 'status, discipline and doing things properly',
   偏印: 'unusual knowledge, intuition and solitude',
   正印: 'support, learning and being cared for',
