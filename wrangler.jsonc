@@ -28,7 +28,7 @@
     { "pattern": "www.fourpillarsastro.com", "custom_domain": true }
   ],
   // Hourly: sends the welcome series follow-ups (src/series.js) and members' Sunday forecasts (src/account.js).
-  "triggers": { "crons": ["0 * * * *"] },
+  "triggers": { "crons": ["0 * * * *", "*/10 * * * *"] },
   "vars": {
     "SITE_URL": "https://fourpillarsastro.com",
     // Verified Resend sending domain. Emails only go out once the RESEND_API_KEY secret is set.

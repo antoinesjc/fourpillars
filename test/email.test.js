@@ -81,7 +81,7 @@ test('card email builds with the account link and all ten Day Masters', () => {
 test('card email picks subscribed people without an account, joined before the cutoff', async () => {
   const { DatabaseSync } = await import('node:sqlite');
   const { readFileSync, readdirSync } = await import('node:fs');
-  const { cardsQuery, CARDS, BROADCAST_SENT_TODAY } = await import('../src/series.js');
+  const { cardsQuery, CARDS, CARDS_CRON } = await import('../src/series.js');
   const db = new DatabaseSync(':memory:');
   for (const f of readdirSync('migrations').sort()) db.exec(readFileSync(`migrations/${f}`, 'utf8'));
   const add = db.prepare(`INSERT INTO subscribers (email, source, consent_at, unsubscribe_token, unsubscribed_at, card_email_sent_at, created_at, launch_sent_at) VALUES (?, ?, datetime('now'), ?, ?, ?, ?, ?)`);
@@ -95,6 +95,6 @@ test('card email picks subscribed people without an account, joined before the c
   db.prepare(`INSERT INTO accounts (email, email_token) VALUES ('e@x.com', 'k')`).run();
   const rows = db.prepare(cardsQuery(10)).all().map((r) => r.email);
   assert.deepEqual(rows, ['a@x.com', 'b@x.com']);
-  assert.equal(db.prepare(BROADCAST_SENT_TODAY).get().n, 0);
-  assert.ok(CARDS.daily <= 80 && CARDS.perRun <= CARDS.daily);
+  assert.ok(CARDS.perRun <= 20);
+  assert.ok(readFileSync('wrangler.jsonc', 'utf8').includes(`"${CARDS_CRON}"`));
 });

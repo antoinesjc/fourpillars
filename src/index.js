@@ -6,7 +6,7 @@ import { fixedCatalog } from './shop/fixed.js';
 import { designPreview, designPrint, productMockup, checkout, stripeWebhook } from './shop/routes.js';
 import { search, resolvePlace } from './places.js';
 import { sendWelcome } from './email.js';
-import { runSeries } from './series.js';
+import { runSeries, runCards, CARDS_CRON } from './series.js';
 import { stats } from './stats.js';
 import { cardRoutes } from './card/routes.js';
 import { accountRoutes, accountsExport, subscribersExport, runForecasts } from './account.js';
@@ -53,6 +53,11 @@ export default {
 
   // Hourly cron (wrangler.jsonc): follow-up emails of the welcome series and the members' Sunday forecast.
   async scheduled(event, env, ctx) {
+    // Every 10 minutes: the one-off "Which card are you?" email, nothing else.
+    if (event.cron === CARDS_CRON) {
+      ctx.waitUntil(runCards(env).then((n) => console.log('cards', n)).catch((e) => console.error('cards run failed', e)));
+      return;
+    }
     ctx.waitUntil(runSeries(env).then((r) => console.log('series', r)).catch((e) => console.error('series run failed', e)));
     // Members' weekly forecast, Sunday 08:00 in each member's time zone (src/account.js).
     ctx.waitUntil(runForecasts(env).then((r) => console.log('forecasts', r)).catch((e) => console.error('forecast run failed', e)));
