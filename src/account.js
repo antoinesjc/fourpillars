@@ -188,7 +188,7 @@ async function start(request, env, ctx) {
   const exists = await env.DB.prepare('SELECT id FROM accounts WHERE email = ?').bind(email).first();
   const site = env.SITE_URL.replace(/\/$/, '');
   const mail = signInEmail({ site, code, isNew: !exists });
-  await sendEmail(env, { to: email, ...mail });
+  await sendEmail(env, { to: email, ...mail, kind: 'signin' });
   return json({ ok: true, isNew: !exists });
 }
 
@@ -564,7 +564,7 @@ export async function activateMembership(env, session, ctx) {
   if (acc && acc.plan === plan && (!isMember(before) || before.plan !== plan) && env.RESEND_API_KEY) {
     const site = env.SITE_URL.replace(/\/$/, '');
     const mail = membershipConfirmEmail(site, { plan, amount: session.amount_total ?? PLANS[plan].amount, currency: session.currency || 'usd', name: acc.name, upgraded: isMember(before) && before.plan === 'monthly' });
-    const job = sendConfirm(env, acc.email, mail).catch((e) => console.error('membership confirmation', e));
+    const job = sendConfirm(env, acc.email, mail, 'membership').catch((e) => console.error('membership confirmation', e));
     if (ctx?.waitUntil) ctx.waitUntil(job); else await job;
   }
   // First forecast straight away (the rest of this week), if they have not had one this week.
@@ -603,7 +603,7 @@ export async function sendForecast(env, acc, monday, first = false) {
   const mail = forecastEmail({ site, name: acc.name, forecast: weekForecast(chart, monday), accountUrl: `${site}/account`, stopUrl, first, cardUrl, shareUrl: `${site}/account#ac-cards` });
   try {
     await sendEmail(env, {
-      to: acc.email, ...mail,
+      to: acc.email, ...mail, kind: 'forecast',
       headers: { 'List-Unsubscribe': `<${stopUrl}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' },
     });
   } catch (e) {

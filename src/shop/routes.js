@@ -416,7 +416,7 @@ async function confirmToBuyer(env, session, item, design, fixed, card = null) {
     firstName: name.split(/\s+/)[0],
   });
   try {
-    await sendConfirm(env, cust.email, mail);
+    await sendConfirm(env, cust.email, mail, 'order');
   } catch (err) {
     await env.DB.prepare('UPDATE orders SET confirm_sent_at = NULL WHERE stripe_session_id = ?').bind(session.id).run();
     throw err;

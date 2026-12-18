@@ -53,4 +53,5 @@
   // Secrets (dashboard → Settings → Variables and Secrets → type Secret, or wrangler secret put):
   //   RESEND_API_KEY, STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, PRINTIFY_API_TOKEN,
   //   STATS_KEY (any long random string; the private stats page is /stats?key=<it>)
+  //   RESEND_WEBHOOK_SECRET (whsec_... signing secret of the Resend webhook to /api/resend/webhook)
 }
