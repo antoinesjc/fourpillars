@@ -189,7 +189,15 @@ function renderShare(code, dm) {
   for (const b of picks.querySelectorAll('.sc-pick')) b.addEventListener('click', () => choose(b.dataset.style));
   choose('tarot');
   $('rd-share').hidden = false;
-  printOffer({ code, from: 'reading' }).then((el) => $('rd-prints').replaceChildren(el)).catch(() => {});
+  // Folded behind a small toggle so it doesn't pull attention from the reading below.
+  printOffer({ code, from: 'reading' }).then((el) => {
+    const d = document.createElement('details');
+    d.className = 'cp-fold';
+    const s = document.createElement('summary');
+    s.textContent = 'Order this card as a print';
+    d.append(s, el);
+    $('rd-prints').replaceChildren(d);
+  }).catch(() => {});
 }
 
 // Not signed in (no fp_in cookie): a banner on top offers a free account that saves this chart.
@@ -235,16 +243,11 @@ const SHOTS = {
   print: { aspect: 1.333333, shots: [
     { cam: 'context-5', h: [369.444,-1.33016,414.692,-0.277618,492.064,264.691,-0.000228849,-0.00213112,1.0] },
     { cam: 'front', h: [738.118,0.155948,230.396,1.76112e-11,983.93,107.804,1.20671e-13,0.00061156,1.0] },
-    { cam: 'context-2', h: [454.83,-9.84858,391.244,55.2466,606.598,243.115,0.0611672,-0.0166101,1.0] },
     { cam: 'context-3', h: [389.313,-3.29546,437.656,25.1215,507.005,222.877,0.0408418,-0.00545931,1.0] },
-    { cam: 'context-4', h: [368.176,-0.105334,361.722,-0.306332,491.462,121.721,-0.000687973,-1.96426e-07,1.0] },
   ] },
   mug: { aspect: 0.466667, shots: [
     { cam: 'right', h: [1213.95,28.3236,-482.942,35.1402,700.925,217.888,-0.11236,0.0537397,1.0], clip: CLIP.R },
-    { cam: 'context-1', h: [966.454,43.8315,-161.596,88.7315,559.982,201.531,-0.100408,0.0703776,1.0], clip: CLIP.R },
     { cam: 'context-4', h: [1114.33,5.26306,-336.481,-3.39841,617.389,350.836,-0.078062,0.0151892,1.0], clip: CLIP.R },
-    { cam: 'context-6', h: [1149.73,32.0451,-284.788,-33.3537,599.055,487.351,-0.0720524,0.0531065,1.0], clip: CLIP.R },
-    { cam: 'context-8', h: [1110.77,10.2296,488.318,33.2801,540.628,279.207,0.0627604,0.0133498,1.0], clip: CLIP.L },
     { cam: 'context-7', h: [824.57,6.6366,356.964,-40.8444,468.001,303.235,-0.0815453,0.00334621,1.0], clip: CLIP.L },
   ] },
   journal: { aspect: 0.701107, shots: [

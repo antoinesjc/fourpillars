@@ -20,7 +20,7 @@ export const LISTINGS = [
   { slug: 'twelve-tee', design: 'twelve', product: 'tee', zh: '十二', title: 'The Twelve tee', sub: 'All twelve animals', cam: 'person-4-front' },
   { slug: 'zodiac-tee', design: 'animal', product: 'tee', zh: '生肖', title: 'Zodiac animal tee', sub: 'Choose your animal', demo: 'goat', colour: 'black', cam: 'front' },
   { slug: 'twelve-print', design: 'twelve', product: 'print', zh: '十二', title: 'The Twelve print', sub: 'All twelve animals', cam: 'context-5' },
-  { slug: 'zodiac-print', design: 'animal', product: 'print', zh: '生肖', title: 'Zodiac animal print', sub: 'Choose your animal', demo: 'horse', cam: 'context-2' },
+  { slug: 'zodiac-print', design: 'animal', product: 'print', zh: '生肖', title: 'Zodiac animal print', sub: 'Choose your animal', demo: 'horse', cam: 'context-5' },
   { slug: 'zodiac-mug', design: 'animal', product: 'mug', zh: '生肖', title: 'Zodiac animal mug', sub: 'Choose your animal', demo: 'dragon', cam: 'right' },
   { slug: 'zodiac-crewneck', design: 'animal', product: 'crew', zh: '生肖', title: 'Embroidered crewneck', sub: 'Choose your animal', demo: 'rabbit', colour: 'sand', cam: 'person-1' },
   { slug: 'zodiac-cap', design: 'animal', product: 'cap', zh: '生肖', title: 'Embroidered cap', sub: 'Choose your animal', demo: 'dragon', colour: 'black', cam: 'person-1-front' },
