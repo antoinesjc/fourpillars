@@ -130,7 +130,7 @@ export function deepDive(a, b, now = new Date()) {
     elementsB: b.chart.elements.counts,
     favA: fa.primary,
     favB: fb.primary,
-    palace: `${A}'s day branch ${a.chart.pillars.day.branch} (${cap(BRANCH_INFO[a.chart.pillars.day.branch].animal)}) and ${B}'s ${b.chart.pillars.day.branch} (${cap(BRANCH_INFO[b.chart.pillars.day.branch].animal)}) sit in each chart's "spouse palace" (夫妻宮), the seat of the closest relationship. ${base.note}`,
+    palace: `${A}'s day branch ${a.chart.pillars.day.branch} (${cap(BRANCH_INFO[a.chart.pillars.day.branch].animal)}) and ${B}'s ${b.chart.pillars.day.branch} (${cap(BRANCH_INFO[b.chart.pillars.day.branch].animal)}) sit in each chart's "partner palace" (夫妻宮), the seat of your closest relationship, whoever it is with. ${base.note}`,
     timing,
     elNames: EL_NAME,
   };

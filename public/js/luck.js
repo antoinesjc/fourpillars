@@ -120,7 +120,7 @@ export function deepDiveMarkup(r, member) {
 <div class="dd-areas">${areas}</div>
 <div class="dd-sec"><p class="rd-label">WHAT YOU ARE FOR EACH OTHER</p><div class="dd-roles">${role(`${r.b} for ${r.a}`, r.roles.ab)}${role(`${r.a} for ${r.b}`, r.roles.ba)}</div></div>
 <div class="dd-sec"><p class="rd-label">CHART TO CHART · ${r.links.length} LINKS</p>${linkMap(r)}<details class="cp-fold"><summary>Every link explained</summary><ul class="dd-links">${links}</ul></details></div>
-<div class="dd-sec"><p class="rd-label">THE SPOUSE PALACE 夫妻宮</p><p style="margin:0">${esc(r.palace)}</p></div>
+<div class="dd-sec"><p class="rd-label">THE PARTNER PALACE 夫妻宮</p><p style="margin:0">${esc(r.palace)}</p></div>
 <div class="dd-sec"><p class="rd-label">ELEMENTS · <span class="dd-k is-a"></span>${esc(r.a)} <span class="dd-k is-b"></span>${esc(r.b)}</p><div class="dd-els">${elBars(r)}</div></div>
 ${timeline(r)}
 </div>`;
