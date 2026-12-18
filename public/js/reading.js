@@ -160,23 +160,33 @@ function render({ chart, reading, collection, place }) {
   showSavePrompt();
 }
 
-// The Day Master story card. Anyone sees a preview; downloading and sharing need a free account.
+// The Day Master story card, in four designs. Anyone sees a preview; downloading and sharing need a free account.
+const STYLES = [['landscape', 'Landscape'], ['chart', 'Chart'], ['tarot', 'Tarot'], ['poster', 'Poster']];
 function renderShare(code, dm) {
   const signedIn = /(?:^|;\s*)fp_in=1/.test(document.cookie);
-  const url = `/api/card/dm/${code}.png`;
-  $('rd-share-img').src = signedIn ? url : `${url}?preview=1`;
-  $('rd-share-img').alt = `Day Master card: ${dm.name}, ${dm.image.toLowerCase()}`;
+  const src = (style) => `/api/card/dm/${code}.png?style=${style}${signedIn ? '' : '&preview=1'}`;
   $('rd-share-title').textContent = `${dm.image}: your card, ready for stories.`;
+  const picks = $('rd-share-picks');
+  picks.innerHTML = STYLES.map(([s, t]) => `<button type="button" class="sc-pick" data-style="${s}" aria-pressed="false"><img src="${src(s)}" alt="" width="540" height="960" loading="lazy"><span>${t}</span></button>`).join('');
   const box = $('rd-share-actions');
-  box.innerHTML = '';
-  if (signedIn) {
-    box.append(cardButtons({ url, filename: `four-pillars-${dm.name.toLowerCase().replace(' ', '-')}-card.png`, text: `I'm ${dm.name}, ${dm.image.toLowerCase()}. Which Day Master are you? fourpillarsastro.com`, label: 'dm' }));
-  } else {
-    const q = new URLSearchParams();
-    for (const k of ['date', 'time', 'place', 'tz', 'solar']) if (params.get(k)) q.set(k, params.get(k));
-    q.set('then', 'card');
-    box.innerHTML = `<div class="sc-btns"><a class="rd-btn" href="/account?${q}">+ CREATE A FREE ACCOUNT TO DOWNLOAD</a><p class="rd-small sc-note">Free, no card needed. Your chart is saved and your card is waiting on your account page.</p></div>`;
-  }
+  const choose = (style) => {
+    const title = STYLES.find(([s]) => s === style)[1];
+    $('rd-share-img').src = src(style);
+    $('rd-share-img').alt = `Day Master card, ${title.toLowerCase()} design: ${dm.name}, ${dm.image.toLowerCase()}`;
+    for (const b of picks.querySelectorAll('.sc-pick')) b.setAttribute('aria-pressed', String(b.dataset.style === style));
+    box.innerHTML = '';
+    if (signedIn) {
+      const url = `/api/card/dm/${code}.png?style=${style}`;
+      box.append(cardButtons({ url, filename: `four-pillars-${dm.name.toLowerCase().replace(' ', '-')}-${style}.png`, text: `I'm ${dm.name}, ${dm.image.toLowerCase()}. Which Day Master are you? fourpillarsastro.com`, label: `dm-${style}` }));
+    } else {
+      const q = new URLSearchParams();
+      for (const k of ['date', 'time', 'place', 'tz', 'solar']) if (params.get(k)) q.set(k, params.get(k));
+      q.set('then', 'card');
+      box.innerHTML = `<div class="sc-btns"><a class="rd-btn" href="/account?${q}">+ CREATE A FREE ACCOUNT TO DOWNLOAD</a><p class="rd-small sc-note">Free, no card needed. Your chart is saved and all four cards are waiting on your account page.</p></div>`;
+    }
+  };
+  for (const b of picks.querySelectorAll('.sc-pick')) b.addEventListener('click', () => choose(b.dataset.style));
+  choose('tarot');
   $('rd-share').hidden = false;
 }
 

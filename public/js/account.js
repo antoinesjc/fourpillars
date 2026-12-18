@@ -150,27 +150,22 @@ function wireBirthForm(root) {
   });
 }
 
-// Story cards: the Day Master card for everyone with a chart, this week's card for members.
+// Story cards: the four designs of the Day Master card.
+const STYLES = [['landscape', 'Landscape'], ['chart', 'Chart'], ['tarot', 'Tarot'], ['poster', 'Poster']];
 function renderCards(d) {
   const box = $('ac-cards');
   if (!d.chart || !d.designCode) { box.hidden = true; return; }
   const dm = d.chart.dayMaster;
   const name = `${cap(dm.polarity)} ${cap(dm.element)}`;
-  const cards = [{ url: `/api/card/dm/${d.designCode}.png`, title: 'My Day Master', filename: `four-pillars-${name.toLowerCase().replace(' ', '-')}-card.png`, text: `I'm ${name} (${dm.stem}). Which Day Master are you? fourpillarsastro.com`, label: 'dm' }];
-  if (d.membership.member && d.week?.intro) {
-    cards.push({ url: `/api/card/week.png?w=${d.week.monday}`, title: `My week · ${d.week.label}`, filename: `four-pillars-week-${d.week.monday}.png`, text: 'My week ahead, read from my four pillars. fourpillarsastro.com', label: 'week' });
-  }
-  box.innerHTML = `<div class="ac-head"><h2>My cards</h2><span class="rd-small">Sized for Instagram and TikTok stories</span></div><div class="sc-grid"></div>`;
+  box.innerHTML = '<div class="ac-head"><h2>My cards</h2><span class="rd-small">Four designs, sized for Instagram and TikTok stories</span></div><div class="sc-grid"></div>';
   const grid = box.querySelector('.sc-grid');
-  for (const c of cards) {
+  for (const [style, title] of STYLES) {
+    const url = `/api/card/dm/${d.designCode}.png?style=${style}`;
     const fig = document.createElement('figure');
     fig.className = 'sc-fig';
-    fig.innerHTML = `<img class="sc-img" src="${c.url}" alt="${esc(c.title)} card" width="540" height="960" loading="lazy"><figcaption class="rd-label">${esc(c.title)}</figcaption>`;
-    fig.append(cardButtons(c));
+    fig.innerHTML = `<img class="sc-img" src="${url}" alt="${esc(name)} Day Master card, ${title.toLowerCase()} design" width="540" height="960" loading="lazy"><figcaption class="rd-label">${title}</figcaption>`;
+    fig.append(cardButtons({ url, filename: `four-pillars-${name.toLowerCase().replace(' ', '-')}-${style}.png`, text: `I'm ${name} (${dm.stem}). Which Day Master are you? fourpillarsastro.com`, label: `dm-${style}` }));
     grid.append(fig);
-  }
-  if (!d.membership.member) {
-    grid.insertAdjacentHTML('beforeend', '<p class="rd-small sc-note" style="align-self:center;max-width:260px">Members also get a new card every Sunday with their week: best day, go-easy day and colour.</p>');
   }
   box.hidden = false;
 }
