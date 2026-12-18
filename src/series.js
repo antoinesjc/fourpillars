@@ -37,12 +37,11 @@ export function launchQuery(limit) {
 
 // One-off "Which card are you?" email (Dec 2026) to everyone on the mailing list who has not
 // created an account yet: waitlist imports and site sign-ups alike. Only people who joined
-// before CARDS.before get it, so it stays a one-off broadcast. It shares the launch email's
-// rolling 24-hour cap (Resend free plan: 100 a day, shared with the series and other projects).
-export const CARDS = { daily: 75, perRun: 20, before: '2026-12-19 00:00:00' };
-export const BROADCAST_SENT_TODAY = `SELECT
-  (SELECT COUNT(*) FROM subscribers WHERE launch_sent_at >= datetime('now', '-1 day'))
-  + (SELECT COUNT(*) FROM subscribers WHERE card_email_sent_at >= datetime('now', '-1 day')) AS n`;
+// before CARDS.before get it, so it stays a one-off broadcast. Resend is on a paid plan (no
+// daily cap), so it runs from its own 10-minute cron, 20 per run: a gentle pace for sender
+// reputation that also keeps each run well under the Workers subrequest limit.
+export const CARDS = { perRun: 20, before: '2026-12-19 00:00:00' };
+export const CARDS_CRON = '*/10 * * * *';
 export function cardsQuery(limit) {
   return `SELECT s.id, s.email, s.unsubscribe_token FROM subscribers s
     WHERE s.card_email_sent_at IS NULL
@@ -80,10 +79,8 @@ export async function runLaunch(env) {
 }
 
 export async function runCards(env) {
-  const today = await env.DB.prepare(BROADCAST_SENT_TODAY).first();
-  const room = Math.min(CARDS.perRun, CARDS.daily - (today?.n || 0));
-  if (room <= 0) return 0;
-  const { results } = await env.DB.prepare(cardsQuery(room)).all();
+  if (!env.RESEND_API_KEY || !env.EMAIL_FROM) return 0;
+  const { results } = await env.DB.prepare(cardsQuery(CARDS.perRun)).all();
   return sendStep(env, 'cards', 'card_email_sent_at', results);
 }
 
@@ -96,6 +93,5 @@ export async function runSeries(env) {
   }
   // The series goes first so day-7/day-14 emails always get their share of the daily quota.
   sent += await runLaunch(env);
-  sent += await runCards(env);
   return { sent };
 }
