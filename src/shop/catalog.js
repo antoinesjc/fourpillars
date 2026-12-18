@@ -105,6 +105,105 @@ export const PRODUCTS = {
     priceIntl: { default: 3900 },
     variants: { cream: { A5: 65223 }, black: { A5: 65223 } },
   },
+  // Engraved jewellery. Laser engraving takes one colour, so the print file is the design in
+  // black on transparent and the metal is the colour. `shown` is the colour the engraving
+  // takes on that metal in Printify's photos, for the on-screen preview.
+  // Costs on 18 Dec 2026 (product + standard shipping US / worst abroad):
+  //   pendant $13.98 steel, $19.74 gold + $5.89 / $12.89     dog tag $16.28 / $19.24 + same
+  //   bar necklace and bar bracelet $20.72 / $19.74 + $5.89 / $13.49 Photograve (436) and Fulfill Engine
+  // (217) both ship from the US.
+  pendant: {
+    name: 'Round pendant',
+    tab: 'Pendant',
+    description: 'Engraved round pendant, 1 in, on an 18 in cable chain. Your animal and the eight characters of your four pillars, laser engraved. Comes in a gift box.',
+    blueprintId: 5374, // Round Border Photo Pendant
+    printProviderId: 436, // Photograve
+    position: 'front',
+    // The 1 x 1 in area, drawn large so the cell size stays 90 px; the whole design sits
+    // inside the round border.
+    canvas: { width: 2800, height: 2800, cell: 90, centerY: 0.5, bold: true, labels: false, dpi: 2800 },
+    countries: TEE_COUNTRIES,
+    options: {
+      colour: {
+        steel: { label: 'Stainless steel', ink: '#1A1A18', shown: '#F6F6F6', labelAlpha: 1, swatch: '#C9CCCF' },
+        gold: { label: 'Gold plated', ink: '#1A1A18', shown: '#F7F6F6', labelAlpha: 1, swatch: '#D8B45A' },
+      },
+      size: ['one'],
+    },
+    sizeLabels: { one: '1 in pendant, 18 in chain' },
+    price: { default: 5900 },
+    priceIntl: { default: 6600 },
+    variants: { steel: { one: 244819 }, gold: { one: 253876 } },
+  },
+  dogtag: {
+    name: 'Dog tag',
+    tab: 'Dog tag',
+    description: 'Engraved stainless steel dog tag, 1.25 × 2 in, on a 24 in chain. Your animal and the eight characters of your four pillars, laser engraved. Comes in a gift box.',
+    blueprintId: 5657, // Dog Tag with Chain
+    printProviderId: 436, // Photograve
+    position: 'front',
+    // 1356 x 2272 area (0.597); the design sits a little low, clear of the chain hole.
+    canvas: { width: 2000, height: 3351, cell: 90, centerY: 0.55, bold: true, labels: false, dpi: 1676 },
+    countries: TEE_COUNTRIES,
+    options: {
+      colour: {
+        steel: { label: 'Stainless steel', ink: '#1A1A18', shown: '#F6F6F6', labelAlpha: 1, swatch: '#C9CCCF' },
+        gold: { label: 'Gold plated', ink: '#1A1A18', shown: '#F7F6F6', labelAlpha: 1, swatch: '#D8B45A' },
+      },
+      size: ['one'],
+    },
+    sizeLabels: { one: '1.25 × 2 in tag, 24 in chain' },
+    price: { default: 5800 },
+    priceIntl: { default: 6600 },
+    variants: { steel: { one: 253889 }, gold: { one: 253890 } },
+  },
+  bracelet: {
+    name: 'Bar bracelet',
+    tab: 'Bracelet',
+    description: 'Flat bar bracelet in stainless steel on an adjustable chain. The eight characters of your four pillars engraved in one line. Comes in a gift box.',
+    blueprintId: 2957, // Adjustable Flat Bar Bracelet (Engraving)
+    printProviderId: 217, // Fulfill Engine
+    position: 'front',
+    // 1620 x 240 area (6.75 : 1), drawn at a larger scale so the cell size stays 90 px.
+    canvas: { width: 2860, height: 424, cell: 90, centerY: 0.5, layout: 'row', bold: true, dpi: 1900 },
+    countries: TEE_COUNTRIES,
+    options: {
+      colour: {
+        steel: { label: 'Stainless steel', ink: '#1A1A18', shown: '#7A7A7A', labelAlpha: 1, swatch: '#C9CCCF' },
+        gold: { label: '18K gold', ink: '#1A1A18', shown: '#82755E', labelAlpha: 1, swatch: '#D8B45A' },
+        rose: { label: 'Rose gold', ink: '#1A1A18', shown: '#847261', labelAlpha: 1, swatch: '#D9A28E' },
+      },
+      size: ['one'],
+    },
+    sizeLabels: { one: 'Adjustable' },
+    price: { default: 5900 },
+    priceIntl: { default: 6700 },
+    variants: { steel: { one: 164456 }, gold: { one: 164454 }, rose: { one: 164455 } },
+  },
+  bar: {
+    name: 'Bar necklace',
+    tab: 'Bar necklace',
+    description: 'Slim vertical bar necklace in stainless steel. The eight characters of your four pillars engraved top to bottom, as Chinese is written. Comes on an 18 in chain.',
+    blueprintId: 2656, // Vertical Bar Necklace (Engraving)
+    printProviderId: 217, // Fulfill Engine
+    position: 'front',
+    // 204 x 1380 area (0.1478), drawn at a larger scale so the cell size stays 90 px.
+    canvas: { width: 423, height: 2860, cell: 90, centerY: 0.5, layout: 'column', bold: true, dpi: 1900 },
+    countries: TEE_COUNTRIES,
+    options: {
+      colour: {
+        steel: { label: 'Stainless steel', ink: '#1A1A18', shown: '#787878', labelAlpha: 1, swatch: '#C9CCCF' },
+        gold: { label: '18K gold', ink: '#1A1A18', shown: '#7D7767', labelAlpha: 1, swatch: '#D8B45A' },
+        rose: { label: 'Rose gold', ink: '#1A1A18', shown: '#7F7668', labelAlpha: 1, swatch: '#D9A28E' },
+        black: { label: 'Black', ink: '#1A1A18', shown: '#6A6A6C', labelAlpha: 1, swatch: '#1E1E1E' },
+      },
+      size: ['one'],
+    },
+    sizeLabels: { one: '18 in chain' },
+    price: { default: 6000 },
+    priceIntl: { default: 6800 },
+    variants: { steel: { one: 147726 }, gold: { one: 147723 }, rose: { one: 147725 }, black: { one: 147722 } },
+  },
 };
 
 const priceOf = (p, size, region) => {
@@ -125,7 +224,7 @@ export function resolveItem({ product, colour, size, region = 'us' }) {
   const countries = region === 'intl' ? p.countries.filter((c) => c !== 'US') : ['US'];
   return {
     product, colour, size, variantId, price, canvas,
-    ink: c.ink, paper: c.paper || null, labelAlpha: c.labelAlpha,
+    ink: c.ink, shown: c.shown || null, paper: c.paper || null, labelAlpha: c.labelAlpha,
     title: `${p.name}, ${c.label.toLowerCase()}, ${p.sizeLabels?.[size] || size}`,
     blueprintId: p.blueprintId, printProviderId: p.printProviderId, position: p.position,
     countries, region: region === 'intl' ? 'intl' : 'us', description: p.description,

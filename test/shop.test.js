@@ -44,17 +44,61 @@ test('print PNGs are valid, the right size, and put ink where the layout says', 
         const item = resolveItem({ product, colour, size });
         assert.ok(item, `${product}/${colour}/${size}`);
         for (const code of ['4-55-13-43', '11-0-59-x', '9-33-22-47']) {
-          const placed = placeDesign(parseCode(code), item.canvas);
+          const placed = placePrint(parseCode(code), item.canvas);
           const png = decodePng(await renderPng(placed, { ...item.canvas, ink: item.ink, labelAlpha: item.labelAlpha }));
           assert.equal(png.w, item.canvas.width);
           assert.equal(png.h, item.canvas.height);
           const r = placed.rows.find((row) => row.spans.length);
-          const [a, b] = r.spans[0];
-          assert.equal(png.at(Math.floor((a + b) / 2), r.y + r.h / 2), 255);
+          if (r) {
+            const [a, b] = r.spans[0];
+            assert.equal(png.at(Math.floor((a + b) / 2), r.y + r.h / 2), 255);
+          } else {
+            // Characters only (jewellery): some ink inside each glyph's box.
+            for (const g of placed.glyphs) {
+              let ink = 0;
+              for (let y = g.y; y < g.y + g.em; y += 3) for (let x = g.x; x < g.x + g.em; x += 3) ink = Math.max(ink, png.at(x, y));
+              assert.equal(ink, 255, `${product} ${g.key}`);
+            }
+          }
           assert.equal(png.at(5, 5), 0);
           assert.equal(png.at(png.w - 1, png.h - 1), 0);
         }
       }
+    }
+  }
+});
+
+test('jewellery uses bold glyphs, and slim pieces carry the eight characters only, in order', () => {
+  const d = parseCode('4-55-13-43');
+  const bar = placePrint(d, resolveItem({ product: 'bar', colour: 'steel', size: 'one' }).canvas);
+  assert.deepEqual(bar.glyphs.map((g) => g.key).join(''), 'B戊B辰B己B未B丁B丑B丁B未');
+  assert.ok(bar.glyphs.every((g, i) => i === 0 || g.y > bar.glyphs[i - 1].y));
+  const bracelet = placePrint(d, resolveItem({ product: 'bracelet', colour: 'gold', size: 'one' }).canvas);
+  assert.ok(bracelet.glyphs.every((g, i) => i === 0 || g.x > bracelet.glyphs[i - 1].x));
+  assert.equal(bracelet.rows.length, 0);
+  const tag = placePrint(d, resolveItem({ product: 'dogtag', colour: 'steel', size: 'one' }).canvas);
+  assert.ok(tag.rows.length > 0);
+  assert.ok(tag.glyphs.every((g) => g.key.startsWith('B')));
+  // Pendant and dog tag: animal and eight characters, no 年 月 日 時 labels (too small).
+  assert.equal(tag.glyphs.length, 8);
+  assert.ok(!tag.glyphs.some((g) => g.key.startsWith('BL')));
+  // The tee keeps its labels.
+  const tee = placePrint(d, resolveItem({ product: 'tee', colour: 'ivory', size: 'M' }).canvas);
+  assert.equal(tee.glyphs.filter((g) => g.key.startsWith('L')).length, 4);
+  // The on-screen preview of engraving takes the metal's look; the print file stays black.
+  const pendant = resolveItem({ product: 'pendant', colour: 'gold', size: 'one' });
+  assert.equal(pendant.ink, '#1A1A18');
+  assert.match(pendant.shown, /^#F/);
+});
+
+test('jewellery keeps about $30 margin after Printify and Stripe', () => {
+  // Product + worst standard shipping, 18 Dec 2026 (US, abroad).
+  const cost = { pendant: [1974 + 589, 1974 + 1289], dogtag: [1924 + 589, 1924 + 1289], bar: [2072 + 589, 2072 + 1349], bracelet: [1974 + 589, 1974 + 1349] };
+  for (const [product, [us, abroad]] of Object.entries(cost)) {
+    for (const [region, c] of [['us', us], ['intl', abroad]]) {
+      const item = resolveItem({ product, colour: Object.keys(PRODUCTS[product].options.colour)[0], size: 'one', region });
+      const stripe = Math.round(item.price * 0.044) + 30;
+      assert.ok(item.price - c - stripe >= 2950, `${product} ${region}: ${item.price - c - stripe}`);
     }
   }
 });

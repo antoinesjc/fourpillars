@@ -66,9 +66,9 @@ function gridBox(grid) {
   return { x0, y0, w: x1 - x0 + 1, h: y1 - y0 + 1 };
 }
 
-// Height of the whole design block in cells.
-export function blockHeight(design) {
-  return gridBox(ANIMAL_GRIDS[design.animal]).h + SPEC.gap + SPEC.rowPitch + SPEC.labelGap + SPEC.labelEm;
+// Height of the whole design block in cells. Without labels it ends at the branch row.
+export function blockHeight(design, labels = true) {
+  return gridBox(ANIMAL_GRIDS[design.animal]).h + SPEC.gap + SPEC.rowPitch + (labels ? SPEC.labelGap + SPEC.labelEm : SPEC.charEm);
 }
 
 // Place a design on a canvas. `place` is { width, height, cell, top } or
@@ -82,7 +82,9 @@ export function placeDesign(design, place) {
   const grid = ANIMAL_GRIDS[design.animal];
   const box = gridBox(grid);
   const cx = place.width * (place.centerX ?? 0.5);
-  const blockH = blockHeight(design) * c;
+  // labels: false drops the 年 月 日 時 line (small jewellery, where it is too fine to engrave).
+  const labels = place.labels !== false;
+  const blockH = blockHeight(design, labels) * c;
   const top = Math.round(place.top ?? place.height * place.centerY - blockH / 2);
   const left = Math.round(cx - (box.w * c) / 2);
 
@@ -106,12 +108,13 @@ export function placeDesign(design, place) {
   const n = design.columns.length;
   const em = Math.round(SPEC.charEm * c);
   const lem = Math.round(SPEC.labelEm * c);
+  const pre = place.bold ? 'B' : ''; // Bold glyphs, for engraving
   design.columns.forEach((col, i) => {
     const colX = cx + (i - (n - 1) / 2) * SPEC.colPitch * c;
     const x = Math.round(colX - em / 2);
-    glyphs.push({ key: col.stem, x, y: Math.round(charsTop), em });
-    glyphs.push({ key: col.branch, x, y: Math.round(charsTop + SPEC.rowPitch * c), em });
-    glyphs.push({ key: `L${col.label}`, x: Math.round(colX - lem / 2), y: Math.round(charsTop + (SPEC.rowPitch + SPEC.labelGap) * c), em: lem });
+    glyphs.push({ key: pre + col.stem, x, y: Math.round(charsTop), em });
+    glyphs.push({ key: pre + col.branch, x, y: Math.round(charsTop + SPEC.rowPitch * c), em });
+    if (labels) glyphs.push({ key: `${pre}L${col.label}`, x: Math.round(colX - lem / 2), y: Math.round(charsTop + (SPEC.rowPitch + SPEC.labelGap) * c), em: lem });
   });
   return { rows, glyphs, top, height: Math.round(blockH) };
 }
@@ -119,6 +122,7 @@ export function placeDesign(design, place) {
 // The whole print: one copy of the design, or one per entry of place.centers (fractions of
 // the width), e.g. both faces of a mug. Same shape as placeDesign's result.
 export function placePrint(design, place) {
+  if (place.layout === 'row' || place.layout === 'column') return placeChars(design, place);
   if (!place.centers) return placeDesign(design, place);
   const parts = place.centers.map((centerX) => placeDesign(design, { ...place, centerX }));
   return {
@@ -127,4 +131,29 @@ export function placePrint(design, place) {
     top: parts[0].top,
     height: parts[0].height,
   };
+}
+
+// Characters only, no animal and no labels: for slim engraved jewellery, where the animal
+// and the 年 月 日 時 labels would be too fine to engrave. The pillars keep their order
+// (year first). 'row': one line, left to right (a bangle); 'column': one stack, top to
+// bottom, as Chinese is written (a vertical bar). Pillars are set apart by a wider gap.
+export const CHAR_SPEC = { pitch: 2.9, gap: 1.9 };
+export function placeChars(design, place) {
+  const c = place.cell;
+  const em = Math.round(SPEC.charEm * c);
+  const pre = place.bold ? 'B' : '';
+  const chars = design.columns.flatMap((col, i) => [[pre + col.stem, i], [pre + col.branch, i]]);
+  const n = design.columns.length;
+  const span = ((chars.length - 1) * CHAR_SPEC.pitch + (n - 1) * CHAR_SPEC.gap + SPEC.charEm) * c;
+  const cx = place.width * (place.centerX ?? 0.5);
+  const cy = place.height * (place.centerY ?? 0.5);
+  const start = (place.layout === 'row' ? cx : cy) - span / 2;
+  const glyphs = chars.map(([key, pillar], k) => {
+    const along = Math.round(start + (k * CHAR_SPEC.pitch + pillar * CHAR_SPEC.gap) * c);
+    return place.layout === 'row'
+      ? { key, x: along, y: Math.round(cy - em / 2), em }
+      : { key, x: Math.round(cx - em / 2), y: along, em };
+  });
+  const top = place.layout === 'row' ? Math.round(cy - em / 2) : Math.round(start);
+  return { rows: [], glyphs, top, height: place.layout === 'row' ? em : Math.round(span) };
 }
