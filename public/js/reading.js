@@ -1,6 +1,7 @@
 import { wireSignups, wirePlaceSearch } from '/js/signup.js';
 import { track } from '/js/hit.js';
 import { pay } from '/js/pay.js';
+import { cardButtons } from '/js/share-card.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -152,9 +153,31 @@ function render({ chart, reading, collection, place }) {
   signup.elements.dayMaster.value = chart.dayMaster.stem;
   renderCollection(collection, chart, signup);
 
+  renderShare(collection.code, dm);
+
   $('rd-result').hidden = false;
   $('rd-spacer').hidden = true;
   showSavePrompt();
+}
+
+// The Day Master story card. Anyone sees a preview; downloading and sharing need a free account.
+function renderShare(code, dm) {
+  const signedIn = /(?:^|;\s*)fp_in=1/.test(document.cookie);
+  const url = `/api/card/dm/${code}.png`;
+  $('rd-share-img').src = signedIn ? url : `${url}?preview=1`;
+  $('rd-share-img').alt = `Day Master card: ${dm.name}, ${dm.image.toLowerCase()}`;
+  $('rd-share-title').textContent = `${dm.image}: your card, ready for stories.`;
+  const box = $('rd-share-actions');
+  box.innerHTML = '';
+  if (signedIn) {
+    box.append(cardButtons({ url, filename: `four-pillars-${dm.name.toLowerCase().replace(' ', '-')}-card.png`, text: `I'm ${dm.name}, ${dm.image.toLowerCase()}. Which Day Master are you? fourpillarsastro.com`, label: 'dm' }));
+  } else {
+    const q = new URLSearchParams();
+    for (const k of ['date', 'time', 'place', 'tz', 'solar']) if (params.get(k)) q.set(k, params.get(k));
+    q.set('then', 'card');
+    box.innerHTML = `<div class="sc-btns"><a class="rd-btn" href="/account?${q}">+ CREATE A FREE ACCOUNT TO DOWNLOAD</a><p class="rd-small sc-note">Free, no card needed. Your chart is saved and your card is waiting on your account page.</p></div>`;
+  }
+  $('rd-share').hidden = false;
 }
 
 // Not signed in (no fp_in cookie): a banner on top offers a free account that saves this chart.

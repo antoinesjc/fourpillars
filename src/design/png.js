@@ -56,7 +56,7 @@ for (let l = 3; l <= 258; l++) {
   MATCH_LEN[l] = LIT_LEN[s] + eb + 5;
 }
 
-class RunDeflate {
+export class RunDeflate {
   constructor() {
     this.buf = new Uint8Array(1 << 16);
     this.pos = 0;
@@ -155,7 +155,7 @@ function crc32(bytes) {
   for (let i = 0; i < bytes.length; i++) c = CRC[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
   return (c ^ 0xFFFFFFFF) >>> 0;
 }
-function chunk(type, data) {
+export function chunk(type, data) {
   const out = new Uint8Array(12 + data.length);
   const dv = new DataView(out.buffer);
   dv.setUint32(0, data.length);

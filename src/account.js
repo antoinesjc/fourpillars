@@ -596,7 +596,8 @@ export async function sendForecast(env, acc, monday, first = false) {
   if (!claim.meta?.changes) return false;
   const site = env.SITE_URL.replace(/\/$/, '');
   const stopUrl = `${site}/api/account/stop-weekly?token=${acc.email_token}`;
-  const mail = forecastEmail({ site, name: acc.name, forecast: weekForecast(chart, monday), accountUrl: `${site}/account`, stopUrl, first });
+  const cardUrl = `${site}/api/card/week.png?w=${monday}&t=${acc.email_token}`;
+  const mail = forecastEmail({ site, name: acc.name, forecast: weekForecast(chart, monday), accountUrl: `${site}/account`, stopUrl, first, cardUrl, shareUrl: `${site}/account#ac-cards` });
   try {
     await sendEmail(env, {
       to: acc.email, ...mail,

@@ -41,7 +41,19 @@ function dayRow(d, bestDate) {
 </tr></table>`;
 }
 
-export function forecastEmail({ site, name, forecast: f, accountUrl, stopUrl, first }) {
+// This week's story card (src/card): the image, a download link and a link to the account page,
+// where the phone's share sheet can post it to Instagram stories.
+function cardSection({ cardUrl, shareUrl }) {
+  return section(`<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
+<td width="150" valign="top" style="padding-right:18px"><a href="${cardUrl}"><img src="${cardUrl}" width="150" height="267" alt="My week card" style="display:block;width:150px;height:auto;border:3px solid ${INK}"></a></td>
+<td valign="top">${label('YOUR WEEK CARD · FOR STORIES')}
+${p('Your week as a story-sized card: best day, go-easy day and colour. Save it and post it to Instagram or TikTok stories.', 'margin-top:6px')}
+${button(`${cardUrl}&download=1`, 'SAVE MY CARD ↓')}
+<p style="margin:14px 0 0;font-family:${MONO};font-size:14px"><a href="${shareUrl}" style="color:${INK}">Share to stories from your phone →</a></p></td>
+</tr></table>`, 'padding-top:0');
+}
+
+export function forecastEmail({ site, name, forecast: f, accountUrl, stopUrl, first, cardUrl = null, shareUrl = null }) {
   const hi = name ? `Hi ${esc(name)}, ` : '';
   const box = (bg, border, lab, labCol, val, valCol) => `<td class="fp-col" width="33%" valign="top" style="padding:0 4px 8px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td style="background:${bg};border:${border};padding:10px 12px">${label(lab, labCol)}<p style="margin:2px 0 0;font-family:${PIXEL};font-size:21px;line-height:1.1;color:${valCol}">${val}</p></td></tr></table></td>`;
   const best = f.best ? box(INK, `3px solid ${INK}`, 'BEST DAY', '#D6D0C6', `${f.best.dow} ${Number(f.best.date.slice(8))} · ${cjk(f.best.pillar)}`, PAPER) : '';
@@ -52,6 +64,7 @@ export function forecastEmail({ site, name, forecast: f, accountUrl, stopUrl, fi
 ${h1(`${hi}${headline}`, 32)}
 ${p(esc(f.intro))}
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:16px"><tr>${best}${easy}${colour}</tr></table>`)
+    + (cardUrl ? cardSection({ cardUrl, shareUrl: shareUrl || accountUrl }) : '')
     + section(`${label("DAY BY DAY · THE DAY'S PILLAR AGAINST YOURS")}
 ${f.days.map((d) => dayRow(d, f.best?.date)).join('\n')}
 ${p('●●●● a day that works with your chart · ●○○○ a day that pushes against it.', `font-size:14px;color:${MUTED}`)}
@@ -67,7 +80,7 @@ ${f.best ? `Best day: ${f.best.dow} ${fmtDay(f.best.date)} (${f.best.pillar})\n`
 
 ${f.days.map((d) => `${d.dow} ${fmtDay(d.date)} ${d.pillar} · ${d.title} (${d.tenGod}) ${dots(d.rating)}\n${d.text}${d.notes.length ? ` ${d.notes.join(' ')}` : ''}`).join('\n\n')}
 
-Your chart and membership: ${accountUrl}
+${cardUrl ? `Your week card for stories: ${cardUrl}\n` : ''}Your chart and membership: ${accountUrl}
 Stop weekly emails: ${stopUrl}
 For reflection, not prediction.`;
   return {

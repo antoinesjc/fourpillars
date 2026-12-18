@@ -8,6 +8,7 @@ import { search, resolvePlace } from './places.js';
 import { sendWelcome } from './email.js';
 import { runSeries } from './series.js';
 import { stats } from './stats.js';
+import { cardRoutes } from './card/routes.js';
 import { accountRoutes, accountsExport, subscribersExport, runForecasts } from './account.js';
 
 const json = (data, status = 200) => new Response(JSON.stringify(data), {
@@ -36,6 +37,7 @@ export default {
       if (url.pathname === '/api/checkout' && request.method === 'POST') return await checkout(request, env);
       if (url.pathname === '/api/stripe/webhook' && request.method === 'POST') return await stripeWebhook(request, env, ctx);
       if (url.pathname.startsWith('/api/account/')) return await accountRoutes(request, env, ctx, url);
+      if (url.pathname.startsWith('/api/card/')) return await cardRoutes(request, url, env, ctx);
       if (url.pathname === '/api/admin/accounts.csv' && request.method === 'GET') return await accountsExport(url, env);
       if (url.pathname === '/api/admin/subscribers.csv' && request.method === 'GET') return await subscribersExport(url, env);
       if (url.pathname.startsWith('/api/')) return json({ error: 'Not found' }, 404);
@@ -146,7 +148,7 @@ async function interest(request, env) {
 }
 
 // Anonymous page view or merch click from public/js/hit.js, for /stats.
-const HIT_KINDS = ['view', 'pick', 'buy'];
+const HIT_KINDS = ['view', 'pick', 'buy', 'card'];
 async function hit(request, env, ctx) {
   const body = await request.json().catch(() => ({}));
   const kind = HIT_KINDS.includes(body.kind) ? body.kind : null;
