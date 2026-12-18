@@ -48,7 +48,9 @@ export async function designPreview(request, url, ctx) {
   if (!design || !item) return json({ error: 'Unknown design.' }, 400);
   return cached(request, ctx, async () => {
     const placed = placePrint(design, item.canvas);
-    const svg = renderSvg(placed, { ...item.canvas, ink: item.ink, paper: q.get('paper') === '0' ? null : item.paper, labelAlpha: item.labelAlpha, crop: q.get('crop') === '1' });
+    // Ink only (paper=0) is laid over product photos, so engraving takes the metal's own look.
+    const inkOnly = q.get('paper') === '0';
+    const svg = renderSvg(placed, { ...item.canvas, ink: (inkOnly && item.shown) || item.ink, paper: inkOnly ? null : item.paper, labelAlpha: item.labelAlpha, crop: q.get('crop') === '1' });
     return new Response(svg, { headers: { 'content-type': 'image/svg+xml; charset=utf-8', 'cache-control': 'public, max-age=31536000, immutable' } });
   });
 }
@@ -93,6 +95,24 @@ const MOCKUPS = {
   'card-framed': {
     colours: { card: ['6b24df37f0ed5afc77089fc1', 93818] },
     cameras: { front: 76659, side: 76679, 'context-1': 76589, 'context-2': 76609 },
+  },
+  // Engraved birth chart jewellery: "Site mockup: blank pendant / dog tag / bar necklace /
+  // bar bracelet (do not publish)".
+  pendant: {
+    colours: { steel: ['6b24e9acfe785bf2260c9174', 244819], gold: ['6b24e9acfe785bf2260c9174', 253876] },
+    cameras: { front: 126625 },
+  },
+  dogtag: {
+    colours: { steel: ['6b24e9ad79a72e1912085f46', 253889], gold: ['6b24e9ad79a72e1912085f46', 253890] },
+    cameras: { front: 127683 },
+  },
+  bar: {
+    colours: Object.fromEntries(Object.entries({ steel: 147726, gold: 147723, rose: 147725, black: 147722 }).map(([c, v]) => [c, ['6b24e9ae79a72e1912085f47', v]])),
+    cameras: { front: 111800 },
+  },
+  bracelet: {
+    colours: Object.fromEntries(Object.entries({ steel: 164456, gold: 164454, rose: 164455 }).map(([c, v]) => [c, ['6b24e9b0fe785bf2260c917c', v]])),
+    cameras: { front: 113779 },
   },
   tote: {
     colours: { natural: ['6b1cbefe32f8c4fad2021dfb', 101409] },

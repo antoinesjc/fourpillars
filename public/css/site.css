@@ -98,7 +98,7 @@ details.rd-more summary{cursor:pointer;font-family:'Space Grotesk', 'Noto Sans T
 .zc-body{display:flex;flex-wrap:wrap;gap:clamp(28px,4vw,56px);align-items:center}
 .zc-stage{flex:1 1 440px;min-width:0;display:flex;justify-content:center;align-items:center;aspect-ratio:1;background:#EDEAE3}
 .zc-panel{flex:1 1 320px;min-width:0;display:flex;flex-direction:column;gap:22px}
-.zc-tabs{display:flex;gap:28px;border-bottom:1px solid #D8D3C9}
+.zc-tabs{display:flex;flex-wrap:wrap;gap:14px 28px;border-bottom:1px solid #D8D3C9}
 .zc-tab{font:inherit;font-size:13px;letter-spacing:.24em;text-transform:uppercase;background:none;border:0;border-bottom:1px solid transparent;margin-bottom:-1px;padding:0 0 12px;color:#6B665E;cursor:pointer}
 .zc-tab[aria-selected=true]{color:#1A1A18;border-bottom-color:#1A1A18}
 .zc-desc{margin:0;font-size:15px;line-height:1.7;color:#4A463F}
@@ -145,7 +145,7 @@ details.rd-more summary{cursor:pointer;font-family:'Space Grotesk', 'Noto Sans T
 .zc-animals figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:10px}
 .zc-animals svg{width:min(64px,100%);height:auto}
 .zc-animals figcaption{font-family:'Noto Serif TC',serif;font-size:16px;color:#1A1A18}
-@media (max-width:640px){.zc-animals{grid-template-columns:repeat(4,minmax(0,1fr))}.zc-tabs{gap:18px}.zc-tab{letter-spacing:.14em;font-size:12px}}
+@media (max-width:640px){.zc-animals{grid-template-columns:repeat(4,minmax(0,1fr))}.zc-tabs{gap:12px 18px}.zc-tab{letter-spacing:.14em;font-size:12px}}
 /* Animal picker buttons (shop product pages) */
 .sp-pick{font:inherit;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;min-height:112px;padding:14px 6px 10px;background:transparent;border:1px solid transparent;color:#1A1A18;cursor:pointer}
 .sp-pick svg{width:min(52px,90%);height:auto}

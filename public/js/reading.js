@@ -248,6 +248,19 @@ const SHOTS = {
     { cam: 'opened', h: [1676.44,49.4758,-630.454,-8.86707,1125.58,140.374,0.00163567,0.0794737,1.0], clip: CLIP.J },
     { cam: 'cover', h: [1152.51,-97.5607,16.5625,74.2094,577.219,210.39,0.0329787,-0.162458,1.0], clip: CLIP.J },
   ] },
+  // Engraved jewellery: one Printify photo each, measured the same way (18 Dec 2026).
+  pendant: { aspect: 1, shots: [
+    { cam: 'front', h: [519.824,2.324,340.528,0.294035,526.558,457.673,0.000733,0.005428,1.0] },
+  ] },
+  dogtag: { aspect: 1.6755, shots: [
+    { cam: 'front', h: [405.255,-1.589,395.603,-1.663,690.024,346.138,-0.002978,-0.002161,1.0] },
+  ] },
+  bar: { aspect: 6.761229, shots: [
+    { cam: 'front', h: [101.265,-2.841,549.199,0.972836,665.019,386.41,0.001191,-0.005157,1.0] },
+  ] },
+  bracelet: { aspect: 0.148252, shots: [
+    { cam: 'front', h: [510.995,0.805617,343.19,-2.956,77.715,900.256,-0.003261,0.001306,1.0] },
+  ] },
 };
 const SHOT_PX = 1200;
 const DESIGN_BASE = 600; // the design is laid out at this width, then warped onto the photo

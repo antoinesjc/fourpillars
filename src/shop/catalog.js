@@ -106,7 +106,11 @@ export const PRODUCTS = {
     variants: { cream: { A5: 65223 }, black: { A5: 65223 } },
   },
   // Engraved jewellery. Laser engraving takes one colour, so the print file is the design in
-  // black on transparent and the metal is the colour. Photograve (436) and Fulfill Engine
+  // black on transparent and the metal is the colour. `shown` is the colour the engraving
+  // takes on that metal in Printify's photos, for the on-screen preview.
+  // Costs on 18 Dec 2026 (product + standard shipping US / worst abroad):
+  //   pendant $13.98 steel, $19.74 gold + $5.89 / $12.89     dog tag $16.28 / $19.24 + same
+  //   bar necklace and bar bracelet $20.72 / $19.74 + $5.89 / $13.49 Photograve (436) and Fulfill Engine
   // (217) both ship from the US.
   pendant: {
     name: 'Round pendant',
@@ -121,17 +125,15 @@ export const PRODUCTS = {
     countries: TEE_COUNTRIES,
     options: {
       colour: {
-        steel: { label: 'Stainless steel', ink: '#1A1A18', labelAlpha: 1, swatch: '#C9CCCF' },
-        gold: { label: 'Gold plated', ink: '#1A1A18', labelAlpha: 1, swatch: '#D8B45A' },
-        silver: { label: 'Sterling silver', ink: '#1A1A18', labelAlpha: 1, swatch: '#E4E4E2' },
+        steel: { label: 'Stainless steel', ink: '#1A1A18', shown: '#F6F6F6', labelAlpha: 1, swatch: '#C9CCCF' },
+        gold: { label: 'Gold plated', ink: '#1A1A18', shown: '#F7F6F6', labelAlpha: 1, swatch: '#D8B45A' },
       },
       size: ['one'],
     },
     sizeLabels: { one: '1 in pendant, 18 in chain' },
-    price: { default: 4800, silver: 6800 },
-    priceIntl: { default: 5600, silver: 7600 },
-    priceBy: 'colour',
-    variants: { steel: { one: 244819 }, gold: { one: 253876 }, silver: { one: 253877 } },
+    price: { default: 4400 },
+    priceIntl: { default: 5200 },
+    variants: { steel: { one: 244819 }, gold: { one: 253876 } },
   },
   dogtag: {
     name: 'Dog tag',
@@ -145,14 +147,14 @@ export const PRODUCTS = {
     countries: TEE_COUNTRIES,
     options: {
       colour: {
-        steel: { label: 'Stainless steel', ink: '#1A1A18', labelAlpha: 1, swatch: '#C9CCCF' },
-        gold: { label: 'Gold plated', ink: '#1A1A18', labelAlpha: 1, swatch: '#D8B45A' },
+        steel: { label: 'Stainless steel', ink: '#1A1A18', shown: '#F6F6F6', labelAlpha: 1, swatch: '#C9CCCF' },
+        gold: { label: 'Gold plated', ink: '#1A1A18', shown: '#F7F6F6', labelAlpha: 1, swatch: '#D8B45A' },
       },
       size: ['one'],
     },
     sizeLabels: { one: '1.25 × 2 in tag, 24 in chain' },
-    price: { default: 4400 },
-    priceIntl: { default: 5200 },
+    price: { default: 4200 },
+    priceIntl: { default: 5000 },
     variants: { steel: { one: 253889 }, gold: { one: 253890 } },
   },
   bracelet: {
@@ -167,9 +169,9 @@ export const PRODUCTS = {
     countries: TEE_COUNTRIES,
     options: {
       colour: {
-        steel: { label: 'Stainless steel', ink: '#1A1A18', labelAlpha: 1, swatch: '#C9CCCF' },
-        gold: { label: '18K gold', ink: '#1A1A18', labelAlpha: 1, swatch: '#D8B45A' },
-        rose: { label: 'Rose gold', ink: '#1A1A18', labelAlpha: 1, swatch: '#D9A28E' },
+        steel: { label: 'Stainless steel', ink: '#1A1A18', shown: '#7A7A7A', labelAlpha: 1, swatch: '#C9CCCF' },
+        gold: { label: '18K gold', ink: '#1A1A18', shown: '#82755E', labelAlpha: 1, swatch: '#D8B45A' },
+        rose: { label: 'Rose gold', ink: '#1A1A18', shown: '#847261', labelAlpha: 1, swatch: '#D9A28E' },
       },
       size: ['one'],
     },
@@ -190,16 +192,16 @@ export const PRODUCTS = {
     countries: TEE_COUNTRIES,
     options: {
       colour: {
-        steel: { label: 'Stainless steel', ink: '#1A1A18', labelAlpha: 1, swatch: '#C9CCCF' },
-        gold: { label: '18K gold', ink: '#1A1A18', labelAlpha: 1, swatch: '#D8B45A' },
-        rose: { label: 'Rose gold', ink: '#1A1A18', labelAlpha: 1, swatch: '#D9A28E' },
-        black: { label: 'Black', ink: '#1A1A18', labelAlpha: 1, swatch: '#1E1E1E' },
+        steel: { label: 'Stainless steel', ink: '#1A1A18', shown: '#787878', labelAlpha: 1, swatch: '#C9CCCF' },
+        gold: { label: '18K gold', ink: '#1A1A18', shown: '#7D7767', labelAlpha: 1, swatch: '#D8B45A' },
+        rose: { label: 'Rose gold', ink: '#1A1A18', shown: '#7F7668', labelAlpha: 1, swatch: '#D9A28E' },
+        black: { label: 'Black', ink: '#1A1A18', shown: '#6A6A6C', labelAlpha: 1, swatch: '#1E1E1E' },
       },
       size: ['one'],
     },
     sizeLabels: { one: '18 in chain' },
-    price: { default: 3800 },
-    priceIntl: { default: 4600 },
+    price: { default: 4200 },
+    priceIntl: { default: 5200 },
     variants: { steel: { one: 147726 }, gold: { one: 147723 }, rose: { one: 147725 }, black: { one: 147722 } },
   },
 };
@@ -222,7 +224,7 @@ export function resolveItem({ product, colour, size, region = 'us' }) {
   const countries = region === 'intl' ? p.countries.filter((c) => c !== 'US') : ['US'];
   return {
     product, colour, size, variantId, price, canvas,
-    ink: c.ink, paper: c.paper || null, labelAlpha: c.labelAlpha,
+    ink: c.ink, shown: c.shown || null, paper: c.paper || null, labelAlpha: c.labelAlpha,
     title: `${p.name}, ${c.label.toLowerCase()}, ${p.sizeLabels?.[size] || size}`,
     blueprintId: p.blueprintId, printProviderId: p.printProviderId, position: p.position,
     countries, region: region === 'intl' ? 'intl' : 'us', description: p.description,
