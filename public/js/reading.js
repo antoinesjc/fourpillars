@@ -154,6 +154,17 @@ function render({ chart, reading, collection, place }) {
 
   $('rd-result').hidden = false;
   $('rd-spacer').hidden = true;
+  showSavePrompt();
+}
+
+// Not signed in (no fp_in cookie): a banner on top offers a free account that saves this chart.
+// The link carries the birth details, so /account opens with them filled in.
+function showSavePrompt() {
+  if (/(?:^|;\s*)fp_in=1/.test(document.cookie)) return;
+  const q = new URLSearchParams();
+  for (const k of ['date', 'time', 'place', 'tz', 'solar']) if (params.get(k)) q.set(k, params.get(k));
+  $('rd-save-link').href = `/account?${q}`;
+  $('rd-save').hidden = false;
 }
 
 function fmtOffset(min) {

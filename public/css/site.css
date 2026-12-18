@@ -65,6 +65,12 @@ button[disabled]{opacity:.6;cursor:wait}
 .rd-blocks{display:flex;gap:4px;flex-wrap:wrap}
 .rd-block{width:22px;height:22px;border:2px solid #22211F;background:#FAF8F3}
 .rd-text p{margin:0 0 14px;color:#3D3A36}
+.rd-save{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 24px;background:#FAF8F3;border:3px solid #22211F;box-shadow:6px 6px 0 #A33A2C;padding:16px 20px}
+.rd-save[hidden]{display:none}
+.rd-save-text{margin:0;flex:1 1 340px;color:#22211F}
+.rd-save-text b{font-family:'Pixelify Sans',monospace;font-weight:600}
+.rd-save .rd-btn{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;flex:none}
+@media (max-width:640px){.rd-save{padding:14px 16px}.rd-save-text{font-size:19px}.rd-save .rd-btn{width:100%}}
 .rd-note{border:3px dashed #A33A2C;padding:14px 18px;color:#22211F;background:#FAF8F3}
 .rd-merch{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
 .rd-merch .merch-teaser{gap:12px}
