@@ -79,6 +79,12 @@ test('jewellery uses bold glyphs, and slim pieces carry the eight characters onl
   const tag = placePrint(d, resolveItem({ product: 'dogtag', colour: 'steel', size: 'one' }).canvas);
   assert.ok(tag.rows.length > 0);
   assert.ok(tag.glyphs.every((g) => g.key.startsWith('B')));
+  // Pendant and dog tag: animal and eight characters, no 年 月 日 時 labels (too small).
+  assert.equal(tag.glyphs.length, 8);
+  assert.ok(!tag.glyphs.some((g) => g.key.startsWith('BL')));
+  // The tee keeps its labels.
+  const tee = placePrint(d, resolveItem({ product: 'tee', colour: 'ivory', size: 'M' }).canvas);
+  assert.equal(tee.glyphs.filter((g) => g.key.startsWith('L')).length, 4);
   // The on-screen preview of engraving takes the metal's look; the print file stays black.
   const pendant = resolveItem({ product: 'pendant', colour: 'gold', size: 'one' });
   assert.equal(pendant.ink, '#1A1A18');

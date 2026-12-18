@@ -66,9 +66,9 @@ function gridBox(grid) {
   return { x0, y0, w: x1 - x0 + 1, h: y1 - y0 + 1 };
 }
 
-// Height of the whole design block in cells.
-export function blockHeight(design) {
-  return gridBox(ANIMAL_GRIDS[design.animal]).h + SPEC.gap + SPEC.rowPitch + SPEC.labelGap + SPEC.labelEm;
+// Height of the whole design block in cells. Without labels it ends at the branch row.
+export function blockHeight(design, labels = true) {
+  return gridBox(ANIMAL_GRIDS[design.animal]).h + SPEC.gap + SPEC.rowPitch + (labels ? SPEC.labelGap + SPEC.labelEm : SPEC.charEm);
 }
 
 // Place a design on a canvas. `place` is { width, height, cell, top } or
@@ -82,7 +82,9 @@ export function placeDesign(design, place) {
   const grid = ANIMAL_GRIDS[design.animal];
   const box = gridBox(grid);
   const cx = place.width * (place.centerX ?? 0.5);
-  const blockH = blockHeight(design) * c;
+  // labels: false drops the 年 月 日 時 line (small jewellery, where it is too fine to engrave).
+  const labels = place.labels !== false;
+  const blockH = blockHeight(design, labels) * c;
   const top = Math.round(place.top ?? place.height * place.centerY - blockH / 2);
   const left = Math.round(cx - (box.w * c) / 2);
 
@@ -112,7 +114,7 @@ export function placeDesign(design, place) {
     const x = Math.round(colX - em / 2);
     glyphs.push({ key: pre + col.stem, x, y: Math.round(charsTop), em });
     glyphs.push({ key: pre + col.branch, x, y: Math.round(charsTop + SPEC.rowPitch * c), em });
-    glyphs.push({ key: `${pre}L${col.label}`, x: Math.round(colX - lem / 2), y: Math.round(charsTop + (SPEC.rowPitch + SPEC.labelGap) * c), em: lem });
+    if (labels) glyphs.push({ key: `${pre}L${col.label}`, x: Math.round(colX - lem / 2), y: Math.round(charsTop + (SPEC.rowPitch + SPEC.labelGap) * c), em: lem });
   });
   return { rows, glyphs, top, height: Math.round(blockH) };
 }

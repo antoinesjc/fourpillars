@@ -115,13 +115,13 @@ export const PRODUCTS = {
   pendant: {
     name: 'Round pendant',
     tab: 'Pendant',
-    description: 'Engraved round pendant, 1 in, on an 18 in cable chain. Your animal and four pillars, laser engraved. Comes in a gift box.',
+    description: 'Engraved round pendant, 1 in, on an 18 in cable chain. Your animal and the eight characters of your four pillars, laser engraved. Comes in a gift box.',
     blueprintId: 5374, // Round Border Photo Pendant
     printProviderId: 436, // Photograve
     position: 'front',
     // The 1 x 1 in area, drawn large so the cell size stays 90 px; the whole design sits
     // inside the round border.
-    canvas: { width: 2800, height: 2800, cell: 90, centerY: 0.5, bold: true, dpi: 2800 },
+    canvas: { width: 2800, height: 2800, cell: 90, centerY: 0.5, bold: true, labels: false, dpi: 2800 },
     countries: TEE_COUNTRIES,
     options: {
       colour: {
@@ -138,12 +138,12 @@ export const PRODUCTS = {
   dogtag: {
     name: 'Dog tag',
     tab: 'Dog tag',
-    description: 'Engraved stainless steel dog tag, 1.25 × 2 in, on a 24 in chain. Your animal and four pillars, laser engraved. Comes in a gift box.',
+    description: 'Engraved stainless steel dog tag, 1.25 × 2 in, on a 24 in chain. Your animal and the eight characters of your four pillars, laser engraved. Comes in a gift box.',
     blueprintId: 5657, // Dog Tag with Chain
     printProviderId: 436, // Photograve
     position: 'front',
     // 1356 x 2272 area (0.597); the design sits a little low, clear of the chain hole.
-    canvas: { width: 2000, height: 3351, cell: 90, centerY: 0.55, bold: true, dpi: 1676 },
+    canvas: { width: 2000, height: 3351, cell: 90, centerY: 0.55, bold: true, labels: false, dpi: 1676 },
     countries: TEE_COUNTRIES,
     options: {
       colour: {
