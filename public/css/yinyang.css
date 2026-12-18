@@ -127,3 +127,5 @@
 @media (prefers-reduced-motion:reduce){.yy-strip li,.yy-tag{animation:none!important;transition:none!important}}
 .yy-disc{background:#F2EEE6;border-radius:50%;padding:22px;line-height:0;box-shadow:0 0 0 3px #F2EEE6,0 0 0 9px #22211F,0 0 0 12px #A33A2C}
 @media (max-width:560px){.yy-strip li small{font-size:8px;letter-spacing:0}}
+.yy-num{font-family:'Space Grotesk','Noto Sans TC',sans-serif;font-weight:600;letter-spacing:0}
+.yy-myth .yy-num{font-size:.8em}
