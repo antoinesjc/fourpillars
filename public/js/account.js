@@ -193,24 +193,29 @@ function renderCards(d) {
   printOffer({ code: d.designCode, from: 'account' }).then((el) => box.append(el)).catch(() => {});
 }
 
-// The Zodiac Collection for the saved chart, folded away until asked for (its photos only
-// load once opened).
+// The Zodiac Collection for the saved chart, on its own tab. The collection is drawn the
+// first time the tab opens (its photos only load then). A gift box on My people uses the
+// same zc-* ids, so only one of the two is in the page at a time.
+let merchData = null;
 function renderMerch(d) {
   const box = $('ac-merch');
   const col = d.collection;
-  if (!col || !d.chart) { box.hidden = true; box.innerHTML = ''; return; }
-  if (box.dataset.code === col.code) { box.hidden = false; return; } // already drawn for this chart
+  merchData = col && d.chart ? d : null;
+  const head = `<div class="ac-merch-art" aria-hidden="true"><i class="mo mo-lantern mo-light" style="--s:3"></i><i class="mo mo-coin mo-light" style="--s:2"></i></div>
+<div class="ac-head"><h2>My chart merch</h2><span class="rd-small">Tees, prints, mugs, journals and engraved jewellery, made from your chart</span></div>`;
+  if (!merchData) { delete box.dataset.code; box.innerHTML = `${head}<p style="margin:0">Add your birth details on My account and the pieces made from your chart appear here.</p>`; return; }
+  if (box.dataset.code === col.code) return; // already set up for this chart
   box.dataset.code = col.code;
-  box.innerHTML = `<div class="ac-merch-art" aria-hidden="true"><i class="mo mo-lantern mo-light" style="--s:3"></i><i class="mo mo-coin mo-light" style="--s:2"></i></div>
-<div class="ac-head"><h2>My chart merch</h2><span class="rd-small">Tees, prints, mugs, journals and engraved jewellery, made from your chart</span></div>
-<details class="cp-fold" id="ac-merch-fold"><summary>Shop pieces made from my chart</summary><div class="zc" style="padding-top:20px">${collectionMarkup()}</div></details>`;
-  box.hidden = false;
-  const fold = $('ac-merch-fold');
-  fold.addEventListener('toggle', () => {
-    if (!fold.open || fold.dataset.ready) return;
-    fold.dataset.ready = '1';
-    renderCollection(col, d.chart);
-  });
+  box.innerHTML = `${head}<div class="zc"></div>`;
+  if (!$('ac-tab-merch').hidden) drawMerch();
+}
+
+function drawMerch() {
+  const zc = $('ac-merch').querySelector('.zc');
+  if (!merchData || !zc || zc.querySelector('#zc-tabs')) return;
+  $('pp-res')?.querySelector('.gf-box')?.remove(); // a gift box elsewhere holds the zc-* ids
+  zc.innerHTML = collectionMarkup();
+  renderCollection(merchData.collection, merchData.chart);
 }
 
 function renderWeek(d) {
@@ -290,7 +295,7 @@ const STATUS = { paid: 'Paid', placing: 'Paid', on_hold: 'Being prepared', in_pr
 
 function renderOrders(d) {
   const box = $('ac-orders');
-  const link = d.collection ? '<a href="#ac-merch" data-open-merch>shop with my chart &gt;</a>' : '<a href="/shop">visit the shop &gt;</a>';
+  const link = d.collection ? '<a href="#merch" data-open-merch>shop with my chart &gt;</a>' : '<a href="/shop">visit the shop &gt;</a>';
   const items = d.orders.map((o) => {
     const mine = o.design_code && o.design_code === d.designCode;
     const card = String(o.design_code || '').startsWith('card:');
@@ -298,7 +303,7 @@ function renderOrders(d) {
     const detail = card ? esc(o.size.replace('×', ' × ')) : `${esc(cap(o.colour))}${o.size && o.size !== 'one' ? `, ${esc(o.size)}` : ''}`;
     return `<div class="ac-order"><span class="rd-label">${esc(fmtDate(o.created_at))}${o.amount ? ` · ${money(o.amount)}` : ''}</span><b>${esc(PRODUCT[o.product] || cap(o.product))}</b><span>${esc(design)} · ${detail}</span><span class="rd-label" style="color:#5E8A5C">■ ${esc(STATUS[o.status] || cap(o.status))}</span></div>`;
   }).join('');
-  box.onclick = (ev) => { if (ev.target.closest('[data-open-merch]')) { const f = $('ac-merch-fold'); if (f) f.open = true; } };
+  box.onclick = (ev) => { if (ev.target.closest('[data-open-merch]')) { ev.preventDefault(); showTab('merch', true); scrollTo(0, 0); } };
   box.innerHTML = `<div class="ac-head"><h2>My orders</h2><span class="rd-small">${link}</span></div>
 ${items ? `<div class="ac-orders">${items}</div>` : '<p class="rd-small" style="margin:0">No orders yet. Merch you buy while signed in shows up here, linked to your chart.</p>'}
 <p class="rd-small" style="margin:0">Questions about an order? Email <a href="mailto:hello@fourpillarsastro.com">hello@fourpillarsastro.com</a>.</p>`;
@@ -323,15 +328,17 @@ function renderSettings(d) {
   });
 }
 
-// Tabs: My account / Membership (#membership opens the second one).
+// Tabs: My account / Membership / My chart merch (#membership and #merch open the others).
+const TAB_HASH = { member: '#membership', merch: '#merch' };
 function showTab(name, push) {
   for (const b of document.querySelectorAll('.ac-tab')) b.setAttribute('aria-selected', String(b.dataset.tab === name));
-  $('ac-tab-account').hidden = name !== 'account';
-  $('ac-tab-member').hidden = name !== 'member';
-  if (push) history.replaceState(null, '', `/account${name === 'member' ? '#membership' : ''}`);
+  for (const t of ['account', 'member', 'merch']) $(`ac-tab-${t}`).hidden = name !== t;
+  if (name === 'merch') drawMerch();
+  if (push) history.replaceState(null, '', `/account${TAB_HASH[name] || ''}`);
 }
+const tabFromHash = () => Object.keys(TAB_HASH).find((k) => TAB_HASH[k] === location.hash);
 for (const b of document.querySelectorAll('.ac-tab')) b.addEventListener('click', () => showTab(b.dataset.tab, true));
-addEventListener('hashchange', () => { if (location.hash === '#membership') { showTab('member'); scrollTo(0, 0); } });
+addEventListener('hashchange', () => { const t = tabFromHash(); if (t) { showTab(t); scrollTo(0, 0); } });
 
 function alertFlash(msg) {
   const el = $('ac-flash');
@@ -353,7 +360,8 @@ function showSignedIn(d, flash, peopleFlash) {
   renderMember(d);
   renderOrders(d);
   renderSettings(d);
-  if (location.hash === '#membership' || params.get('joined')) showTab('member');
+  if (params.get('joined')) showTab('member');
+  else if (tabFromHash()) showTab(tabFromHash());
   if (flash) alertFlash(flash);
   $('ac-in').hidden = false;
 }

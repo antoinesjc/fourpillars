@@ -7,6 +7,7 @@ import { favourable, strength } from '../src/lucky.js';
 import { compareCharts, animalScore } from '../src/compat.js';
 import { accountRoutes, sha256 } from '../src/account.js';
 import { inviteEmail } from '../src/people.js';
+import { designCode } from '../src/design/layout.js';
 
 function fakeDb() {
   const db = new DatabaseSync(':memory:');
@@ -87,6 +88,8 @@ test('my people: add, cap, invites (3 a month), accept, mutual, remove, delete',
     let d = await me('a');
     assert.equal(d.people.length, 2);
     assert.equal(d.people[1].chart.pillars.day, '甲辰');
+    // gifts: the design code the merch is made from, same as designCode(pillars)
+    assert.equal(d.people[1].chart.code, designCode(computeChart({ date: '2022-08-19', time: '06:10', timeZone: d.people[1].birth.tz, longitude: null }).pillars));
     assert.equal(d.lucky.primary, 'earth');
     assert.equal((await call('a', 'people', { name: '', date: '2000-01-01' })).status, 400);
     r = await call('a', 'compare?a=me&b=p1');
@@ -114,6 +117,7 @@ test('my people: add, cap, invites (3 a month), accept, mutual, remove, delete',
     const linked = d.people.find((x) => x.kind === 'linked');
     assert.equal(linked.name, 'Benny');
     assert.equal(linked.chart.pillars.day, '壬辰');
+    assert.match(linked.chart.code, /^\d+-\d+-\d+-(\d+|x)$/);
     assert.equal(linked.birth, undefined); // no birth details for linked accounts
     assert.ok(!JSON.stringify(linked).includes('1995'));
     d = await me('b');

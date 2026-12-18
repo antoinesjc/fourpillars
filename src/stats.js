@@ -110,7 +110,7 @@ function lastDays(n, { readingDays, visitDays, signupDays }, now = Date.now()) {
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const cap = (s) => (s ? s[0].toUpperCase() + s.slice(1) : '');
 const PRODUCT_NAMES = { 'chart-tee': 'Your chart: tee', 'chart-print': 'Your chart: print', 'chart-mug': 'Your chart: mug', 'chart-journal': 'Your chart: journal' };
-const productName = (k) => PRODUCT_NAMES[k] || cap(String(k || '').replaceAll('-', ' '));
+const productName = (k) => PRODUCT_NAMES[k] || (String(k).startsWith('gift-') ? `Gift for someone: ${String(k).slice(5).replaceAll('-', ' ')}` : null) || cap(String(k || '').replaceAll('-', ' '));
 
 function bars(rows, label) {
   const max = Math.max(1, ...rows.map((r) => r.n));

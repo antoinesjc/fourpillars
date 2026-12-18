@@ -182,7 +182,9 @@ function teeSvg(colour, href, alt) {
 }
 const money = (cents) => `$${(cents / 100).toFixed(cents % 100 ? 2 : 0)}`;
 
-export function renderCollection(col, chart, { onNotify } = {}) {
+export function renderCollection(col, chart, { onNotify, owner } = {}) {
+  // owner: the name of the person a gift is for (their chart, not the buyer's).
+  const tag = owner ? 'gift' : 'chart';
   // Prices differ for US and other addresses; guess from the time zone, the buyer can switch.
   const usZone = /^America\/(New_York|Chicago|Denver|Phoenix|Los_Angeles|Anchorage|Detroit|Boise|Indiana|Kentucky|North_Dakota|Juneau|Sitka|Nome|Adak|Yakutat|Metlakatla|Menominee)|^Pacific\/Honolulu/;
   const region = usZone.test(Intl.DateTimeFormat().resolvedOptions().timeZone || '') ? 'us' : 'intl';
@@ -201,7 +203,7 @@ export function renderCollection(col, chart, { onNotify } = {}) {
     $('zc-ship').innerHTML = [['us', 'United States'], ['intl', 'Other countries']].map(([id, label]) => `<button type="button" class="zc-choice" data-region="${id}" aria-pressed="${id === state.region}">${label}</button>`).join('');
     $('zc-price').textContent = money(state.region === 'intl' ? size.priceIntl : size.price);
     $('zc-order').textContent = col.open ? 'ORDER' : 'NOTIFY ME';
-    const alt = `${cap(chart.animal)} with your four pillars`;
+    const alt = `${cap(chart.animal)} with ${owner ? `${owner}'s` : 'your'} four pillars`;
     const oldTrack = $('zc-stage').querySelector('.zc-track');
     const shot = oldTrack && state.shown === state.product ? Math.round(oldTrack.scrollLeft / Math.max(1, oldTrack.clientWidth)) : 0;
     state.shown = state.product;
@@ -230,14 +232,14 @@ export function renderCollection(col, chart, { onNotify } = {}) {
     draw();
   }
 
-  $('zc-tabs').addEventListener('click', (ev) => { const b = ev.target.closest('[data-product]'); if (b) { pick(b.dataset.product); track('pick', `chart-${b.dataset.product}`); } });
+  $('zc-tabs').addEventListener('click', (ev) => { const b = ev.target.closest('[data-product]'); if (b) { pick(b.dataset.product); track('pick', `${tag}-${b.dataset.product}`); } });
   $('zc-colours').addEventListener('click', (ev) => { const b = ev.target.closest('[data-colour]'); if (b) { state.colour = b.dataset.colour; draw(); } });
   $('zc-sizes').addEventListener('click', (ev) => { const b = ev.target.closest('[data-size]'); if (b) { state.size = b.dataset.size; draw(); } });
   $('zc-ship').addEventListener('click', (ev) => { const b = ev.target.closest('[data-region]'); if (b) { state.region = b.dataset.region; draw(); } });
   $('zc-order').addEventListener('click', async () => {
     const btn = $('zc-order');
     $('zc-error').hidden = true;
-    track('buy', `chart-${state.product}`);
+    track('buy', `${tag}-${state.product}`);
     if (!col.open) {
       // Shop not switched on yet: count interest, and let the page offer the letter.
       const productId = `zodiac-${state.product}`;

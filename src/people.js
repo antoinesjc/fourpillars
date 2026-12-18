@@ -11,6 +11,7 @@
 import { computeChart, ChartInputError } from './bazi.js';
 import { resolvePlace } from './places.js';
 import { compareCharts } from './compat.js';
+import { designCode } from './design/layout.js';
 import { sendEmail, shell, kicker, h1, p, button, section, esc, MUTED } from './email.js';
 
 export const BOARD_MAX = 20;
@@ -42,6 +43,7 @@ function summary(chart) {
     pillars: { hour: pl.hour?.ganZhi || null, day: pl.day.ganZhi, month: pl.month.ganZhi, year: pl.year.ganZhi },
     dayMaster: { stem: chart.dayMaster.stem, polarity: chart.dayMaster.polarity, element: chart.dayMaster.element },
     animal: chart.animal,
+    code: designCode(pl), // the design code the merch is made from (gifts)
   };
 }
 
