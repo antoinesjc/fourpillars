@@ -66,7 +66,7 @@ export function shell({ site, unsub, preheader, title, rows, footer }) {
 <meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light only">
 <title>${esc(title)}</title>
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&amp;family=Pixelify+Sans:wght@500&amp;family=Space+Grotesk:wght@400;700&amp;family=Noto+Sans+TC:wght@400&amp;display=swap" rel="stylesheet">
-<style>@media (max-width:620px){.fp-wrap{width:100%!important}.fp-col{display:block!important;width:100%!important;box-sizing:border-box}.fp-gap{display:none!important}.fp-pad{padding-left:16px!important;padding-right:16px!important}}</style>
+<style>@media (max-width:620px){.fp-wrap{width:100%!important}.fp-col{display:block!important;width:100%!important;box-sizing:border-box}.fp-gap{display:none!important}.fp-pad{padding-left:16px!important;padding-right:16px!important}.fp-tile{padding:0 2px 5px!important}}</style>
 </head>
 <body style="margin:0;padding:0;background:#E4DED3">
 <div style="display:none;max-height:0;overflow:hidden;opacity:0">${esc(preheader)}</div>
@@ -293,7 +293,62 @@ Antoine · Four Pillars`,
   };
 }
 
-const BUILDERS = { welcome, fireGoat, collection, launch };
+// --- one-off: Day Master cards ("Which card are you?") -------------------------------------
+
+const CARD_TEN = [['I', '甲', 'Tall Tree', WOOD], ['II', '乙', 'Climbing Vine', WOOD], ['III', '丙', 'Sun', RED], ['IV', '丁', 'Candle Flame', RED], ['V', '戊', 'Mountain', EARTH], ['VI', '己', 'Garden Soil', EARTH], ['VII', '庚', 'Sword', '#6E6A64'], ['VIII', '辛', 'Jewel', '#6E6A64'], ['IX', '壬', 'Great River', '#3B5B7A'], ['X', '癸', 'Rain', '#3B5B7A']];
+
+function cards(site) {
+  const account = `${site}/account`;
+  const tile = ([n, zh, name, col]) => `<td class="fp-tile" width="20%" valign="top" style="padding:0 3px 6px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="background:${CARD};border:2px solid ${INK};border-top:6px solid ${col};padding:8px 2px 9px"><div style="font-family:${PIXEL};font-size:12px;color:#B08A3A">${n}</div><div style="font-family:${CJK_PX};font-size:30px;line-height:1.15;color:${col}">${zh}</div><div style="font-family:${MONO};font-size:12px;line-height:1.2;color:${INK}">${name}</div></td></tr></table></td>`;
+  const step = (n, b, t) => `<tr><td valign="top" width="40" style="padding:6px 12px 6px 0"><table role="presentation" cellpadding="0" cellspacing="0"><tr><td align="center" width="32" height="32" style="background:${INK};color:${PAPER};font-family:${PIXEL};font-size:18px;line-height:32px">${n}</td></tr></table></td><td style="padding:6px 0;font-family:${MONO};font-size:16px;line-height:1.45;color:${BODY}"><b style="color:${INK}">${b}</b><br>${t}</td></tr>`;
+  const rows = section(`${kicker(`NEW · ${cjk('新')}`)}
+${h1('Which card are you?')}
+${p('Your Day Master is the heart of your birth chart: the element you were born as. We drew it as a card. There are ten of them, and one is yours.')}`, 'padding-bottom:8px')
+    + `<tr><td class="fp-pad" style="padding:8px 28px 0"><a href="${account}"><img src="${site}/email/day-master-cards.jpg" width="544" alt="Three Day Master cards: The Tall Tree, The Sun and The Rain" style="display:block;width:100%;max-width:544px;height:auto;border:0;margin:0 auto"></a></td></tr>`
+    + section(`<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center">
+${button(account, 'CREATE YOUR FREE ACCOUNT →')}
+<p style="margin:12px 0 0;font-family:${MONO};font-size:14px;color:${MUTED}">Free, no password. Your card is ready in about a minute.</p></td></tr></table>`, 'padding-top:4px')
+    + section(`${label('HOW IT WORKS')}
+${h2('Your card, drawn from your own chart.')}
+<table role="presentation" cellpadding="0" cellspacing="0" style="margin-top:14px">
+${step('1', 'Create a free account.', 'Just your email. We send you a 6-digit code to log in.')}
+${step('2', 'Add your birth details.', 'Date, and the time and place if you know them. We save your chart so you never type it again.')}
+${step('3', 'Open “My cards”.', 'Your card carries your own four pillars. Pick from four designs, download it, or share it to your stories.')}
+</table>`, `border-top:3px solid ${INK}`)
+    + section(`${label('THE TEN DAY MASTERS')}
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:12px"><tr>${CARD_TEN.slice(0, 5).map(tile).join('')}</tr><tr>${CARD_TEN.slice(5).map(tile).join('')}</tr></table>
+${p(`Not sure which is yours? It is the top character of your day pillar, ${cjk('日主')}. Your account works it out for you.`, `font-size:15px;color:${MUTED}`)}`, 'padding-top:0')
+    + `<tr><td class="fp-pad" style="padding:0 28px 28px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td style="background:${INK};padding:22px 22px 24px">
+<p style="margin:0;font-family:${SMALL};font-size:11px;letter-spacing:.06em;color:#E8B4A8">ALSO IN YOUR ACCOUNT</p>
+<p style="margin:8px 0 0;font-family:${MONO};font-size:16px;line-height:1.5;color:${PAPER}">Your saved chart, your orders, and a short weekly note on your best day and the day to go easy.</p>
+<p style="margin:10px 0 0;font-family:${MONO};font-size:16px"><a href="${account}" style="color:${PAPER}">Create your account →</a></p>
+</td></tr></table></td></tr>`;
+  return {
+    subject: 'Which card are you? 你是哪張牌',
+    preheader: 'Ten Day Master cards. One of them is yours. Create a free account to see it.',
+    rows,
+    text: `Which card are you?
+
+Your Day Master is the heart of your birth chart: the element you were born as. We drew it as a card. There are ten of them, and one is yours.
+
+Create your free account: ${account}
+Free, no password. Your card is ready in about a minute.
+
+HOW IT WORKS
+1. Create a free account. Just your email. We send you a 6-digit code to log in.
+2. Add your birth details. Date, and the time and place if you know them. We save your chart so you never type it again.
+3. Open "My cards". Your card carries your own four pillars. Pick from four designs, download it, or share it to your stories.
+
+THE TEN DAY MASTERS
+${CARD_TEN.map(([n, zh, name]) => `${n}. ${zh} The ${name}`).join('\n')}
+
+Not sure which is yours? It is the top character of your day pillar, 日主. Your account works it out for you.
+
+Also in your account: your saved chart, your orders, and a short weekly note on your best day and the day to go easy.`,
+  };
+}
+
+const BUILDERS = { welcome, fireGoat, collection, launch, cards };
 export const SERIES = ['welcome', 'fireGoat', 'collection'];
 
 // Returns { subject, html, text } for one email of the series. `now` (ms) picks date-dependent copy.

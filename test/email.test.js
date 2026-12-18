@@ -68,3 +68,33 @@ test('launch only picks unsent, subscribed waitlist imports, within the daily ca
   assert.deepEqual(rows, ['a@x.com', 'b@x.com']);
   assert.ok(LAUNCH.daily <= 80 && LAUNCH.perRun <= LAUNCH.daily);
 });
+
+test('card email builds with the account link and all ten Day Masters', () => {
+  const site = 'https://fourpillarsastro.com';
+  const e = buildEmail('cards', { site, unsub: `${site}/api/unsubscribe?token=t` });
+  assert.match(e.subject, /Which card are you/);
+  for (const s of [`${site}/account`, `${site}/email/day-master-cards.jpg`, `${site}/api/unsubscribe?token=t`]) assert.ok(e.html.includes(s), s);
+  for (const zh of '甲乙丙丁戊己庚辛壬癸') assert.ok(e.html.includes(zh) && e.text.includes(zh), zh);
+  assert.ok(e.text.includes(`${site}/account`));
+});
+
+test('card email picks subscribed people without an account, joined before the cutoff', async () => {
+  const { DatabaseSync } = await import('node:sqlite');
+  const { readFileSync, readdirSync } = await import('node:fs');
+  const { cardsQuery, CARDS, BROADCAST_SENT_TODAY } = await import('../src/series.js');
+  const db = new DatabaseSync(':memory:');
+  for (const f of readdirSync('migrations').sort()) db.exec(readFileSync(`migrations/${f}`, 'utf8'));
+  const add = db.prepare(`INSERT INTO subscribers (email, source, consent_at, unsubscribe_token, unsubscribed_at, card_email_sent_at, created_at, launch_sent_at) VALUES (?, ?, datetime('now'), ?, ?, ?, ?, ?)`);
+  add.run('a@x.com', 'import', 't1', null, null, '2026-12-12 00:00:00', null);
+  add.run('b@x.com', 'reading', 't2', null, null, '2026-12-15 00:00:00', null);
+  add.run('c@x.com', 'import', 't3', '2026-12-13 00:00:00', null, '2026-12-12 00:00:00', null);
+  add.run('d@x.com', 'import', 't4', null, '2026-01-01 10:00:00', '2026-12-12 00:00:00', null);
+  add.run('E@x.com', 'reading', 't5', null, null, '2026-12-14 00:00:00', null);
+  add.run('f@resend.dev', 'import', 't6', null, null, '2026-12-12 00:00:00', null);
+  add.run('g@x.com', 'reading', 't7', null, null, '2026-12-20 00:00:00', null);
+  db.prepare(`INSERT INTO accounts (email, email_token) VALUES ('e@x.com', 'k')`).run();
+  const rows = db.prepare(cardsQuery(10)).all().map((r) => r.email);
+  assert.deepEqual(rows, ['a@x.com', 'b@x.com']);
+  assert.equal(db.prepare(BROADCAST_SENT_TODAY).get().n, 0);
+  assert.ok(CARDS.daily <= 80 && CARDS.perRun <= CARDS.daily);
+});
