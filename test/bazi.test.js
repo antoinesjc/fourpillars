@@ -4,6 +4,9 @@ import lunar from 'lunar-javascript';
 import { computeChart, tenGod, localToUtc, ChartInputError } from '../src/bazi.js';
 
 const { Solar } = lunar;
+// lunar-javascript names Ten Gods in simplified characters; the site uses traditional.
+const T = { 财: '財', 杀: '殺', 伤: '傷' };
+const trad = (s) => s.replace(/[财杀伤]/g, (ch) => T[ch]);
 
 test('matches lunar-javascript pillars when no birthplace is given', () => {
   for (let i = 0; i < 400; i++) {
@@ -16,14 +19,14 @@ test('matches lunar-javascript pillars when no birthplace is given', () => {
       [c.pillars.year.ganZhi, c.pillars.month.ganZhi, c.pillars.day.ganZhi, c.pillars.hour.ganZhi],
       [ec.getYear(), ec.getMonth(), ec.getDay(), ec.getTime()],
     );
-    assert.equal(c.pillars.year.stemTenGod, ec.getYearShiShenGan());
-    assert.equal(c.pillars.month.stemTenGod, ec.getMonthShiShenGan());
-    assert.equal(c.pillars.hour.stemTenGod, ec.getTimeShiShenGan());
+    assert.equal(c.pillars.year.stemTenGod, trad(ec.getYearShiShenGan()));
+    assert.equal(c.pillars.month.stemTenGod, trad(ec.getMonthShiShenGan()));
+    assert.equal(c.pillars.hour.stemTenGod, trad(ec.getTimeShiShenGan()));
     // Same hidden stems and Ten Gods (巳's residual order differs between sources, so compare as sets).
     const pairs = (stems, gods) => stems.map((s, k) => s + gods[k]).sort();
     assert.deepEqual(
       pairs(c.pillars.month.hiddenStems.map((x) => x.stem), c.pillars.month.hiddenStems.map((x) => x.tenGod)),
-      pairs(ec.getMonthHideGan(), ec.getMonthShiShenZhi()),
+      pairs(ec.getMonthHideGan(), ec.getMonthShiShenZhi().map(trad)),
     );
   }
 });
@@ -89,10 +92,10 @@ test('rejects bad input', () => {
 
 test('ten gods table', () => {
   assert.equal(tenGod('甲', '甲'), '比肩');
-  assert.equal(tenGod('甲', '乙'), '劫财');
+  assert.equal(tenGod('甲', '乙'), '劫財');
   assert.equal(tenGod('甲', '丙'), '食神');
-  assert.equal(tenGod('甲', '戊'), '偏财');
-  assert.equal(tenGod('甲', '庚'), '七杀');
+  assert.equal(tenGod('甲', '戊'), '偏財');
+  assert.equal(tenGod('甲', '庚'), '七殺');
   assert.equal(tenGod('甲', '辛'), '正官');
   assert.equal(tenGod('甲', '壬'), '偏印');
   assert.equal(tenGod('甲', '癸'), '正印');

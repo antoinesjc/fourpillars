@@ -2,7 +2,7 @@
 //
 // Pillars come from lunar-javascript (MIT, 6tail), which computes solar terms
 // astronomically. Two details matter for accuracy outside China:
-//   1. Year and month pillars change at exact solar-term moments (立春, 惊蛰 ...).
+//   1. Year and month pillars change at exact solar-term moments (立春, 驚蟄 ...).
 //      lunar-javascript gives those moments in China Standard Time (UTC+8), so
 //      we convert the birth instant to UTC+8 before asking for those pillars.
 //   2. Day and hour pillars follow the birthplace's own clock (or, optionally,
@@ -49,12 +49,12 @@ export const ELEMENTS = ['wood', 'fire', 'earth', 'metal', 'water'];
 // Ten Gods, keyed by lunar-javascript's Chinese names.
 export const TEN_GODS = {
   比肩: { en: 'Friend', pinyin: 'bǐ jiān' },
-  劫财: { en: 'Rob Wealth', pinyin: 'jié cái' },
+  劫財: { en: 'Rob Wealth', pinyin: 'jié cái' },
   食神: { en: 'Eating God', pinyin: 'shí shén' },
-  伤官: { en: 'Hurting Officer', pinyin: 'shāng guān' },
-  偏财: { en: 'Indirect Wealth', pinyin: 'piān cái' },
-  正财: { en: 'Direct Wealth', pinyin: 'zhèng cái' },
-  七杀: { en: 'Seven Killings', pinyin: 'qī shā' },
+  傷官: { en: 'Hurting Officer', pinyin: 'shāng guān' },
+  偏財: { en: 'Indirect Wealth', pinyin: 'piān cái' },
+  正財: { en: 'Direct Wealth', pinyin: 'zhèng cái' },
+  七殺: { en: 'Seven Killings', pinyin: 'qī shā' },
   正官: { en: 'Direct Officer', pinyin: 'zhèng guān' },
   偏印: { en: 'Indirect Resource', pinyin: 'piān yìn' },
   正印: { en: 'Direct Resource', pinyin: 'zhèng yìn' },
@@ -246,10 +246,10 @@ export function tenGod(dayStem, otherStem) {
   const a = STEM_INFO[dayStem];
   const b = STEM_INFO[otherStem];
   const same = a.polarity === b.polarity;
-  if (a.element === b.element) return same ? '比肩' : '劫财';
-  if (PRODUCES[a.element] === b.element) return same ? '食神' : '伤官';
-  if (CONTROLS[a.element] === b.element) return same ? '偏财' : '正财';
-  if (CONTROLS[b.element] === a.element) return same ? '七杀' : '正官';
+  if (a.element === b.element) return same ? '比肩' : '劫財';
+  if (PRODUCES[a.element] === b.element) return same ? '食神' : '傷官';
+  if (CONTROLS[a.element] === b.element) return same ? '偏財' : '正財';
+  if (CONTROLS[b.element] === a.element) return same ? '七殺' : '正官';
   if (PRODUCES[b.element] === a.element) return same ? '偏印' : '正印';
   throw new Error('unreachable');
 }

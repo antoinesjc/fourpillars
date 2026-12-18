@@ -55,12 +55,12 @@ const ROLE_LINE = {
 
 export const THEMES = {
   比肩: { title: 'Your own pace', text: 'A day for your own projects and for people on your level.', score: 0 },
-  劫财: { title: 'Competition', text: 'Others want what you want. Watch spending and shared money.', score: -1 },
+  劫財: { title: 'Competition', text: 'Others want what you want. Watch spending and shared money.', score: -1 },
   食神: { title: 'Create & enjoy', text: 'Make something, cook something, enjoy it. Ease comes naturally.', score: 1 },
-  伤官: { title: 'Speak up, gently', text: 'Bold ideas and sharp words. Good for creative work, careful with bosses.', score: 0 },
-  偏财: { title: 'Windfall', text: 'Opportunities, side deals and good company. Say yes to the invitation.', score: 1 },
-  正财: { title: 'Steady gains', text: 'Patient work pays. A good day for budgets, invoices and routines.', score: 1 },
-  七杀: { title: 'Pressure', text: 'Demands come at you fast. Act decisively, and avoid picking fights.', score: -1 },
+  傷官: { title: 'Speak up, gently', text: 'Bold ideas and sharp words. Good for creative work, careful with bosses.', score: 0 },
+  偏財: { title: 'Windfall', text: 'Opportunities, side deals and good company. Say yes to the invitation.', score: 1 },
+  正財: { title: 'Steady gains', text: 'Patient work pays. A good day for budgets, invoices and routines.', score: 1 },
+  七殺: { title: 'Pressure', text: 'Demands come at you fast. Act decisively, and avoid picking fights.', score: -1 },
   正官: { title: 'Structure', text: 'Rules, responsibility and recognition. Show up on time and it gets noticed.', score: 0 },
   偏印: { title: 'Intuition', text: 'Insight, study and some time alone. Trust your gut, skip the crowd.', score: 0 },
   正印: { title: 'Support', text: 'Help from mentors, family or a good book. Rest counts as progress today.', score: 1 },
@@ -146,7 +146,7 @@ export function readDay(chart, iso) {
   else if (dominant.includes(el) && !weakest.includes(el)) score -= 0.5;
 
   const rating = score <= 0.5 ? 1 : score <= 1.75 ? 2 : score <= 3.25 ? 3 : 4;
-  return { date: iso, pillar: gz, stem, branch, tenGod: god.replace('财', '財').replace('杀', '殺'), title: theme.title, text: theme.text, notes, tags, score, rating };
+  return { date: iso, pillar: gz, stem, branch, tenGod: god, title: theme.title, text: theme.text, notes, tags, score, rating };
 }
 
 /** The forecast for the week starting on `monday` (YYYY-MM-DD). */
