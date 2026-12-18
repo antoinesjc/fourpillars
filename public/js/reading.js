@@ -189,15 +189,7 @@ function renderShare(code, dm) {
   for (const b of picks.querySelectorAll('.sc-pick')) b.addEventListener('click', () => choose(b.dataset.style));
   choose('tarot');
   $('rd-share').hidden = false;
-  // Folded behind a small toggle so it doesn't pull attention from the reading below.
-  printOffer({ code, from: 'reading' }).then((el) => {
-    const d = document.createElement('details');
-    d.className = 'cp-fold';
-    const s = document.createElement('summary');
-    s.textContent = 'Order this card as a print';
-    d.append(s, el);
-    $('rd-prints').replaceChildren(d);
-  }).catch(() => {});
+  printOffer({ code, from: 'reading' }).then((el) => $('rd-prints').replaceChildren(el)).catch(() => {});
 }
 
 // Not signed in (no fp_in cookie): a banner on top offers a free account that saves this chart.

@@ -3,6 +3,9 @@
 //
 //   import { printOffer } from '/js/card-prints.js';
 //   el.append(await printOffer({ code, from: 'reading' | 'account' }));
+//
+// The offer comes folded inside a closed <details> toggle ("+ Order this card as a print")
+// so it never pulls attention from the reading or the cards around it.
 
 import { pay } from '/js/pay.js';
 import { track } from '/js/hit.js';
@@ -21,7 +24,18 @@ function load() {
   return prints;
 }
 
-export async function printOffer({ code, from = 'reading' }) {
+export async function printOffer(opts) {
+  const fold = document.createElement('details');
+  fold.className = 'cp-fold';
+  const sum = document.createElement('summary');
+  sum.textContent = 'Order this card as a print';
+  const box = await printBox(opts);
+  if (!box.childElementCount) return box; // no prints on sale: no toggle either
+  fold.append(sum, box);
+  return fold;
+}
+
+async function printBox({ code, from = 'reading' }) {
   const list = await load();
   const box = document.createElement('div');
   box.className = 'cp-box';
