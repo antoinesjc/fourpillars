@@ -183,7 +183,7 @@ function renderShare(code, dm) {
       const q = new URLSearchParams();
       for (const k of ['date', 'time', 'place', 'tz', 'solar']) if (params.get(k)) q.set(k, params.get(k));
       q.set('then', 'card');
-      box.innerHTML = `<div class="sc-btns"><a class="rd-btn" href="/account?${q}">+ CREATE A FREE ACCOUNT TO DOWNLOAD</a><p class="rd-small sc-note">Free, no card needed. Your chart is saved and all four cards are waiting on your account page.</p></div>`;
+      box.innerHTML = `<div class="sc-btns"><a class="rd-btn" href="/account?${q}">+ CREATE A FREE ACCOUNT OR LOG IN TO DOWNLOAD</a><p class="rd-small sc-note">Free, no card needed. Your chart is saved and all four cards are waiting on your account page.</p></div>`;
     }
   };
   for (const b of picks.querySelectorAll('.sc-pick')) b.addEventListener('click', () => choose(b.dataset.style));

@@ -63,7 +63,7 @@ export async function cardRoutes(request, url, env, ctx) {
     const preview = url.searchParams.get('preview') === '1';
     const style = CARD_STYLES.includes(url.searchParams.get('style')) ? url.searchParams.get('style') : 'tarot';
     if (!preview && !(await currentAccount(request, env))) {
-      return json({ error: 'Create a free account to download and share your card.' }, 401);
+      return json({ error: 'Create a free account or log in to download and share your card.' }, 401);
     }
     return serve(ctx, `dm/v${CARD_VERSION}/${style}/${dm[1]}${preview ? '/preview' : ''}`, async () => {
       const r = await dayMasterCard({ pillars, style });
