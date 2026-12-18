@@ -181,7 +181,8 @@ function renderMerch(d) {
   if (!col || !d.chart) { box.hidden = true; box.innerHTML = ''; return; }
   if (box.dataset.code === col.code) { box.hidden = false; return; } // already drawn for this chart
   box.dataset.code = col.code;
-  box.innerHTML = `<div class="ac-head"><h2>My chart merch</h2><span class="rd-small">Tees, prints, mugs, journals and engraved jewellery, made from your chart</span></div>
+  box.innerHTML = `<div class="ac-merch-art" aria-hidden="true"><i class="mo mo-lantern mo-light" style="--s:3"></i><i class="mo mo-coin mo-light" style="--s:2"></i></div>
+<div class="ac-head"><h2>My chart merch</h2><span class="rd-small">Tees, prints, mugs, journals and engraved jewellery, made from your chart</span></div>
 <details class="cp-fold" id="ac-merch-fold"><summary>Shop pieces made from my chart</summary><div class="zc" style="padding-top:20px">${collectionMarkup()}</div></details>`;
   box.hidden = false;
   const fold = $('ac-merch-fold');

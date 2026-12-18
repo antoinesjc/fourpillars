@@ -320,3 +320,35 @@ header.fp-menu-open > nav[aria-label="Main"] a:active{background:#22211F;color:#
 .cp-fold>summary:hover{color:#22211F}
 .cp-fold[open]>.cp-box{margin-top:28px}
 .ac-box .cp-fold{border-top:2px dashed #CFC9BE;padding-top:20px;margin-top:8px}
+
+/* Antoine's animated pixel motifs (public/img/motifs, stepped sprite strips).
+   <i class="mo mo-lantern" style="--s:4"></i> ; --s = pixel scale */
+.mo{display:inline-block;--s:3;width:calc(var(--fw) * var(--s) * 1px);height:calc(var(--fh) * var(--s) * 1px);background-repeat:no-repeat;background-size:calc(var(--fw) * var(--n) * var(--s) * 1px) 100%;image-rendering:pixelated;animation:mo-play var(--d) steps(var(--n)) infinite;flex:none}
+@keyframes mo-play{to{background-position:calc(var(--fw) * var(--n) * var(--s) * -1px) 0}}
+.mo-light{filter:invert(93%) sepia(6%) saturate(200%)}
+
+.mo-lantern{--fw:36;--fh:32;--n:8;--d:1120ms;background-image:url(/img/motifs/lantern.png)}
+.mo-cloud-s{--fw:96;--fh:24;--n:24;--d:3840ms;background-image:url(/img/motifs/cloud_s.png)}
+.mo-bamboo{--fw:36;--fh:32;--n:8;--d:1200ms;background-image:url(/img/motifs/bamboo.png)}
+.mo-knot{--fw:40;--fh:34;--n:10;--d:1400ms;background-image:url(/img/motifs/knot.png)}
+.mo-coin{--fw:28;--fh:30;--n:8;--d:880ms;background-image:url(/img/motifs/coin.png)}
+.mo-teapot{--fw:32;--fh:26;--n:8;--d:960ms;background-image:url(/img/motifs/teapot.png)}
+.mo-incense-d{--fw:215;--fh:206;--n:8;--d:1120ms;background-image:url(/img/motifs/incense_d.png)}
+.mo-boat{--fw:40;--fh:30;--n:8;--d:1200ms;background-image:url(/img/motifs/boat.png)}
+@media (prefers-reduced-motion:reduce){.mo{animation:none}}
+.mo-liondance{--fw:32;--fh:38;--n:8;--d:960ms;background-image:url(/img/motifs/liondance.png)}
+.mo-fan{--fw:32;--fh:24;--n:10;--d:1200ms;background-image:url(/img/motifs/fan.png)}
+
+/* Account page: My chart merch, in seal red with his pixel lanterns so it stands out. */
+.ac-merch{position:relative;overflow:hidden;background:#A33A2C;color:#F7F1E8;box-shadow:8px 8px 0 #22211F}
+.ac-merch h2{color:#F7F1E8}
+.ac-merch .rd-small{color:#F3DED6}
+.ac-merch-art{position:absolute;bottom:10px;right:26px;display:flex;align-items:flex-end;gap:16px;pointer-events:none}
+.ac-merch:has(.cp-fold[open]) .ac-merch-art{display:none}
+.ac-merch .cp-fold>summary{background:#F7F1E8;color:#A33A2C;border:0;box-shadow:4px 4px 0 #22211F;padding:12px 18px;font-family:'Pixelify Sans',sans-serif;font-size:16px;letter-spacing:.08em}
+.ac-merch .cp-fold>summary::before{color:#A33A2C}
+.ac-merch .cp-fold>summary:hover{background:#FFFFFF;color:#22211F}
+.ac-merch .cp-fold[open]>summary{margin-bottom:18px}
+.ac-merch .zc{border:3px solid #22211F}
+@media (max-width:640px){.ac-merch-art{bottom:auto;top:12px;right:12px}.ac-merch-art .mo{--s:2!important}.ac-merch-art .mo-coin{display:none}.ac-merch .ac-head{padding-right:84px}}
+
