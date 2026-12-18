@@ -91,14 +91,14 @@ test('jewellery uses bold glyphs, and slim pieces carry the eight characters onl
   assert.match(pendant.shown, /^#F/);
 });
 
-test('jewellery keeps a healthy margin after Printify and Stripe', () => {
+test('jewellery keeps about $30 margin after Printify and Stripe', () => {
   // Product + worst standard shipping, 18 Dec 2026 (US, abroad).
   const cost = { pendant: [1974 + 589, 1974 + 1289], dogtag: [1924 + 589, 1924 + 1289], bar: [2072 + 589, 2072 + 1349], bracelet: [1974 + 589, 1974 + 1349] };
   for (const [product, [us, abroad]] of Object.entries(cost)) {
     for (const [region, c] of [['us', us], ['intl', abroad]]) {
       const item = resolveItem({ product, colour: Object.keys(PRODUCTS[product].options.colour)[0], size: 'one', region });
       const stripe = Math.round(item.price * 0.044) + 30;
-      assert.ok(item.price - c - stripe >= 1200, `${product} ${region}: ${item.price - c - stripe}`);
+      assert.ok(item.price - c - stripe >= 2950, `${product} ${region}: ${item.price - c - stripe}`);
     }
   }
 });

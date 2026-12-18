@@ -131,8 +131,8 @@ export const PRODUCTS = {
       size: ['one'],
     },
     sizeLabels: { one: '1 in pendant, 18 in chain' },
-    price: { default: 4400 },
-    priceIntl: { default: 5200 },
+    price: { default: 5900 },
+    priceIntl: { default: 6600 },
     variants: { steel: { one: 244819 }, gold: { one: 253876 } },
   },
   dogtag: {
@@ -153,8 +153,8 @@ export const PRODUCTS = {
       size: ['one'],
     },
     sizeLabels: { one: '1.25 × 2 in tag, 24 in chain' },
-    price: { default: 4200 },
-    priceIntl: { default: 5000 },
+    price: { default: 5800 },
+    priceIntl: { default: 6600 },
     variants: { steel: { one: 253889 }, gold: { one: 253890 } },
   },
   bracelet: {
@@ -176,8 +176,8 @@ export const PRODUCTS = {
       size: ['one'],
     },
     sizeLabels: { one: 'Adjustable' },
-    price: { default: 4200 },
-    priceIntl: { default: 5200 },
+    price: { default: 5900 },
+    priceIntl: { default: 6700 },
     variants: { steel: { one: 164456 }, gold: { one: 164454 }, rose: { one: 164455 } },
   },
   bar: {
@@ -200,8 +200,8 @@ export const PRODUCTS = {
       size: ['one'],
     },
     sizeLabels: { one: '18 in chain' },
-    price: { default: 4200 },
-    priceIntl: { default: 5200 },
+    price: { default: 6000 },
+    priceIntl: { default: 6800 },
     variants: { steel: { one: 147726 }, gold: { one: 147723 }, rose: { one: 147725 }, black: { one: 147722 } },
   },
 };
