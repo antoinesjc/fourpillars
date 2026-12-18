@@ -23,9 +23,10 @@ export function renderLuck(d, onSex) {
   const L = d.luck;
   if (!L) {
     // No sex at birth yet: one question, asked once.
-    box.innerHTML = `${head}<div class="lp-ask"><p style="margin:0">Luck pillars run forward or backward through the years depending on your year pillar and your sex at birth. One question, and your timeline appears:</p>
+    box.innerHTML = `${head}<div class="lp-ask"><p style="margin:0">One question, and your ten-year timeline appears.</p>
+<p class="rd-small" style="margin:0"><b>Why we ask:</b> in BaZi, luck pillars are counted from your month pillar, forward or backward. The direction comes from two things: whether your birth year is yin or yang, and your sex at birth. It changes the order of your decades and nothing else. It is not used anywhere else, and works the same for any relationship you compare.</p>
 <div class="lp-ask-row"><span class="rd-label">I WAS BORN</span><button type="button" class="ac-btn is-light" data-sex="m">MALE</button><button type="button" class="ac-btn is-light" data-sex="f">FEMALE</button></div>
-<p class="rd-small" style="margin:0">Only used for this calculation. Change it any time.</p></div>`;
+<p class="rd-small" style="margin:0">Only you see it. Change it any time.</p></div>`;
     box.querySelectorAll('[data-sex]').forEach((b) => b.addEventListener('click', () => onSex?.(b.dataset.sex)));
     box.hidden = false;
     return;
@@ -94,7 +95,10 @@ function elBars(r) {
 
 function timeline(r) {
   const T = r.timing;
-  if (!T) return '';
+  if (!T) {
+    const miss = (r.timingMissing || []).filter((x) => x.kind === 'me' || x.kind === 'person');
+    return miss.length ? `<div class="dd-sec"><p class="rd-label">YOUR DECADES SIDE BY SIDE</p><p class="rd-small" style="margin:0">To line up your luck decades, we need to know whether ${miss.map((x) => esc(x.kind === 'me' ? 'you were' : `${x.name} was`)).join(' and ')} born male or female: it sets the direction their decades run. ${miss.some((x) => x.kind === 'me') ? 'Answer it in My luck pillars above' : ''}${miss.some((x) => x.kind === 'me') && miss.some((x) => x.kind === 'person') ? ', and ' : ''}${miss.some((x) => x.kind === 'person') ? 'add it with "edit" on their card' : ''}.</p></div>` : '';
+  }
   const now = new Date().getFullYear();
   const lo = Math.min(T.a[0].from, T.b[0].from);
   const hi = lo + 60;

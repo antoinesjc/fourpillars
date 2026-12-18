@@ -134,3 +134,10 @@ export function luckPillars(chart, sex, now = new Date()) {
     years,
   };
 }
+
+/** What a free account sees: the decades' pillars and years, and the name of the current one. */
+export function luckPreview(chart, sex, now = new Date()) {
+  const L = luckPillars(chart, sex, now);
+  const slim = ({ pillar, stem, branch, from, to, age, now: n }) => ({ pillar, stem, branch, from, to, age, now: n });
+  return { sex, preview: true, decades: L.decades.map(slim), current: L.current ? { ...slim(L.current), title: L.current.title } : null };
+}

@@ -15,6 +15,7 @@ import { signInEmail, forecastEmail } from './account-email.js';
 import { membershipConfirmEmail, sendConfirm } from './confirm-email.js';
 import { stripe, openCheckout } from './shop/stripe.js';
 import { favourable } from './lucky.js';
+import { luckPillars, luckPreview } from './luck.js';
 import { board, publicBoard, incomingInvites, peopleRoutes, invitePreview, deleteStatements, BOARD_MAX, INVITES_PER_MONTH, RELATIONS } from './people.js';
 
 export const PLANS = {
@@ -157,7 +158,7 @@ export async function accountRoutes(request, env, ctx, url) {
   if (path === '/membership' && m === 'POST') return stripeSafe(() => membershipCheckout(request, env, acc));
   if (path === '/portal' && m === 'POST') return stripeSafe(() => portal(env, acc));
   if (path === '/forecast' && m === 'GET') return pastForecast(url, env, acc);
-  const ppl = await peopleRoutes(path, m, request, env, acc, url, ctx, chartOf);
+  const ppl = await peopleRoutes(path, m, request, env, acc, url, ctx, chartOf, isMember(acc));
   if (ppl) return ppl;
   return json({ error: 'Not found' }, 404);
 }
@@ -359,6 +360,8 @@ async function me(env, acc, url) {
     orders,
     site,
     lucky: chart ? favourable(chart) : null,
+    // Luck pillars need sex at birth (their direction). Members get the full reading, others a preview.
+    luck: chart && acc.sex ? (member ? luckPillars(chart, acc.sex) : luckPreview(chart, acc.sex)) : null,
     people: publicBoard(await board(env, acc, chart)),
     invites: await incomingInvites(env, acc),
     peopleLimits: { board: BOARD_MAX, invitesPerMonth: INVITES_PER_MONTH, invitesLeft: await invitesLeft(env, acc) },
@@ -387,12 +390,13 @@ export async function setNews(env, email, on) {
   }
 }
 
-// POST /api/account/update { name?, weekly?, news?, forecastTz?, birth? }
+// POST /api/account/update { name?, weekly?, news?, forecastTz?, birth?, sex? }
 async function update(request, env, acc) {
   const body = await request.json().catch(() => ({}));
   const sets = ["updated_at = datetime('now')"];
   const vals = [];
   if (typeof body.name === 'string') { sets.push('name = ?'); vals.push(body.name.trim().slice(0, 60) || null); }
+  if (body.sex === 'm' || body.sex === 'f') { sets.push('sex = ?'); vals.push(body.sex); }
   if (typeof body.weekly === 'boolean') { sets.push('weekly = ?'); vals.push(body.weekly ? 1 : 0); }
   if (typeof body.forecastTz === 'string' && body.forecastTz) {
     try { new Intl.DateTimeFormat('en-US', { timeZone: body.forecastTz }); } catch { return json({ error: 'Unknown time zone.' }, 400); }
