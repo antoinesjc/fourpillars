@@ -2,6 +2,9 @@
 // Stories, WhatsApp and the rest; where sharing files is not supported, the card downloads.
 import { track } from '/js/hit.js';
 
+// Same as CARD_VERSION in src/card/cards.js (a test checks): a new value makes browsers fetch the new card.
+export const CARD_V = 3;
+
 async function cardFile(url, filename) {
   const res = await fetch(url, { credentials: 'same-origin' });
   if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || 'Could not load the card.');

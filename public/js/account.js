@@ -3,7 +3,7 @@
 // membership, orders and email settings. Talks to /api/account/* (src/account.js).
 import { wirePlaceSearch } from '/js/signup.js';
 import { pay } from '/js/pay.js';
-import { cardButtons } from '/js/share-card.js';
+import { cardButtons, CARD_V } from '/js/share-card.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -160,7 +160,7 @@ function renderCards(d) {
   box.innerHTML = '<div class="ac-head"><h2>My cards</h2><span class="rd-small">Four designs, sized for Instagram and TikTok stories</span></div><div class="sc-grid"></div>';
   const grid = box.querySelector('.sc-grid');
   for (const [style, title] of STYLES) {
-    const url = `/api/card/dm/${d.designCode}.png?style=${style}`;
+    const url = `/api/card/dm/${d.designCode}.png?style=${style}&v=${CARD_V}`;
     const fig = document.createElement('figure');
     fig.className = 'sc-fig';
     fig.innerHTML = `<img class="sc-img" src="${url}" alt="${esc(name)} Day Master card, ${title.toLowerCase()} design" width="540" height="960" loading="lazy"><figcaption class="rd-label">${title}</figcaption>`;

@@ -38,3 +38,10 @@ test('the weekly card renders from a forecast', async () => {
   const r = await weekCard({ stem: chart.dayMaster.stem, forecast: weekForecast(chart, '2026-12-21') });
   assert.deepEqual(size(r.png()), [1080, 1920]);
 });
+
+test('the page script asks for the current card version', async () => {
+  const { readFileSync } = await import('node:fs');
+  const { CARD_VERSION } = await import('../src/card/cards.js');
+  const m = readFileSync(new URL('../public/js/share-card.js', import.meta.url), 'utf8').match(/export const CARD_V = (\d+);/);
+  assert.equal(Number(m[1]), CARD_VERSION);
+});

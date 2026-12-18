@@ -1,7 +1,7 @@
 import { wireSignups, wirePlaceSearch } from '/js/signup.js';
 import { track } from '/js/hit.js';
 import { pay } from '/js/pay.js';
-import { cardButtons } from '/js/share-card.js';
+import { cardButtons, CARD_V } from '/js/share-card.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -164,7 +164,7 @@ function render({ chart, reading, collection, place }) {
 const STYLES = [['landscape', 'Landscape'], ['chart', 'Chart'], ['tarot', 'Tarot'], ['poster', 'Poster']];
 function renderShare(code, dm) {
   const signedIn = /(?:^|;\s*)fp_in=1/.test(document.cookie);
-  const src = (style) => `/api/card/dm/${code}.png?style=${style}${signedIn ? '' : '&preview=1'}`;
+  const src = (style) => `/api/card/dm/${code}.png?style=${style}&v=${CARD_V}${signedIn ? '' : '&preview=1'}`;
   $('rd-share-title').textContent = `${dm.image}: your card, ready for stories.`;
   const picks = $('rd-share-picks');
   picks.innerHTML = STYLES.map(([s, t]) => `<button type="button" class="sc-pick" data-style="${s}" aria-pressed="false"><img src="${src(s)}" alt="" width="540" height="960" loading="lazy"><span>${t}</span></button>`).join('');
@@ -176,7 +176,7 @@ function renderShare(code, dm) {
     for (const b of picks.querySelectorAll('.sc-pick')) b.setAttribute('aria-pressed', String(b.dataset.style === style));
     box.innerHTML = '';
     if (signedIn) {
-      const url = `/api/card/dm/${code}.png?style=${style}`;
+      const url = `/api/card/dm/${code}.png?style=${style}&v=${CARD_V}`;
       box.append(cardButtons({ url, filename: `four-pillars-${dm.name.toLowerCase().replace(' ', '-')}-${style}.png`, text: `I'm ${dm.name}, ${dm.image.toLowerCase()}. Which Day Master are you? fourpillarsastro.com`, label: `dm-${style}` }));
     } else {
       const q = new URLSearchParams();
