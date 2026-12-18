@@ -61,7 +61,7 @@ export const DAY_MASTERS = {
     thrives: 'Beautiful work, recognition for your detail, and people who handle you with care.',
   },
   壬: {
-    name: 'Yang Water', image: 'The ocean',
+    name: 'Yang Water', image: 'The great river',
     essence: 'You move and you carry. Like a great river or the open sea, you are curious, resourceful and restless, with a mind that never quite stops flowing.',
     strengths: ['Intelligence and quick adaptability', 'A love of ideas, travel and freedom', 'The power to carry others along'],
     watch: ['Restlessness that skips the deep work', 'Overwhelming people without noticing', 'Promising freedom and then needing it back'],
