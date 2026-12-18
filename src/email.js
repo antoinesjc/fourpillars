@@ -1,3 +1,5 @@
+import { logSent, kindTag } from './email-log.js';
+
 // The welcome series, sent through Resend. Emails only go out when RESEND_API_KEY and EMAIL_FROM are set.
 // Use a Resend API key restricted to the Four Pillars sending domain.
 //
@@ -366,6 +368,7 @@ export async function sendSeriesEmail(env, kind, { email, token }) {
   const body = {
     from: env.EMAIL_FROM, to: [email], subject, html, text,
     headers: { 'List-Unsubscribe': `<${unsub}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' },
+    tags: kindTag(kind),
   };
   if (env.EMAIL_REPLY_TO) body.reply_to = env.EMAIL_REPLY_TO;
   const res = await fetch('https://api.resend.com/emails', {
@@ -374,13 +377,15 @@ export async function sendSeriesEmail(env, kind, { email, token }) {
     body: JSON.stringify(body),
   });
   if (!res.ok) throw new Error(`Resend ${res.status}: ${await res.text()}`);
+  await logSent(env, res, kind, subject);
 }
 
 export const sendWelcome = (env, { email, token }) => sendSeriesEmail(env, 'welcome', { email, token });
 
-// Send one email through Resend. Throws on failure.
-export async function sendEmail(env, { to, subject, html, text, headers }) {
+// Send one email through Resend. Throws on failure. `kind` names it on /stats (open and click rates).
+export async function sendEmail(env, { to, subject, html, text, headers, kind }) {
   const body = { from: env.EMAIL_FROM, to: [to], subject, html, text };
+  if (kind) body.tags = kindTag(kind);
   if (headers) body.headers = headers;
   if (env.EMAIL_REPLY_TO) body.reply_to = env.EMAIL_REPLY_TO;
   const res = await fetch('https://api.resend.com/emails', {
@@ -389,4 +394,5 @@ export async function sendEmail(env, { to, subject, html, text, headers }) {
     body: JSON.stringify(body),
   });
   if (!res.ok) throw new Error(`Resend ${res.status}: ${await res.text()}`);
+  await logSent(env, res, kind, subject);
 }

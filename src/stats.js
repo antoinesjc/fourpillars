@@ -32,13 +32,26 @@ const PERSON = '(repeat IS NULL OR repeat = 0)';
 const LAST30 = `${DAY} >= date('now', '${TZ}', '-29 days')`;
 // Email list: everyone not unsubscribed, without the Resend test address.
 const LISTED = "unsubscribed_at IS NULL AND email NOT LIKE '%@resend.dev'";
+// Emails (email_log, filled by src/email-log.js). A click counts as an open too, since images
+// (the open pixel) are often blocked while links still work.
+const SENT_DAY = `date(sent_at, '${TZ}')`;
+const MAIL_COUNTS = `COUNT(*) AS sent, SUM(delivered_at IS NOT NULL) AS delivered,
+  SUM(opened_at IS NOT NULL OR clicked_at IS NOT NULL) AS opened, SUM(clicked_at IS NOT NULL) AS clicked,
+  SUM(bounced_at IS NOT NULL) AS bounced, SUM(complained_at IS NOT NULL) AS complained`;
+// Emails to the mailing list (not sign-in codes, receipts or members' forecasts).
+export const MAILING_KINDS = ['welcome', 'fireGoat', 'collection', 'launch', 'cards'];
+const MAIL_NAMES = {
+  welcome: 'Welcome', fireGoat: 'Day 7: Fire Goat guide', collection: 'Day 14: Zodiac Collection',
+  launch: 'Launch (waiting list)', cards: 'Which card are you?', forecast: 'Sunday forecast (members)',
+  signin: 'Sign-in codes', membership: 'Membership confirmation', order: 'Order confirmation',
+};
 
 export async function gatherStats(env) {
   const all = (sql) => env.DB.prepare(sql).all().then((r) => r.results);
   const win = (cond) => `SUM(${cond} AND ${DAY} = date('now', '${TZ}')) AS today,
         SUM(${cond} AND ${DAY} >= date('now', '${TZ}', '-6 days')) AS week,
         SUM(${cond} AND ${LAST30}) AS month, SUM(${cond}) AS total`;
-  const [[charts], [visits], [readingMeta], readingDays, visitDays, signupDays, animals, dayMasters, pages, refs, merch, [list], [orders], [accounts]] = await Promise.all([
+  const [[charts], [visits], [readingMeta], readingDays, visitDays, signupDays, animals, dayMasters, pages, refs, merch, [list], [orders], [accounts], mails, [mailing]] = await Promise.all([
     all(`SELECT ${win(PERSON)}, COUNT(*) AS readings, MIN(${DAY}) AS since FROM readings`),
     all(`SELECT ${win('(kind = \'view\' AND entry = 1)')}, SUM(kind = 'view' AND ${LAST30}) AS views, MIN(${DAY}) AS since FROM events`),
     all(`SELECT SUM(${PERSON} AND has_time = 1) AS withTime FROM readings`),
@@ -65,8 +78,12 @@ export async function gatherStats(env) {
         SUM(plan = 'monthly' AND (member_status IN ('active', 'trialing', 'past_due') OR member_until > datetime('now'))) AS monthly,
         SUM(plan = 'lifetime' AND COALESCE(member_status, '') <> 'comp') AS lifetime, SUM(${DAY} >= date('now', '${TZ}', '-6 days')) AS week,
         SUM(birth_date IS NOT NULL) AS withChart FROM accounts`).catch(() => [{}]),
+    all(`SELECT kind, CASE WHEN kind IS NULL THEN subject END AS subject, ${MAIL_COUNTS}, MIN(${SENT_DAY}) AS first, MAX(${SENT_DAY}) AS last
+      FROM email_log GROUP BY kind, 2 ORDER BY MAX(sent_at) DESC`).catch(() => []),
+    all(`SELECT ${MAIL_COUNTS}, MIN(${SENT_DAY}) AS since FROM email_log
+      WHERE kind IN (${MAILING_KINDS.map((k) => `'${k}'`).join(', ')}) AND ${SENT_DAY} >= date('now', '${TZ}', '-29 days')`).catch(() => [{}]),
   ]);
-  return { charts, visits, withTime: readingMeta.withTime || 0, days: lastDays(30, { readingDays, visitDays, signupDays }), animals, dayMasters, pages, refs, merch, list, orders: orders.n, accounts: accounts || {} };
+  return { charts, visits, withTime: readingMeta.withTime || 0, days: lastDays(30, { readingDays, visitDays, signupDays }), animals, dayMasters, pages, refs, merch, list, orders: orders.n, accounts: accounts || {}, mails, mailing: mailing || {} };
 }
 
 // One row per day for the last n days (Taiwan time), newest first, zeros where nothing happened.
@@ -113,12 +130,25 @@ function dayChart(days, key, colour, noun) {
   return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(noun)} per day, last 30 days">${grid}${marks}</svg>`;
 }
 
-export function renderStats({ charts, visits, withTime, days, animals, dayMasters, pages, refs, merch, list, orders, accounts = {} }) {
+// Rates are out of delivered emails once Resend reports deliveries, otherwise out of sent.
+export function mailRates(m = {}) {
+  const base = m.delivered || m.sent || 0;
+  const rate = (n) => (base ? `${Math.round(((n || 0) / base) * 1000) / 10}%` : '–');
+  return { base, open: rate(m.opened), click: rate(m.clicked), clickToOpen: m.opened ? `${Math.round((m.clicked / m.opened) * 100)}%` : '–' };
+}
+
+export function renderStats({ charts, visits, withTime, days, animals, dayMasters, pages, refs, merch, list, orders, accounts = {}, mails = [], mailing = {} }) {
   const c = charts || {}, v = visits || {}, l = list || {};
   const pct = (n, of) => (of ? `${Math.round((n / of) * 100)}%` : '–');
   const tile = (n, label) => `<div class="tile"><b>${n ?? 0}</b><span>${label}</span></div>`;
   const dayRows = days.filter((d) => d.visitors || d.charts || d.signups || d.views)
     .map((d) => `<tr><td>${esc(d.day)}</td><td class="n">${d.visitors}</td><td class="n">${d.charts}</td><td class="n">${d.signups}</td><td class="n muted">${d.views}</td></tr>`).join('');
+  const mr = mailRates(mailing);
+  const mailRows = mails.map((m) => {
+    const r = mailRates(m);
+    const when = m.first === m.last ? m.first : `${m.first} to ${m.last}`;
+    return `<tr><td>${esc(MAIL_NAMES[m.kind] || m.kind || m.subject || 'Other')}<br><span class="muted small">${esc(when || '')}</span></td><td class="n">${m.sent}</td><td class="n">${r.open}</td><td class="n">${r.click}</td><td class="n">${r.clickToOpen}</td><td class="n muted">${(m.bounced || 0) + (m.complained || 0) || '–'}</td></tr>`;
+  }).join('');
   const merchRows = merch.map((m) => `<tr><td>${esc(productName(m.product))}</td><td class="n">${m.opened || '–'}</td><td class="n">${m.picked || '–'}</td><td class="n">${m.buy || '–'}</td></tr>`).join('');
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -133,7 +163,7 @@ td,th{padding:6px 12px;text-align:left;border-bottom:1px solid #EEE7DC;font-size
 td:first-child{white-space:nowrap}.n{text-align:right;width:64px;white-space:nowrap}.bar{width:50%}.bar span{display:block;height:10px;border-radius:5px;background:#A33A2C}
 .cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:600px){.cols{grid-template-columns:1fr}}
 .chart{background:#fff;border-radius:10px;padding:12px 12px 4px}svg{width:100%;height:auto;display:block}svg text{font-size:11px;fill:#7A746B}
-.hov:hover path{opacity:.75}
+.hov:hover path{opacity:.75}.small{font-size:13px}
 </style></head><body><main>
 <h1>Four Pillars stats</h1>
 <p class="muted">Counted on the site itself, without cookies. Bots and your own browser are left out (once you have opened this page). Days in Taiwan time.</p>
@@ -166,6 +196,13 @@ td:first-child{white-space:nowrap}.n{text-align:right;width:64px;white-space:now
 <h2>Email list</h2>
 <p class="muted">Everyone who can receive your emails: the imported waiting list plus sign-ups on the site, minus unsubscribes.</p>
 <div class="tiles">${tile(l.active, 'on the list')}${tile(l.waitlist, 'from the waiting list')}${tile(l.site, 'signed up on the site')}${tile(l.week, 'new this week')}${tile(l.unsubscribed, 'unsubscribed')}${tile(l.fromReading, `signed up from a reading (${pct(l.fromReading, c.total)} of chart makers)`)}</div>
+
+<h2>Emails: opens and clicks</h2>
+<p class="muted">Open rate = share of delivered emails that were opened. Click-through rate = share that had a link clicked. Click-to-open = clicks among those who opened. Opens are approximate: Apple Mail opens every email automatically (inflates it) and some apps block images (hides it). Clicks are the reliable number.${mailing.since ? '' : ' Counting starts with the first email sent after tracking was switched on.'}</p>
+<h3>Mailing list emails, last 30 days</h3>
+<div class="tiles">${tile(mailing.sent || 0, 'sent')}${tile(mr.open, 'open rate')}${tile(mr.click, 'click-through rate')}${tile(mr.clickToOpen, 'click-to-open')}${tile((mailing.bounced || 0) + (mailing.complained || 0), 'bounced or marked spam')}</div>
+<h3>By email, all time</h3>
+<table><tr><th>Email</th><th class="n">Sent</th><th class="n">Opened</th><th class="n">Clicked</th><th class="n">Click-to-open</th><th class="n">Bounced / spam</th></tr>${mailRows || '<tr><td colspan="6" class="muted">No tracked emails yet.</td></tr>'}</table>
 
 <h2>Accounts and members</h2>
 <p class="muted">Free accounts and paying members of the weekly forecast. Members = monthly still paid up, plus lifetime.</p>

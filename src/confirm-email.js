@@ -49,4 +49,4 @@ ${button(`${site}/account`, 'OPEN MY ACCOUNT →')}`);
   };
 }
 
-export const sendConfirm = (env, to, mail) => sendEmail(env, { to, ...mail });
+export const sendConfirm = (env, to, mail, kind) => sendEmail(env, { to, ...mail, kind });

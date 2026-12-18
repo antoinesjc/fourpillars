@@ -8,6 +8,7 @@ import { search, resolvePlace } from './places.js';
 import { sendWelcome } from './email.js';
 import { runSeries, runCards, CARDS_CRON } from './series.js';
 import { stats } from './stats.js';
+import { resendWebhook } from './email-log.js';
 import { cardRoutes } from './card/routes.js';
 import { accountRoutes, accountsExport, subscribersExport, runForecasts } from './account.js';
 
@@ -36,6 +37,7 @@ export default {
       if (url.pathname === '/api/shop' && request.method === 'GET') return json({ ...fixedCatalog(), open: Boolean(env.STRIPE_SECRET_KEY) });
       if (url.pathname === '/api/checkout' && request.method === 'POST') return await checkout(request, env);
       if (url.pathname === '/api/stripe/webhook' && request.method === 'POST') return await stripeWebhook(request, env, ctx);
+      if (url.pathname === '/api/resend/webhook' && request.method === 'POST') return await resendWebhook(request, env);
       if (url.pathname.startsWith('/api/account/')) return await accountRoutes(request, env, ctx, url);
       if (url.pathname.startsWith('/api/card/')) return await cardRoutes(request, url, env, ctx);
       if (url.pathname === '/api/admin/accounts.csv' && request.method === 'GET') return await accountsExport(url, env);
