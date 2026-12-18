@@ -1,0 +1,158 @@
+"""Builds src/card/assets.js: the pixel art, mountains and font bitmaps the share cards are drawn from.
+
+    python3 tools/card/build_assets.py
+
+The Worker draws cards without canvas or wasm (src/card/render.js), so everything it needs is
+pre-rasterised here: the ten Day Master illustrations (from tools/blog/dm_art.py, first animation
+frame), the pixel mountains under the blog heroes, and each font at the exact sizes the cards use.
+Fonts (all SIL OFL 1.1) are downloaded from github.com/google/fonts into tools/card/.fonts/.
+"""
+import base64
+import json
+import pathlib
+import re
+import sys
+import urllib.request
+import zlib
+
+from PIL import Image, ImageDraw, ImageFont
+
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / 'tools' / 'blog'))
+import dm_art  # noqa: E402
+
+CACHE = pathlib.Path(__file__).parent / '.fonts'
+FONT_URLS = {
+    'pixelify': 'ofl/pixelifysans/PixelifySans%5Bwght%5D.ttf',
+    'grotesk': 'ofl/spacegrotesk/SpaceGrotesk%5Bwght%5D.ttf',
+    'garamond': 'ofl/ebgaramond/EBGaramond-Italic%5Bwght%5D.ttf',
+    'dot': 'ofl/dotgothic16/DotGothic16-Regular.ttf',
+}
+
+LATIN = ''.join(chr(c) for c in range(32, 127)) + '·–—‘’“”…éèǎǐǔǒāáàěēīíìōóòūúùǚüǜ★→'
+STEMS, BRANCHES = '甲乙丙丁戊己庚辛壬癸', '子丑寅卯辰巳午未申酉戌亥'
+CJK = STEMS + BRANCHES + '年月日時木火土金水比肩劫財财食神傷伤官偏正七殺杀印'
+
+# key: (font, weight, size px, charset). Sizes are the ones src/card/render.js lays out with.
+FACES = {
+    'title': ('pixelify', 600, 84, LATIN),
+    'numeral': ('pixelify', 600, 54, LATIN),
+    'big': ('pixelify', 600, 64, LATIN),
+    'url': ('pixelify', 500, 38, LATIN),
+    'pix': ('pixelify', 500, 30, LATIN),
+    'caps': ('grotesk', 600, 24, LATIN),
+    'small': ('grotesk', 600, 20, LATIN),
+    'body': ('grotesk', 500, 32, LATIN),
+    'text': ('grotesk', 400, 28, LATIN),
+    'quote': ('garamond', 500, 40, LATIN),
+    'stem': ('dot', 400, 60, CJK),
+    'cjk': ('dot', 400, 44, CJK),
+    'cjks': ('dot', 400, 30, CJK),
+}
+
+
+def font_path(name):
+    CACHE.mkdir(exist_ok=True)
+    p = CACHE / f'{name}.ttf'
+    if not p.exists():
+        url = 'https://raw.githubusercontent.com/google/fonts/main/' + FONT_URLS[name]
+        p.write_bytes(urllib.request.urlopen(url).read())
+    return p
+
+
+def face(key):
+    name, weight, size, chars = FACES[key]
+    f = ImageFont.truetype(str(font_path(name)), size)
+    try:
+        f.set_variation_by_axes([weight])
+    except OSError:
+        pass  # not a variable font
+    asc, desc = f.getmetrics()
+    glyphs, blob = {}, bytearray()
+    for ch in dict.fromkeys(chars):
+        if f.getmask(ch).getbbox() is None and ch != ' ' and f.getlength(ch) == 0:
+            continue
+        adv = round(f.getlength(ch), 2)
+        box = f.getbbox(ch, anchor='ls')  # relative to the baseline
+        if box[2] <= box[0] or box[3] <= box[1]:
+            glyphs[ch] = [adv, 0, 0, 0, 0, 0]
+            continue
+        w, h = box[2] - box[0], box[3] - box[1]
+        im = Image.new('L', (w, h), 0)
+        ImageDraw.Draw(im).text((-box[0], -box[1]), ch, font=f, fill=255, anchor='ls')
+        glyphs[ch] = [adv, box[0], box[1], w, h, len(blob)]
+        blob += im.tobytes()
+    return {'size': size, 'asc': asc, 'desc': desc, 'glyphs': glyphs,
+            'data': base64.b64encode(zlib.compress(bytes(blob), 9)).decode()}
+
+
+def runs(cells):
+    """{(x, y): colour} -> {colour: [x, y, len, ...]} horizontal runs."""
+    by = {}
+    for (x, y), c in cells.items():
+        by.setdefault(c, set()).add((x, y))
+    out = {}
+    for c, pts in sorted(by.items()):
+        flat = []
+        for y in sorted({p[1] for p in pts}):
+            xs = sorted(p[0] for p in pts if p[1] == y)
+            i = 0
+            while i < len(xs):
+                s = xs[i]
+                while i + 1 < len(xs) and xs[i + 1] == xs[i] + 1:
+                    i += 1
+                flat += [s, y, xs[i] - s + 1]
+                i += 1
+        out[c] = flat
+    return out
+
+
+def art(stem):
+    a = dm_art.ART[stem]()
+    cells = dict(a.base)
+    if a.frames:
+        cells.update(a.frames[0])
+    layers = [{'x': 0, 'y': 0, 'w': a.w, 'h': a.h, 'runs': runs(cells)}]
+    if stem == '丙':  # rays behind the sun, positioned as on the blog hero
+        r = dm_art.bing_rays()
+        rc = dict(r.base)
+        if r.frames:
+            rc.update(r.frames[0])
+        layers = [{'x': -95, 'y': -88, 'w': r.w, 'h': r.h, 'runs': runs(rc)}] + layers
+    return {'w': a.w, 'h': a.h, 'layers': layers}
+
+
+def mountains():
+    html = (ROOT / 'public' / 'blog' / 'yang-wood-day-master.html').read_text()
+    i = html.find('Pixel ink-wash mountains')
+    svgs = re.findall(r'<svg class="px px-scroll" viewBox="0 0 (\d+) (\d+)".*?</svg>', html[i:i + 60000], re.S)[:3]
+    blocks = re.findall(r'<svg class="px px-scroll".*?</svg>', html[i:i + 60000], re.S)[:3]
+    out = []
+    for (w, h), svg in zip(svgs, blocks):
+        cells = {}
+        for d, fill in re.findall(r'<path d="([^"]+)" fill="([^"]+)"', svg):
+            for x, y, n in re.findall(r'M(\d+) (\d+)h(\d+)v1h-\d+z', d):
+                for k in range(int(n)):
+                    cells[(int(x) + k, int(y))] = fill
+        out.append({'w': int(w), 'h': int(h), 'runs': runs(cells)})
+    return out
+
+
+def main():
+    data = {
+        'art': {s: art(s) for s in STEMS},
+        'mountains': mountains(),
+        'fonts': {k: face(k) for k in FACES},
+    }
+    js = ('// Generated by tools/card/build_assets.py. Do not edit.\n'
+          '// Pixel art from tools/blog/dm_art.py; font bitmaps from Pixelify Sans, Space Grotesk, EB Garamond\n'
+          '// and DotGothic16 (all SIL Open Font License 1.1).\n'
+          f'export const CARD_ASSETS = {json.dumps(data, ensure_ascii=False, separators=(",", ":"))};\n')
+    out = ROOT / 'src' / 'card' / 'assets.js'
+    out.parent.mkdir(exist_ok=True)
+    out.write_text(js)
+    print(out, len(js.encode()) // 1024, 'KB')
+
+
+if __name__ == '__main__':
+    main()

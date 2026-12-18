@@ -3,6 +3,7 @@
 // membership, orders and email settings. Talks to /api/account/* (src/account.js).
 import { wirePlaceSearch } from '/js/signup.js';
 import { pay } from '/js/pay.js';
+import { cardButtons } from '/js/share-card.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -83,7 +84,7 @@ function showSignedOut() {
     codeErr.hidden = true;
     try {
       const r = await api('code', { email: form.elements.email.value, code });
-      location.replace(r.next || '/account');
+      location.replace(`${r.next || '/account'}${params.get('then') === 'card' ? '#ac-cards' : ''}`);
     } catch (e) {
       codeErr.textContent = e.message;
       codeErr.hidden = false;
@@ -147,6 +148,31 @@ function wireBirthForm(root) {
       load('Chart saved.');
     } catch (e) { err.textContent = e.message; err.hidden = false; }
   });
+}
+
+// Story cards: the Day Master card for everyone with a chart, this week's card for members.
+function renderCards(d) {
+  const box = $('ac-cards');
+  if (!d.chart || !d.designCode) { box.hidden = true; return; }
+  const dm = d.chart.dayMaster;
+  const name = `${cap(dm.polarity)} ${cap(dm.element)}`;
+  const cards = [{ url: `/api/card/dm/${d.designCode}.png`, title: 'My Day Master', filename: `four-pillars-${name.toLowerCase().replace(' ', '-')}-card.png`, text: `I'm ${name} (${dm.stem}). Which Day Master are you? fourpillarsastro.com`, label: 'dm' }];
+  if (d.membership.member && d.week?.intro) {
+    cards.push({ url: `/api/card/week.png?w=${d.week.monday}`, title: `My week · ${d.week.label}`, filename: `four-pillars-week-${d.week.monday}.png`, text: 'My week ahead, read from my four pillars. fourpillarsastro.com', label: 'week' });
+  }
+  box.innerHTML = `<div class="ac-head"><h2>My cards</h2><span class="rd-small">Sized for Instagram and TikTok stories</span></div><div class="sc-grid"></div>`;
+  const grid = box.querySelector('.sc-grid');
+  for (const c of cards) {
+    const fig = document.createElement('figure');
+    fig.className = 'sc-fig';
+    fig.innerHTML = `<img class="sc-img" src="${c.url}" alt="${esc(c.title)} card" width="540" height="960" loading="lazy"><figcaption class="rd-label">${esc(c.title)}</figcaption>`;
+    fig.append(cardButtons(c));
+    grid.append(fig);
+  }
+  if (!d.membership.member) {
+    grid.insertAdjacentHTML('beforeend', '<p class="rd-small sc-note" style="align-self:center;max-width:260px">Members also get a new card every Sunday with their week: best day, go-easy day and colour.</p>');
+  }
+  box.hidden = false;
 }
 
 function renderWeek(d) {
@@ -267,6 +293,7 @@ function showSignedIn(d, flash) {
   $('ac-hello').innerHTML = `${d.name ? `Hi ${esc(d.name)}` : 'Hello'}<span class="px-blink">_</span>`;
   $('ac-email').textContent = d.email;
   renderChart(d);
+  renderCards(d);
   renderWeek(d);
   renderMember(d);
   renderOrders(d);
@@ -296,7 +323,8 @@ async function load(flash) {
   if (plan && !d.membership.member && d.chart && d.membership.open) {
     history.replaceState(null, '', '/account');
     try { await pay('/api/account/membership', { plan }); } catch (e) { alertFlash(e.message); }
-  } else if (first && location.search) history.replaceState(null, '', '/account');
+  } else if (first && location.search) history.replaceState(null, '', `/account${location.hash}`);
+  if (first && location.hash === '#ac-cards' && !$('ac-cards').hidden) $('ac-cards').scrollIntoView({ block: 'start' });
 }
 
 $('ac-logout').addEventListener('click', async () => { await api('logout', {}).catch(() => {}); location.href = '/'; });

@@ -287,3 +287,15 @@ header.fp-menu-open > nav[aria-label="Main"] a:active{background:#22211F;color:#
 @keyframes fp-drop{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 0 0)}}
 /* Phones: Instagram section keeps only the @fourpillars.astro button */
 @media (max-width:760px){.ig-posts{display:none!important}}
+/* Story cards (Day Master card on /reading, My cards on /account) */
+.sc-panel{display:flex;flex-wrap:wrap;gap:40px;align-items:center}
+.sc-img{width:270px;max-width:100%;height:auto;aspect-ratio:9/16;border:3px solid #22211F;box-shadow:6px 6px 0 #22211F;background:#E6E1D8;display:block}
+.sc-copy{flex:1 1 340px;display:flex;flex-direction:column;gap:16px}
+.sc-btns{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.sc-note{flex-basis:100%;margin:0}
+.rd-btn.is-light{background:#FAF8F3;color:#22211F;box-shadow:4px 4px 0 #22211F}
+.rd-btn.is-light:hover{background:#E6E1D8;color:#22211F}
+.sc-grid{display:flex;flex-wrap:wrap;gap:32px;align-items:flex-start}
+.sc-fig{margin:0;display:flex;flex-direction:column;gap:12px;width:270px;max-width:100%}
+.sc-fig .rd-btn{flex:1 1 auto}
+@media (max-width:640px){.sc-panel{gap:24px}.sc-panel .sc-img{width:62%;margin:0 auto}.sc-panel .rd-btn{width:100%}.sc-fig{width:100%}.sc-fig .sc-img{width:70%;margin:0 auto}}
