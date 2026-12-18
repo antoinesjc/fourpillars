@@ -7,7 +7,8 @@
 
 import { computeChart, ChartInputError } from './bazi.js';
 import { resolvePlace } from './places.js';
-import { designCode } from './design/layout.js';
+import { designCode, DESIGN_VERSION } from './design/layout.js';
+import { publicCatalog } from './shop/catalog.js';
 import { weekForecast, teaser, mondayOf, nextMonday, fmtWeek } from './forecast.js';
 import { sendEmail, sendWelcome } from './email.js';
 import { signInEmail, forecastEmail } from './account-email.js';
@@ -330,6 +331,8 @@ async function me(env, acc, url) {
     birth: acc.birth_date ? { date: acc.birth_date, time: acc.birth_time, place: acc.birth_place, tz: acc.birth_tz, solar: Boolean(acc.true_solar) } : null,
     chart,
     designCode: acc.design_code,
+    // The pieces made from this chart (same shape as /api/reading's collection).
+    collection: chart && acc.design_code ? { code: acc.design_code, v: DESIGN_VERSION, animal: chart.animal, products: publicCatalog(), open: Boolean(env.STRIPE_SECRET_KEY) } : null,
     week,
     past,
     weekly: Boolean(acc.weekly),

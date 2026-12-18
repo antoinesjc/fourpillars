@@ -193,6 +193,14 @@ test('new accounts join the email list once, with the welcome email; toggle and 
     await call('update', { news: true }, cookie);
     assert.equal(sub('new@x.co').unsubscribed_at, null);
     assert.equal(sent.filter((m) => /Welcome/.test(m.subject)).length, 1); // no second welcome
+
+    // The chart's merch shows on the account page once a chart is saved.
+    assert.equal((await (await call('me', null, cookie)).json()).collection, null);
+    await call('update', { birth: { date: '1988-08-10', time: '14:30', tz: 'Asia/Taipei' } }, cookie);
+    const me = await (await call('me', null, cookie)).json();
+    assert.equal(me.collection.code, me.designCode);
+    assert.equal(me.collection.animal, 'dragon');
+    assert.ok(['tee', 'pendant', 'dogtag', 'bar', 'bracelet'].every((k) => me.collection.products[k]));
   } finally {
     globalThis.fetch = realFetch;
   }
