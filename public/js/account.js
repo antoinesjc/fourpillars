@@ -5,6 +5,7 @@ import { wirePlaceSearch } from '/js/signup.js';
 import { pay } from '/js/pay.js';
 import { cardButtons, CARD_V } from '/js/share-card.js';
 import { printOffer } from '/js/card-prints.js';
+import { renderCollection, collectionMarkup } from '/js/collection.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -172,6 +173,25 @@ function renderCards(d) {
   printOffer({ code: d.designCode, from: 'account' }).then((el) => box.append(el)).catch(() => {});
 }
 
+// The Zodiac Collection for the saved chart, folded away until asked for (its photos only
+// load once opened).
+function renderMerch(d) {
+  const box = $('ac-merch');
+  const col = d.collection;
+  if (!col || !d.chart) { box.hidden = true; box.innerHTML = ''; return; }
+  if (box.dataset.code === col.code) { box.hidden = false; return; } // already drawn for this chart
+  box.dataset.code = col.code;
+  box.innerHTML = `<div class="ac-head"><h2>My chart merch</h2><span class="rd-small">Tees, prints, mugs, journals and engraved jewellery, made from your chart</span></div>
+<details class="cp-fold" id="ac-merch-fold"><summary>Shop pieces made from my chart</summary><div class="zc" style="padding-top:20px">${collectionMarkup()}</div></details>`;
+  box.hidden = false;
+  const fold = $('ac-merch-fold');
+  fold.addEventListener('toggle', () => {
+    if (!fold.open || fold.dataset.ready) return;
+    fold.dataset.ready = '1';
+    renderCollection(col, d.chart);
+  });
+}
+
 function renderWeek(d) {
   const box = $('ac-week');
   const w = d.week;
@@ -244,12 +264,12 @@ ${m.open ? '' : '<p class="rd-small" style="margin:0">Memberships open very soon
   });
 }
 
-const PRODUCT = { tee: 'Zodiac tee', print: 'Art print', mug: 'Mug', journal: 'Journal', tote: 'Tote', crewneck: 'Crewneck', cap: 'Cap', socks: 'Socks', phone: 'Phone case', stickers: 'Sticker sheet', cards: 'New Year cards', 'tarot-poster': 'Card poster', 'tarot-framed': 'Framed card print' };
+const PRODUCT = { pendant: 'Engraved pendant', dogtag: 'Engraved dog tag', bar: 'Bar necklace', bracelet: 'Bar bracelet', tee: 'Zodiac tee', print: 'Art print', mug: 'Mug', journal: 'Journal', tote: 'Tote', crewneck: 'Crewneck', cap: 'Cap', socks: 'Socks', phone: 'Phone case', stickers: 'Sticker sheet', cards: 'New Year cards', 'tarot-poster': 'Card poster', 'tarot-framed': 'Framed card print' };
 const STATUS = { paid: 'Paid', placing: 'Paid', on_hold: 'Being prepared', in_production: 'In production', printify_failed: 'Being prepared', needs_attention: 'Being prepared' };
 
 function renderOrders(d) {
   const box = $('ac-orders');
-  const link = d.chart ? `<a href="/reading?date=${encodeURIComponent(d.birth.date)}${d.birth.time ? `&time=${encodeURIComponent(d.birth.time)}` : ''}${d.birth.place ? `&place=${encodeURIComponent(d.birth.place)}` : ''}#merch">shop with my chart &gt;</a>` : '<a href="/shop">visit the shop &gt;</a>';
+  const link = d.collection ? '<a href="#ac-merch" data-open-merch>shop with my chart &gt;</a>' : '<a href="/shop">visit the shop &gt;</a>';
   const items = d.orders.map((o) => {
     const mine = o.design_code && o.design_code === d.designCode;
     const card = String(o.design_code || '').startsWith('card:');
@@ -257,6 +277,7 @@ function renderOrders(d) {
     const detail = card ? esc(o.size.replace('×', ' × ')) : `${esc(cap(o.colour))}${o.size && o.size !== 'one' ? `, ${esc(o.size)}` : ''}`;
     return `<div class="ac-order"><span class="rd-label">${esc(fmtDate(o.created_at))}${o.amount ? ` · ${money(o.amount)}` : ''}</span><b>${esc(PRODUCT[o.product] || cap(o.product))}</b><span>${esc(design)} · ${detail}</span><span class="rd-label" style="color:#5E8A5C">■ ${esc(STATUS[o.status] || cap(o.status))}</span></div>`;
   }).join('');
+  box.onclick = (ev) => { if (ev.target.closest('[data-open-merch]')) { const f = $('ac-merch-fold'); if (f) f.open = true; } };
   box.innerHTML = `<div class="ac-head"><h2>My orders</h2><span class="rd-small">${link}</span></div>
 ${items ? `<div class="ac-orders">${items}</div>` : '<p class="rd-small" style="margin:0">No orders yet. Merch you buy while signed in shows up here, linked to your chart.</p>'}
 <p class="rd-small" style="margin:0">Questions about an order? Email <a href="mailto:hello@fourpillarsastro.com">hello@fourpillarsastro.com</a>.</p>`;
@@ -293,6 +314,7 @@ function showSignedIn(d, flash) {
   $('ac-email').textContent = d.email;
   renderChart(d);
   renderCards(d);
+  renderMerch(d);
   renderWeek(d);
   renderMember(d);
   renderOrders(d);
