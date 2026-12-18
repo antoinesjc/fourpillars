@@ -117,7 +117,7 @@ export const PRODUCTS = {
     position: 'front',
     // The 1 x 1 in area, drawn large so the cell size stays 90 px; the whole design sits
     // inside the round border.
-    canvas: { width: 3300, height: 3300, cell: 90, centerY: 0.5, bold: true, dpi: 3300 },
+    canvas: { width: 2800, height: 2800, cell: 90, centerY: 0.5, bold: true, dpi: 2800 },
     countries: TEE_COUNTRIES,
     options: {
       colour: {
@@ -141,7 +141,7 @@ export const PRODUCTS = {
     printProviderId: 436, // Photograve
     position: 'front',
     // 1356 x 2272 area (0.597); the design sits a little low, clear of the chain hole.
-    canvas: { width: 2200, height: 3686, cell: 90, centerY: 0.55, bold: true, dpi: 1843 },
+    canvas: { width: 2000, height: 3351, cell: 90, centerY: 0.55, bold: true, dpi: 1676 },
     countries: TEE_COUNTRIES,
     options: {
       colour: {
@@ -155,30 +155,28 @@ export const PRODUCTS = {
     priceIntl: { default: 5200 },
     variants: { steel: { one: 253889 }, gold: { one: 253890 } },
   },
-  bangle: {
-    name: 'Cuff bangle',
-    tab: 'Bangle',
-    description: 'Open cuff bangle, 7 in, adjustable. The eight characters of your four pillars engraved in one line across the front. Comes in a gift box.',
-    blueprintId: 10722, // Bangle Cuff Bracelet (Engraving)
-    printProviderId: 436, // Photograve
+  bracelet: {
+    name: 'Bar bracelet',
+    tab: 'Bracelet',
+    description: 'Flat bar bracelet in stainless steel on an adjustable chain. The eight characters of your four pillars engraved in one line. Comes in a gift box.',
+    blueprintId: 2957, // Adjustable Flat Bar Bracelet (Engraving)
+    printProviderId: 217, // Fulfill Engine
     position: 'front',
-    // The whole 7 in band (8079 x 274) at its own size; the characters fill its height
-    // and sit in the middle, on the front of the wrist.
-    canvas: { width: 8079, height: 274, cell: 90, centerY: 0.5, layout: 'row', bold: true, dpi: 1154 },
+    // 1620 x 240 area (6.75 : 1), drawn at a larger scale so the cell size stays 90 px.
+    canvas: { width: 2860, height: 424, cell: 90, centerY: 0.5, layout: 'row', bold: true, dpi: 1900 },
     countries: TEE_COUNTRIES,
     options: {
       colour: {
         steel: { label: 'Stainless steel', ink: '#1A1A18', labelAlpha: 1, swatch: '#C9CCCF' },
-        gold: { label: 'Gold plated', ink: '#1A1A18', labelAlpha: 1, swatch: '#D8B45A' },
-        silver: { label: 'Sterling silver', ink: '#1A1A18', labelAlpha: 1, swatch: '#E4E4E2' },
+        gold: { label: '18K gold', ink: '#1A1A18', labelAlpha: 1, swatch: '#D8B45A' },
+        rose: { label: 'Rose gold', ink: '#1A1A18', labelAlpha: 1, swatch: '#D9A28E' },
       },
       size: ['one'],
     },
-    sizeLabels: { one: '7 in, adjustable' },
-    price: { default: 4800, silver: 7800 },
-    priceIntl: { default: 5600, silver: 8600 },
-    priceBy: 'colour',
-    variants: { steel: { one: 399409 }, gold: { one: 399410 }, silver: { one: 399411 } },
+    sizeLabels: { one: 'Adjustable' },
+    price: { default: 4200 },
+    priceIntl: { default: 5200 },
+    variants: { steel: { one: 164456 }, gold: { one: 164454 }, rose: { one: 164455 } },
   },
   bar: {
     name: 'Bar necklace',
