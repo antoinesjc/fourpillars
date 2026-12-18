@@ -41,6 +41,14 @@ test('/stats is hidden without the key and counts people, not recalculations', a
   sub.run('c@x.com', 'reading', null);
   sub.run('d@x.com', 'waitlist', '2026-12-01');
   sub.run('delivered@resend.dev', 'waitlist', null);
+  const acc = DB.raw.prepare("INSERT INTO accounts (email, email_token, created_at) VALUES (?, 'x', datetime('now', ?))");
+  acc.run('inviter@x.co', '-10 days');
+  acc.run('friend@x.co', '-1 minutes'); // joined after the invite
+  const link = DB.raw.prepare("INSERT INTO links (inviter_id, invitee_id, email, token_hash, status, expires_at, created_at) VALUES (1, ?, ?, ?, ?, datetime('now', ?), datetime('now', ?))");
+  link.run(2, 'friend@x.co', 'h1', 'accepted', '+29 days', '-1 hours');
+  link.run(null, 'b@x.co', 'h2', 'pending', '+25 days', '-5 days');
+  link.run(null, 'c@x.co', 'h3', 'declined', '+20 days', '-10 days');
+  DB.raw.prepare("INSERT INTO people (account_id, name, birth_date) VALUES (1, 'Kid', '2020-01-01')").run();
   const env = { DB, STATS_KEY: 'k'.repeat(24) };
 
   assert.equal((await stats(new URL('https://x/stats'), env)).status, 404);
@@ -69,6 +77,14 @@ test('/stats is hidden without the key and counts people, not recalculations', a
   assert.equal(tile('readings incl. recalculations'), 4);
   assert.match(html, /Yin Fire/);
   assert.match(html, /noindex/);
+  const inv = html.slice(html.indexOf('<h2>Invites'));
+  assert.equal(tile('last 7 days', inv), 2);
+  assert.equal(tile('all time', inv), 3);
+  assert.equal(tile('accepted', inv), 1);
+  assert.equal(tile('waiting for an answer', inv), 1);
+  assert.equal(tile('new accounts from invites', inv), 1);
+  assert.equal(tile('charts typed in for family and friends', inv), 1);
+  assert.match(inv, /<b>50%<\/b><span>accept rate/);
 });
 
 test('/api/hit stores only kind, path, product and referring host', async () => {
