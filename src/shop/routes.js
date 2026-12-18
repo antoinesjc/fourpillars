@@ -12,6 +12,10 @@ import { buildOrder, createOrder, sendToProduction } from './printify.js';
 import { sendOrderEmail } from './notify.js';
 import { orderConfirmEmail, sendConfirm } from '../confirm-email.js';
 import { currentAccount, activateMembership, applySubscription } from '../account.js';
+import { resolveCardPrint } from '../card/print.js';
+import { codePillars, cardPrintUrl } from '../card/routes.js';
+import { CARD_VERSION } from '../card/cards.js';
+import { DAY_MASTERS } from '../content.js';
 
 const json = (data, status = 200) => new Response(JSON.stringify(data), {
   status,
@@ -111,6 +115,7 @@ export async function checkout(request, env) {
   const acc = await currentAccount(request, env).catch(() => null);
   const accountId = acc?.id ?? null;
   if (body.design) return checkoutFixed(body, env, accountId);
+  if (body.cardPrint) return checkoutCardPrint(body, env, accountId);
   const embedded = body.embedded === true;
   const design = parseCode(body.code);
   const item = resolveItem({ product: body.product, colour: body.colour, size: body.size, region: body.region === 'intl' ? 'intl' : 'us' });
@@ -197,6 +202,48 @@ async function checkoutFixed(body, env, accountId = null) {
   return json(reply);
 }
 
+// A Day Master card print: the chart's own card as the tarot design.
+const pillarsText = (pillars) => pillars.filter(Boolean).map((p) => p.stem + p.branch).join(' ');
+function cardLabel(pillars) {
+  const dm = DAY_MASTERS[pillars[2].stem];
+  return `${dm.image.replace(/\b\w/g, (c) => c.toUpperCase())} · ${dm.name} ${pillars[2].stem}`;
+}
+
+// { cardPrint: 'poster' | 'framed' | 'card', code, region }
+async function checkoutCardPrint(body, env, accountId = null) {
+  const pillars = codePillars(body.code);
+  const item = resolveCardPrint(body.cardPrint, body.region === 'intl' ? 'intl' : 'us');
+  if (!pillars || !item) return json({ error: 'Please pick a print.' }, 400);
+  if (!env.STRIPE_SECRET_KEY) return json({ error: 'The shop opens very soon. Please try again in a few days.' }, 503);
+  const code = `card:${body.code}`;
+  const meta = { design: code, product: item.product, colour: item.colour, size: item.size, variant_id: String(item.variantId), region: item.region };
+  const { session, reply } = await openCheckout(env, {
+    mode: 'payment',
+    line_items: [{
+      quantity: 1,
+      price_data: {
+        currency: 'usd',
+        unit_amount: item.price,
+        product_data: { name: `Day Master card · ${item.title}`, description: `${cardLabel(pillars)} · ${pillarsText(pillars)}` },
+      },
+    }],
+    shipping_address_collection: { allowed_countries: item.countries },
+    shipping_options: FREE_SHIPPING,
+    phone_number_collection: { enabled: true },
+    metadata: meta,
+    payment_intent_data: { metadata: meta, description: `Day Master card ${item.title} ${pillarsText(pillars)}` },
+    success_url: `${env.SITE_URL}/order?session_id={CHECKOUT_SESSION_ID}`,
+    cancel_url: `${env.SITE_URL}${body.from === 'account' ? '/account#ac-cards' : '/reading?resume=1#rd-share'}`,
+  }, { embedded: body.embedded === true });
+  if (env.DB) {
+    await env.DB.prepare(
+      `INSERT INTO orders (stripe_session_id, design_code, product, colour, size, variant_id, amount, currency, status, account_id)
+       VALUES (?, ?, ?, ?, ?, ?, ?, 'usd', 'checkout', ?)`,
+    ).bind(session.id, code, item.product, item.colour, item.size, item.variantId, item.price, accountId).run();
+  }
+  return json(reply);
+}
+
 // POST /api/stripe/webhook
 export async function stripeWebhook(request, env, ctx) {
   const payload = await request.text();
@@ -223,10 +270,14 @@ export async function stripeWebhook(request, env, ctx) {
 export async function fulfil(env, session) {
   const m = session.metadata || {};
   const fixed = String(m.design || '').startsWith('fixed:');
-  const design = fixed ? null : parseCode(m.design);
-  const item = fixed
-    ? resolveFixed({ design: m.design.slice(6), product: m.product, colour: m.colour, size: m.size })
-    : resolveItem({ product: m.product, colour: m.colour, size: m.size });
+  const cardCode = String(m.design || '').startsWith('card:') ? m.design.slice(5) : null;
+  const card = cardCode ? codePillars(cardCode) : null;
+  const design = fixed || cardCode ? null : parseCode(m.design);
+  const item = cardCode
+    ? resolveCardPrint(String(m.product || '').replace(/^tarot-/, ''), m.region)
+    : fixed
+      ? resolveFixed({ design: m.design.slice(6), product: m.product, colour: m.colour, size: m.size })
+      : resolveItem({ product: m.product, colour: m.colour, size: m.size });
   const row = await env.DB.prepare('SELECT * FROM orders WHERE stripe_session_id = ?').bind(session.id).first();
   if (row?.printify_order_id) return row;
   if (!row) {
@@ -240,9 +291,9 @@ export async function fulfil(env, session) {
   ).bind(status, extra.printifyId ?? null, extra.error ?? null, session.id).run();
 
   // Thank the buyer once, whatever happens with Printify next.
-  if (item && (design || fixed)) await confirmToBuyer(env, session, item, design, fixed).catch((e) => console.error('order confirmation', e));
+  if (item && (design || fixed || card)) await confirmToBuyer(env, session, item, design, fixed, card && { pillars: card, code: cardCode }).catch((e) => console.error('order confirmation', e));
 
-  if ((!design && !fixed) || !item) {
+  if ((!design && !fixed && !card) || !item) {
     await setStatus('needs_attention', { error: `Unknown item in session metadata: ${JSON.stringify(m)}` });
     return null;
   }
@@ -260,15 +311,17 @@ export async function fulfil(env, session) {
 
   const shipping = session.collected_information?.shipping_details || session.shipping_details;
   const cust = session.customer_details || {};
-  const imageUrl = fixed ? `${env.SITE_URL}${item.file}` : printUrl(env, item, design.code);
+  const imageUrl = card ? cardPrintUrl(env, item.print, cardCode) : fixed ? `${env.SITE_URL}${item.file}` : printUrl(env, item, design.code);
   const notice = {
-    product: fixed ? `${item.title} (shop)` : `${item.title} (personalised)`,
-    design: fixed
-      ? `${item.designLabel || item.design}${item.designZh ? ` ${item.designZh}` : ''}`
-      : `${design.animal[0].toUpperCase()}${design.animal.slice(1)} ${ANIMAL_ZH[design.animal] || ''} · ${design.columns.map((c) => c.stem + c.branch).join(' ')}`,
+    product: card ? `Day Master card · ${item.title} (personalised)` : fixed ? `${item.title} (shop)` : `${item.title} (personalised)`,
+    design: card
+      ? `${cardLabel(card)} · ${pillarsText(card)}`
+      : fixed
+        ? `${item.designLabel || item.design}${item.designZh ? ` ${item.designZh}` : ''}`
+        : `${design.animal[0].toUpperCase()}${design.animal.slice(1)} ${ANIMAL_ZH[design.animal] || ''} · ${design.columns.map((c) => c.stem + c.branch).join(' ')}`,
     imageUrl,
     // Light ink (black tee, black journal) needs a dark backdrop to be seen in the email.
-    imageBg: item.paper || (/^#[cdef]/i.test(item.ink || '') ? '#1E1E1E' : '#FFFFFF'),
+    imageBg: card ? '#FFFFFF' : item.paper || (/^#[cdef]/i.test(item.ink || '') ? '#1E1E1E' : '#FFFFFF'),
     amount: session.amount_total,
     currency: session.currency,
     country: (shipping?.address || cust.address || {}).country,
@@ -311,7 +364,7 @@ export async function fulfil(env, session) {
   }
 }
 
-async function confirmToBuyer(env, session, item, design, fixed) {
+async function confirmToBuyer(env, session, item, design, fixed, card = null) {
   const cust = session.customer_details || {};
   if (!cust.email || !env.RESEND_API_KEY || !env.EMAIL_FROM) return;
   const claim = await env.DB.prepare(
@@ -322,10 +375,10 @@ async function confirmToBuyer(env, session, item, design, fixed) {
   const site = env.SITE_URL.replace(/\/$/, '');
   const name = shipping?.name || cust.name || '';
   const mail = orderConfirmEmail(site, {
-    product: fixed ? `${item.designLabel || item.design}${item.designZh ? ` ${item.designZh}` : ''} · ${item.title}` : `The Zodiac Collection · ${item.title}`,
-    design: fixed ? (item.description || item.designLabel || item.design) : `${design.animal[0].toUpperCase()}${design.animal.slice(1)} ${ANIMAL_ZH[design.animal] || ''} · ${design.columns.map((c) => c.stem + c.branch).join(' ')}`,
-    imageUrl: fixed ? `${site}${item.file}` : printUrl(env, item, design.code),
-    imageBg: item.paper || (/^#[cdef]/i.test(item.ink || '') ? '#1E1E1E' : '#FFFFFF'),
+    product: card ? `Day Master card · ${item.title}` : fixed ? `${item.designLabel || item.design}${item.designZh ? ` ${item.designZh}` : ''} · ${item.title}` : `The Zodiac Collection · ${item.title}`,
+    design: card ? `${cardLabel(card.pillars)} · ${pillarsText(card.pillars)}` : fixed ? (item.description || item.designLabel || item.design) : `${design.animal[0].toUpperCase()}${design.animal.slice(1)} ${ANIMAL_ZH[design.animal] || ''} · ${design.columns.map((c) => c.stem + c.branch).join(' ')}`,
+    imageUrl: card ? `${site}/api/card/print/v${CARD_VERSION}/${item.print}/${card.code}.png?preview=1` : fixed ? `${site}${item.file}` : printUrl(env, item, design.code),
+    imageBg: card ? '#FFFFFF' : item.paper || (/^#[cdef]/i.test(item.ink || '') ? '#1E1E1E' : '#FFFFFF'),
     amount: session.amount_total,
     currency: session.currency,
     shipName: shipping?.name,

@@ -4,8 +4,12 @@
 // GET /api/card/week.png?w=YYYY-MM-DD    a member's weekly card (session, or ?t=<email token> from
 //                                        the Sunday email, where no cookie is sent)
 // Add &download=1 to get it as a file download.
+// GET /api/card/print/v<CARD_VERSION>/<print>/<design code>.png   the print file Printify downloads
+//                                        (public; ?preview=1 gives a small version for the page)
+// GET /api/card/prints                   the prints on offer, with prices
 
-import { dayMasterCard, weekCard, CARD_VERSION, CARD_STYLES } from './cards.js';
+import { dayMasterCard, weekCard, tarotPrint, CARD_VERSION, CARD_STYLES } from './cards.js';
+import { CARD_PRINTS, publicCardPrints } from './print.js';
 import { currentAccount, chartOf, isMember, currentWeek } from '../account.js';
 import { weekForecast, mondayOf } from '../forecast.js';
 import { STEMS, BRANCHES } from '../bazi.js';
@@ -25,6 +29,9 @@ export function codePillars(code) {
   return idx.map((v) => (v === null ? null : { stem: STEMS[v % 10], branch: BRANCHES[v % 12] }));
 }
 
+/** Where Printify downloads the print file for an order. */
+export const cardPrintUrl = (env, print, code) => `${env.SITE_URL.replace(/\/$/, '')}/api/card/print/v${CARD_VERSION}/${print}/${code}.png`;
+
 const slug = (stem) => DAY_MASTERS[stem].name.toLowerCase().replace(/\s+/g, '-');
 
 // Cards never change for a given key, so the edge keeps each one. Access is checked before this.
@@ -40,7 +47,7 @@ async function serve(ctx, key, make, { download, filename, shared }) {
     body = (await make()).png();
     if (cache) ctx.waitUntil(cache.put(cacheKey, new Response(body.slice(), { headers: { 'content-type': 'image/png', 'cache-control': 'public, max-age=2592000' } })));
   }
-  const headers = { 'content-type': 'image/png', 'cache-control': shared ? 'public, max-age=86400' : 'private, max-age=3600' };
+  const headers = { 'content-type': 'image/png', 'cache-control': shared === 'immutable' ? 'public, max-age=31536000, immutable' : shared ? 'public, max-age=86400' : 'private, max-age=3600' };
   if (download) headers['content-disposition'] = `attachment; filename="${filename}"`;
   return new Response(body, { headers });
 }
@@ -62,6 +69,22 @@ export async function cardRoutes(request, url, env, ctx) {
       const r = await dayMasterCard({ pillars, style });
       return preview ? r.half() : r;
     }, { download, filename: `four-pillars-${slug(pillars[2].stem)}-${style}.png`, shared: preview });
+  }
+
+  if (url.pathname === '/api/card/prints') {
+    return new Response(JSON.stringify({ prints: publicCardPrints() }), { headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=300' } });
+  }
+
+  const pr = /^\/api\/card\/print\/v(\d+)\/(\w+)\/([\dx-]+)\.png$/.exec(url.pathname);
+  if (pr) {
+    const pillars = codePillars(pr[3]);
+    const p = CARD_PRINTS[pr[2]];
+    if (!pillars || !p) return json({ error: 'Unknown print.' }, 404);
+    const preview = url.searchParams.get('preview') === '1';
+    // Older version numbers still resolve (an order placed just before a redesign), drawn as now.
+    return serve(ctx, `print/v${CARD_VERSION}/${pr[2]}/${pr[3]}${preview ? '/preview' : ''}`, async () => (preview ? (await tarotPrint(pillars, { w: p.page.w, h: p.page.h, k: 1 })).half() : tarotPrint(pillars, p.page)), {
+      download, filename: `four-pillars-${slug(pillars[2].stem)}-${pr[2]}.png`, shared: preview ? true : 'immutable',
+    });
   }
 
   if (url.pathname === '/api/card/week.png') {
