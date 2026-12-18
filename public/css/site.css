@@ -319,4 +319,4 @@ header.fp-menu-open > nav[aria-label="Main"] a:active{background:#22211F;color:#
 .cp-fold[open]>summary::before{content:'\2212'}
 .cp-fold>summary:hover{color:#22211F}
 .cp-fold[open]>.cp-box{margin-top:28px}
-.ac-box .cp-box{border-top:2px dashed #CFC9BE;padding-top:28px;margin-top:8px}
+.ac-box .cp-fold{border-top:2px dashed #CFC9BE;padding-top:20px;margin-top:8px}
