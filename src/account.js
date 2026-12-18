@@ -338,6 +338,8 @@ async function me(env, acc, url) {
     designCode: acc.design_code,
     // The pieces made from this chart (same shape as /api/reading's collection).
     collection: chart && acc.design_code ? { code: acc.design_code, v: DESIGN_VERSION, animal: chart.animal, products: publicCatalog(), open: Boolean(env.STRIPE_SECRET_KEY) } : null,
+    // Without a chart of their own, the catalogue still comes for gifts to people on the board.
+    shop: chart && acc.design_code ? null : { v: DESIGN_VERSION, products: publicCatalog(), open: Boolean(env.STRIPE_SECRET_KEY) },
     week,
     past,
     weekly: Boolean(acc.weekly),

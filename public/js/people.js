@@ -1,6 +1,7 @@
 // Account page: "My lucky elements", "My people" (saved charts for family and friends, compare
 // any two, invite by email) and invites waiting for an answer. Talks to /api/account/* (src/people.js).
 import { wirePlaceSearch } from '/js/signup.js';
+import { renderCollection, collectionMarkup } from '/js/collection.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -57,6 +58,7 @@ export function renderLucky(d) {
 // --- my people -----------------------------------------------------------------------------
 
 let compareSel = { a: 'me', b: null };
+let giftFor = null; // id of the person whose gift box is open
 
 function personCard(x, d) {
   const cls = x.kind === 'me' ? ' is-me' : x.kind === 'pending' ? ' is-pending' : '';
@@ -78,7 +80,8 @@ function personCard(x, d) {
     links = `${reading}${x.chart && d.chart ? `<button type="button" class="ac-link" data-compare="${x.id}">compare</button>` : ''}<button type="button" class="ac-link pp-more" data-${x.kind === 'person' ? 'edit' : 'remove'}="${x.id}">${x.kind === 'person' ? 'edit' : 'remove'}</button>`;
   }
   const sel = compareSel.b === x.id ? ' is-sel' : '';
-  return `<div class="pp-card${cls}${sel}"><span class="rd-label">${x.kind === 'me' ? 'ME' : esc(x.relation.toUpperCase())}</span><span class="pp-name">${esc(x.name)}</span>${pillars}<span class="pp-links">${links}</span></div>`;
+  const gift = x.kind !== 'me' && x.chart?.code && (d.collection || d.shop) ? `<button type="button" class="pp-gift" data-gift="${x.id}">🎁 <span class="pp-gift-long">MAKE THEM A </span>GIFT</button>` : '';
+  return `<div class="pp-card${cls}${sel}"><span class="rd-label">${x.kind === 'me' ? 'ME' : esc(x.relation.toUpperCase())}</span><span class="pp-name">${esc(x.name)}</span>${pillars}<span class="pp-links">${links}</span>${gift}</div>`;
 }
 
 const relOptions = (d, v) => d.relations.map((r) => `<option value="${r}"${r === v ? ' selected' : ''}>${cap(r)}</option>`).join('');
@@ -180,6 +183,7 @@ ${comparable.length >= 2 ? `<form class="pp-bar" id="pp-bar">
     if (t.dataset.add !== undefined) showForm(null);
     else if (t.dataset.edit) showForm(list.find((x) => x.id === t.dataset.edit));
     else if (t.dataset.remove) remove(t.dataset.remove, list.find((x) => x.id === t.dataset.remove)?.name);
+    else if (t.dataset.gift) openGift(d, list.find((x) => x.id === t.dataset.gift), grid);
     else if (t.dataset.compare) {
       compareSel = { a: 'me', b: t.dataset.compare };
       const bar = $('pp-bar');
@@ -192,6 +196,8 @@ ${comparable.length >= 2 ? `<form class="pp-bar" id="pp-bar">
   bar?.addEventListener('submit', async (ev) => {
     ev.preventDefault();
     compareSel = { a: bar.elements.a.value, b: bar.elements.b.value };
+    giftFor = null;
+    grid.querySelectorAll('.pp-card.is-gift').forEach((c) => c.classList.remove('is-gift'));
     grid.querySelectorAll('.pp-card').forEach((c, i) => c.classList.toggle('is-sel', list[i]?.id === compareSel.b));
     const res = $('pp-res');
     if (!compareSel.b) { res.innerHTML = ''; return; }
@@ -202,6 +208,30 @@ ${comparable.length >= 2 ? `<form class="pp-bar" id="pp-bar">
     } catch (e) { res.innerHTML = `<p class="px-error" style="margin:0">${esc(e.message)}</p>`; }
   });
   if (compareSel.b && bar) bar.requestSubmit();
+}
+
+// "Make them a gift": the Zodiac Collection made from that person's chart, under the board.
+// It reuses the collection's zc-* ids, so the merch tab's copy is emptied first (that tab
+// draws itself again when it opens).
+function openGift(d, x, grid) {
+  const res = $('pp-res');
+  if (!x?.chart?.code || !res) return;
+  giftFor = x.id;
+  grid.querySelectorAll('.pp-card').forEach((c) => c.classList.toggle('is-gift', c.querySelector(`[data-gift="${x.id}"]`) !== null));
+  const shop = d.collection || d.shop;
+  const col = { code: x.chart.code, v: shop.v, animal: x.chart.animal, products: shop.products, open: shop.open };
+  const name = esc(x.name);
+  document.querySelector('#ac-merch .zc')?.replaceChildren();
+  res.innerHTML = `<div class="gf-box"><div class="ac-head"><h3>A gift for ${name}</h3><span class="rd-small">Made from ${name}'s chart: the ${esc(cap(x.chart.animal))} and their eight characters · <button type="button" class="ac-link" data-gift-close>close</button></span></div>
+<p class="rd-small" style="margin:0">Pick a piece and send it straight to ${name}: put their name and address as the shipping address at checkout.</p>
+<div class="zc">${collectionMarkup()}</div></div>`;
+  renderCollection(col, x.chart, { owner: x.name });
+  res.querySelector('[data-gift-close]').addEventListener('click', () => {
+    giftFor = null;
+    res.innerHTML = '';
+    grid.querySelectorAll('.pp-card.is-gift').forEach((c) => c.classList.remove('is-gift'));
+  });
+  res.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
 function compareMarkup(r) {

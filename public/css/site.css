@@ -346,11 +346,7 @@ header.fp-menu-open > nav[aria-label="Main"] a:active{background:#22211F;color:#
 .ac-merch h2{color:#F7F1E8}
 .ac-merch .rd-small{color:#F3DED6}
 .ac-merch-art{position:absolute;bottom:10px;right:26px;display:flex;align-items:flex-end;gap:16px;pointer-events:none}
-.ac-merch:has(.cp-fold[open]) .ac-merch-art{display:none}
-.ac-merch .cp-fold>summary{background:#F7F1E8;color:#A33A2C;border:0;box-shadow:4px 4px 0 #22211F;padding:12px 18px;font-family:'FP Five', 'Pixelify Sans',sans-serif;font-size:16px;letter-spacing:.08em}
-.ac-merch .cp-fold>summary::before{color:#A33A2C}
-.ac-merch .cp-fold>summary:hover{background:#FFFFFF;color:#22211F}
-.ac-merch .cp-fold[open]>summary{margin-bottom:18px}
+.ac-merch:has(.zc) .ac-merch-art{display:none}
 .ac-merch .zc{border:3px solid #22211F}
 @media (max-width:640px){.ac-merch-art{bottom:auto;top:12px;right:12px}.ac-merch-art .mo{--s:2!important}.ac-merch-art .mo-coin{display:none}.ac-merch .ac-head{padding-right:84px}}
 
@@ -386,6 +382,11 @@ header.fp-menu-open > nav[aria-label="Main"] a:active{background:#22211F;color:#
 .pp-ch{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;font-family:'DotGothic16',sans-serif;font-size:22px;line-height:1.1;text-align:center;margin:4px 0}
 .pp-ch span{border:2px solid transparent;padding:2px 0}.pp-ch span.dm{border-color:currentColor}.pp-ch span.q{color:#8E887F}
 .pp-desc{font-size:16px!important;line-height:1.25;margin:0;overflow-wrap:anywhere}
+.pp-gift{align-self:flex-start;font-family:'FP Body', sans-serif;font-size:11px;font-weight:600;letter-spacing:.06em;line-height:1.2;white-space:nowrap;border:2px solid #A33A2C;color:#A33A2C;background:#FAF8F3;padding:3px 7px;cursor:pointer;margin-top:2px}.pp-gift:hover,.pp-card.is-gift .pp-gift{background:#A33A2C;color:#F2EEE6}
+.gf-box{border:3px solid #A33A2C;background:#FAF8F3;padding:22px;display:flex;flex-direction:column;gap:12px;box-shadow:8px 8px 0 #A33A2C}
+.gf-box h3{margin:0;font-family:'FP Five','Pixelify Sans',monospace;font-weight:500;font-size:30px}
+.gf-box .zc{padding-top:6px}
+@media (max-width:640px){.pp-gift-long{display:none}.gf-box{padding:14px}.gf-box h3{font-size:24px}}
 .pp-links{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:16px;margin-top:auto;padding-top:6px;white-space:nowrap}.pp-links .ac-link{font-size:16px}.pp-more{margin-left:auto;color:#8E887F}
 .pp-add{font:inherit;cursor:pointer;border:3px dashed #8E887F;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#4F4B46;font-family:'FP Five', 'Pixelify Sans',monospace;font-size:24px;min-height:170px}
 .pp-add b{font-size:44px;line-height:1}.pp-add:hover{border-color:#22211F;color:#22211F}
