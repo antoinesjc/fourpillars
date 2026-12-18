@@ -6,11 +6,19 @@ import { pay } from '/js/pay.js';
 import { cardButtons, CARD_V } from '/js/share-card.js';
 import { printOffer } from '/js/card-prints.js';
 import { renderCollection, collectionMarkup } from '/js/collection.js';
+import { renderLucky, renderPeople, renderInvites } from '/js/people.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const cap = (s) => (s ? s[0].toUpperCase() + s.slice(1) : '');
 const params = new URLSearchParams(location.search);
+const inviteToken = /^[a-f0-9]{48}$/.test(params.get('invite') || '') ? params.get('invite') : null;
+let invitePreview = null;
+let inviteAnswered = false;
+const getInvitePreview = async () => {
+  if (inviteToken && !invitePreview) invitePreview = await api(`invite?token=${inviteToken}`).catch(() => ({ valid: false }));
+  return invitePreview;
+};
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const fmtDate = (iso) => (iso ? `${Number(iso.slice(8, 10))} ${MONTHS[Number(iso.slice(5, 7)) - 1]} ${iso.slice(0, 4)}` : '');
 const dots = (n) => '●'.repeat(n) + '○'.repeat(4 - n);
@@ -34,6 +42,17 @@ function showSignedOut() {
   for (const k of ['date', 'time', 'place', 'tz', 'solar']) if (params.get(k)) form.elements[k].value = params.get(k);
   const fromReading = Boolean(params.get('date'));
   if (fromReading) $('ac-form-title').textContent = 'Save your chart';
+  if (inviteToken) {
+    getInvitePreview().then((pv) => {
+      if (!pv?.valid) return;
+      $('ac-form-title').textContent = `${pv.from} invited you`;
+      const n = document.createElement('p');
+      n.className = 'rd-small';
+      n.style.margin = '0';
+      n.textContent = `Create a free account or log in to accept, and you'll see each other's four pillars. Add your birth details so ${pv.from} can see your chart.`;
+      $('ac-form-title').after(n);
+    });
+  }
   const link = params.get('link');
   if (link) {
     $('ac-form-error').textContent = link === 'expired'
@@ -86,7 +105,8 @@ function showSignedOut() {
     codeErr.hidden = true;
     try {
       const r = await api('code', { email: form.elements.email.value, code });
-      location.replace(`${r.next || '/account'}${params.get('then') === 'card' ? '#ac-cards' : ''}`);
+      const next = r.next || '/account';
+      location.replace(`${next}${inviteToken ? `${next.includes('?') ? '&' : '?'}invite=${inviteToken}` : ''}${params.get('then') === 'card' ? '#ac-cards' : ''}`);
     } catch (e) {
       codeErr.textContent = e.message;
       codeErr.hidden = false;
@@ -310,10 +330,13 @@ function alertFlash(msg) {
   el.scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
 
-function showSignedIn(d, flash) {
+function showSignedIn(d, flash, peopleFlash) {
   $('ac-hello').innerHTML = `${d.name ? `Hi ${esc(d.name)}` : 'Hello'}<span class="px-blink">_</span>`;
   $('ac-email').textContent = d.email;
   renderChart(d);
+  renderInvites(d, inviteAnswered ? null : inviteToken, invitePreview, reloadPeople);
+  renderLucky(d);
+  renderPeople(d, reloadPeople, peopleFlash);
   renderCards(d);
   renderMerch(d);
   renderWeek(d);
@@ -324,8 +347,13 @@ function showSignedIn(d, flash) {
   $('ac-in').hidden = false;
 }
 
+function reloadPeople(flash, peopleFlash, answered) {
+  if (answered) inviteAnswered = true;
+  load(flash, peopleFlash);
+}
+
 let firstLoad = true;
-async function load(flash) {
+async function load(flash, peopleFlash) {
   const first = firstLoad;
   firstLoad = false;
   const joined = first ? params.get('joined') : null;
@@ -333,13 +361,14 @@ async function load(flash) {
   try { d = await api(joined ? 'me?check=1' : 'me'); } catch { d = { signedIn: false }; }
   $('ac-loading').hidden = true;
   if (!d.signedIn) { showSignedOut(); return; }
+  if (first) await getInvitePreview();
   if (!flash && first) {
     if (joined && d.membership.member) flash = joined === 'lifetime' ? 'Welcome, lifetime member. Your first forecast is on its way to your inbox.' : 'Welcome to the membership. Your first forecast is on its way to your inbox.';
     else if (joined) flash = 'Payment received. Your membership will show here in a minute: refresh the page.';
     else if (params.get('stopped')) flash = 'Weekly emails are off. Turn them back on below any time.';
     else if (params.get('welcome')) flash = d.chart ? 'You are signed in and your chart is saved.' : 'You are signed in. Add your birth details below to save your chart.';
   }
-  showSignedIn(d, flash);
+  showSignedIn(d, flash, peopleFlash);
   // Came from "become a member" before signing in: go straight to checkout.
   const plan = first ? params.get('plan') : null;
   if (plan && !d.membership.member && d.chart && d.membership.open) {

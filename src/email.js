@@ -42,7 +42,7 @@ const LICHUN = Date.UTC(2027, 1, 4);
 const NEW_YEAR = Date.UTC(2027, 1, 6);
 const ORDER_BY = Date.UTC(2027, 0, 21); // last day to order for US delivery before New Year: 20 January
 
-export const PIXEL = "'Pixelify Sans','Courier New',monospace";
+export const PIXEL = "'FP Five', 'Pixelify Sans','Courier New',monospace";
 export const MONO = "'Space Grotesk',Arial,Helvetica,sans-serif"; // readable body text (was VT323)
 export const SMALL = "'Space Grotesk',Arial,Helvetica,sans-serif;font-weight:700;text-transform:uppercase"; // small labels (was Silkscreen)
 export const CJK_PX = "'DotGothic16','Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif"; // big pixel characters
@@ -68,7 +68,7 @@ export function shell({ site, unsub, preheader, title, rows, footer }) {
 <meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light only">
 <title>${esc(title)}</title>
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&amp;family=Pixelify+Sans:wght@500&amp;family=Space+Grotesk:wght@400;700&amp;family=Noto+Sans+TC:wght@400&amp;display=swap" rel="stylesheet">
-<style>@media (max-width:620px){.fp-wrap{width:100%!important}.fp-col{display:block!important;width:100%!important;box-sizing:border-box}.fp-gap{display:none!important}.fp-pad{padding-left:16px!important;padding-right:16px!important}.fp-tile{padding:0 2px 5px!important}}</style>
+<style>@font-face{font-family:'FP Five';src:url(${site}/fonts/fp-five.woff2) format('woff2');unicode-range:U+35}@media (max-width:620px){.fp-wrap{width:100%!important}.fp-col{display:block!important;width:100%!important;box-sizing:border-box}.fp-gap{display:none!important}.fp-pad{padding-left:16px!important;padding-right:16px!important}.fp-tile{padding:0 2px 5px!important}}</style>
 </head>
 <body style="margin:0;padding:0;background:#E4DED3">
 <div style="display:none;max-height:0;overflow:hidden;opacity:0">${esc(preheader)}</div>

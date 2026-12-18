@@ -42,7 +42,7 @@
 .yy-cycle>.yy-frame{flex:1 1 520px;min-width:0}
 .yy-cycle-side{flex:1 1 320px;display:flex;flex-direction:column;gap:16px}
 .yy-tabs{display:flex;gap:0;border:3px solid #22211F;align-self:flex-start}
-.yy-tabs button,.yy-btn{font-family:'Pixelify Sans',monospace;font-size:18px;font-weight:600;padding:8px 16px;min-height:44px;border:0;background:#FAF8F3;color:#22211F;cursor:pointer}
+.yy-tabs button,.yy-btn{font-family:'FP Five', 'Pixelify Sans',monospace;font-size:18px;font-weight:600;padding:8px 16px;min-height:44px;border:0;background:#FAF8F3;color:#22211F;cursor:pointer}
 .yy-tabs button+button{border-left:3px solid #22211F}
 .yy-tabs button[aria-pressed="true"]{background:#22211F;color:#F2EEE6}
 .yy-btn{border:3px solid #22211F;box-shadow:4px 4px 0 #22211F}
@@ -91,12 +91,12 @@
 .yy-pillar[aria-pressed="true"] .yy-pol{color:#A33A2C}
 .yy-presets{display:flex;flex-wrap:wrap;gap:10px}
 .yy-presets .yy-btn{font-size:15px;padding:6px 12px;min-height:40px}
-.yy-scale-count{font-family:'Pixelify Sans',monospace;font-size:28px}
+.yy-scale-count{font-family:'FP Five', 'Pixelify Sans',monospace;font-size:28px}
 
 /* Lean factors */
 .yy-factors{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px;list-style:none;margin:0;padding:0;counter-reset:f}
 .yy-factors li{border:3px solid #F2EEE6;padding:20px;display:flex;flex-direction:column;gap:8px;counter-increment:f}
-.yy-factors li::before{content:'0' counter(f);font-family:'Pixelify Sans',monospace;font-size:30px;color:#E07A68}
+.yy-factors li::before{content:'0' counter(f);font-family:'FP Five', 'Pixelify Sans',monospace;font-size:30px;color:#E07A68}
 .yy-factors p{font-size:21px;color:#D6D0C6}
 
 /* Years */
@@ -111,7 +111,7 @@
 /* Myths */
 .yy-myths{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
 .yy-myth{border:3px solid #22211F;background:#FAF8F3;padding:20px;display:flex;flex-direction:column;gap:8px}
-.yy-myth .no{font-family:'Pixelify Sans',monospace;font-size:24px;text-decoration:line-through;text-decoration-color:#A33A2C;text-decoration-thickness:3px}
+.yy-myth .no{font-family:'FP Five', 'Pixelify Sans',monospace;font-size:24px;text-decoration:line-through;text-decoration-color:#A33A2C;text-decoration-thickness:3px}
 .yy-myth p{font-size:21px;color:#3D3A36}
 @media (max-width:760px){.yy-myths{grid-template-columns:1fr}}
 

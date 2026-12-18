@@ -6,9 +6,9 @@
 .wb-label{font-family:'Space Grotesk', 'Noto Sans TC', sans-serif;font-size:13px;letter-spacing:.06em;color:#4F4B46;font-weight:600;text-transform:uppercase}
 .wb-red{color:#A33A2C}
 .cjk{font-family:'FP Body', 'Noto Sans TC', sans-serif}
-.wb h1{margin:0;font-family:'Pixelify Sans',monospace;font-weight:500;font-size:clamp(40px,5.2vw,72px);line-height:1.05}
-.wb h2{margin:0;font-family:'Pixelify Sans',monospace;font-weight:500;font-size:clamp(32px,3.6vw,44px);line-height:1.1}
-.wb h3{margin:0;font-family:'Pixelify Sans', monospace;font-weight:400;font-size:20px;letter-spacing:.04em}
+.wb h1{margin:0;font-family:'FP Five', 'Pixelify Sans',monospace;font-weight:500;font-size:clamp(40px,5.2vw,72px);line-height:1.05}
+.wb h2{margin:0;font-family:'FP Five', 'Pixelify Sans',monospace;font-weight:500;font-size:clamp(32px,3.6vw,44px);line-height:1.1}
+.wb h3{margin:0;font-family:'FP Five', 'Pixelify Sans', monospace;font-weight:400;font-size:20px;letter-spacing:.04em}
 .wb p{margin:0}
 .wb-muted{color:#3D3A36}
 .wb-dark{background:#22211F;color:#F2EEE6}
@@ -145,7 +145,7 @@
 /* FAQ */
 .wb-faq{display:flex;flex-direction:column;gap:12px}
 .wb-faq details{border:3px solid #22211F;background:#FAF8F3}
-.wb-faq summary{cursor:pointer;list-style:none;padding:16px 20px;font-family:'Pixelify Sans',monospace;font-size:24px;display:flex;justify-content:space-between;gap:16px}
+.wb-faq summary{cursor:pointer;list-style:none;padding:16px 20px;font-family:'FP Five', 'Pixelify Sans',monospace;font-size:24px;display:flex;justify-content:space-between;gap:16px}
 .wb-faq summary::-webkit-details-marker{display:none}
 .wb-faq summary::after{content:'+';font-family:'Space Grotesk', 'Noto Sans TC', sans-serif;color:#A33A2C;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
 .wb-faq details[open] summary::after{content:'−'}
@@ -154,7 +154,7 @@
 
 /* CTA */
 .wb-cta-form{background:#FAF8F3;color:#22211F;border:3px solid #F2EEE6;box-shadow:8px 8px 0 #A33A2C;padding:24px;display:flex;flex-direction:column;gap:18px}
-.wb-btn{font-family:'Pixelify Sans', monospace;font-size:20px;background:#22211F;color:#F2EEE6;border:3px solid #22211F;box-shadow:4px 4px 0 #A33A2C;padding:12px 22px;min-height:52px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;font-weight:600}
+.wb-btn{font-family:'FP Five', 'Pixelify Sans', monospace;font-size:20px;background:#22211F;color:#F2EEE6;border:3px solid #22211F;box-shadow:4px 4px 0 #A33A2C;padding:12px 22px;min-height:52px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;font-weight:600}
 .wb-btn:hover{color:#F2EEE6;background:#3D3A36}
 
 /* Pixel pop-in on scroll, where the browser supports scroll-driven animations */
@@ -195,7 +195,7 @@
 .fg-date{border:3px solid #F2EEE6;padding:22px 24px;display:flex;flex-direction:column;gap:6px}
 .fg-date.is-red{background:#A33A2C;border-color:#A33A2C}
 .fg-date.is-red .wb-label{color:#F6D8D0}
-.fg-day{font-family:'Pixelify Sans',monospace;font-size:44px;line-height:1}
+.fg-day{font-family:'FP Five', 'Pixelify Sans',monospace;font-size:44px;line-height:1}
 .fg-zh{font-size:24px}
 .fg-date p{color:#D6D0C6;font-size:20px;margin:6px 0 0}
 .fg-date.is-red p{color:#F6D8D0}
@@ -209,7 +209,7 @@
 .fg-sign.is-goat{box-shadow:6px 6px 0 #A33A2C}
 .fg-sign-top{display:flex;gap:14px;align-items:center}
 .fg-sign-top svg{width:56px;height:56px;flex:none}
-.fg-sign h3{margin:0 0 6px;font-family:'Pixelify Sans',monospace;font-size:26px;letter-spacing:0}
+.fg-sign h3{margin:0 0 6px;font-family:'FP Five', 'Pixelify Sans',monospace;font-size:26px;letter-spacing:0}
 .fg-sign h3 .cjk{font-size:22px;font-family:'DotGothic16',sans-serif}
 .fg-tag{display:inline-block;font-family:'Space Grotesk', 'Noto Sans TC', sans-serif;font-size:12px;color:#F2EEE6;padding:3px 8px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
 .fg-tag .cjk{font-size:13px;font-family:'Noto Sans TC', sans-serif}
@@ -219,7 +219,7 @@
 .fg-list{margin:0;padding-left:28px;display:flex;flex-direction:column;gap:10px;font-size:22px;color:#3D3A36}
 .fg-shop{border:3px solid #22211F;background:#FAF8F3;box-shadow:8px 8px 0 #A33A2C;padding:24px;display:flex;flex-direction:column;gap:10px}
 .fg-shop-zh{font-size:72px;line-height:1;color:#A33A2C}
-.fg-shop h3{margin:0;font-family:'Pixelify Sans',monospace;font-size:30px;letter-spacing:0}
+.fg-shop h3{margin:0;font-family:'FP Five', 'Pixelify Sans',monospace;font-size:30px;letter-spacing:0}
 .fg-shop p{margin:0;color:#3D3A36;font-size:21px}
 .fg-link{font-family:'Space Grotesk', 'Noto Sans TC', sans-serif;font-size:14px;align-self:center;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
 @media (max-width:900px){.fg-signs{grid-template-columns:repeat(2,minmax(0,1fr))}}

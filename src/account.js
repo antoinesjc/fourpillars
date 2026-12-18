@@ -14,6 +14,8 @@ import { sendEmail, sendWelcome } from './email.js';
 import { signInEmail, forecastEmail } from './account-email.js';
 import { membershipConfirmEmail, sendConfirm } from './confirm-email.js';
 import { stripe, openCheckout } from './shop/stripe.js';
+import { favourable } from './lucky.js';
+import { board, publicBoard, incomingInvites, peopleRoutes, invitePreview, deleteStatements, BOARD_MAX, INVITES_PER_MONTH, RELATIONS } from './people.js';
 
 export const PLANS = {
   monthly: { amount: 500, lookupKey: 'fp_membership_monthly_v1', name: 'Four Pillars Membership (monthly)', recurring: { interval: 'month' } },
@@ -139,6 +141,7 @@ export async function accountRoutes(request, env, ctx, url) {
   if (path === '/code' && m === 'POST') return verifyCode(request, env, ctx);
   if (path === '/verify' && m === 'GET') return verify(url, env, ctx);
   if (path === '/stop-weekly' && m === 'GET') return stopWeekly(url, env);
+  if (path === '/invite' && m === 'GET') return invitePreview(url, env);
 
   const acc = await currentAccount(request, env);
   if (path === '/me' && m === 'GET') return acc ? json(await me(env, acc, url)) : json({ signedIn: false });
@@ -154,6 +157,8 @@ export async function accountRoutes(request, env, ctx, url) {
   if (path === '/membership' && m === 'POST') return stripeSafe(() => membershipCheckout(request, env, acc));
   if (path === '/portal' && m === 'POST') return stripeSafe(() => portal(env, acc));
   if (path === '/forecast' && m === 'GET') return pastForecast(url, env, acc);
+  const ppl = await peopleRoutes(path, m, request, env, acc, url, ctx, chartOf);
+  if (ppl) return ppl;
   return json({ error: 'Not found' }, 404);
 }
 
@@ -351,7 +356,17 @@ async function me(env, acc, url) {
     },
     orders,
     site,
+    lucky: chart ? favourable(chart) : null,
+    people: publicBoard(await board(env, acc, chart)),
+    invites: await incomingInvites(env, acc),
+    peopleLimits: { board: BOARD_MAX, invitesPerMonth: INVITES_PER_MONTH, invitesLeft: await invitesLeft(env, acc) },
+    relations: RELATIONS,
   };
+}
+
+async function invitesLeft(env, acc) {
+  const r = await env.DB.prepare("SELECT COUNT(*) AS n FROM links WHERE inviter_id = ? AND created_at > datetime('now', '-30 days')").bind(acc.id).first();
+  return Math.max(0, INVITES_PER_MONTH - r.n);
 }
 
 const onList = async (env, email) => Boolean(await env.DB.prepare(
@@ -407,6 +422,7 @@ async function remove(env, acc) {
     env.DB.prepare('DELETE FROM sessions WHERE account_id = ?').bind(acc.id),
     env.DB.prepare('UPDATE orders SET account_id = NULL WHERE account_id = ?').bind(acc.id),
     env.DB.prepare('DELETE FROM login_tokens WHERE email = ?').bind(acc.email),
+    ...deleteStatements(env, acc.id),
     env.DB.prepare('DELETE FROM accounts WHERE id = ?').bind(acc.id),
   ]);
   const headers = new Headers({ 'content-type': 'application/json', 'cache-control': 'no-store' });
