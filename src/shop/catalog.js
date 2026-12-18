@@ -105,6 +105,105 @@ export const PRODUCTS = {
     priceIntl: { default: 3900 },
     variants: { cream: { A5: 65223 }, black: { A5: 65223 } },
   },
+  // Engraved jewellery. Laser engraving takes one colour, so the print file is the design in
+  // black on transparent and the metal is the colour. Photograve (436) and Fulfill Engine
+  // (217) both ship from the US.
+  pendant: {
+    name: 'Round pendant',
+    tab: 'Pendant',
+    description: 'Engraved round pendant, 1 in, on an 18 in cable chain. Your animal and four pillars, laser engraved. Comes in a gift box.',
+    blueprintId: 5374, // Round Border Photo Pendant
+    printProviderId: 436, // Photograve
+    position: 'front',
+    // The 1 x 1 in area, drawn large so the cell size stays 90 px; the whole design sits
+    // inside the round border.
+    canvas: { width: 3300, height: 3300, cell: 90, centerY: 0.5, bold: true, dpi: 3300 },
+    countries: TEE_COUNTRIES,
+    options: {
+      colour: {
+        steel: { label: 'Stainless steel', ink: '#1A1A18', labelAlpha: 1, swatch: '#C9CCCF' },
+        gold: { label: 'Gold plated', ink: '#1A1A18', labelAlpha: 1, swatch: '#D8B45A' },
+        silver: { label: 'Sterling silver', ink: '#1A1A18', labelAlpha: 1, swatch: '#E4E4E2' },
+      },
+      size: ['one'],
+    },
+    sizeLabels: { one: '1 in pendant, 18 in chain' },
+    price: { default: 4800, silver: 6800 },
+    priceIntl: { default: 5600, silver: 7600 },
+    priceBy: 'colour',
+    variants: { steel: { one: 244819 }, gold: { one: 253876 }, silver: { one: 253877 } },
+  },
+  dogtag: {
+    name: 'Dog tag',
+    tab: 'Dog tag',
+    description: 'Engraved stainless steel dog tag, 1.25 × 2 in, on a 24 in chain. Your animal and four pillars, laser engraved. Comes in a gift box.',
+    blueprintId: 5657, // Dog Tag with Chain
+    printProviderId: 436, // Photograve
+    position: 'front',
+    // 1356 x 2272 area (0.597); the design sits a little low, clear of the chain hole.
+    canvas: { width: 2200, height: 3686, cell: 90, centerY: 0.55, bold: true, dpi: 1843 },
+    countries: TEE_COUNTRIES,
+    options: {
+      colour: {
+        steel: { label: 'Stainless steel', ink: '#1A1A18', labelAlpha: 1, swatch: '#C9CCCF' },
+        gold: { label: 'Gold plated', ink: '#1A1A18', labelAlpha: 1, swatch: '#D8B45A' },
+      },
+      size: ['one'],
+    },
+    sizeLabels: { one: '1.25 × 2 in tag, 24 in chain' },
+    price: { default: 4400 },
+    priceIntl: { default: 5200 },
+    variants: { steel: { one: 253889 }, gold: { one: 253890 } },
+  },
+  bangle: {
+    name: 'Cuff bangle',
+    tab: 'Bangle',
+    description: 'Open cuff bangle, 7 in, adjustable. The eight characters of your four pillars engraved in one line across the front. Comes in a gift box.',
+    blueprintId: 10722, // Bangle Cuff Bracelet (Engraving)
+    printProviderId: 436, // Photograve
+    position: 'front',
+    // The whole 7 in band (8079 x 274) at its own size; the characters fill its height
+    // and sit in the middle, on the front of the wrist.
+    canvas: { width: 8079, height: 274, cell: 90, centerY: 0.5, layout: 'row', bold: true, dpi: 1154 },
+    countries: TEE_COUNTRIES,
+    options: {
+      colour: {
+        steel: { label: 'Stainless steel', ink: '#1A1A18', labelAlpha: 1, swatch: '#C9CCCF' },
+        gold: { label: 'Gold plated', ink: '#1A1A18', labelAlpha: 1, swatch: '#D8B45A' },
+        silver: { label: 'Sterling silver', ink: '#1A1A18', labelAlpha: 1, swatch: '#E4E4E2' },
+      },
+      size: ['one'],
+    },
+    sizeLabels: { one: '7 in, adjustable' },
+    price: { default: 4800, silver: 7800 },
+    priceIntl: { default: 5600, silver: 8600 },
+    priceBy: 'colour',
+    variants: { steel: { one: 399409 }, gold: { one: 399410 }, silver: { one: 399411 } },
+  },
+  bar: {
+    name: 'Bar necklace',
+    tab: 'Bar necklace',
+    description: 'Slim vertical bar necklace in stainless steel. The eight characters of your four pillars engraved top to bottom, as Chinese is written. Comes on an 18 in chain.',
+    blueprintId: 2656, // Vertical Bar Necklace (Engraving)
+    printProviderId: 217, // Fulfill Engine
+    position: 'front',
+    // 204 x 1380 area (0.1478), drawn at a larger scale so the cell size stays 90 px.
+    canvas: { width: 423, height: 2860, cell: 90, centerY: 0.5, layout: 'column', bold: true, dpi: 1900 },
+    countries: TEE_COUNTRIES,
+    options: {
+      colour: {
+        steel: { label: 'Stainless steel', ink: '#1A1A18', labelAlpha: 1, swatch: '#C9CCCF' },
+        gold: { label: '18K gold', ink: '#1A1A18', labelAlpha: 1, swatch: '#D8B45A' },
+        rose: { label: 'Rose gold', ink: '#1A1A18', labelAlpha: 1, swatch: '#D9A28E' },
+        black: { label: 'Black', ink: '#1A1A18', labelAlpha: 1, swatch: '#1E1E1E' },
+      },
+      size: ['one'],
+    },
+    sizeLabels: { one: '18 in chain' },
+    price: { default: 3800 },
+    priceIntl: { default: 4600 },
+    variants: { steel: { one: 147726 }, gold: { one: 147723 }, rose: { one: 147725 }, black: { one: 147722 } },
+  },
 };
 
 const priceOf = (p, size, region) => {
