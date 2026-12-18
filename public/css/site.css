@@ -416,3 +416,9 @@ header.fp-menu-open > nav[aria-label="Main"] a:active{background:#22211F;color:#
 .pp-invite .ac-btn{background:#A33A2C;box-shadow:4px 4px 0 #F2EEE6}
 @media (max-width:1000px){.pp-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.lk-grid{grid-template-columns:1fr 1fr}.lk-tile.is-main{grid-column:1/-1}}
 @media (max-width:760px){.lk-tile.is-dir{grid-column:1/-1;flex-direction:row;flex-wrap:wrap;align-items:center}.lk-tile.is-dir .rd-label{width:100%}.lk-tile.is-dir .lk-cmp{flex:0 0 120px}.lk-tile.is-dir p.rd-small{flex:1 1 140px}.lk-nums b{height:40px;font-size:24px}.lk-avoid{font-size:17px}.lk-tip{margin-left:0}.pp-rows{grid-template-columns:1fr}.pp-grid{grid-template-columns:1fr 1fr}.pp-name{font-size:22px}.pp-ch{font-size:18px}.pp-bar{display:grid;grid-template-columns:1fr}.pp-amp{display:none}.pp-add{min-height:130px}.pp-invite-title{font-size:26px}.pp-links,.pp-links .ac-link{font-size:15px}}
+/* Account tabs: My account / Membership */
+.ac-tabs{display:flex;flex-wrap:wrap;gap:8px}
+.ac-tab{cursor:pointer;border:2px solid #22211F}
+.ac-tab[aria-selected="false"]{background:transparent;color:#22211F}.ac-tab[aria-selected="false"]:hover{background:#E8E2D8}
+.ac-pane{display:flex;flex-direction:column;gap:28px}.ac-pane[hidden]{display:none}
+#ac-tab-member .ac-box{max-width:720px}

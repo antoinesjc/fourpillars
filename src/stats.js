@@ -51,7 +51,7 @@ export async function gatherStats(env) {
   const win = (cond) => `SUM(${cond} AND ${DAY} = date('now', '${TZ}')) AS today,
         SUM(${cond} AND ${DAY} >= date('now', '${TZ}', '-6 days')) AS week,
         SUM(${cond} AND ${LAST30}) AS month, SUM(${cond}) AS total`;
-  const [[charts], [visits], [readingMeta], readingDays, visitDays, signupDays, animals, dayMasters, pages, refs, merch, [list], [orders], [accounts], mails, [mailing]] = await Promise.all([
+  const [[charts], [visits], [readingMeta], readingDays, visitDays, signupDays, animals, dayMasters, pages, refs, merch, [list], [orders], [accounts], mails, [mailing], [invites]] = await Promise.all([
     all(`SELECT ${win(PERSON)}, COUNT(*) AS readings, MIN(${DAY}) AS since FROM readings`),
     all(`SELECT ${win('(kind = \'view\' AND entry = 1)')}, SUM(kind = 'view' AND ${LAST30}) AS views, MIN(${DAY}) AS since FROM events`),
     all(`SELECT SUM(${PERSON} AND has_time = 1) AS withTime FROM readings`),
@@ -82,8 +82,17 @@ export async function gatherStats(env) {
       FROM email_log GROUP BY kind, 2 ORDER BY MAX(sent_at) DESC`).catch(() => []),
     all(`SELECT ${MAIL_COUNTS}, MIN(${SENT_DAY}) AS since FROM email_log
       WHERE kind IN (${MAILING_KINDS.map((k) => `'${k}'`).join(', ')}) AND ${SENT_DAY} >= date('now', '${TZ}', '-29 days')`).catch(() => [{}]),
+    // "My people" invites (links table): every row is one invite email sent.
+    all(`SELECT ${win('1')}, SUM(status = 'accepted' OR accepted_at IS NOT NULL) AS accepted,
+        SUM(status = 'declined') AS declined, SUM(status = 'pending' AND expires_at > datetime('now')) AS waiting,
+        SUM(status = 'pending' AND expires_at <= datetime('now')) AS expired,
+        SUM(status IN ('cancelled', 'removed')) AS ended,
+        COUNT(DISTINCT inviter_id) AS inviters,
+        SUM(invitee_id IS NOT NULL AND EXISTS (SELECT 1 FROM accounts a WHERE a.id = links.invitee_id AND a.created_at >= links.created_at)) AS newAccounts,
+        (SELECT COUNT(*) FROM people) AS typed
+      FROM links`).catch(() => [{}]),
   ]);
-  return { charts, visits, withTime: readingMeta.withTime || 0, days: lastDays(30, { readingDays, visitDays, signupDays }), animals, dayMasters, pages, refs, merch, list, orders: orders.n, accounts: accounts || {}, mails, mailing: mailing || {} };
+  return { charts, visits, withTime: readingMeta.withTime || 0, days: lastDays(30, { readingDays, visitDays, signupDays }), animals, dayMasters, pages, refs, merch, list, orders: orders.n, accounts: accounts || {}, mails, mailing: mailing || {}, invites: invites || {} };
 }
 
 // One row per day for the last n days (Taiwan time), newest first, zeros where nothing happened.
@@ -137,7 +146,7 @@ export function mailRates(m = {}) {
   return { base, open: rate(m.opened), click: rate(m.clicked), clickToOpen: m.opened ? `${Math.round((m.clicked / m.opened) * 100)}%` : '–' };
 }
 
-export function renderStats({ charts, visits, withTime, days, animals, dayMasters, pages, refs, merch, list, orders, accounts = {}, mails = [], mailing = {} }) {
+export function renderStats({ charts, visits, withTime, days, animals, dayMasters, pages, refs, merch, list, orders, accounts = {}, mails = [], mailing = {}, invites = {} }) {
   const c = charts || {}, v = visits || {}, l = list || {};
   const pct = (n, of) => (of ? `${Math.round((n / of) * 100)}%` : '–');
   const tile = (n, label) => `<div class="tile"><b>${n ?? 0}</b><span>${label}</span></div>`;
@@ -207,6 +216,11 @@ td:first-child{white-space:nowrap}.n{text-align:right;width:64px;white-space:now
 <h2>Accounts and members</h2>
 <p class="muted">Free accounts and paying members of the weekly forecast. Members = monthly still paid up, plus lifetime.</p>
 <div class="tiles">${tile(accounts.total, 'accounts')}${tile(accounts.free, 'free')}${tile(accounts.monthly, 'monthly members ($5)')}${tile(accounts.lifetime, 'lifetime members ($37)')}${tile(accounts.week, 'new this week')}${tile(accounts.withChart, 'with a saved chart')}</div>
+
+<h2>Invites and My people</h2>
+<p class="muted">Invites sent from My people on the account page (one email each, 3 per account a month). Accept rate = accepted out of invites already answered or expired.</p>
+<div class="tiles">${tile(invites.today, 'invites sent today')}${tile(invites.week, 'last 7 days')}${tile(invites.month, 'last 30 days')}${tile(invites.total, 'all time')}${tile(invites.inviters, 'accounts that invited')}</div>
+<div class="tiles">${tile(invites.accepted, 'accepted')}${tile(pct(invites.accepted, (invites.accepted || 0) + (invites.declined || 0) + (invites.expired || 0)), 'accept rate')}${tile(invites.waiting, 'waiting for an answer')}${tile(invites.declined, 'declined')}${tile(invites.newAccounts, 'new accounts from invites')}${tile(invites.typed, 'charts typed in for family and friends')}</div>
 
 <h2>Day by day</h2>
 <table><tr><th>Day</th><th class="n">Visitors</th><th class="n">Charts</th><th class="n">Sign-ups</th><th class="n">Pages</th></tr>${dayRows || '<tr><td colspan="5" class="muted">Nothing yet.</td></tr>'}</table>

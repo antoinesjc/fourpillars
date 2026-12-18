@@ -84,28 +84,30 @@
 <section class="rd-wrap" id="ac-in" hidden style="padding-top: 32px; padding-bottom: 72px; display: flex; flex-direction: column; gap: 28px">
 <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px">
 <div style="display: flex; flex-direction: column; gap: 10px">
-<p class="ac-kicker">MY ACCOUNT</p>
+<div class="ac-tabs" role="tablist" aria-label="Account sections"><button type="button" class="ac-kicker ac-tab" role="tab" data-tab="account" aria-selected="true">MY ACCOUNT</button><button type="button" class="ac-kicker ac-tab" role="tab" data-tab="member" aria-selected="false">MEMBERSHIP</button></div>
 <h1 class="rd-h1" id="ac-hello">Hello<span class="px-blink">_</span></h1>
 </div>
 <span class="rd-small"><span id="ac-email"></span> · <button type="button" class="ac-link" id="ac-logout">sign out</button></span>
 </div>
 <p class="rd-note" id="ac-flash" role="status" hidden></p>
+<div class="ac-pane" id="ac-tab-account" role="tabpanel">
 <section id="ac-invites" class="pp-invites" hidden></section>
 <section class="rd-card" id="ac-chart"></section>
 <section class="ac-box" id="ac-lucky" hidden></section>
 <section class="ac-box" id="ac-people"></section>
 <section class="ac-box" id="ac-cards" hidden></section>
 <section class="ac-box ac-merch" id="ac-merch" hidden></section>
-<div class="ac-row">
-<section class="ac-box" id="ac-week" style="flex: 3 1 560px"></section>
-<section class="ac-box" id="ac-member" style="flex: 2 1 360px"></section>
-</div>
+<section class="ac-box" id="ac-week"></section>
 <section class="ac-box" id="ac-orders"></section>
 <section class="ac-box" id="ac-settings"></section>
 <section class="ac-foot">
 <span>Your birth details are used only for your chart and forecasts.</span>
 <button type="button" class="ac-link" id="ac-delete" style="color: #A33A2C">delete my account &amp; birth details</button>
 </section>
+</div>
+<div class="ac-pane" id="ac-tab-member" role="tabpanel" hidden>
+<section class="ac-box" id="ac-member"></section>
+</div>
 </section>
 
 <section class="rd-wrap" id="ac-loading" style="padding: 80px 32px"><p class="rd-small">Loading<span class="px-blink">_</span></p></section>

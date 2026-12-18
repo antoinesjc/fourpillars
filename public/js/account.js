@@ -232,7 +232,7 @@ ${w.days.map((x) => `<div class="ac-dayrow"><span class="cjk">${x.pillar[0]}<br>
 ${d.past.length ? `<p class="rd-label" style="margin:6px 0 0">PAST WEEKS</p><div style="display:flex;flex-wrap:wrap;gap:8px 20px">${d.past.map((p) => `<button type="button" class="ac-link" data-week="${p.monday}">${esc(p.label)}</button>`).join('')}</div>` : ''}`;
   } else {
     body = `${headline}
-<div class="ac-locked"><p style="margin:0">Members see every day of the week, read against their own four pillars, and get it by email every Sunday morning.</p><a href="#ac-member" class="ac-btn is-light" style="align-self:flex-start">UNLOCK THE FULL WEEK</a></div>`;
+<div class="ac-locked"><p style="margin:0">Members see every day of the week, read against their own four pillars, and get it by email every Sunday morning.</p><a href="#membership" class="ac-btn is-light" style="align-self:flex-start">UNLOCK THE FULL WEEK</a></div>`;
   }
   box.innerHTML = `<div class="ac-head"><h2 id="ac-week-title">This week</h2><span class="rd-small">${esc(w.label)}</span></div><div class="ac-days">${strip}</div>${body}`;
   for (const btn of box.querySelectorAll('[data-week]')) {
@@ -323,6 +323,16 @@ function renderSettings(d) {
   });
 }
 
+// Tabs: My account / Membership (#membership opens the second one).
+function showTab(name, push) {
+  for (const b of document.querySelectorAll('.ac-tab')) b.setAttribute('aria-selected', String(b.dataset.tab === name));
+  $('ac-tab-account').hidden = name !== 'account';
+  $('ac-tab-member').hidden = name !== 'member';
+  if (push) history.replaceState(null, '', `/account${name === 'member' ? '#membership' : ''}`);
+}
+for (const b of document.querySelectorAll('.ac-tab')) b.addEventListener('click', () => showTab(b.dataset.tab, true));
+addEventListener('hashchange', () => { if (location.hash === '#membership') { showTab('member'); scrollTo(0, 0); } });
+
 function alertFlash(msg) {
   const el = $('ac-flash');
   el.textContent = msg;
@@ -343,6 +353,7 @@ function showSignedIn(d, flash, peopleFlash) {
   renderMember(d);
   renderOrders(d);
   renderSettings(d);
+  if (location.hash === '#membership' || params.get('joined')) showTab('member');
   if (flash) alertFlash(flash);
   $('ac-in').hidden = false;
 }
