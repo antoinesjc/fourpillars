@@ -109,36 +109,37 @@ export class Raster {
     }
   }
 
-  measure(font, text, spacing = 0) {
+  measure(font, text, spacing = 0, scale = 1) {
     const g = CARD_ASSETS.fonts[font].glyphs;
     let w = 0;
-    for (const ch of text) w += (g[ch] || g['?'])[0] + spacing;
+    for (const ch of text) w += (g[ch] || g['?'])[0] * scale + spacing;
     return Math.max(0, w - spacing);
   }
 
-  /** Text on a baseline. align: 'left' | 'center' | 'right'. */
-  async text(font, text, x, y, colour, { align = 'left', spacing = 0 } = {}) {
+  /** Text on a baseline. align: 'left' | 'center' | 'right'; scale draws each font pixel as a block. */
+  async text(font, text, x, y, colour, { align = 'left', spacing = 0, scale = 1, alpha = 1 } = {}) {
     const f = CARD_ASSETS.fonts[font];
     const data = await fontData(font);
-    const width = this.measure(font, text, spacing);
+    const width = this.measure(font, text, spacing, scale);
     let pen = align === 'center' ? x - width / 2 : align === 'right' ? x - width : x;
     const [cx0, cy0, cx1, cy1] = this.clipBox;
     const fg = this.colour(colour);
     for (const ch of text) {
       const [adv, bx, by, gw, gh, off] = f.glyphs[ch] || f.glyphs['?'];
-      const gx = Math.round(pen + bx); const gy = Math.round(y + by);
+      const gx = Math.round(pen + bx * scale); const gy = Math.round(y + by * scale);
       for (let j = 0; j < gh; j++) {
-        const yy = gy + j;
-        if (yy < cy0 || yy >= cy1) continue;
         for (let i = 0; i < gw; i++) {
-          const a = data[off + j * gw + i];
-          const xx = gx + i;
-          if (!a || xx < cx0 || xx >= cx1) continue;
-          const p = yy * this.w + xx;
-          this.px[p] = a > 239 ? fg : this.blend(this.px[p], fg, a / 255);
+          const a = (data[off + j * gw + i] / 255) * alpha;
+          if (!a) continue;
+          if (scale === 1) {
+            const xx = gx + i; const yy = gy + j;
+            if (xx < cx0 || xx >= cx1 || yy < cy0 || yy >= cy1) continue;
+            const p = yy * this.w + xx;
+            this.px[p] = a > 0.94 ? fg : this.blend(this.px[p], fg, a);
+          } else this.rect(gx + i * scale, gy + j * scale, scale, scale, colour, a);
         }
       }
-      pen += adv + spacing;
+      pen += adv * scale + spacing;
     }
     return width;
   }

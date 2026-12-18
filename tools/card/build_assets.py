@@ -31,7 +31,7 @@ FONT_URLS = {
 
 LATIN = ''.join(chr(c) for c in range(32, 127)) + '·–—‘’“”…éèǎǐǔǒāáàěēīíìōóòūúùǚüǜ★→'
 STEMS, BRANCHES = '甲乙丙丁戊己庚辛壬癸', '子丑寅卯辰巳午未申酉戌亥'
-CJK = STEMS + BRANCHES + '年月日時木火土金水比肩劫財财食神傷伤官偏正七殺杀印'
+CJK = '?' + STEMS + BRANCHES + '年月日時木火土金水比肩劫財财食神傷伤官偏正七殺杀印'
 
 # key: (font, weight, size px, charset). Sizes are the ones src/card/render.js lays out with.
 FACES = {
@@ -48,7 +48,23 @@ FACES = {
     'stem': ('dot', 400, 60, CJK),
     'cjk': ('dot', 400, 44, CJK),
     'cjks': ('dot', 400, 30, CJK),
+    # Landscape, chart and poster designs.
+    'huge': ('pixelify', 600, 132, LATIN),
+    'poster': ('pixelify', 600, 116, LATIN),
+    'name': ('pixelify', 600, 96, LATIN),
+    'sub': ('pixelify', 500, 72, LATIN),
+    'pix44': ('pixelify', 500, 44, LATIN),
+    'pix40': ('pixelify', 400, 40, LATIN),
+    'pix34': ('pixelify', 500, 34, LATIN),
+    'logo': ('grotesk', 700, 26, LATIN),
+    'caps22': ('grotesk', 600, 22, LATIN),
+    'caps18': ('grotesk', 600, 18, LATIN),
+    'body34': ('grotesk', 500, 34, LATIN),
+    'line': ('grotesk', 400, 40, LATIN),
+    # DotGothic16 on its own 16 px grid, thresholded: drawn scaled up for big crisp pixel characters.
+    'dot16': ('dot', 400, 16, CJK),
 }
+SHARP = {'dot16'}
 
 
 def font_path(name):
@@ -80,6 +96,8 @@ def face(key):
         w, h = box[2] - box[0], box[3] - box[1]
         im = Image.new('L', (w, h), 0)
         ImageDraw.Draw(im).text((-box[0], -box[1]), ch, font=f, fill=255, anchor='ls')
+        if key in SHARP:
+            im = im.point(lambda v: 255 if v >= 128 else 0)
         glyphs[ch] = [adv, box[0], box[1], w, h, len(blob)]
         blob += im.tobytes()
     return {'size': size, 'asc': asc, 'desc': desc, 'glyphs': glyphs,

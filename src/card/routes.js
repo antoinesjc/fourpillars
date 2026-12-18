@@ -1,10 +1,11 @@
 // GET /api/card/dm/<design code>.png    the Day Master story card for a chart (signed-in accounts;
-//                                        ?preview=1 gives anyone a half-size preview)
+//                                        ?preview=1 gives anyone a half-size preview;
+//                                        ?style=landscape|chart|tarot|poster, tarot by default)
 // GET /api/card/week.png?w=YYYY-MM-DD    a member's weekly card (session, or ?t=<email token> from
 //                                        the Sunday email, where no cookie is sent)
 // Add &download=1 to get it as a file download.
 
-import { dayMasterCard, weekCard, CARD_VERSION } from './cards.js';
+import { dayMasterCard, weekCard, CARD_VERSION, CARD_STYLES } from './cards.js';
 import { currentAccount, chartOf, isMember, currentWeek } from '../account.js';
 import { weekForecast, mondayOf } from '../forecast.js';
 import { STEMS, BRANCHES } from '../bazi.js';
@@ -53,13 +54,14 @@ export async function cardRoutes(request, url, env, ctx) {
     const pillars = codePillars(dm[1]);
     if (!pillars) return json({ error: 'Unknown chart.' }, 404);
     const preview = url.searchParams.get('preview') === '1';
+    const style = CARD_STYLES.includes(url.searchParams.get('style')) ? url.searchParams.get('style') : 'tarot';
     if (!preview && !(await currentAccount(request, env))) {
       return json({ error: 'Create a free account to download and share your card.' }, 401);
     }
-    return serve(ctx, `dm/v${CARD_VERSION}/${dm[1]}${preview ? '/preview' : ''}`, async () => {
-      const r = await dayMasterCard({ pillars });
+    return serve(ctx, `dm/v${CARD_VERSION}/${style}/${dm[1]}${preview ? '/preview' : ''}`, async () => {
+      const r = await dayMasterCard({ pillars, style });
       return preview ? r.half() : r;
-    }, { download, filename: `four-pillars-${slug(pillars[2].stem)}-card.png`, shared: preview });
+    }, { download, filename: `four-pillars-${slug(pillars[2].stem)}-${style}.png`, shared: preview });
   }
 
   if (url.pathname === '/api/card/week.png') {

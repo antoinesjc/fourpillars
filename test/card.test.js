@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { dayMasterCard, weekCard, CARD_TEXT } from '../src/card/cards.js';
+import { dayMasterCard, weekCard, CARD_TEXT, CARD_STYLES } from '../src/card/cards.js';
 import { codePillars } from '../src/card/routes.js';
 import { computeChart, STEMS } from '../src/bazi.js';
 import { weekForecast } from '../src/forecast.js';
@@ -18,16 +18,18 @@ test('design codes give the four pillars, and need a day pillar', () => {
   assert.equal(codePillars('nope'), null);
 });
 
-test('every Day Master has card text, and a 1080 x 1920 PNG card', async () => {
+test('every Day Master has card text, and a 1080 x 1920 PNG card in each design', async () => {
   for (const [i, stem] of STEMS.entries()) {
     assert.ok(CARD_TEXT[stem], stem);
     const pillars = [{ stem: '癸', branch: '酉' }, { stem: '丁', branch: '巳' }, { stem, branch: '子丑寅卯辰巳午未申酉戌亥'[i] }, i % 2 ? null : { stem: '丁', branch: '巳' }];
-    const r = await dayMasterCard({ pillars });
-    assert.ok(r.pal.length <= 256);
-    const png = r.png();
-    assert.deepEqual([...png.slice(0, 8)], PNG);
-    assert.deepEqual(size(png), [1080, 1920]);
-    assert.deepEqual(size(r.half().png()), [540, 960]);
+    for (const style of CARD_STYLES) {
+      const r = await dayMasterCard({ pillars, style });
+      assert.ok(r.pal.length <= 256, `${stem} ${style}`);
+      const png = r.png();
+      assert.deepEqual([...png.slice(0, 8)], PNG);
+      assert.deepEqual(size(png), [1080, 1920]);
+      assert.deepEqual(size(r.half().png()), [540, 960]);
+    }
   }
 });
 

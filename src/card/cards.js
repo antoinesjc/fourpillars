@@ -4,10 +4,12 @@
 
 import { CARD_ASSETS } from './assets.js';
 import { Raster } from './render.js';
-import { STEM_INFO } from '../bazi.js';
+import { STEM_INFO, BRANCH_INFO } from '../bazi.js';
 import { DAY_MASTERS } from '../content.js';
 
-export const CARD_VERSION = 1;
+export const CARD_VERSION = 2;
+// The four designs shown on Dec 18 (A-D); tarot is the default.
+export const CARD_STYLES = ['landscape', 'chart', 'tarot', 'poster'];
 export const W = 1080;
 export const H = 1920;
 
@@ -97,8 +99,15 @@ async function footer(r, line) {
   await r.text('url', 'fourpillarsastro.com', W / 2, 1722, CREAM, { align: 'center' });
 }
 
-/** pillars: [year, month, day, hour], each { stem, branch } or null. */
-export async function dayMasterCard({ pillars }) {
+/** pillars: [year, month, day, hour], each { stem, branch } or null; style: one of CARD_STYLES. */
+export async function dayMasterCard({ pillars, style = 'tarot' }) {
+  if (style === 'landscape') return landscapeCard(pillars);
+  if (style === 'chart') return chartCard(pillars);
+  if (style === 'poster') return posterCard(pillars);
+  return tarotCard(pillars);
+}
+
+async function tarotCard(pillars) {
   const stem = pillars[2].stem;
   const el = STEM_INFO[stem].element;
   const dm = DAY_MASTERS[stem];
@@ -168,5 +177,156 @@ export async function weekCard({ stem, forecast: f }) {
   }
   await r.text('text', `Colour of the week: ${f.colour.name}`, cx, y, INK, { align: 'center' });
   await footer(r, 'Your week ahead, every Sunday');
+  return r;
+}
+
+// ---- The other three designs ------------------------------------------------------------
+
+const cap = (w) => w[0].toUpperCase() + w.slice(1);
+const dmName = (stem) => DAY_MASTERS[stem].name;
+const dmImage = (stem) => DAY_MASTERS[stem].image.toLowerCase(); // "the sun"
+const sign = (pillars) => `${cap(STEM_INFO[pillars[0].stem].element)} ${cap(BRANCH_INFO[pillars[0].branch].animal)}`;
+const plainPin = (stem) => CARD_TEXT[stem].pin.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+
+// The four-bar mark and the wordmark.
+async function logo(r, x, y, colour) {
+  const k = 28 / 79;
+  for (const [bx, by, bw, bh] of [[0, 25, 12, 61], [22, 1, 12, 85], [44, 44, 12, 42], [66, 13, 12, 73]]) r.rect(x + bx * k, y + by * k, bw * k, bh * k, colour);
+  await r.text('logo', 'FOUR PILLARS', x + 42, y + 29, colour, { spacing: 5.5 });
+}
+
+// Day Master art at an integer scale, centred on cx, bottom edge at `bottom`.
+function drawArt(r, stem, cx, bottom, maxW, maxH, recolour = null) {
+  const art = CARD_ASSETS.art[stem];
+  const s = Math.max(1, Math.floor(Math.min(maxW / art.w, maxH / art.h)));
+  const ax = Math.round(cx - (art.w * s) / 2);
+  const ay = bottom - art.h * s;
+  for (const layer of art.layers) r.runs(layer.runs, ax + layer.x * s, ay + layer.y * s, s, s, recolour);
+}
+
+// Element tally of the visible characters.
+function elementCounts(pillars) {
+  const c = { wood: 0, fire: 0, earth: 0, metal: 0, water: 0 };
+  for (const p of pillars) if (p) { c[STEM_INFO[p.stem].element]++; c[BRANCH_INFO[p.branch].element]++; }
+  return c;
+}
+
+// A boxed URL; returns nothing. fill null = outline only.
+async function urlBox(r, x, yTop, colour, fill, textColour, alignRight = true) {
+  const w = r.measure('pix34', 'fourpillarsastro.com') + 48;
+  const bx = alignRight ? x - w : x;
+  if (fill) r.rect(bx, yTop, w, 66, fill); else r.frame(bx, yTop, w, 66, 3, colour);
+  await r.text('pix34', 'fourpillarsastro.com', bx + 24, yTop + 45, textColour);
+}
+
+// A: pixel landscape on rice paper, art sinking behind the mountains, a pillars card below.
+async function landscapeCard(pillars) {
+  const stem = pillars[2].stem;
+  const el = STEM_INFO[stem].element;
+  const col = EL_HEX[el];
+  const r = new Raster(W, H, CREAM);
+  await logo(r, 90, 88, INK);
+  await r.text('caps18', 'MY DAY MASTER', 990, 116, GREY, { align: 'right', spacing: 2.6 });
+  await r.text('pix40', 'I am', 90, 262, GREY);
+  const name = dmName(stem);
+  await r.text(fit(r, ['huge', 'name'], name, 740), name, 90, 392, INK);
+  await r.text(fit(r, ['sub', 'pix44'], `${dmImage(stem)}.`, 740), `${dmImage(stem)}.`, 90, 490, col);
+  r.rect(870, 296, 120, 120, col);
+  await r.text('dot16', stem, 930, 396, CREAM, { align: 'center', scale: 5 });
+
+  drawArt(r, stem, W / 2, stem === '丙' ? 1190 : 1290, stem === '丙' ? 330 : 600, 640);
+  CARD_ASSETS.mountains.forEach((m, i) => {
+    for (let t = -1; t < 3; t++) r.runs(m.runs, -i * 90 + t * m.w * 4, 1326 - m.h * 8, 4, 8);
+  });
+  r.rect(0, 1320, W, H - 1320, INK);
+
+  // The four pillars on a small card, day pillar in colour.
+  const top = 1390; const h = 230;
+  r.rect(90, top, 900, h, CREAM);
+  r.frame(90, top, 900, h, 4, '#000000');
+  for (let i = 0; i < 4; i++) {
+    const p = pillars[i]; const cx = 90 + 900 * (i + 0.5) / 4;
+    await r.text('caps18', ['YEAR', 'MONTH', 'DAY', 'HOUR'][i], cx, top + 46, GREY, { align: 'center', spacing: 2.6 });
+    if (!p) { await r.text('dot16', '?', cx, top + 150, '#BDB6AB', { align: 'center', scale: 4 }); continue; }
+    if (i === 2) r.rect(cx - 52, top + 64, 104, 150, col);
+    const fg = i === 2 ? CREAM : INK;
+    await r.text('dot16', p.stem, cx, top + 132, fg, { align: 'center', scale: 4 });
+    await r.text('dot16', p.branch, cx, top + 198, fg, { align: 'center', scale: 4 });
+  }
+  await r.text('caps22', CARD_TEXT[stem].kw.join(' · ').toUpperCase(), 90, 1722, '#BDB6AB', { spacing: 3 });
+  await r.text('body34', "What's yours?", 90, 1782, CREAM);
+  await urlBox(r, 990, 1716, CREAM, null, CREAM);
+  return r;
+}
+
+// B: dark birth-chart card, the eight characters large and coloured by element.
+async function chartCard(pillars) {
+  const stem = pillars[2].stem;
+  const el = STEM_INFO[stem].element;
+  const DK = { wood: '#6FA46C', fire: '#C9503E', earth: '#A07850', metal: '#B9B4AA', water: '#5A82AA' };
+  const BG = '#1B1A18';
+  const r = new Raster(W, H, BG);
+  await logo(r, 90, 88, CREAM);
+  await r.text('caps18', 'MY BIRTH CHART', 990, 116, GREY, { align: 'right', spacing: 2.6 });
+  await r.text('caps22', 'DAY MASTER', 90, 238, GREY, { spacing: 3 });
+  await r.text(fit(r, ['name', 'sub'], dmName(stem), 600), dmName(stem), 90, 340, CREAM);
+  const sub = `${dmImage(stem)} · ${sign(pillars)}`;
+  await r.text(fit(r, ['pix44', 'pix34'], sub, 600), sub, 90, 410, DK[el]);
+  const light = (hex) => {
+    const [rr, gg, bb] = [1, 3, 5].map((k) => parseInt(hex.slice(k, k + 2), 16));
+    return rr * 0.3 + gg * 0.59 + bb * 0.11 < 70 ? '#D8D2C6' : hex;
+  };
+  drawArt(r, stem, 860, 470, stem === '丙' ? 120 : 260, 290, light);
+
+  const top = 540; const cw = 225; const gap = 10; const ch = 640;
+  for (let i = 0; i < 4; i++) {
+    const p = pillars[i]; const x = 70 + i * (cw + gap); const cx = x + cw / 2;
+    if (i === 2) { r.rect(x, top, cw, ch, '#2C2B28'); r.frame(x, top, cw, ch, 4, CREAM); }
+    await r.text('caps18', i === 2 ? 'YOU' : ['YEAR', 'MONTH', 'DAY', 'HOUR'][i], cx, top + 56, i === 2 ? CREAM : GREY, { align: 'center', spacing: 2.6 });
+    if (!p) { await r.text('dot16', '?', cx, top + 330, '#4A4743', { align: 'center', scale: 9 }); continue; }
+    const se = STEM_INFO[p.stem].element; const be = BRANCH_INFO[p.branch].element;
+    await r.text('dot16', p.stem, cx, top + 232, DK[se], { align: 'center', scale: 9 });
+    await r.text('caps18', se.toUpperCase(), cx, top + 290, GREY, { align: 'center', spacing: 2.6 });
+    await r.text('dot16', p.branch, cx, top + 520, DK[be], { align: 'center', scale: 9 });
+    await r.text('caps18', be.toUpperCase(), cx, top + 578, GREY, { align: 'center', spacing: 2.6 });
+  }
+
+  const c = elementCounts(pillars);
+  await r.text('caps22', 'MY FIVE ELEMENTS', 90, 1284, GREY, { spacing: 3 });
+  let y = 1316;
+  for (const e of Object.keys(c)) {
+    await r.text('caps22', e.toUpperCase(), 90, y + 24, '#BDB6AB', { spacing: 3 });
+    for (let k = 0; k < 8; k++) r.rect(300 + k * 70, y, 62, 30, k < c[e] ? DK[e] : '#34332F');
+    await r.text('pix34', String(c[e]), 880, y + 28, CREAM);
+    y += 52;
+  }
+  r.rect(90, 1640, 900, 3, '#3A3935');
+  await r.text('body34', 'Free chart in 30 seconds', 90, 1736, CREAM);
+  await urlBox(r, 990, 1690, CREAM, CREAM, BG);
+  return r;
+}
+
+// D: bold poster in the element colour, a giant stem character behind cream art.
+async function posterCard(pillars) {
+  const stem = pillars[2].stem;
+  const el = STEM_INFO[stem].element;
+  const col = EL_HEX[el];
+  const r = new Raster(W, H, col);
+  await logo(r, 90, 88, CREAM);
+  await r.text('caps18', `${plainPin(stem)} · ${dmName(stem)}`.toUpperCase(), 990, 116, CREAM, { align: 'right', spacing: 2.6 });
+  await r.text('dot16', stem, W / 2, 1060, CREAM, { align: 'center', scale: 60, alpha: 0.14 });
+  drawArt(r, stem, W / 2, 1130, stem === '丙' ? 250 : 520, 600, () => CREAM);
+  const head = `I'm ${dmImage(stem)}.`;
+  await r.text(fit(r, ['poster', 'name', 'sub'], head, 900), head, 90, 1330, CREAM);
+  let y = 1420;
+  const body = `${CARD_TEXT[stem].line} ${dmName(stem)} Day Master, ${sign(pillars)}.`;
+  for (const line of wrap(r, 'line', body, 880)) { await r.text('line', line, 90, y, CREAM); y += 56; }
+  let x = 90;
+  for (const p of pillars) {
+    if (!p) continue;
+    await r.text('dot16', p.stem + p.branch, x, 1676, CREAM, { scale: 3, spacing: 4 });
+    x += r.measure('dot16', p.stem + p.branch, 4, 3) + 34;
+  }
+  await urlBox(r, 990, 1742, CREAM, CREAM, col);
   return r;
 }
