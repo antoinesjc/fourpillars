@@ -9,7 +9,7 @@ const size = (png) => { const dv = new DataView(png.buffer, png.byteOffset); ret
 const STRIPE = (cents) => Math.round(cents * 0.029 + 30);
 
 // Printify print-area sizes in pixels (catalog, 18 Dec 2026).
-const AREA = { poster: [3000, 5100], framed: [3600, 5400], card: [1860, 2460] };
+const AREA = { poster: [3000, 5100], framed: [3600, 5400] };
 
 test('each print file fills its Printify print area exactly', async () => {
   const pillars = codePillars('9-53-52-29');
@@ -22,7 +22,7 @@ test('each print file fills its Printify print area exactly', async () => {
 
 test('each print keeps at least about $8 after Printify and Stripe, US and abroad', () => {
   // [product cost, US shipping, highest shipping abroad among the countries sold to] in cents.
-  const COST = { poster: [934, 739, 1219], framed: [6372, 1459, 2599], card: [297, 1679, 1219] };
+  const COST = { poster: [934, 739, 1219], framed: [6372, 1459, 2599] };
   for (const [id, p] of Object.entries(CARD_PRINTS)) {
     const [base, us, intl] = COST[id];
     assert.ok(p.price - STRIPE(p.price) - base - us >= 780, `${id} US`);

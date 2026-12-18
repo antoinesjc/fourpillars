@@ -7,7 +7,6 @@
 // checked 18 Dec 2026 (product + first-item shipping):
 //   poster 10x17 matte  $9.34 + US $7.39, abroad about $12
 //   framed 12x18 fine art, black frame  $63.72 + US $14.59, CA $22.29, GB $15.49, EU $14.79, AU $25.99
-//   greeting card 4x6 folded, envelope  $2.97 + US $16.79, CA $8.49, EU $12.19, elsewhere $9.09
 // Each keeps at least about $8 after Printify and Stripe.
 
 import { TEE_COUNTRIES, EU } from '../shop/catalog.js';
@@ -38,19 +37,6 @@ export const CARD_PRINTS = {
     price: 9900,
     priceIntl: 10900,
     countries: ['US', 'CA', 'GB', 'AU', ...EU],
-  },
-  card: {
-    name: 'Greeting card',
-    size: '4 × 6 in',
-    description: 'Your Day Master card as a folded 4 × 6 in greeting card, blank inside, with an envelope.',
-    blueprintId: 785, // Greeting Cards (1 or 10-pcs)
-    printProviderId: 41, // Duplium
-    variantId: 74934, // 1 pc (1860 x 2460)
-    position: 'front',
-    page: { w: 1240, h: 1640, k: 3, smooth: true },
-    price: 2900,
-    priceIntl: 2500,
-    countries: TEE_COUNTRIES,
   },
 };
 

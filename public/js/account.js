@@ -244,7 +244,7 @@ ${m.open ? '' : '<p class="rd-small" style="margin:0">Memberships open very soon
   });
 }
 
-const PRODUCT = { tee: 'Zodiac tee', print: 'Art print', mug: 'Mug', journal: 'Journal', tote: 'Tote', crewneck: 'Crewneck', cap: 'Cap', socks: 'Socks', phone: 'Phone case', stickers: 'Sticker sheet', cards: 'New Year cards', 'tarot-poster': 'Card poster', 'tarot-framed': 'Framed card print', 'tarot-card': 'Greeting card' };
+const PRODUCT = { tee: 'Zodiac tee', print: 'Art print', mug: 'Mug', journal: 'Journal', tote: 'Tote', crewneck: 'Crewneck', cap: 'Cap', socks: 'Socks', phone: 'Phone case', stickers: 'Sticker sheet', cards: 'New Year cards', 'tarot-poster': 'Card poster', 'tarot-framed': 'Framed card print' };
 const STATUS = { paid: 'Paid', placing: 'Paid', on_hold: 'Being prepared', in_production: 'In production', printify_failed: 'Being prepared', needs_attention: 'Being prepared' };
 
 function renderOrders(d) {

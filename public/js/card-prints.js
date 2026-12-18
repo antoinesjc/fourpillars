@@ -1,4 +1,4 @@
-// The tarot Day Master card as a print (poster, framed print, greeting card), ordered for this
+// The tarot Day Master card as a print (poster or framed print), ordered for this
 // chart through the same Stripe popup and Printify flow as the rest of the shop.
 //
 //   import { printOffer } from '/js/card-prints.js';
@@ -7,6 +7,7 @@
 import { pay } from '/js/pay.js';
 import { track } from '/js/hit.js';
 import { CARD_V } from '/js/share-card.js';
+import { gallery, wireGallery } from '/js/gallery.js';
 
 const money = (cents) => `$${(cents / 100).toFixed(cents % 100 ? 2 : 0)}`;
 const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' };
@@ -27,7 +28,7 @@ export async function printOffer({ code, from = 'reading' }) {
   if (!list.length) return box;
   const state = { print: list[0].id, region: usZone.test(Intl.DateTimeFormat().resolvedOptions().timeZone || '') ? 'us' : 'intl' };
   const img = (id) => `/api/card/print/v${CARD_V}/${id}/${code}.png?preview=1`;
-  box.innerHTML = `<div class="cp-show"><img class="cp-img" alt="" width="500" height="850"></div>
+  box.innerHTML = `<div class="cp-show"></div>
 <div class="cp-copy">
 <span class="rd-label" style="color:#A33A2C">YOUR CARD AS A PRINT · 印</span>
 <h3 class="cp-title">Hang your Day Master on the wall.</h3>
@@ -40,10 +41,13 @@ export async function printOffer({ code, from = 'reading' }) {
 </div>`;
   const draw = () => {
     const p = list.find((x) => x.id === state.print);
-    const im = box.querySelector('.cp-img');
-    im.src = img(p.id);
-    im.alt = `${p.name}, ${p.size}: your Day Master card`;
-    box.querySelector('.cp-show').className = `cp-show is-${p.id}`;
+    // Printify's own photos of the blank print, on rice paper, with this chart's card warped on.
+    const show = box.querySelector('.cp-show');
+    if (show.dataset.print !== p.id) {
+      show.dataset.print = p.id;
+      show.innerHTML = gallery(`card-${p.id}`, 'card', img(p.id), `${p.name}, ${p.size}: your Day Master card`);
+      wireGallery(show, () => { show.innerHTML = `<img class="cp-img" src="${img(p.id)}" alt="">`; });
+    }
     box.querySelector('.cp-desc').textContent = p.description;
     box.querySelector('.cp-price').textContent = money(state.region === 'intl' ? p.priceIntl : p.price);
     for (const b of box.querySelectorAll('[data-print]')) b.setAttribute('aria-pressed', String(b.dataset.print === state.print));

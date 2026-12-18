@@ -85,6 +85,15 @@ const MOCKUPS = {
     colours: { cream: ['6b1cba1ccf8c3ed42d00d7b1', 65223], black: ['6b1cba1d9b4f81664e0cd1ad', 65223] },
     cameras: { front: 7338, opened: 7340, cover: 7342, context: 7343 },
   },
+  // Day Master card prints: "Site mockup: blank card poster 10x17 / framed card print 12x18".
+  'card-poster': {
+    colours: { card: ['6b24df36f0ed5afc77089fc0', 101123] },
+    cameras: { front: 94674, 'front-2': 94716, 'context-2': 95173, 'context-4': 95304, 'context-5': 95341 },
+  },
+  'card-framed': {
+    colours: { card: ['6b24df37f0ed5afc77089fc1', 93818] },
+    cameras: { front: 76659, side: 76679, 'context-1': 76589, 'context-2': 76609 },
+  },
   tote: {
     colours: { natural: ['6b1cbefe32f8c4fad2021dfb', 101409] },
     cameras: { front: 93895, 'context-front': 94288, 'person-4-front': 109939, 'person-front': 94286, 'person-2-front': 109937, 'lifestyle-front': 109940 },
