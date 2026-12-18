@@ -306,3 +306,11 @@ header.fp-menu-open > nav[aria-label="Main"] a:active{background:#22211F;color:#
 .sc-pick[aria-pressed=true]{border-color:#A33A2C}
 .sc-pick:focus-visible{outline:3px solid #A33A2C;outline-offset:2px}
 @media (max-width:640px){.sc-picks{justify-content:space-between;gap:4px}.sc-pick img{width:64px}}
+/* Day Master card prints (public/js/card-prints.js) */
+.cp-box{display:flex;flex-wrap:wrap;gap:40px;align-items:center}
+.cp-show{flex:0 0 440px;max-width:100%;aspect-ratio:1/1;position:relative;background:#F3EDE2;border:3px solid #22211F;box-shadow:6px 6px 0 #22211F}
+.cp-img{display:block;width:100%;height:100%;object-fit:contain}
+.zc-gallery-card .zc-shot-print{mix-blend-mode:multiply}
+.cp-copy{flex:1 1 320px;display:flex;flex-direction:column;gap:14px}
+.cp-title{font-family:'Pixelify Sans',sans-serif;font-weight:600;font-size:28px;line-height:1.15;margin:0;color:#22211F}
+.ac-box .cp-box{border-top:2px dashed #CFC9BE;padding-top:28px;margin-top:8px}

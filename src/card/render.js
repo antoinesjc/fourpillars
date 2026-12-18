@@ -21,16 +21,26 @@ async function fontData(key) {
 }
 
 export class Raster {
-  constructor(width, height, background) {
-    this.w = width;
-    this.h = height;
+  /**
+   * width and height are layout units. k > 1 draws every unit as k pixels (print files): fonts
+   * with a '<font>@<k>' bitmap use it, other text and pixel art are drawn as k-pixel blocks.
+   */
+  constructor(width, height, background, { k = 1 } = {}) {
+    this.k = k;
+    this.ox = 0;
+    this.oy = 0;
+    this.w = Math.round(width * k);
+    this.h = Math.round(height * k);
     this.pal = [];
     this.index = new Map();
     this.hex = new Map();
     this.blends = new Int16Array(256 * 256 * 8).fill(-1);
-    this.px = new Uint8Array(width * height).fill(this.colour(background));
-    this.clipBox = [0, 0, width, height];
+    this.px = new Uint8Array(this.w * this.h).fill(this.colour(background));
+    this.clipBox = [0, 0, this.w, this.h];
   }
+
+  /** Move the layout origin (in layout units) for everything drawn after this. */
+  translate(x, y) { this.ox = x; this.oy = y; }
 
   /** Palette index of a colour (hex string or [r, g, b]). */
   colour(c) {
@@ -74,13 +84,22 @@ export class Raster {
     return i;
   }
 
-  clip(x0, y0, x1, y1) { this.clipBox = [Math.max(0, x0), Math.max(0, y0), Math.min(this.w, x1), Math.min(this.h, y1)]; }
+  clip(x0, y0, x1, y1) {
+    const { k, ox, oy } = this;
+    this.clipBox = [Math.max(0, Math.round((x0 + ox) * k)), Math.max(0, Math.round((y0 + oy) * k)), Math.min(this.w, Math.round((x1 + ox) * k)), Math.min(this.h, Math.round((y1 + oy) * k))];
+  }
   unclip() { this.clipBox = [0, 0, this.w, this.h]; }
 
   rect(x, y, w, h, colour, alpha = 1) {
+    const { k, ox, oy } = this;
+    this.fill(Math.round((x + ox) * k), Math.round((y + oy) * k), Math.round((x + w + ox) * k), Math.round((y + h + oy) * k), colour, alpha);
+  }
+
+  /** A rectangle in device pixels, x0..x1 by y0..y1. */
+  fill(px0, py0, px1, py1, colour, alpha = 1) {
     const [cx0, cy0, cx1, cy1] = this.clipBox;
-    const x0 = Math.max(cx0, Math.round(x)); const x1 = Math.min(cx1, Math.round(x + w));
-    const y0 = Math.max(cy0, Math.round(y)); const y1 = Math.min(cy1, Math.round(y + h));
+    const x0 = Math.max(cx0, px0); const x1 = Math.min(cx1, px1);
+    const y0 = Math.max(cy0, py0); const y1 = Math.min(cy1, py1);
     if (x1 <= x0 || y1 <= y0) return;
     if (alpha >= 0.9375) {
       const i = this.colour(colour);
@@ -118,28 +137,35 @@ export class Raster {
 
   /** Text on a baseline. align: 'left' | 'center' | 'right'; scale draws each font pixel as a block. */
   async text(font, text, x, y, colour, { align = 'left', spacing = 0, scale = 1, alpha = 1 } = {}) {
-    const f = CARD_ASSETS.fonts[font];
-    const data = await fontData(font);
     const width = this.measure(font, text, spacing, scale);
-    let pen = align === 'center' ? x - width / 2 : align === 'right' ? x - width : x;
+    const { k, ox, oy } = this;
+    // Sharp bitmap for this zoom when there is one, else the base bitmap in k-pixel blocks.
+    const hires = k > 1 && scale === 1 && CARD_ASSETS.fonts[`${font}@${k}`] ? `${font}@${k}` : null;
+    const key = hires || font;
+    const f = CARD_ASSETS.fonts[key];
+    const data = await fontData(key);
+    const z = hires ? 1 : scale * k; // device pixels per bitmap pixel
+    const adv = hires ? 1 : scale * k; // device pixels per glyph advance unit
+    let pen = ((align === 'center' ? x - width / 2 : align === 'right' ? x - width : x) + ox) * k;
+    const base = (y + oy) * k;
     const [cx0, cy0, cx1, cy1] = this.clipBox;
     const fg = this.colour(colour);
     for (const ch of text) {
-      const [adv, bx, by, gw, gh, off] = f.glyphs[ch] || f.glyphs['?'];
-      const gx = Math.round(pen + bx * scale); const gy = Math.round(y + by * scale);
+      const [a0, bx, by, gw, gh, off] = f.glyphs[ch] || f.glyphs['?'];
+      const gx = Math.round(pen + bx * z); const gy = Math.round(base + by * z);
       for (let j = 0; j < gh; j++) {
         for (let i = 0; i < gw; i++) {
           const a = (data[off + j * gw + i] / 255) * alpha;
           if (!a) continue;
-          if (scale === 1) {
+          if (z === 1) {
             const xx = gx + i; const yy = gy + j;
             if (xx < cx0 || xx >= cx1 || yy < cy0 || yy >= cy1) continue;
             const p = yy * this.w + xx;
             this.px[p] = a > 0.94 ? fg : this.blend(this.px[p], fg, a);
-          } else this.rect(gx + i * scale, gy + j * scale, scale, scale, colour, a);
+          } else this.fill(gx + i * z, gy + j * z, gx + (i + 1) * z, gy + (j + 1) * z, colour, a);
         }
       }
-      pen += adv * scale + spacing;
+      pen += a0 * adv + spacing * k;
     }
     return width;
   }
@@ -149,6 +175,22 @@ export class Raster {
     const w = this.w >> 1; const h = this.h >> 1;
     const px = new Uint8Array(w * h);
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) px[y * w + x] = this.px[(y * 2) * this.w + x * 2];
+    this.px = px; this.w = w; this.h = h;
+    return this;
+  }
+
+  /** Half size with each 2 x 2 block averaged (print files that need a size between zooms). */
+  smoothHalf() {
+    const w = this.w >> 1; const h = this.h >> 1;
+    const px = new Uint8Array(w * h);
+    const src = this.px; const sw = this.w;
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        const p = (y * 2) * sw + x * 2;
+        const a = src[p]; const b = src[p + 1]; const c = src[p + sw]; const d = src[p + sw + 1];
+        px[y * w + x] = a === b && b === c && c === d ? a : this.blend(this.blend(a, b, 0.5), this.blend(c, d, 0.5), 0.5);
+      }
+    }
     this.px = px; this.w = w; this.h = h;
     return this;
   }

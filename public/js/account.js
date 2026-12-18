@@ -4,6 +4,7 @@
 import { wirePlaceSearch } from '/js/signup.js';
 import { pay } from '/js/pay.js';
 import { cardButtons, CARD_V } from '/js/share-card.js';
+import { printOffer } from '/js/card-prints.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -168,6 +169,7 @@ function renderCards(d) {
     grid.append(fig);
   }
   box.hidden = false;
+  printOffer({ code: d.designCode, from: 'account' }).then((el) => box.append(el)).catch(() => {});
 }
 
 function renderWeek(d) {
@@ -242,7 +244,7 @@ ${m.open ? '' : '<p class="rd-small" style="margin:0">Memberships open very soon
   });
 }
 
-const PRODUCT = { tee: 'Zodiac tee', print: 'Art print', mug: 'Mug', journal: 'Journal', tote: 'Tote', crewneck: 'Crewneck', cap: 'Cap', socks: 'Socks', phone: 'Phone case', stickers: 'Sticker sheet', cards: 'New Year cards' };
+const PRODUCT = { tee: 'Zodiac tee', print: 'Art print', mug: 'Mug', journal: 'Journal', tote: 'Tote', crewneck: 'Crewneck', cap: 'Cap', socks: 'Socks', phone: 'Phone case', stickers: 'Sticker sheet', cards: 'New Year cards', 'tarot-poster': 'Card poster', 'tarot-framed': 'Framed card print' };
 const STATUS = { paid: 'Paid', placing: 'Paid', on_hold: 'Being prepared', in_production: 'In production', printify_failed: 'Being prepared', needs_attention: 'Being prepared' };
 
 function renderOrders(d) {
@@ -250,8 +252,10 @@ function renderOrders(d) {
   const link = d.chart ? `<a href="/reading?date=${encodeURIComponent(d.birth.date)}${d.birth.time ? `&time=${encodeURIComponent(d.birth.time)}` : ''}${d.birth.place ? `&place=${encodeURIComponent(d.birth.place)}` : ''}#merch">shop with my chart &gt;</a>` : '<a href="/shop">visit the shop &gt;</a>';
   const items = d.orders.map((o) => {
     const mine = o.design_code && o.design_code === d.designCode;
-    const design = String(o.design_code || '').startsWith('fixed:') ? cap(o.design_code.slice(6).replace(/^(animal|motif)-/, '').replaceAll('-', ' ')) : (mine ? 'Your chart' : 'A chart');
-    return `<div class="ac-order"><span class="rd-label">${esc(fmtDate(o.created_at))}${o.amount ? ` · ${money(o.amount)}` : ''}</span><b>${esc(PRODUCT[o.product] || cap(o.product))}</b><span>${esc(design)} · ${esc(cap(o.colour))}${o.size && o.size !== 'one' ? `, ${esc(o.size)}` : ''}</span><span class="rd-label" style="color:#5E8A5C">■ ${esc(STATUS[o.status] || cap(o.status))}</span></div>`;
+    const card = String(o.design_code || '').startsWith('card:');
+    const design = String(o.design_code || '').startsWith('fixed:') ? cap(o.design_code.slice(6).replace(/^(animal|motif)-/, '').replaceAll('-', ' ')) : card ? (o.design_code.slice(5) === d.designCode ? 'Your Day Master card' : 'A Day Master card') : (mine ? 'Your chart' : 'A chart');
+    const detail = card ? esc(o.size.replace('×', ' × ')) : `${esc(cap(o.colour))}${o.size && o.size !== 'one' ? `, ${esc(o.size)}` : ''}`;
+    return `<div class="ac-order"><span class="rd-label">${esc(fmtDate(o.created_at))}${o.amount ? ` · ${money(o.amount)}` : ''}</span><b>${esc(PRODUCT[o.product] || cap(o.product))}</b><span>${esc(design)} · ${detail}</span><span class="rd-label" style="color:#5E8A5C">■ ${esc(STATUS[o.status] || cap(o.status))}</span></div>`;
   }).join('');
   box.innerHTML = `<div class="ac-head"><h2>My orders</h2><span class="rd-small">${link}</span></div>
 ${items ? `<div class="ac-orders">${items}</div>` : '<p class="rd-small" style="margin:0">No orders yet. Merch you buy while signed in shows up here, linked to your chart.</p>'}

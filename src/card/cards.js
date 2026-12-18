@@ -50,9 +50,15 @@ function wrap(r, font, text, width) {
 const fit = (r, fonts, text, width, spacing = 0) => fonts.find((f) => r.measure(f, text, spacing) <= width) || fonts.at(-1);
 
 async function frame(r, stem, label) {
-  const el = STEM_INFO[stem].element;
-  // Dotted background, the card's shadow, the card and its gold inner frame.
+  // Dotted background, then the card, with the label above it.
   for (let y = 10; y < H; y += 24) for (let x = 10; x < W; x += 24) r.rect(x, y, 4, 4, '#000000', 0.125);
+  await r.text('caps', label.toUpperCase(), W / 2, 138, CREAM, { align: 'center', spacing: 3.4 });
+  return cardFrame(r, stem);
+}
+
+// The card's shadow, the card, its gold inner frame and corners, and its number.
+async function cardFrame(r, stem) {
+  const el = STEM_INFO[stem].element;
   r.rect(CARD.x + 16, CARD.y + 16, CARD.w, CARD.h, '#000000', 0.25);
   r.rect(CARD.x, CARD.y, CARD.w, CARD.h, CREAM);
   r.frame(CARD.x, CARD.y, CARD.w, CARD.h, 6, INK);
@@ -66,7 +72,6 @@ async function frame(r, stem, label) {
       r.rect(px, py, w * s, h * s, GOLD);
     }
   }
-  await r.text('caps', label.toUpperCase(), W / 2, 138, CREAM, { align: 'center', spacing: 3.4 });
   await r.text('numeral', CARD_TEXT[stem].n, W / 2, CARD.y + 118, GOLD, { align: 'center' });
   return el;
 }
@@ -118,12 +123,19 @@ export async function dayMasterCard({ pillars, style = 'tarot' }) {
 }
 
 async function tarotCard(pillars) {
+  const r = new Raster(W, H, EL_HEX[STEM_INFO[pillars[2].stem].element]);
+  await frame(r, pillars[2].stem, 'my day master card');
+  await tarotFace(r, pillars);
+  await footer(r, 'Which card are you?');
+  return r;
+}
+
+// Everything on the tarot card itself (the card's frame is drawn first).
+async function tarotFace(r, pillars) {
   const stem = pillars[2].stem;
   const el = STEM_INFO[stem].element;
   const dm = DAY_MASTERS[stem];
   const t = CARD_TEXT[stem];
-  const r = new Raster(W, H, EL_HEX[el]);
-  await frame(r, stem, 'my day master card');
   await artWindow(r, stem, CARD.y + 170, 640);
   const cx = W / 2;
   let y = CARD.y + 170 + 640;
@@ -142,8 +154,25 @@ async function tarotCard(pillars) {
     await r.text('small', ['YEAR', 'MONTH', 'DAY', 'HOUR'][i], x, CARD.y + CARD.h - 136, i === 2 ? EL_HEX[el] === INK ? INK : EL_HEX[el] : GREY, { align: 'center', spacing: 2 });
     await r.text('cjk', p.stem + p.branch, x, CARD.y + CARD.h - 76, i === 2 ? (EL_HEX[el] === INK ? INK : EL_HEX[el]) : INK, { align: 'center', spacing: 2 });
   }
-  await footer(r, 'Which card are you?');
-  return r;
+}
+
+/**
+ * The tarot card as a print file: the card on its element colour with the Four Pillars logo
+ * under it. page: { w, h } in layout units (the card is 780 x 1360), k: pixels per unit;
+ * smooth: halve the result (for print areas between two zooms).
+ */
+export async function tarotPrint(pillars, { w, h, k = 3, smooth = false }) {
+  const stem = pillars[2].stem;
+  const r = new Raster(w, h, EL_HEX[STEM_INFO[stem].element], { k });
+  const LOGO_GAP = 76; const LOGO_H = 31;
+  const top = Math.round((h - (CARD.h + LOGO_GAP + LOGO_H)) / 2);
+  r.translate(Math.round(w / 2 - (CARD.x + CARD.w / 2)), top - CARD.y);
+  await cardFrame(r, stem);
+  await tarotFace(r, pillars);
+  r.translate(0, 0);
+  const lw = 42 + r.measure('logo', 'FOUR PILLARS', 5.5);
+  await logo(r, Math.round((w - lw) / 2), top + CARD.h + LOGO_GAP, CREAM);
+  return smooth ? r.smoothHalf() : r;
 }
 
 /** forecast: weekForecast() output; stem: the Day Master. */

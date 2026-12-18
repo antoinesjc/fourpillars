@@ -2,6 +2,7 @@ import { wireSignups, wirePlaceSearch } from '/js/signup.js';
 import { track } from '/js/hit.js';
 import { pay } from '/js/pay.js';
 import { cardButtons, CARD_V } from '/js/share-card.js';
+import { printOffer } from '/js/card-prints.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -188,6 +189,7 @@ function renderShare(code, dm) {
   for (const b of picks.querySelectorAll('.sc-pick')) b.addEventListener('click', () => choose(b.dataset.style));
   choose('tarot');
   $('rd-share').hidden = false;
+  printOffer({ code, from: 'reading' }).then((el) => $('rd-prints').replaceChildren(el)).catch(() => {});
 }
 
 // Not signed in (no fp_in cookie): a banner on top offers a free account that saves this chart.
