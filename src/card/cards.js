@@ -7,7 +7,7 @@ import { Raster } from './render.js';
 import { STEM_INFO, BRANCH_INFO } from '../bazi.js';
 import { DAY_MASTERS } from '../content.js';
 
-export const CARD_VERSION = 2;
+export const CARD_VERSION = 3;
 // The four designs shown on Dec 18 (A-D); tarot is the default.
 export const CARD_STYLES = ['landscape', 'chart', 'tarot', 'poster'];
 export const W = 1080;
@@ -71,24 +71,34 @@ async function frame(r, stem, label) {
   return el;
 }
 
-// The illustration window: Day Master art rising out of the pixel mountains.
+// Ink bounding box of the main art layer, in art pixels.
+const BOX = {};
+function artBox(stem) {
+  if (!BOX[stem]) {
+    let x0 = Infinity; let y0 = Infinity; let x1 = -1; let y1 = -1;
+    for (const f of Object.values(CARD_ASSETS.art[stem].layers.at(-1).runs)) {
+      for (let k = 0; k < f.length; k += 3) {
+        x0 = Math.min(x0, f[k]); x1 = Math.max(x1, f[k] + f[k + 2]); y0 = Math.min(y0, f[k + 1]); y1 = Math.max(y1, f[k + 1] + 1);
+      }
+    }
+    BOX[stem] = { x0, y0, w: x1 - x0, h: y1 - y0 };
+  }
+  return BOX[stem];
+}
+
+// The illustration window: the Day Master art, as large as fits, centred below the stem character.
 async function artWindow(r, stem, y, h) {
   const el = STEM_INFO[stem].element;
   r.rect(WIN_X, y, WIN_W, h, WINDOW);
   r.clip(WIN_X, y, WIN_X + WIN_W, y + h);
   const art = CARD_ASSETS.art[stem];
-  const room = h - (h < 600 ? 110 : 150);
-  const s = stem === '丙' ? Math.max(1, Math.floor(room / 125)) : Math.max(1, Math.floor(Math.min(520 / art.w, room / art.h)));
-  const ax = WIN_X + Math.round((WIN_W - art.w * s) / 2);
-  const ay = y + h - 40 - art.h * s;
+  const b = artBox(stem);
+  const top = y + 96; const bottom = y + h - 34; const room = bottom - top;
+  let s = Math.max(1, Math.floor(Math.min((WIN_W - 60) / b.w, room / b.h)));
+  if (stem === '丙') s = Math.min(s, room > 450 ? 5 : 4); // the sun's rays fill the rest
+  const ax = WIN_X + Math.round((WIN_W - b.w * s) / 2) - b.x0 * s;
+  const ay = top + Math.round((room - b.h * s) / 2) - b.y0 * s;
   for (const layer of art.layers) r.runs(layer.runs, ax + layer.x * s, ay + layer.y * s, s);
-  // Mountains: three layers, staggered, each tiled twice across the window.
-  const band = Math.round(h * 0.37);
-  CARD_ASSETS.mountains.forEach((m, i) => {
-    const sy = Math.max(1, Math.round(band / m.h));
-    const sx = 3;
-    for (let t = -1; t < 2; t++) r.runs(m.runs, WIN_X - i * 70 + t * m.w * sx, y + h - m.h * sy, sx, sy);
-  });
   r.unclip();
   r.frame(WIN_X, y, WIN_W, h, 3, INK);
   await r.text('stem', stem, WIN_X + 26, y + 80, EL_HEX[el]);
