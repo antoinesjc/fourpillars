@@ -2,6 +2,7 @@
 // any two, invite by email) and invites waiting for an answer. Talks to /api/account/* (src/people.js).
 import { wirePlaceSearch } from '/js/signup.js';
 import { renderCollection, collectionMarkup } from '/js/collection.js';
+import { deepDiveMarkup } from '/js/luck.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -203,7 +204,7 @@ ${comparable.length >= 2 ? `<form class="pp-bar" id="pp-bar">
     if (!compareSel.b) { res.innerHTML = ''; return; }
     try {
       const { result: r } = await api(`compare?a=${encodeURIComponent(compareSel.a)}&b=${encodeURIComponent(compareSel.b)}`);
-      res.innerHTML = compareMarkup(r);
+      res.innerHTML = compareMarkup(r, d.membership.member);
       res.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     } catch (e) { res.innerHTML = `<p class="px-error" style="margin:0">${esc(e.message)}</p>`; }
   });
@@ -234,7 +235,7 @@ function openGift(d, x, grid) {
   res.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
-function compareMarkup(r) {
+function compareMarkup(r, member) {
   const on = Math.round(r.score / 5);
   const row = (lab, x, extra = '') => `<div class="pp-row"><span class="rd-label">${lab}</span><span class="cjk">${esc(x.cjk)}</span><b>${esc(x.title)}</b><p>${esc(x.text)}${extra}</p></div>`;
   return `<div class="pp-res">
@@ -243,6 +244,7 @@ function compareMarkup(r) {
 <div class="pp-meter" aria-hidden="true">${Array.from({ length: 20 }, (_, i) => `<i${i < on ? ' class="on"' : ''}></i>`).join('')}</div>
 <div class="pp-rows">${row('DAY MASTERS', r.dayMasters)}${row('ELEMENTS', r.elements)}${row('ANIMALS', r.animals, ` <a href="/compatibility/${r.animals.slug}">${esc(r.animals.pair)} &gt;</a>`)}</div>
 <p class="rd-small" style="margin:0">${esc(r.note)}</p>
+${r.deep || !member ? deepDiveMarkup(r.deep, member) : ''}
 </div>`;
 }
 

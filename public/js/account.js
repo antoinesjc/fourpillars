@@ -7,6 +7,7 @@ import { cardButtons, CARD_V } from '/js/share-card.js';
 import { printOffer } from '/js/card-prints.js';
 import { renderCollection, collectionMarkup } from '/js/collection.js';
 import { renderLucky, renderPeople, renderInvites } from '/js/people.js';
+import { renderLuck } from '/js/luck.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -267,7 +268,7 @@ ${m.canManage ? '<button type="button" class="ac-btn is-light" id="ac-portal" st
 ${m.plan === 'monthly' && !m.cancelAtPeriodEnd ? `<button type="button" class="ac-link" data-plan="lifetime" style="align-self:flex-start">Switch to lifetime for ${money(m.prices.lifetime)}</button>` : ''}`;
   } else {
     box.innerHTML = `<h2>Become a member</h2>
-<p style="margin:0;color:#3D3A36">Your full forecast every Sunday at 8am: seven days, each read against your own pillars.</p>
+<ul class="rd-list" style="margin:0"><li>Your full forecast every Sunday at 8am: seven days, each read against your own pillars</li><li>Your luck pillars 大運: your life in ten-year eras, and what each one brings</li><li>Relationship deep dive: the whole of two charts compared, for anyone on My people</li></ul>
 <div style="display:flex;flex-direction:column;gap:12px">
 <button type="button" class="ac-btn" data-plan="monthly"><span class="ac-num">${money(m.prices.monthly)}</span>&nbsp;/ MONTH</button>
 <button type="button" class="ac-btn is-light" data-plan="lifetime"><span class="ac-num">${money(m.prices.lifetime)}</span>&nbsp;ONCE · LIFETIME</button>
@@ -351,6 +352,7 @@ function showSignedIn(d, flash, peopleFlash) {
   $('ac-hello').innerHTML = `${d.name ? `Hi ${esc(d.name)}` : 'Hello'}<span class="px-blink">_</span>`;
   $('ac-email').textContent = d.email;
   renderChart(d);
+  renderLuck(d, async (sex) => { try { await api('update', { sex }); load(); } catch (e) { alertFlash(e.message); } });
   renderInvites(d, inviteAnswered ? null : inviteToken, invitePreview, reloadPeople);
   renderLucky(d);
   renderPeople(d, reloadPeople, peopleFlash);
