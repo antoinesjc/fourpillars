@@ -88,7 +88,7 @@ const MOCKUPS = {
   // Day Master card prints: "Site mockup: blank card poster 10x17 / framed card print 12x18".
   'card-poster': {
     colours: { card: ['6b24df36f0ed5afc77089fc0', 101123] },
-    cameras: { front: 94674, 'front-2': 94716, 'context-2': 95173, 'context-4': 95304, 'context-5': 95341 },
+    cameras: { front: 94674, 'front-2': 94716, 'context-4': 95304, 'context-5': 95341 },
   },
   'card-framed': {
     colours: { card: ['6b24df37f0ed5afc77089fc1', 93818] },
