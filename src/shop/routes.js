@@ -75,11 +75,11 @@ const MOCKUPS = {
   },
   print: {
     colours: { paper: ['6b1cba1fcf8c3ed42d00d7b6', 101110] },
-    cameras: { front: 94682, 'context-2': 95181, 'context-3': 95232, 'context-4': 95310, 'context-5': 95348 },
+    cameras: { front: 94682, 'context-3': 95232, 'context-5': 95348 },
   },
   mug: {
     colours: { white: ['6b1cba0dedc1cc68a70441d4', 65216] },
-    cameras: { right: 6311, 'context-1': 10410, 'context-4': 71723, 'context-6': 71753, 'context-7': 71754, 'context-8': 101394 },
+    cameras: { right: 6311, 'context-4': 71723, 'context-7': 71754 },
   },
   journal: {
     colours: { cream: ['6b1cba1ccf8c3ed42d00d7b1', 65223], black: ['6b1cba1d9b4f81664e0cd1ad', 65223] },
@@ -88,7 +88,7 @@ const MOCKUPS = {
   // Day Master card prints: "Site mockup: blank card poster 10x17 / framed card print 12x18".
   'card-poster': {
     colours: { card: ['6b24df36f0ed5afc77089fc0', 101123] },
-    cameras: { front: 94674, 'front-2': 94716, 'context-4': 95304, 'context-5': 95341 },
+    cameras: { front: 94674, 'front-2': 94716, 'context-3': 95225, 'context-5': 95341 },
   },
   'card-framed': {
     colours: { card: ['6b24df37f0ed5afc77089fc1', 93818] },
