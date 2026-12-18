@@ -11,6 +11,7 @@
 import { computeChart, ChartInputError } from './bazi.js';
 import { resolvePlace } from './places.js';
 import { compareCharts } from './compat.js';
+import { deepDive } from './compat-deep.js';
 import { designCode } from './design/layout.js';
 import { sendEmail, shell, kicker, h1, p, button, section, esc, MUTED } from './email.js';
 
@@ -23,6 +24,7 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const json = (data, status = 200) => new Response(JSON.stringify(data), {
   status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' },
 });
+const sexOf = (v) => (v === 'm' || v === 'f' ? v : null);
 const relation = (r) => (RELATIONS.includes(String(r || '').toLowerCase()) ? String(r).toLowerCase() : 'friend');
 const cleanName = (s) => String(s || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 40);
 const hex = (bytes) => [...crypto.getRandomValues(new Uint8Array(bytes))].map((b) => b.toString(16).padStart(2, '0')).join('');
@@ -50,7 +52,7 @@ function summary(chart) {
 async function linkRows(env, accId) {
   const { results } = await env.DB.prepare(
     `SELECT l.*, a.name AS inviter_name, b.name AS invitee_name,
-            b.birth_date AS b_date, b.birth_time AS b_time, b.birth_tz AS b_tz, b.birth_lon AS b_lon, b.true_solar AS b_solar,
+            b.sex AS b_sex, a.sex AS a_sex, b.birth_date AS b_date, b.birth_time AS b_time, b.birth_tz AS b_tz, b.birth_lon AS b_lon, b.true_solar AS b_solar,
             a.birth_date AS a_date, a.birth_time AS a_time, a.birth_tz AS a_tz, a.birth_lon AS a_lon, a.true_solar AS a_solar
      FROM links l JOIN accounts a ON a.id = l.inviter_id LEFT JOIN accounts b ON b.id = l.invitee_id
      WHERE (l.inviter_id = ? AND (l.status = 'accepted' OR (l.status = 'pending' AND l.expires_at > datetime('now'))))
@@ -62,13 +64,13 @@ async function linkRows(env, accId) {
 
 /** The board: me, typed-in people, linked accounts and invites still waiting. With charts for comparing. */
 export async function board(env, acc, myChart) {
-  const out = [{ id: 'me', kind: 'me', name: acc.name || 'Me', relation: 'me', chart: myChart }];
+  const out = [{ id: 'me', kind: 'me', name: acc.name || 'Me', relation: 'me', chart: myChart, sex: sexOf(acc.sex) }];
   const { results: people } = await env.DB.prepare('SELECT * FROM people WHERE account_id = ? ORDER BY id').bind(acc.id).all();
   for (const r of people) {
     let chart = null;
     try { chart = chartFrom(r); } catch { /* bad old data: shown without a chart */ }
     out.push({
-      id: `p${r.id}`, kind: 'person', name: r.name, relation: r.relation || 'friend', chart,
+      id: `p${r.id}`, kind: 'person', name: r.name, relation: r.relation || 'friend', chart, sex: sexOf(r.sex),
       birth: { date: r.birth_date, time: r.birth_time, place: r.birth_place, tz: r.birth_tz },
     });
   }
@@ -79,17 +81,17 @@ export async function board(env, acc, myChart) {
       continue;
     }
     const other = mine
-      ? { name: l.name || l.invitee_name, date: l.b_date, time: l.b_time, tz: l.b_tz, lon: l.b_lon, solar: l.b_solar, rel: l.relation }
-      : { name: l.inviter_name, date: l.a_date, time: l.a_time, tz: l.a_tz, lon: l.a_lon, solar: l.a_solar, rel: l.back_relation };
+      ? { name: l.name || l.invitee_name, sex: l.b_sex, date: l.b_date, time: l.b_time, tz: l.b_tz, lon: l.b_lon, solar: l.b_solar, rel: l.relation }
+      : { name: l.inviter_name, sex: l.a_sex, date: l.a_date, time: l.a_time, tz: l.a_tz, lon: l.a_lon, solar: l.a_solar, rel: l.back_relation };
     let chart = null;
     try { chart = chartFrom({ birth_date: other.date, birth_time: other.time, birth_tz: other.tz, birth_lon: other.lon, true_solar: other.solar }); } catch { /* ignore */ }
-    out.push({ id: `l${l.id}`, kind: 'linked', name: other.name || 'Friend', relation: other.rel || 'friend', chart });
+    out.push({ id: `l${l.id}`, kind: 'linked', name: other.name || 'Friend', relation: other.rel || 'friend', chart, sex: sexOf(other.sex) });
   }
   return out;
 }
 
 /** The board as sent to the page (charts reduced to pillars; birth details only for typed-in people). */
-export const publicBoard = (list) => list.map(({ chart, ...rest }) => ({ ...rest, chart: summary(chart) }));
+export const publicBoard = (list) => list.map(({ chart, sex, ...rest }) => ({ ...rest, ...(rest.kind === 'person' ? { sex } : {}), chart: summary(chart) }));
 
 /** Invites waiting for this account (sent to its email), shown as accept cards on the account page. */
 export async function incomingInvites(env, acc) {
@@ -150,7 +152,7 @@ export function deleteStatements(env, accId) {
 }
 
 /** /api/account/people*, /compare and /invite* routes. Returns null when the path is not ours. */
-export async function peopleRoutes(path, m, request, env, acc, url, ctx, chartOf) {
+export async function peopleRoutes(path, m, request, env, acc, url, ctx, chartOf, member = false) {
   const body = m === 'POST' ? await request.json().catch(() => ({})) : null;
   const site = env.SITE_URL.replace(/\/$/, '');
 
@@ -160,8 +162,8 @@ export async function peopleRoutes(path, m, request, env, acc, url, ctx, chartOf
     if (await boardCount(env, acc.id) >= BOARD_MAX) return json({ error: `You can keep up to ${BOARD_MAX} people. Remove someone to add another.` }, 400);
     let b;
     try { b = await birthOf(env, body); } catch (e) { if (e instanceof ChartInputError) return json({ error: e.message }, 400); throw e; }
-    await env.DB.prepare(`INSERT INTO people (account_id, name, relation, birth_date, birth_time, birth_place, birth_tz, birth_lon) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`)
-      .bind(acc.id, name, relation(body.relation), b.birth_date, b.birth_time, b.birth_place, b.birth_tz, b.birth_lon).run();
+    await env.DB.prepare(`INSERT INTO people (account_id, name, relation, birth_date, birth_time, birth_place, birth_tz, birth_lon, sex) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+      .bind(acc.id, name, relation(body.relation), b.birth_date, b.birth_time, b.birth_place, b.birth_tz, b.birth_lon, sexOf(body.sex)).run();
     return json({ ok: true });
   }
   if (path === '/people/update' && m === 'POST') {
@@ -172,8 +174,8 @@ export async function peopleRoutes(path, m, request, env, acc, url, ctx, chartOf
     if (!name) return json({ error: 'Add their name.' }, 400);
     let b;
     try { b = await birthOf(env, body); } catch (e) { if (e instanceof ChartInputError) return json({ error: e.message }, 400); throw e; }
-    await env.DB.prepare(`UPDATE people SET name = ?, relation = ?, birth_date = ?, birth_time = ?, birth_place = ?, birth_tz = ?, birth_lon = ? WHERE id = ?`)
-      .bind(name, relation(body.relation), b.birth_date, b.birth_time, b.birth_place, b.birth_tz, b.birth_lon, id).run();
+    await env.DB.prepare(`UPDATE people SET name = ?, relation = ?, birth_date = ?, birth_time = ?, birth_place = ?, birth_tz = ?, birth_lon = ?, sex = ? WHERE id = ?`)
+      .bind(name, relation(body.relation), b.birth_date, b.birth_time, b.birth_place, b.birth_tz, b.birth_lon, sexOf(body.sex), id).run();
     return json({ ok: true });
   }
   if (path === '/people/remove' && m === 'POST') {
@@ -197,7 +199,13 @@ export async function peopleRoutes(path, m, request, env, acc, url, ctx, chartOf
     if (a.id === b.id) return json({ error: 'Pick two different people.' }, 400);
     if (!a.chart || !b.chart) return json({ error: `${(a.chart ? b : a).name} has no chart yet.` }, 400);
     const label = (x) => (x.kind === 'me' ? (acc.name || 'You') : x.name);
-    return json({ result: compareCharts({ name: label(a), chart: a.chart }, { name: label(b), chart: b.chart }) });
+    const result = compareCharts({ name: label(a), chart: a.chart }, { name: label(b), chart: b.chart });
+    // Members: the deep dive. Sex at birth only sets each person's luck direction (timing section).
+    if (member) {
+      result.deep = deepDive({ name: label(a), chart: a.chart, sex: a.sex }, { name: label(b), chart: b.chart, sex: b.sex });
+      result.deep.timingMissing = [a, b].filter((x) => !x.sex).map((x) => ({ id: x.id, name: label(x), kind: x.kind }));
+    }
+    return json({ result });
   }
   if (path === '/invite' && m === 'POST') {
     const email = String(body.email || '').trim().toLowerCase();

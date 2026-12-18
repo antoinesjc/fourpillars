@@ -2,6 +2,7 @@
 // any two, invite by email) and invites waiting for an answer. Talks to /api/account/* (src/people.js).
 import { wirePlaceSearch } from '/js/signup.js';
 import { renderCollection, collectionMarkup } from '/js/collection.js';
+import { deepDiveMarkup } from '/js/luck.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -97,8 +98,9 @@ function addForm(d, x) {
 <label class="px-field" style="flex:1 1 170px"><span class="px-label">BIRTH DATE</span><input type="date" name="date" min="1900-01-01" max="2100-12-31" value="${esc(b.date || '')}"></label>
 <label class="px-field" style="flex:1 1 130px"><span class="px-label">BIRTH TIME</span><input type="time" name="time" value="${esc(b.time || '')}"></label>
 <label class="px-field" style="flex:1 1 180px"><span class="px-label">BIRTHPLACE</span><input name="place" list="pp-cities" autocomplete="off" placeholder="Taipei" value="${esc(b.place || '')}"></label>
+<label class="px-field" style="flex:1 1 150px"><span class="px-label">BORN (OPTIONAL)</span><select name="sex"><option value="">Not set</option><option value="m"${x?.sex === 'm' ? ' selected' : ''}>Male</option><option value="f"${x?.sex === 'f' ? ' selected' : ''}>Female</option></select></label>
 <button type="submit" class="ac-btn">SAVE CHART</button>
-<p class="rd-small" style="margin:0;flex-basis:100%">Don't know the birth time? Leave it empty: we read the other three pillars. Only you can see the people you add.</p>
+<p class="rd-small" style="margin:0;flex-basis:100%">Don't know the birth time? Leave it empty: we read the other three pillars. "Born" only sets which way their ten-year luck pillars run, for the timing part of a compare. Only you can see the people you add.</p>
 </div>
 <div data-pane="invite" class="pp-fields" hidden>
 <label class="px-field" style="flex:1 1 220px"><span class="px-label">THEIR EMAIL</span><input type="email" name="email" autocomplete="off" placeholder="name@example.com"></label>
@@ -158,7 +160,7 @@ ${comparable.length >= 2 ? `<form class="pp-bar" id="pp-bar">
           await api('invite', { email: el.email.value, name: el.iname.value, relation: el.irelation.value, from: el.from?.value });
           reload(null, `Invite sent to ${el.email.value.trim()}.`);
         } else {
-          const body = { name: el.name.value, relation: el.relation.value, date: el.date.value, time: el.time.value || null, place: el.place.value || null };
+          const body = { name: el.name.value, relation: el.relation.value, date: el.date.value, time: el.time.value || null, place: el.place.value || null, sex: el.sex.value || null };
           await api(x ? 'people/update' : 'people', x ? { id: x.id, ...body } : body);
           reload(null, x ? `${el.name.value.trim()} updated.` : `${el.name.value.trim()} added.`);
         }
@@ -203,7 +205,7 @@ ${comparable.length >= 2 ? `<form class="pp-bar" id="pp-bar">
     if (!compareSel.b) { res.innerHTML = ''; return; }
     try {
       const { result: r } = await api(`compare?a=${encodeURIComponent(compareSel.a)}&b=${encodeURIComponent(compareSel.b)}`);
-      res.innerHTML = compareMarkup(r);
+      res.innerHTML = compareMarkup(r, d.membership.member);
       res.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     } catch (e) { res.innerHTML = `<p class="px-error" style="margin:0">${esc(e.message)}</p>`; }
   });
@@ -234,7 +236,7 @@ function openGift(d, x, grid) {
   res.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
-function compareMarkup(r) {
+function compareMarkup(r, member) {
   const on = Math.round(r.score / 5);
   const row = (lab, x, extra = '') => `<div class="pp-row"><span class="rd-label">${lab}</span><span class="cjk">${esc(x.cjk)}</span><b>${esc(x.title)}</b><p>${esc(x.text)}${extra}</p></div>`;
   return `<div class="pp-res">
@@ -243,6 +245,7 @@ function compareMarkup(r) {
 <div class="pp-meter" aria-hidden="true">${Array.from({ length: 20 }, (_, i) => `<i${i < on ? ' class="on"' : ''}></i>`).join('')}</div>
 <div class="pp-rows">${row('DAY MASTERS', r.dayMasters)}${row('ELEMENTS', r.elements)}${row('ANIMALS', r.animals, ` <a href="/compatibility/${r.animals.slug}">${esc(r.animals.pair)} &gt;</a>`)}</div>
 <p class="rd-small" style="margin:0">${esc(r.note)}</p>
+${r.deep || !member ? deepDiveMarkup(r.deep, member) : ''}
 </div>`;
 }
 
