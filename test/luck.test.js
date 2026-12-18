@@ -110,3 +110,17 @@ test('account: sex at birth unlocks luck pillars; full for members, preview for 
   assert.equal(r.result.deep.timing, null);
   assert.equal(r.result.deep.timingMissing[0].name, 'Kai');
 });
+
+test('luck pillars read by life stage: school as a child, no career talk at 76', () => {
+  const L = luckPillars(ann, 'm', NOW);
+  const byAge = (a) => L.decades.find((d) => d.age === a);
+  assert.equal(byAge(8).stage, 'child');
+  assert.equal(byAge(28).stage, 'adult');
+  assert.equal(byAge(78).stage, 'elder');
+  for (const d of L.decades.filter((x) => x.age >= 60)) {
+    assert.ok(!/career|work/i.test(d.text + d.moves.map((m) => m.text).join(' ')), `${d.age}: ${d.text}`);
+  }
+  for (const d of L.decades.filter((x) => x.age < 13)) {
+    assert.ok(!/career|partner|marri/i.test(d.text + d.moves.map((m) => m.text).join(' ')), `${d.age}: ${d.text}`);
+  }
+});
