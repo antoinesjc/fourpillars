@@ -8,7 +8,7 @@
 @keyframes zd-shadow{0%,40%,100%{transform:none}50%,70%{transform:scaleX(.8)}60%{transform:scaleX(.6)}}
 .zd-facts{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
 .zd-facts li{border:3px solid #22211F;background:#FAF8F3;padding:14px;display:flex;flex-direction:column;gap:4px;font-size:19px;color:#3D3A36;line-height:1.15}
-.zd-big{font-family:'Pixelify Sans',monospace;font-size:24px;color:#22211F;line-height:1.1}
+.zd-big{font-family:'FP Five', 'Pixelify Sans',monospace;font-size:24px;color:#22211F;line-height:1.1}
 .zd-big.cjk{font-family:'DotGothic16',sans-serif;font-size:30px}
 .zd-dot{display:inline-block;width:14px;height:14px;margin-right:8px;vertical-align:1px}
 @media (max-width:1000px){.zd-facts{grid-template-columns:repeat(3,minmax(0,1fr))}}
@@ -52,7 +52,7 @@
 .zd-rels{display:flex;flex-direction:column;gap:14px}
 .zd-rel{border:3px solid #22211F;border-left:12px solid var(--c);background:#FAF8F3;padding:16px 18px;display:flex;flex-direction:column;gap:6px}
 .zd-rel p{font-size:20px;color:#3D3A36}
-.zd-rel .zd-mates{font-family:'Pixelify Sans',monospace;font-size:24px;color:#22211F}
+.zd-rel .zd-mates{font-family:'FP Five', 'Pixelify Sans',monospace;font-size:24px;color:#22211F}
 .zd-tag{display:inline-flex;align-self:flex-start;gap:8px;align-items:center;font-family:'Space Grotesk', 'Noto Sans TC', sans-serif;font-size:12px;background:var(--c);color:#F2EEE6;padding:4px 10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
 .zd-tag .cjk{font-size:16px;font-family:'Noto Sans TC', sans-serif}
 .zd-clock{position:relative;border:3px solid #22211F;background:#FAF8F3;padding:10px}
@@ -93,7 +93,7 @@
 .zh-card:hover{transform:translate(-3px,-3px);box-shadow:6px 6px 0 #22211F;color:#22211F}
 .zh-card svg{width:96px;height:96px}
 .zh-card:hover svg{animation:zd-hop 1.2s steps(1) infinite}
-.zh-name{font-family:'Pixelify Sans',monospace;font-size:28px}
+.zh-name{font-family:'FP Five', 'Pixelify Sans',monospace;font-size:28px}
 .zh-meta{font-size:20px;color:#3D3A36}.zh-meta .cjk{font-size:22px;font-family:'FP Body', 'Noto Sans TC', sans-serif}
 .zh-years{font-family:'Space Grotesk', 'Noto Sans TC', sans-serif;font-size:12px;color:#4F4B46;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
 @media (max-width:1000px){.zh-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}

@@ -23,7 +23,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 BODY = "'FP Body', 'Noto Sans TC', sans-serif"
 LABEL = "'Space Grotesk', 'Noto Sans TC', sans-serif"
 CJK = "'Noto Sans TC', sans-serif"
-PIXEL = "'Pixelify Sans', monospace"
+PIXEL = "'FP Five', 'Pixelify Sans', monospace"
 FAM = re.compile(r"font-family:\s*'(VT323|Silkscreen|DotGothic16)'\s*,\s*(?:monospace|sans-serif)")
 SIZE = re.compile(r"font-size:\s*(\d+)px")
 

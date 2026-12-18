@@ -5,8 +5,8 @@
 
 /* Score line in the short answer */
 .cp-scoreline{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px}
-.cp-big{font-family:'Pixelify Sans',monospace;font-size:64px;line-height:.9;font-weight:600}
-.cp-of{font-family:'Pixelify Sans',monospace;font-size:24px;color:#4F4B46;margin-left:-8px}
+.cp-big{font-family:'FP Five', 'Pixelify Sans',monospace;font-size:64px;line-height:.9;font-weight:600}
+.cp-of{font-family:'FP Five', 'Pixelify Sans',monospace;font-size:24px;color:#4F4B46;margin-left:-8px}
 .cp-meter{display:inline-flex;gap:3px;align-self:center}
 .cp-meter i{width:14px;height:14px;background:#E6E1D8;border:2px solid #22211F;box-sizing:border-box}
 .cp-meter i.on{background:var(--c);animation:cp-fill .3s steps(1) both}
@@ -44,7 +44,7 @@
 .cp-els{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}
 .cp-el{border:3px solid #22211F;background:#FAF8F3;padding:20px;display:flex;gap:18px;align-items:center}
 .cp-el>svg{width:72px;height:72px;flex:none}
-.cp-el h3{margin:4px 0;font-family:'Pixelify Sans',monospace;font-weight:500;font-size:28px}
+.cp-el h3{margin:4px 0;font-family:'FP Five', 'Pixelify Sans',monospace;font-weight:500;font-size:28px}
 .cp-el p{margin:0;color:#3D3A36;font-size:20px}
 
 .cp-beyond-art{display:flex;align-items:center;justify-content:center;gap:14px}
@@ -52,13 +52,13 @@
 .cp-beyond-art .cjk{font-family:'DotGothic16',sans-serif;font-size:40px;color:#A33A2C}
 
 /* Sign rows: one sign with all twelve */
-.cp-row-h{margin:8px 0 0;font-family:'Pixelify Sans',monospace;font-weight:500;font-size:26px}
+.cp-row-h{margin:8px 0 0;font-family:'FP Five', 'Pixelify Sans',monospace;font-weight:500;font-size:26px}
 .cp-tiles{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:8px}
 .cp-tile a{display:flex;flex-direction:column;align-items:center;gap:4px;border:3px solid #22211F;background:#FAF8F3;padding:10px 4px;text-decoration:none;color:#22211F;height:100%;box-sizing:border-box}
 .cp-tile a:hover{transform:translate(-3px,-3px);box-shadow:5px 5px 0 #A33A2C}
 .cp-tile.is-cur a{box-shadow:5px 5px 0 #A33A2C;background:#F2EEE6}
 .cp-tile svg{width:44px;height:44px}
-.cp-tile b{font-family:'Pixelify Sans',monospace;font-weight:500;font-size:17px}
+.cp-tile b{font-family:'FP Five', 'Pixelify Sans',monospace;font-weight:500;font-size:17px}
 .cp-score{font-family:'Space Grotesk','Noto Sans TC',sans-serif;font-size:13px;font-weight:600;color:#F2EEE6;padding:1px 7px}
 @media (max-width:1000px){.cp-tiles{grid-template-columns:repeat(6,minmax(0,1fr))}}
 @media (max-width:520px){.cp-tiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
@@ -69,12 +69,12 @@
 .cp-calc fieldset{border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
 .cp-calc legend{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;padding:0;margin-bottom:10px;width:100%}
 .cp-year{font-size:19px;color:#4F4B46}
-.cp-year input{width:90px;font:inherit;font-family:'Pixelify Sans',monospace;font-size:20px;border:2px solid #22211F;background:#F2EEE6;padding:2px 6px;margin-left:6px}
+.cp-year input{width:90px;font:inherit;font-family:'FP Five', 'Pixelify Sans',monospace;font-size:20px;border:2px solid #22211F;background:#F2EEE6;padding:2px 6px;margin-left:6px}
 .cp-picks{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:8px}
 .cp-pick{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;border:3px solid #22211F;background:#F2EEE6;padding:10px 2px 6px;cursor:pointer;transition:transform .1s steps(2)}
 .cp-pick input{position:absolute;opacity:0;pointer-events:none}
 .cp-pick svg{width:46px;height:46px}
-.cp-pick b{font-family:'Pixelify Sans',monospace;font-weight:500;font-size:17px}
+.cp-pick b{font-family:'FP Five', 'Pixelify Sans',monospace;font-weight:500;font-size:17px}
 .cp-pick .cjk{font-family:'DotGothic16',sans-serif;font-size:15px;color:#4F4B46}
 .cp-pick:hover{transform:translate(-2px,-2px);box-shadow:4px 4px 0 #22211F}
 .cp-pick:has(input:focus-visible){outline:3px solid #3B5B7A;outline-offset:2px}
@@ -85,7 +85,7 @@ fieldset:nth-of-type(2) .cp-pick:has(input:checked){background:#A33A2C;box-shado
 fieldset:nth-of-type(2) .cp-pick:has(input:checked) .cjk{color:#F6D8D0}
 .cp-go{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;border-top:2px dotted #BDB6AB;padding-top:18px}
 .cp-note{margin:0;flex:1 1 300px;color:#4F4B46;font-size:19px}
-.cp-btn{font-family:'Pixelify Sans',monospace;font-size:28px;font-weight:500;color:#F2EEE6;background:#A33A2C;border:3px solid #22211F;box-shadow:5px 5px 0 #22211F;padding:10px 28px;cursor:pointer}
+.cp-btn{font-family:'FP Five', 'Pixelify Sans',monospace;font-size:28px;font-weight:500;color:#F2EEE6;background:#A33A2C;border:3px solid #22211F;box-shadow:5px 5px 0 #22211F;padding:10px 28px;cursor:pointer}
 .cp-btn:hover:not(:disabled){transform:translate(-2px,-2px);box-shadow:7px 7px 0 #22211F}
 .cp-btn:disabled{background:#BDB6AB;color:#F2EEE6;cursor:not-allowed;box-shadow:none}
 @media (max-width:1000px){.cp-picks{grid-template-columns:repeat(6,minmax(0,1fr))}}
@@ -96,7 +96,7 @@ fieldset:nth-of-type(2) .cp-pick:has(input:checked) .cjk{color:#F6D8D0}
 .cp-grid{border-collapse:collapse;width:100%;min-width:760px;table-layout:fixed}
 .cp-grid thead th:first-child{width:104px}
 .cp-grid th,.cp-grid td{padding:3px;text-align:center}
-.cp-grid th a{display:flex;flex-direction:column;align-items:center;text-decoration:none;color:#22211F;font-family:'Pixelify Sans',monospace;font-weight:500;font-size:14px}
+.cp-grid th a{display:flex;flex-direction:column;align-items:center;text-decoration:none;color:#22211F;font-family:'FP Five', 'Pixelify Sans',monospace;font-weight:500;font-size:14px}
 .cp-grid th[scope=row] a{flex-direction:row;gap:6px;justify-content:flex-start;padding-right:6px}
 .cp-grid th svg{width:28px;height:28px}
 .cp-grid td a{display:block;font-family:'Space Grotesk','Noto Sans TC',sans-serif;font-weight:600;font-size:14px;color:#F2EEE6;text-decoration:none;padding:8px 0}
@@ -108,7 +108,7 @@ fieldset:nth-of-type(2) .cp-pick:has(input:checked) .cjk{color:#F6D8D0}
 .cp-best a{display:flex;gap:12px;align-items:center;border:3px solid #22211F;background:#FAF8F3;padding:10px 14px;text-decoration:none;color:#22211F;font-size:20px;height:100%;box-sizing:border-box}
 .cp-best a:hover{transform:translate(-3px,-3px);box-shadow:5px 5px 0 #A33A2C}
 .cp-best svg{width:44px;height:44px;flex:none}
-.cp-best b{font-family:'Pixelify Sans',monospace;font-weight:500;display:block;font-size:22px}
+.cp-best b{font-family:'FP Five', 'Pixelify Sans',monospace;font-weight:500;display:block;font-size:22px}
 
 @media (prefers-reduced-motion:reduce){.cp-hop,.cp-hop-r,.cp-main,.cp-n,.cp-meter i{animation:none}.cp-main{stroke-dashoffset:0}}
 
@@ -138,7 +138,7 @@ fieldset:nth-of-type(2) .cp-pick:has(input:checked) .cjk{color:#F6D8D0}
 .cp-cards{align-items:center;min-height:440px}
 .cp-card{position:absolute;top:60px;width:min(200px,38%);background:#FAF8F3;border:3px solid #22211F;box-shadow:6px 6px 0 #22211F;padding:16px 14px 18px;display:flex;flex-direction:column;align-items:center;gap:8px;box-sizing:border-box}
 .cp-card svg{width:80%;height:auto}
-.cp-card b{font-family:'Pixelify Sans',monospace;font-weight:500;font-size:30px}
+.cp-card b{font-family:'FP Five', 'Pixelify Sans',monospace;font-weight:500;font-size:30px}
 .cp-card-top{font-family:'DotGothic16',sans-serif;font-size:20px;color:#4F4B46;align-self:stretch;text-align:center;border-bottom:2px dotted #BDB6AB;padding-bottom:6px}
 .cp-card-el{font-family:'Space Grotesk','Noto Sans TC',sans-serif;font-size:12px;font-weight:600;letter-spacing:.06em;color:#4F4B46}
 .cp-card-l{left:6%;rotate:-6deg;animation:cp-lean-l 3.2s steps(2) infinite}
@@ -148,7 +148,7 @@ fieldset:nth-of-type(2) .cp-pick:has(input:checked) .cjk{color:#F6D8D0}
 @keyframes cp-lean-r{50%{rotate:3deg;translate:-6px 0}}
 .cp-stamp{position:absolute;left:50%;top:250px;translate:-50% 0;z-index:2;background:var(--c);color:#F2EEE6;border:4px solid #F2EEE6;outline:3px solid var(--c);padding:8px 14px;display:flex;flex-direction:column;align-items:center;rotate:-8deg;animation:cp-stamp 4s steps(1) infinite}
 .cp-stamp .cjk{font-family:'DotGothic16',sans-serif;font-size:40px;line-height:1}
-.cp-stamp b{font-family:'Pixelify Sans',monospace;font-size:30px;line-height:1}
+.cp-stamp b{font-family:'FP Five', 'Pixelify Sans',monospace;font-size:30px;line-height:1}
 @keyframes cp-stamp{0%{scale:1.6;opacity:0}8%{scale:1.15;opacity:1}12%,100%{scale:1}}
 @media (max-width:620px){.cp-cards{min-height:360px}.cp-card{top:20px;width:45%;padding:12px 8px 14px}.cp-card-l{left:2%}.cp-card-r{right:2%}.cp-card b{font-size:24px}.cp-card-el{font-size:10px}.cp-stamp{top:250px}.cp-ring-c{font-size:16px}.cp-ring-c.is-a,.cp-ring-c.is-b{font-size:20px}}
 @media (prefers-reduced-motion:reduce){.cp-ring,.cp-ring-c,.cp-string polyline,.cp-bob,.cp-flip,.cp-card,.cp-stamp{animation:none}.cp-string polyline{stroke-dashoffset:0}}

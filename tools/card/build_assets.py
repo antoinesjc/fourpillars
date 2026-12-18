@@ -27,7 +27,11 @@ FONT_URLS = {
     'grotesk': 'ofl/spacegrotesk/SpaceGrotesk%5Bwght%5D.ttf',
     'garamond': 'ofl/ebgaramond/EBGaramond-Italic%5Bwght%5D.ttf',
     'dot': 'ofl/dotgothic16/DotGothic16-Regular.ttf',
+    'tiny5': 'https://fonts.gstatic.com/s/tiny5/v4/KFPmCnmCvdGT7gY17YjFsqU5P8HylYh0cHNgqfzNZyHYWuYMFEKbbJNjBFkz328200F85S8o1EvtViA7-Im-3J_pQp09C2aSrrZTwwU.ttf',
 }
+# Pixelify Sans draws 5 like an S (Antoine, Dec 2026): its 5 comes from Tiny5 instead, scaled to
+# Pixelify's digit height and centred in Pixelify's advance (same swap as 'FP Five' in site.css).
+FIVE_FROM = {'pixelify': 'tiny5'}
 
 LATIN = ''.join(chr(c) for c in range(32, 127)) + '·–—‘’“”…éèǎǐǔǒāáàěēīíìōóòūúùǚüǜ★→'
 STEMS, BRANCHES = '甲乙丙丁戊己庚辛壬癸', '子丑寅卯辰巳午未申酉戌亥'
@@ -74,9 +78,22 @@ def font_path(name):
     CACHE.mkdir(exist_ok=True)
     p = CACHE / f'{name}.ttf'
     if not p.exists():
-        url = 'https://raw.githubusercontent.com/google/fonts/main/' + FONT_URLS[name]
+        url = FONT_URLS[name] if FONT_URLS[name].startswith('https:') else 'https://raw.githubusercontent.com/google/fonts/main/' + FONT_URLS[name]
         p.write_bytes(urllib.request.urlopen(url).read())
     return p
+
+
+def five_font(name, f, weight):
+    """The FIVE_FROM font at the size where its 5 is as tall as this font's 4."""
+    target = f.getbbox('4', anchor='ls')
+    th = target[3] - target[1]
+    path = str(font_path(FIVE_FROM[name]))
+    size = f.size
+    for _ in range(4):
+        g = ImageFont.truetype(path, size)
+        b = g.getbbox('5', anchor='ls')
+        size = max(1, round(size * th / (b[3] - b[1])))
+    return ImageFont.truetype(path, size)
 
 
 def face(key, k=1):
@@ -97,9 +114,15 @@ def face(key, k=1):
         if box[2] <= box[0] or box[3] <= box[1]:
             glyphs[ch] = [adv, 0, 0, 0, 0, 0]
             continue
+        gf = f
+        if ch == '5' and name in FIVE_FROM:
+            gf = five_font(name, f, weight)
+            b5 = gf.getbbox('5', anchor='ls')
+            dx = round((adv - (b5[2] - b5[0])) / 2) - b5[0]
+            box = (b5[0] + dx, b5[1], b5[2] + dx, b5[3])
         w, h = box[2] - box[0], box[3] - box[1]
         im = Image.new('L', (w, h), 0)
-        ImageDraw.Draw(im).text((-box[0], -box[1]), ch, font=f, fill=255, anchor='ls')
+        ImageDraw.Draw(im).text((-box[0], -box[1]), ch, font=gf, fill=255, anchor='ls')
         if key in SHARP:
             im = im.point(lambda v: 255 if v >= 128 else 0)
         glyphs[ch] = [adv, box[0], box[1], w, h, len(blob)]
