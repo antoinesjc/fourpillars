@@ -36,3 +36,17 @@ test('2027 Goat relationships', () => {
   assert.equal(branchRelation('子', '未'), 'harm');
   assert.equal(branchRelation('寅', '未'), 'neutral');
 });
+
+test('life-area cards: seven plain cards for every Day Master, with no hour too', async () => {
+  const { families } = await import('../src/life.js');
+  for (let day = 1; day <= 10; day++) {
+    for (const time of [null, '03:30']) {
+      const chart = computeChart({ date: `1988-11-${String(day).padStart(2, '0')}`, time });
+      const cards = buildReading(chart).lifeAreas;
+      assert.deepEqual(cards.map((c) => c.key), ['career', 'money', 'love', 'friends', 'learning', 'creativity', 'energy']);
+      for (const c of cards) assert.ok(c.title && c.head && c.body && c.tip && c.why && c.term && c.element, c.key);
+      const fam = families(chart.dayMaster.element);
+      assert.equal(new Set(Object.values(fam)).size, 5);
+    }
+  }
+});

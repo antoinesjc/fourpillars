@@ -97,15 +97,16 @@ function render({ chart, reading, collection, place }) {
     if (!p) {
       return `<div class="rd-pillar is-empty"><span class="rd-label" style="color: #BDB6AB">${label}</span><span class="rd-chars">?<br>?</span><span class="rd-sub" style="color: #BDB6AB">Add your birth time to see this pillar.</span></div>`;
     }
-    const god = p.stemTenGod ? `${reading.tenGodMeaning[p.stemTenGod].en} ${p.stemTenGod}` : 'Day Master 日主';
-    const hidden = p.hiddenStems.map((h) => `${h.stem} ${reading.tenGodMeaning[h.tenGod].en}`).join(' · ');
+    const tg = p.stemTenGod && reading.tenGodMeaning[p.stemTenGod];
+    const god = tg ? `${tg.plain} <span class="cjk" style="font-family: 'Noto Sans TC', sans-serif">${p.stemTenGod}</span>` : 'This is you <span class="cjk" style="font-family: \'Noto Sans TC\', sans-serif">日主</span>';
+    const hidden = p.hiddenStems.map((h) => `${h.stem} ${reading.tenGodMeaning[h.tenGod].plain}`).join(' · ');
     return `<div class="rd-pillar${key === 'day' ? ' is-day' : ''}">
 <span class="rd-label">${label}</span>
 <span class="rd-chars" aria-label="${esc(p.ganZhi)}">${esc(p.stem)}<br>${esc(p.branch)}</span>
 <span class="rd-sub">${cap(p.stemInfo.polarity)} ${cap(p.stemInfo.element)} over ${cap(p.branchInfo.element)} ${cap(p.branchInfo.animal)}</span>
-<span class="rd-sub" style="font-size: 18px">${esc(god)}</span>
-<span class="rd-hidden">Hidden: ${esc(hidden)}</span>
+<span class="rd-sub" style="font-size: 18px">${god}</span>
 <span class="rd-sub" style="font-size: 18px; opacity: .85">${esc(reading.pillarMeaning[key])}</span>
+<span class="rd-hidden">Hidden inside: ${esc(hidden)}</span>
 </div>`;
   }).join('');
 
@@ -118,7 +119,7 @@ function render({ chart, reading, collection, place }) {
 
   // Day Master
   $('rd-dm-title').textContent = dm.heading;
-  $('rd-dm-text').innerHTML = `<p>${esc(dm.essence)}</p><p>Your Day Master is the stem of your day pillar. In BaZi it stands for you, and every other character in the chart is read in relation to it.</p>`;
+  $('rd-dm-text').innerHTML = `<p>${esc(dm.essence)}</p><p class="rd-small">Your Day Master is the top character of your birth day. BaZi treats it as you, and reads every other character against it.</p>`;
   $('rd-dm-strengths').innerHTML = dm.strengths.map((s) => `<li>${esc(s)}</li>`).join('');
   $('rd-dm-watch').innerHTML = dm.watch.map((s) => `<li>${esc(s)}</li>`).join('');
   $('rd-dm-thrives').textContent = dm.thrives;
@@ -127,7 +128,7 @@ function render({ chart, reading, collection, place }) {
   const el = reading.elements;
   $('rd-el-title').textContent = el.heading;
   $('rd-el-text').innerHTML = [...(el.strong || []), ...el.weak].map((t) => `<p>${esc(t)}</p>`).join('')
-    + `<p class="rd-small">Counted across the ${el.total} visible characters. Hidden stems, seasons and combinations shift the balance in a full professional reading.</p>`;
+    + `<p class="rd-small">We counted the elements in your ${el.total} characters. A full professional reading also weighs the season you were born in, so treat this as a sketch.</p>`;
   $('rd-el-bars').innerHTML = el.rows.map((r) => `<div class="rd-bar" role="listitem" aria-label="${r.name}: ${r.count} of ${el.total}">
 <span style="font-family: 'Space Grotesk', 'Noto Sans TC', sans-serif; font-size: 15px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase">${r.name.toUpperCase()} <span class="cjk" style="font-family: 'Noto Sans TC', sans-serif">${r.char}</span></span>
 <span class="rd-blocks" aria-hidden="true">${Array.from({ length: el.total }, (_, i) => `<span class="rd-block" style="${i < r.count ? `background: ${EL_HEX[r.element]}` : ''}"></span>`).join('')}</span>
@@ -137,17 +138,15 @@ function render({ chart, reading, collection, place }) {
   // Animal and year ahead
   const an = reading.animal;
   $('rd-an-title').textContent = an.heading;
-  $('rd-an-text').innerHTML = `<p>${esc(an.text)}</p><p>Natural allies: the ${esc(an.harmony)} (secret friend) and the ${esc(an.trine.join(' and '))}. Opposite sign: the ${esc(an.clash)}.</p>`;
+  $('rd-an-text').innerHTML = `<p>${esc(an.text)}</p><p>You get on easily with ${esc(an.harmony)}, ${esc(an.trine.join(' and '))} people. The ${esc(an.clash)} is your opposite sign: exciting, but with more friction.</p>`;
   const ya = reading.yearAhead;
   $('rd-ya-title').textContent = ya.heading;
   $('rd-ya-text').innerHTML = `<p>${esc(ya.text)}</p><p class="rd-small">The Fire Goat year begins ${esc(ya.starts)}.</p>`;
 
-  // Career star
-  if (reading.monthStar) {
-    $('rd-ca-title').textContent = `${reading.monthStar.en} · ${reading.monthStar.god}`;
-    $('rd-ca-text').textContent = reading.monthStar.text;
-    $('rd-gloss').innerHTML = Object.entries(reading.tenGodMeaning).map(([k, v]) => `<span><b style="font-family: 'Noto Sans TC', sans-serif; font-weight: 500">${k}</b> ${esc(v.en)}: ${esc(v.meaning)}</span>`).join('');
-  } else $('rd-career-wrap').hidden = true;
+  // Life areas, then the Ten Gods glossary for anyone who wants the terms.
+  renderLife(reading.lifeAreas);
+  $('rd-gloss').innerHTML = Object.entries(reading.tenGodMeaning).map(([k, v]) => `<span><b style="font-family: 'Noto Sans TC', sans-serif; font-weight: 500">${k}</b> ${esc(v.plain)} (${esc(v.en)}): ${esc(v.meaning)}</span>`).join('');
+  renderSummary(chart, reading);
 
   // The Zodiac Collection
   renderCollection(collection, chart, {
@@ -159,6 +158,31 @@ function render({ chart, reading, collection, place }) {
   $('rd-result').hidden = false;
   $('rd-spacer').hidden = true;
   showSavePrompt();
+}
+
+// One card per life area: plain verdict first, the reason and the BaZi term last.
+function renderLife(cards) {
+  $('rd-life').innerHTML = cards.map((c) => `<article class="la-card" id="life-${c.key}">
+<header class="la-head"><span class="la-icon" aria-hidden="true" style="background: ${EL_HEX[c.element]}">${esc(c.icon)}</span><span class="rd-label">${esc(c.title)}</span></header>
+<h3 class="la-title">${esc(c.head)}</h3>
+<p class="la-body">${esc(c.body)}</p>
+${c.extra ? `<p class="la-body">${esc(c.extra)}</p>` : ''}
+<p class="la-tip"><b>Try this:</b> ${esc(c.tip)}</p>
+<p class="la-why">${esc(c.why)} <span class="la-term">${esc(c.term)}</span></p>
+</article>`).join('');
+}
+
+// Three lines on top, for people who will not scroll.
+function renderSummary(chart, reading) {
+  const dm = reading.dayMaster;
+  const find = (k) => reading.lifeAreas.find((c) => c.key === k);
+  const items = [
+    `<b>You are ${esc(dm.name)}, ${esc(dm.image.toLowerCase())}.</b> ${esc(dm.essence.split('. ')[0])}.`,
+    `<b>Love:</b> ${esc(find('love').head.toLowerCase())}. <b>Money:</b> ${esc(find('money').head.toLowerCase())}. <b>Work:</b> ${esc(find('career').head.toLowerCase())}.`,
+    `<b>2027:</b> ${esc(reading.yearAhead.text.split('. ')[0])}.`,
+  ];
+  $('rd-tldr-list').innerHTML = items.map((t) => `<li>${t}</li>`).join('');
+  $('rd-tldr').hidden = false;
 }
 
 // The Day Master story card, in four designs. Anyone sees a preview; downloading and sharing need a free account.
