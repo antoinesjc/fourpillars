@@ -11,8 +11,9 @@ import { resolvePlace } from './places.js';
 import { designCode, DESIGN_VERSION } from './design/layout.js';
 import { publicCatalog } from './shop/catalog.js';
 import { weekForecast, mondayOf, nextMonday, fmtWeek } from './forecast.js';
-import { sendEmail, sendWelcome } from './email.js';
-import { signInEmail, forecastEmail } from './account-email.js';
+import { sendEmail } from './email.js';
+import { signInEmail, forecastEmail, accountWelcomeEmail } from './account-email.js';
+import { randomPromo, weeklyPromo } from './merch-promo.js';
 import { favourable } from './lucky.js';
 import { luckPillars } from './luck.js';
 import { board, publicBoard, incomingInvites, peopleRoutes, invitePreview, deleteStatements, BOARD_MAX, INVITES_PER_MONTH, RELATIONS } from './people.js';
@@ -250,17 +251,17 @@ async function signIn(env, row, ctx) {
   if (ftz && !acc.forecast_tz) { sets.push('forecast_tz = ?'); vals.push(ftz); }
   await env.DB.prepare(`UPDATE accounts SET ${sets.join(', ')} WHERE id = ?`).bind(...vals, acc.id).run();
 
-  // Every new account joins the email list (the sign-up form says so) and gets the welcome series.
-  // Someone already on the list keeps their state: an earlier unsubscribe is respected.
+  // Every new account joins the email list (the sign-up form says so). Someone already on the
+  // list keeps their state: an earlier unsubscribe is respected. Every new account gets the
+  // account welcome email (what the account gives them), which replaced the old welcome series.
   if (isNew) {
-    const sub = await env.DB.prepare(
-      `INSERT INTO subscribers (email, source, consent_at, unsubscribe_token) VALUES (?, 'account', datetime('now'), ?)
-       ON CONFLICT(email) DO NOTHING RETURNING id, unsubscribe_token`,
-    ).bind(row.email, randomHex(16)).first();
-    if (sub && env.RESEND_API_KEY && env.EMAIL_FROM) {
-      const send = sendWelcome(env, { email: row.email, token: sub.unsubscribe_token })
-        .then(() => env.DB.prepare("UPDATE subscribers SET welcome_sent_at = datetime('now') WHERE id = ?").bind(sub.id).run())
-        .catch((e) => console.error('welcome email failed', e));
+    await env.DB.prepare(
+      `INSERT INTO subscribers (email, source, consent_at, unsubscribe_token, welcome_sent_at) VALUES (?, 'account', datetime('now'), ?, datetime('now'))
+       ON CONFLICT(email) DO NOTHING`,
+    ).bind(row.email, randomHex(16)).run();
+    if (env.RESEND_API_KEY && env.EMAIL_FROM) {
+      const fresh = await env.DB.prepare('SELECT * FROM accounts WHERE id = ?').bind(acc.id).first();
+      const send = sendAccountWelcome(env, fresh).catch((e) => console.error('welcome email failed', e));
       if (ctx?.waitUntil) ctx.waitUntil(send); else await send;
     }
   }
@@ -269,6 +270,15 @@ async function signIn(env, row, ctx) {
   await env.DB.prepare(`INSERT INTO sessions (id_hash, account_id, expires_at) VALUES (?, ?, datetime('now', '+${SESSION_DAYS} days'))`)
     .bind(await sha256(sid), acc.id).run();
   return { sid, payload };
+}
+
+/** The welcome email of a new account, with a random piece in the merch box. */
+export async function sendAccountWelcome(env, acc, promo = randomPromo()) {
+  const site = env.SITE_URL.replace(/\/$/, '');
+  let chart = null;
+  try { chart = chartOf(acc); } catch (e) { console.error('welcome chart', e); }
+  const mail = accountWelcomeEmail({ site, name: acc.name, chart, promo, token: acc.email_token });
+  await sendEmail(env, { to: acc.email, ...mail, kind: 'account-welcome', merch: promo });
 }
 
 async function logout(request, env) {
@@ -420,10 +430,11 @@ export async function sendForecast(env, acc, monday, first = false) {
   const site = env.SITE_URL.replace(/\/$/, '');
   const stopUrl = `${site}/api/account/stop-weekly?token=${acc.email_token}`;
   const cardUrl = `${site}/api/card/week.png?w=${monday}&t=${acc.email_token}`;
-  const mail = forecastEmail({ site, name: acc.name, forecast: weekForecast(chart, monday), accountUrl: `${site}/account`, stopUrl, first, cardUrl, shareUrl: `${site}/account#ac-cards` });
+  const promo = weeklyPromo(acc.id, monday);
+  const mail = forecastEmail({ site, name: acc.name, forecast: weekForecast(chart, monday), accountUrl: `${site}/account`, stopUrl, first, cardUrl, shareUrl: `${site}/account#ac-cards`, chart, promo, token: acc.email_token });
   try {
     await sendEmail(env, {
-      to: acc.email, ...mail, kind: 'forecast',
+      to: acc.email, ...mail, kind: 'forecast', merch: promo,
       headers: { 'List-Unsubscribe': `<${stopUrl}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' },
     });
   } catch (e) {

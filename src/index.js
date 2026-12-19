@@ -5,8 +5,8 @@ import { publicCatalog } from './shop/catalog.js';
 import { fixedCatalog } from './shop/fixed.js';
 import { designPreview, designPrint, productMockup, checkout, stripeWebhook } from './shop/routes.js';
 import { search, resolvePlace } from './places.js';
-import { sendWelcome } from './email.js';
-import { runSeries, runCards, CARDS_CRON } from './series.js';
+import { runCards, CARDS_CRON } from './series.js';
+import { merchClick } from './merch-promo.js';
 import { stats } from './stats.js';
 import { resendWebhook } from './email-log.js';
 import { cardRoutes } from './card/routes.js';
@@ -17,7 +17,6 @@ const json = (data, status = 200) => new Response(JSON.stringify(data), {
   headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' },
 });
 
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const STEMS = '甲乙丙丁戊己庚辛壬癸';
 const ANIMALS = ['rat', 'ox', 'tiger', 'rabbit', 'dragon', 'snake', 'horse', 'goat', 'monkey', 'rooster', 'dog', 'pig'];
 
@@ -27,7 +26,6 @@ export default {
     try {
       if (url.pathname === '/api/reading' && request.method === 'GET') return await reading(url, env, ctx);
       if (url.pathname === '/api/places' && request.method === 'GET') return await places(url, env);
-      if (url.pathname === '/api/subscribe' && request.method === 'POST') return await subscribe(request, env, ctx);
       if (url.pathname === '/api/interest' && request.method === 'POST') return await interest(request, env);
       if (url.pathname === '/api/hit' && request.method === 'POST') return await hit(request, env, ctx);
       if (url.pathname === '/api/unsubscribe') return await unsubscribe(url, env);
@@ -44,6 +42,7 @@ export default {
       if (url.pathname === '/api/admin/subscribers.csv' && request.method === 'GET') return await subscribersExport(url, env);
       if (url.pathname.startsWith('/api/')) return json({ error: 'Not found' }, 404);
       if (url.pathname === '/stats') return await stats(url, env);
+      if (url.pathname === '/go/merch') return await merchClick(url, env);
     } catch (err) {
       console.error(err);
       return json({ error: 'Something went wrong. Please try again.' }, 500);
@@ -53,14 +52,14 @@ export default {
     return env.ASSETS.fetch(request);
   },
 
-  // Hourly cron (wrangler.jsonc): follow-up emails of the welcome series and the Sunday forecast.
+  // Hourly cron (wrangler.jsonc): the Sunday forecast. (The old newsletter welcome series stopped on
+  // Dec 19 2026: the site is account-only, and new accounts get the account welcome email.)
   async scheduled(event, env, ctx) {
     // Every 10 minutes: the one-off "Which card are you?" email, nothing else.
     if (event.cron === CARDS_CRON) {
       ctx.waitUntil(runCards(env).then((n) => console.log('cards', n)).catch((e) => console.error('cards run failed', e)));
       return;
     }
-    ctx.waitUntil(runSeries(env).then((r) => console.log('series', r)).catch((e) => console.error('series run failed', e)));
     // Weekly forecast, Sunday 08:00 in each account's time zone (src/account.js).
     ctx.waitUntil(runForecasts(env).then((r) => console.log('forecasts', r)).catch((e) => console.error('forecast run failed', e)));
   },
@@ -112,35 +111,6 @@ async function readBody(request) {
   const type = request.headers.get('content-type') || '';
   if (type.includes('application/json')) return request.json();
   return Object.fromEntries(await request.formData());
-}
-
-async function subscribe(request, env, ctx) {
-  const body = await readBody(request);
-  if (body.website) return json({ ok: true }); // honeypot: bots fill every field
-  const email = String(body.email || '').trim().toLowerCase();
-  if (!EMAIL_RE.test(email) || email.length > 254) return json({ error: 'Please enter a valid email address.' }, 400);
-  if (!body.consent || body.consent === 'false') return json({ error: 'Please tick the box so we can email you.' }, 400);
-  const source = ['waitlist', 'reading', 'merch'].includes(body.source) ? body.source : 'waitlist';
-  const animal = ANIMALS.includes(body.animal) ? body.animal : null;
-  const dayMaster = body.dayMaster && STEMS.includes(body.dayMaster) && body.dayMaster.length === 1 ? body.dayMaster : null;
-  const token = crypto.randomUUID().replaceAll('-', '');
-
-  const row = await env.DB.prepare(
-    `INSERT INTO subscribers (email, source, animal, day_master, consent_at, unsubscribe_token)
-     VALUES (?, ?, ?, ?, datetime('now'), ?)
-     ON CONFLICT(email) DO UPDATE SET
-       animal = COALESCE(excluded.animal, subscribers.animal),
-       day_master = COALESCE(excluded.day_master, subscribers.day_master),
-       unsubscribed_at = NULL
-     RETURNING id, unsubscribe_token, welcome_sent_at`,
-  ).bind(email, source, animal, dayMaster, token).first();
-
-  if (!row.welcome_sent_at && env.RESEND_API_KEY && env.EMAIL_FROM) {
-    ctx.waitUntil(sendWelcome(env, { email, token: row.unsubscribe_token })
-      .then(() => env.DB.prepare("UPDATE subscribers SET welcome_sent_at = datetime('now') WHERE id = ?").bind(row.id).run())
-      .catch((e) => console.error('welcome email failed', e)));
-  }
-  return json({ ok: true });
 }
 
 async function interest(request, env) {

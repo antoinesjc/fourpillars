@@ -1,4 +1,4 @@
-import { wireSignups, wirePlaceSearch } from '/js/signup.js';
+import { wirePlaceSearch } from '/js/signup.js';
 import { track } from '/js/hit.js';
 import { pay } from '/js/pay.js';
 import { cardButtons, CARD_V } from '/js/share-card.js';
@@ -16,7 +16,6 @@ const form = $('rd-form');
 const params = new URLSearchParams(location.search);
 
 wirePlaceSearch(form.elements.place, $('cities'));
-wireSignups();
 fillTimeZones();
 for (const [k, v] of params) {
   const el = form.elements[k];
@@ -150,15 +149,8 @@ function render({ chart, reading, collection, place }) {
   } else $('rd-career-wrap').hidden = true;
 
   // The Zodiac Collection
-  const signup = $('rd-signup');
-  signup.elements.animal.value = chart.animal;
-  signup.elements.dayMaster.value = chart.dayMaster.stem;
   renderCollection(collection, chart, {
-    onNotify: (productId) => {
-      signup.elements.productId.value = productId;
-      $('waitlist').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-      signup.querySelector('input[type=email]').focus({ preventScroll: true });
-    },
+    onNotify: () => $('waitlist').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }),
   });
 
   renderShare(collection.code, dm);
@@ -202,10 +194,14 @@ function renderShare(code, dm) {
 // Not signed in (no fp_in cookie): a banner on top offers a free account that saves this chart.
 // The link carries the birth details, so /account opens with them filled in.
 function showSavePrompt() {
-  if (/(?:^|;\s*)fp_in=1/.test(document.cookie)) return;
+  if (/(?:^|;\s*)fp_in=1/.test(document.cookie)) {
+    $('rd-acc-link').textContent = 'OPEN MY ACCOUNT →';
+    return;
+  }
   const q = new URLSearchParams();
   for (const k of ['date', 'time', 'place', 'tz', 'solar']) if (params.get(k)) q.set(k, params.get(k));
   $('rd-save-link').href = `/account?${q}`;
+  $('rd-acc-link').href = `/account?${q}`;
   $('rd-save').hidden = false;
 }
 

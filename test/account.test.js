@@ -84,6 +84,7 @@ test('Sunday forecast goes to every account with it on, at 8am their time, once'
     assert.deepEqual(sent.map((m) => m.to[0]), ['member@x.co', 'free@x.co']);
     assert.match(sent[0].subject, /14–20 Dec/);
     assert.match(sent[1].html, /now part of your free Four Pillars account/); // first one says hello
+    assert.match(sent[0].html, /go\/merch\?p=\w+&(amp;)?e=forecast/); // ends with the merch box
     assert.equal((await runForecasts(env, sun + 3600e3)).sent, 0); // not twice
     assert.equal(DB.raw.prepare("SELECT last_forecast_week FROM accounts WHERE email = 'member@x.co'").get().last_forecast_week, '2026-12-14');
   } finally {
@@ -169,6 +170,8 @@ test('new accounts join the email list once, with the welcome email; toggle and 
     DB.raw.prepare("INSERT INTO subscribers (email, source, consent_at, unsubscribe_token, unsubscribed_at) VALUES ('old@x.co', 'import', '2026-12-01', 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', '2026-12-02')").run();
     await signIn('old@x.co');
     assert.ok(sub('old@x.co').unsubscribed_at);
+    // ...but still gets the account welcome email: it is about the account, not the letter.
+    assert.equal(sent.filter((m) => m.to[0] === 'old@x.co' && /Welcome/.test(m.subject)).length, 1);
 
     const cookie = await signIn('new@x.co');
     assert.equal(sub('new@x.co').source, 'account');
@@ -183,7 +186,11 @@ test('new accounts join the email list once, with the welcome email; toggle and 
     assert.ok(sub('new@x.co').unsubscribed_at);
     await call('update', { news: true }, cookie);
     assert.equal(sub('new@x.co').unsubscribed_at, null);
-    assert.equal(sent.filter((m) => /Welcome/.test(m.subject)).length, 1); // no second welcome
+    assert.equal(sent.filter((m) => m.to[0] === 'new@x.co' && /Welcome/.test(m.subject)).length, 1); // no second welcome
+    const w = sent.find((m) => m.to[0] === 'new@x.co' && /Welcome/.test(m.subject));
+    assert.match(w.html, /WHAT YOUR ACCOUNT GIVES YOU/);
+    assert.match(w.html, /\/go\/merch\?p=\w+&amp;e=account-welcome&amp;t=[a-f0-9]{32}|\/go\/merch\?p=\w+&e=account-welcome&t=[a-f0-9]{32}/);
+    assert.deepEqual(w.tags, [{ name: 'kind', value: 'account-welcome' }]);
 
     // The chart's merch shows on the account page once a chart is saved.
     assert.equal((await (await call('me', null, cookie)).json()).collection, null);
@@ -206,4 +213,31 @@ test('mailing list CSV leaves out test addresses', () => {
   assert.equal(csv.length, 3);
   assert.match(csv[1], /^2,mei@x\.co,subscribed,waiting list,2026-12-12 08:00,,yes,,,,2026-12-12 15:30$/);
   assert.match(csv[2], /^3,'=cmd@x\.co,unsubscribed,account,/);
+});
+
+test('merch box: a different piece each week, tracked clicks land on the piece', async () => {
+  const { weeklyPromo, randomPromo, PROMO_IDS, merchClick, promoBlock } = await import('../src/merch-promo.js');
+  const weeks = ['2026-12-21', '2026-12-28', '2027-01-04', '2027-01-11', '2027-01-18', '2027-01-25', '2027-02-01'];
+  const seq = weeks.map((w) => weeklyPromo(7, w));
+  for (let i = 1; i < seq.length; i++) assert.notEqual(seq[i], seq[i - 1]);
+  assert.equal(new Set(seq.slice(0, PROMO_IDS.length)).size, PROMO_IDS.length); // all pieces before any repeats
+  assert.ok(PROMO_IDS.includes(randomPromo()));
+  assert.equal(randomPromo(() => 0.999), PROMO_IDS.at(-1));
+
+  const chart = computeChart({ date: '1994-06-21', time: '08:30', timeZone: 'Asia/Taipei' });
+  const b = promoBlock({ site: 'https://x.co', id: 'pendant', kind: 'forecast', token: 'a'.repeat(32), chart });
+  assert.match(b.html, /email\/merch\/pendant\.jpg/);
+  assert.match(b.html, /Dog and your eight characters/);
+
+  const DB = fakeDb();
+  DB.raw.prepare("INSERT INTO accounts (email, email_token) VALUES ('a@x.co', ?)").run('b'.repeat(32));
+  const env = { DB, SITE_URL: 'https://fourpillarsastro.com' };
+  let r = await merchClick(new URL(`https://fourpillarsastro.com/go/merch?p=pendant&e=forecast&t=${'b'.repeat(32)}`), env);
+  assert.equal(r.headers.get('location'), 'https://fourpillarsastro.com/account?pick=pendant#merch');
+  r = await merchClick(new URL('https://fourpillarsastro.com/go/merch?p=cardprint&e=account-welcome'), env);
+  assert.equal(r.headers.get('location'), 'https://fourpillarsastro.com/account#ac-cards');
+  r = await merchClick(new URL('https://fourpillarsastro.com/go/merch?p=nope&e=forecast'), env);
+  assert.equal(r.headers.get('location'), 'https://fourpillarsastro.com/account#merch');
+  const rows = DB.raw.prepare('SELECT kind, product, account_id FROM email_merch_clicks ORDER BY id').all();
+  assert.deepEqual(rows.map((x) => [x.kind, x.product, x.account_id]), [['forecast', 'pendant', 1], ['account-welcome', 'cardprint', null]]);
 });

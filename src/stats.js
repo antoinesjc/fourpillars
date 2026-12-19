@@ -39,9 +39,9 @@ const MAIL_COUNTS = `COUNT(*) AS sent, SUM(delivered_at IS NOT NULL) AS delivere
   SUM(opened_at IS NOT NULL OR clicked_at IS NOT NULL) AS opened, SUM(clicked_at IS NOT NULL) AS clicked,
   SUM(bounced_at IS NOT NULL) AS bounced, SUM(complained_at IS NOT NULL) AS complained`;
 // Emails to the mailing list (not sign-in codes, receipts or members' forecasts).
-export const MAILING_KINDS = ['welcome', 'fireGoat', 'collection', 'launch', 'cards'];
+export const MAILING_KINDS = ['welcome', 'fireGoat', 'collection', 'launch', 'cards', 'account-welcome', 'forecast'];
 const MAIL_NAMES = {
-  welcome: 'Welcome', fireGoat: 'Day 7: Fire Goat guide', collection: 'Day 14: Zodiac Collection',
+  welcome: 'Welcome (old newsletter)', 'account-welcome': 'Welcome (new account)', fireGoat: 'Day 7: Fire Goat guide', collection: 'Day 14: Zodiac Collection',
   launch: 'Launch (waiting list)', cards: 'Which card are you?', forecast: 'Sunday forecast',
   signin: 'Sign-in codes', membership: 'Membership confirmation (old)', order: 'Order confirmation',
 };
@@ -51,7 +51,7 @@ export async function gatherStats(env) {
   const win = (cond) => `SUM(${cond} AND ${DAY} = date('now', '${TZ}')) AS today,
         SUM(${cond} AND ${DAY} >= date('now', '${TZ}', '-6 days')) AS week,
         SUM(${cond} AND ${LAST30}) AS month, SUM(${cond}) AS total`;
-  const [[charts], [visits], [readingMeta], readingDays, visitDays, signupDays, animals, dayMasters, pages, refs, merch, [list], [orders], [accounts], mails, [mailing], [invites]] = await Promise.all([
+  const [[charts], [visits], [readingMeta], readingDays, visitDays, signupDays, animals, dayMasters, pages, refs, merch, [list], [orders], [accounts], mails, [mailing], [invites], emailMerch] = await Promise.all([
     all(`SELECT ${win(PERSON)}, COUNT(*) AS readings, MIN(${DAY}) AS since FROM readings`),
     all(`SELECT ${win('(kind = \'view\' AND entry = 1)')}, SUM(kind = 'view' AND ${LAST30}) AS views, MIN(${DAY}) AS since FROM events`),
     all(`SELECT SUM(${PERSON} AND has_time = 1) AS withTime FROM readings`),
@@ -89,8 +89,14 @@ export async function gatherStats(env) {
         SUM(invitee_id IS NOT NULL AND EXISTS (SELECT 1 FROM accounts a WHERE a.id = links.invitee_id AND a.created_at >= links.created_at)) AS newAccounts,
         (SELECT COUNT(*) FROM people) AS typed
       FROM links`).catch(() => [{}]),
+    // Merch box in account emails: emails sent per piece (email_log.merch) and clicks on it (/go/merch).
+    all(`SELECT k.kind, k.product, k.sent, COALESCE(c.clicks, 0) AS clicks, COALESCE(c.people, 0) AS people FROM
+        (SELECT kind, merch AS product, COUNT(*) AS sent FROM email_log WHERE merch IS NOT NULL GROUP BY kind, merch) k
+        LEFT JOIN (SELECT kind, product, COUNT(*) AS clicks, COUNT(DISTINCT account_id) AS people FROM email_merch_clicks GROUP BY kind, product) c
+        ON c.kind = k.kind AND c.product = k.product
+      ORDER BY k.kind, people * 1.0 / k.sent DESC, k.sent DESC`).catch(() => []),
   ]);
-  return { charts, visits, withTime: readingMeta.withTime || 0, days: lastDays(30, { readingDays, visitDays, signupDays }), animals, dayMasters, pages, refs, merch, list, orders: orders.n, accounts: accounts || {}, mails, mailing: mailing || {}, invites: invites || {} };
+  return { charts, visits, withTime: readingMeta.withTime || 0, days: lastDays(30, { readingDays, visitDays, signupDays }), animals, dayMasters, pages, refs, merch, list, orders: orders.n, accounts: accounts || {}, mails, mailing: mailing || {}, invites: invites || {}, emailMerch };
 }
 
 // One row per day for the last n days (Taiwan time), newest first, zeros where nothing happened.
@@ -144,7 +150,7 @@ export function mailRates(m = {}) {
   return { base, open: rate(m.opened), click: rate(m.clicked), clickToOpen: m.opened ? `${Math.round((m.clicked / m.opened) * 100)}%` : '–' };
 }
 
-export function renderStats({ charts, visits, withTime, days, animals, dayMasters, pages, refs, merch, list, orders, accounts = {}, mails = [], mailing = {}, invites = {} }) {
+export function renderStats({ charts, visits, withTime, days, animals, dayMasters, pages, refs, merch, list, orders, accounts = {}, mails = [], mailing = {}, invites = {}, emailMerch = [] }) {
   const c = charts || {}, v = visits || {}, l = list || {};
   const pct = (n, of) => (of ? `${Math.round((n / of) * 100)}%` : '–');
   const tile = (n, label) => `<div class="tile"><b>${n ?? 0}</b><span>${label}</span></div>`;
@@ -156,6 +162,8 @@ export function renderStats({ charts, visits, withTime, days, animals, dayMaster
     const when = m.first === m.last ? m.first : `${m.first} to ${m.last}`;
     return `<tr><td>${esc(MAIL_NAMES[m.kind] || m.kind || m.subject || 'Other')}<br><span class="muted small">${esc(when || '')}</span></td><td class="n">${m.sent}</td><td class="n">${r.open}</td><td class="n">${r.click}</td><td class="n">${r.clickToOpen}</td><td class="n muted">${(m.bounced || 0) + (m.complained || 0) || '–'}</td></tr>`;
   }).join('');
+  const PIECES = { tee: 'Chart tee', pendant: 'Round pendant', dogtag: 'Dog tag', bar: 'Bar necklace', bracelet: 'Bar bracelet', cardprint: 'Day Master card print' };
+  const emailMerchRows = emailMerch.map((m) => `<tr><td>${esc(MAIL_NAMES[m.kind] || m.kind)}</td><td>${esc(PIECES[m.product] || m.product)}</td><td class="n">${m.sent}</td><td class="n">${m.clicks || '–'}</td><td class="n">${m.people || '–'}</td><td class="n">${m.people ? pct(m.people, m.sent) : '–'}</td></tr>`).join('');
   const merchRows = merch.map((m) => `<tr><td>${esc(productName(m.product))}</td><td class="n">${m.opened || '–'}</td><td class="n">${m.picked || '–'}</td><td class="n">${m.buy || '–'}</td></tr>`).join('');
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -210,6 +218,9 @@ td:first-child{white-space:nowrap}.n{text-align:right;width:64px;white-space:now
 <div class="tiles">${tile(mailing.sent || 0, 'sent')}${tile(mr.open, 'open rate')}${tile(mr.click, 'click-through rate')}${tile(mr.clickToOpen, 'click-to-open')}${tile((mailing.bounced || 0) + (mailing.complained || 0), 'bounced or marked spam')}</div>
 <h3>By email, all time</h3>
 <table><tr><th>Email</th><th class="n">Sent</th><th class="n">Opened</th><th class="n">Clicked</th><th class="n">Click-to-open</th><th class="n">Bounced / spam</th></tr>${mailRows || '<tr><td colspan="6" class="muted">No tracked emails yet.</td></tr>'}</table>
+<h3>Merch box in account emails: which piece works best</h3>
+<p class="muted">Every welcome and Sunday email ends with one piece made from the reader's chart (welcome: a random piece; Sunday: a different piece each week). Click rate = people who clicked out of emails sent with that piece. Best first.</p>
+<table><tr><th>Email</th><th>Piece shown</th><th class="n">Sent</th><th class="n">Clicks</th><th class="n">People</th><th class="n">Click rate</th></tr>${emailMerchRows || '<tr><td colspan="6" class="muted">No account emails with a merch box sent yet.</td></tr>'}</table>
 
 <h2>Accounts</h2>
 <p class="muted">Every account is free. Weekly forecast = accounts with a saved chart and the Sunday email on.</p>

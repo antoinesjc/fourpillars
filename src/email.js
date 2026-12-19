@@ -1,6 +1,10 @@
 import { logSent, kindTag } from './email-log.js';
 
-// The welcome series, sent through Resend. Emails only go out when RESEND_API_KEY and EMAIL_FROM are set.
+// The old newsletter emails (welcome series, launch, cards), sent through Resend. Since Dec 19
+// 2026 the site is account-only: new accounts get the account welcome email (account-email.js)
+// and the series below is no longer sent. sendEmail() at the bottom sends every email.
+//
+// Original notes: Emails only go out when RESEND_API_KEY and EMAIL_FROM are set.
 // Use a Resend API key restricted to the Four Pillars sending domain.
 //
 //   1. welcome     on sign-up        (subscribe() in index.js)
@@ -383,7 +387,7 @@ export async function sendSeriesEmail(env, kind, { email, token }) {
 export const sendWelcome = (env, { email, token }) => sendSeriesEmail(env, 'welcome', { email, token });
 
 // Send one email through Resend. Throws on failure. `kind` names it on /stats (open and click rates).
-export async function sendEmail(env, { to, subject, html, text, headers, kind }) {
+export async function sendEmail(env, { to, subject, html, text, headers, kind, merch }) {
   const body = { from: env.EMAIL_FROM, to: [to], subject, html, text };
   if (kind) body.tags = kindTag(kind);
   if (headers) body.headers = headers;
@@ -394,5 +398,5 @@ export async function sendEmail(env, { to, subject, html, text, headers, kind })
     body: JSON.stringify(body),
   });
   if (!res.ok) throw new Error(`Resend ${res.status}: ${await res.text()}`);
-  await logSent(env, res, kind, subject);
+  await logSent(env, res, kind, subject, merch || null);
 }
