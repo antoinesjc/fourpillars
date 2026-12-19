@@ -1,6 +1,7 @@
 // Assemble the free reading from the chart and the static content blocks.
 import { ANIMALS, DAY_MASTERS, ELEMENT_INFO, TEN_GOD_MEANING, PILLAR_MEANING, YEAR_AHEAD, branchRelation, bestMatches } from './content.js';
 import { TEN_GODS, BRANCH_INFO, ELEMENTS } from './bazi.js';
+import { lifeAreas, PLAIN_GOD } from './life.js';
 
 export function buildReading(chart) {
   const dm = DAY_MASTERS[chart.dayMaster.stem];
@@ -21,13 +22,13 @@ export function buildReading(chart) {
     },
     animal: {
       heading: `${capital(chart.yearElement)} ${animal.name} ${animal.char}`,
-      text: `Born in a ${chart.pillars.year.ganZhi} year, your animal is the ${animal.name}: ${animal.traits}. In BaZi the year animal is your outer, social self. Your Day Master, above, is the inner one.`,
+      text: `You were born in a ${capital(chart.yearElement)} ${animal.name} year (${chart.pillars.year.ganZhi}), so you are ${animal.traits}. Your animal is the side of you other people see first. Your Day Master, above, is who you are inside.`,
       harmony: animalOf(matches.harmony),
       trine: matches.trine.map(animalOf),
       clash: animalOf(matches.clash),
     },
     elements: {
-      heading: balanced ? 'A fairly even spread' : `Led by ${dominant.map((e) => ELEMENT_INFO[e].name).join(' and ')}`,
+      heading: balanced ? 'A fairly even mix' : `Mostly ${dominant.map((e) => ELEMENT_INFO[e].name).join(' and ')}`,
       counts, total,
       rows: ELEMENTS.map((e) => ({ element: e, ...ELEMENT_INFO[e], count: counts[e] })),
       strong: balanced ? null : dominant.map((e) => ELEMENT_INFO[e].strong),
@@ -36,10 +37,11 @@ export function buildReading(chart) {
     },
     monthStar: monthGod ? {
       god: monthGod, en: TEN_GODS[monthGod].en, pinyin: TEN_GODS[monthGod].pinyin,
-      text: `The stem of your month pillar is ${TEN_GODS[monthGod].en} (${monthGod}) to your Day Master. The month pillar describes your working life, so expect themes of ${TEN_GOD_MEANING[monthGod]} in your career.`,
+      text: `The top of your month column is ${PLAIN_GOD[monthGod].name} energy (${monthGod}). BaZi links this column to your working life: ${PLAIN_GOD[monthGod].work}`,
     } : null,
     pillarMeaning: PILLAR_MEANING,
-    tenGodMeaning: Object.fromEntries(Object.entries(TEN_GODS).map(([k, v]) => [k, { ...v, meaning: TEN_GOD_MEANING[k] }])),
+    tenGodMeaning: Object.fromEntries(Object.entries(TEN_GODS).map(([k, v]) => [k, { ...v, plain: PLAIN_GOD[k].name, meaning: TEN_GOD_MEANING[k] }])),
+    lifeAreas: lifeAreas(chart),
     yearAhead: {
       heading: `${animal.name} in the ${YEAR_AHEAD.year} ${YEAR_AHEAD.name} year`,
       relation: rel,
