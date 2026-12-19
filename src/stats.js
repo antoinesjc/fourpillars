@@ -42,8 +42,8 @@ const MAIL_COUNTS = `COUNT(*) AS sent, SUM(delivered_at IS NOT NULL) AS delivere
 export const MAILING_KINDS = ['welcome', 'fireGoat', 'collection', 'launch', 'cards'];
 const MAIL_NAMES = {
   welcome: 'Welcome', fireGoat: 'Day 7: Fire Goat guide', collection: 'Day 14: Zodiac Collection',
-  launch: 'Launch (waiting list)', cards: 'Which card are you?', forecast: 'Sunday forecast (members)',
-  signin: 'Sign-in codes', membership: 'Membership confirmation', order: 'Order confirmation',
+  launch: 'Launch (waiting list)', cards: 'Which card are you?', forecast: 'Sunday forecast',
+  signin: 'Sign-in codes', membership: 'Membership confirmation (old)', order: 'Order confirmation',
 };
 
 export async function gatherStats(env) {
@@ -74,10 +74,8 @@ export async function gatherStats(env) {
         SUM(source = 'reading' AND email NOT LIKE '%@resend.dev') AS fromReading
       FROM subscribers`),
     all(`SELECT COUNT(*) AS n FROM orders WHERE status <> 'checkout'`),
-    all(`SELECT COUNT(*) AS total, SUM(plan IS NULL) AS free,
-        SUM(plan = 'monthly' AND (member_status IN ('active', 'trialing', 'past_due') OR member_until > datetime('now'))) AS monthly,
-        SUM(plan = 'lifetime' AND COALESCE(member_status, '') <> 'comp') AS lifetime, SUM(${DAY} >= date('now', '${TZ}', '-6 days')) AS week,
-        SUM(birth_date IS NOT NULL) AS withChart FROM accounts`).catch(() => [{}]),
+    all(`SELECT COUNT(*) AS total, SUM(${DAY} >= date('now', '${TZ}', '-6 days')) AS week,
+        SUM(birth_date IS NOT NULL) AS withChart, SUM(birth_date IS NOT NULL AND weekly = 1) AS weekly FROM accounts`).catch(() => [{}]),
     all(`SELECT kind, CASE WHEN kind IS NULL THEN subject END AS subject, ${MAIL_COUNTS}, MIN(${SENT_DAY}) AS first, MAX(${SENT_DAY}) AS last
       FROM email_log GROUP BY kind, 2 ORDER BY MAX(sent_at) DESC`).catch(() => []),
     all(`SELECT ${MAIL_COUNTS}, MIN(${SENT_DAY}) AS since FROM email_log
@@ -213,9 +211,9 @@ td:first-child{white-space:nowrap}.n{text-align:right;width:64px;white-space:now
 <h3>By email, all time</h3>
 <table><tr><th>Email</th><th class="n">Sent</th><th class="n">Opened</th><th class="n">Clicked</th><th class="n">Click-to-open</th><th class="n">Bounced / spam</th></tr>${mailRows || '<tr><td colspan="6" class="muted">No tracked emails yet.</td></tr>'}</table>
 
-<h2>Accounts and members</h2>
-<p class="muted">Free accounts and paying members of the weekly forecast. Members = monthly still paid up, plus lifetime.</p>
-<div class="tiles">${tile(accounts.total, 'accounts')}${tile(accounts.free, 'free')}${tile(accounts.monthly, 'monthly members ($5)')}${tile(accounts.lifetime, 'lifetime members ($37)')}${tile(accounts.week, 'new this week')}${tile(accounts.withChart, 'with a saved chart')}</div>
+<h2>Accounts</h2>
+<p class="muted">Every account is free. Weekly forecast = accounts with a saved chart and the Sunday email on.</p>
+<div class="tiles">${tile(accounts.total, 'accounts')}${tile(accounts.week, 'new this week')}${tile(accounts.withChart, 'with a saved chart')}${tile(accounts.weekly, 'get the Sunday forecast')}</div>
 
 <h2>Invites and My people</h2>
 <p class="muted">Invites sent from My people on the account page (one email each, 3 per account a month). Accept rate = accepted out of invites already answered or expired.</p>

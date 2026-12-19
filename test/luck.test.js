@@ -70,7 +70,7 @@ function fakeDb() {
   return { raw: db, prepare: (sql) => stmt(sql), batch: async (list) => { for (const x of list) await x.run(); } };
 }
 
-test('account: sex at birth unlocks luck pillars; full for members, preview for free; deep dive for members only', async () => {
+test('account: sex at birth unlocks luck pillars; full pillars and deep dive on a free account', async () => {
   const DB = fakeDb();
   const env = { DB, SITE_URL: 'https://fourpillarsastro.com' };
   DB.raw.prepare(`INSERT INTO accounts (email, email_token, name, birth_date, birth_time, birth_tz) VALUES ('a@x.co', 'x', 'Ann', '1994-06-14', '09:30', 'Asia/Taipei')`).run();
@@ -88,21 +88,14 @@ test('account: sex at birth unlocks luck pillars; full for members, preview for 
   assert.equal((await me()).luck, null);
   await call('update', { sex: 'm' });
   d = await me();
-  assert.equal(d.luck.preview, true);
+  assert.equal(d.luck.preview, undefined);
   assert.equal(d.luck.decades.length, 9);
-  assert.equal(d.luck.years, undefined);
+  assert.equal(d.luck.years.length, 10);
 
   await call('people', { name: 'Kai', relation: 'partner', date: '1995-11-20', time: '09:30', sex: 'm' });
   d = await me();
   assert.equal(d.people[1].sex, 'm');
   let r = await (await call('compare?a=me&b=p1')).json();
-  assert.equal(r.result.deep, undefined);
-
-  DB.raw.prepare("UPDATE accounts SET plan = 'lifetime', member_status = 'comp' WHERE id = 1").run();
-  d = await me();
-  assert.equal(d.luck.preview, undefined);
-  assert.equal(d.luck.years.length, 10);
-  r = await (await call('compare?a=me&b=p1')).json();
   assert.equal(r.result.deep.areas.length, 5);
   assert.deepEqual(r.result.deep.timingMissing, []);
   await call('people/update', { id: 'p1', name: 'Kai', relation: 'partner', date: '1995-11-20', time: '09:30' });

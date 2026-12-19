@@ -1,4 +1,4 @@
-// Relationship deep dive (members): the whole chart of one person against the whole chart of
+// Relationship deep dive (free on every account): the whole chart of one person against the whole chart of
 // another, not just the year animals.
 //   - links: every stem and branch of one chart against every one of the other (合, 沖, 刑, 害...);
 //   - roles: what each Day Master is for the other (one of the Ten Gods);

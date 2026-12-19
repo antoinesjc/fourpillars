@@ -1,21 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { isMember, accountsCsv, subscribersCsv, localNow, currentWeek, sha256, cookies } from '../src/account.js';
+import { accountsCsv, subscribersCsv, localNow, currentWeek, sha256, cookies } from '../src/account.js';
 import { forecastEmail, signInEmail } from '../src/account-email.js';
 import { computeChart } from '../src/bazi.js';
 import { weekForecast } from '../src/forecast.js';
 
 const NOW = Date.parse('2026-12-12T12:00:00Z');
-
-test('membership rules', () => {
-  assert.equal(isMember({ plan: null }), false);
-  assert.equal(isMember({ plan: 'lifetime', member_status: 'active' }), true);
-  assert.equal(isMember({ plan: 'monthly', member_status: 'active' }), true);
-  assert.equal(isMember({ plan: 'monthly', member_status: 'past_due' }), true);
-  // cancelled: access until the paid period ends
-  assert.equal(isMember({ plan: 'monthly', member_status: 'canceled', member_until: '2026-12-20 00:00:00' }, NOW), true);
-  assert.equal(isMember({ plan: 'monthly', member_status: 'canceled', member_until: '2026-12-01 00:00:00' }, NOW), false);
-});
 
 test('local time and the week to show', () => {
   const sun = Date.parse('2026-12-13T01:00:00Z'); // Sunday 09:00 in Taipei, still Saturday in New York
@@ -29,12 +19,12 @@ test('local time and the week to show', () => {
 test('csv for the tracking sheet', () => {
   const csv = accountsCsv([
     { id: 1, email: 'a@b.co', name: '=HYPERLINK("x")', created_at: '2026-12-12 10:00:00', plan: null, weekly: 1, birth_date: '1990-01-01', orders: 0 },
-    { id: 2, email: 'c@d.co', name: 'Mei, Lin', created_at: '2026-12-12 10:00:00', plan: 'monthly', member_status: 'active', member_since: '2026-12-12 10:00:00', member_until: '2027-01-12 10:00:00', weekly: 1, birth_date: '1990-01-01', orders: 2 },
-  ], NOW);
+    { id: 2, email: 'c@d.co', name: 'Mei, Lin', created_at: '2026-12-12 10:00:00', plan: 'monthly', member_status: 'canceled', member_since: '2026-12-12 10:00:00', member_until: '2027-01-12 10:00:00', weekly: 1, birth_date: '1990-01-01', orders: 2 },
+  ]);
   const lines = csv.trim().split('\n');
   assert.equal(lines.length, 3);
   assert.match(lines[1], /^1,a@b\.co,"'=HYPERLINK\(""x""\)",2026-12-12 18:00,free,free,/);
-  assert.match(lines[2], /^2,c@d\.co,"Mei, Lin",2026-12-12 18:00,monthly,active,2026-12-12 18:00,2027-01-12 18:00,on,yes,2,$/);
+  assert.match(lines[2], /^2,c@d\.co,"Mei, Lin",2026-12-12 18:00,monthly,ended,2026-12-12 18:00,2027-01-12 18:00,on,yes,2,$/);
 });
 
 test('helpers', async () => {
@@ -72,7 +62,7 @@ function fakeDb() {
   return { raw: db, prepare: (sql) => stmt(sql), batch: async (list) => Promise.all(list.map((x) => x.run())) };
 }
 
-test('Sunday forecast goes to members at 8am their time, once', async () => {
+test('Sunday forecast goes to every account with it on, at 8am their time, once', async () => {
   const DB = fakeDb();
   const add = DB.raw.prepare(`INSERT INTO accounts (email, email_token, birth_date, birth_time, birth_tz, forecast_tz, plan, member_status, weekly)
     VALUES (?, 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', '1994-06-21', '08:30', 'Asia/Taipei', ?, ?, ?, ?)`);
@@ -90,9 +80,10 @@ test('Sunday forecast goes to members at 8am their time, once', async () => {
     const sat = Date.parse('2026-12-12T23:00:00Z'); // Sunday 07:00 in Taipei: too early
     assert.equal((await runForecasts(env, sat)).sent, 0);
     const sun = Date.parse('2026-12-13T00:30:00Z'); // Sunday 08:30 in Taipei
-    assert.equal((await runForecasts(env, sun)).sent, 1);
-    assert.deepEqual(sent.map((m) => m.to[0]), ['member@x.co']);
+    assert.equal((await runForecasts(env, sun)).sent, 2);
+    assert.deepEqual(sent.map((m) => m.to[0]), ['member@x.co', 'free@x.co']);
     assert.match(sent[0].subject, /14–20 Dec/);
+    assert.match(sent[1].html, /now part of your free Four Pillars account/); // first one says hello
     assert.equal((await runForecasts(env, sun + 3600e3)).sent, 0); // not twice
     assert.equal(DB.raw.prepare("SELECT last_forecast_week FROM accounts WHERE email = 'member@x.co'").get().last_forecast_week, '2026-12-14');
   } finally {

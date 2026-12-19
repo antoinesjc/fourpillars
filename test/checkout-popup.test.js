@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { openCheckout, canEmbed } from '../src/shop/stripe.js';
-import { orderConfirmEmail, membershipConfirmEmail } from '../src/confirm-email.js';
+import { orderConfirmEmail } from '../src/confirm-email.js';
 
 test('popup only when key modes match', () => {
   assert.equal(canEmbed({ STRIPE_PUBLISHABLE_KEY: 'pk_live_x', STRIPE_SECRET_KEY: 'rk_live_y' }), true);
@@ -45,9 +45,4 @@ test('confirmation emails render', () => {
   assert.match(o.html, /Tee &lt;b&gt;/);
   assert.match(o.html, /\$38/);
   assert.match(o.html, /Taipei/);
-  const m = membershipConfirmEmail(site, { plan: 'lifetime', amount: 3700, currency: 'usd', name: 'Mei' });
-  assert.match(m.subject, /lifetime/);
-  assert.match(m.html, /\$37 once/);
-  const mo = membershipConfirmEmail(site, { plan: 'monthly', amount: 500, currency: 'usd' });
-  assert.match(mo.text, /\$5 per month/);
 });

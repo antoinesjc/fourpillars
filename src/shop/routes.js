@@ -11,7 +11,7 @@ import { openCheckout, verifyStripeSignature } from './stripe.js';
 import { buildOrder, createOrder, sendToProduction } from './printify.js';
 import { sendOrderEmail } from './notify.js';
 import { orderConfirmEmail, sendConfirm } from '../confirm-email.js';
-import { currentAccount, activateMembership, applySubscription } from '../account.js';
+import { currentAccount } from '../account.js';
 import { resolveCardPrint } from '../card/print.js';
 import { codePillars, cardPrintUrl } from '../card/routes.js';
 import { CARD_VERSION } from '../card/cards.js';
@@ -279,18 +279,11 @@ export async function stripeWebhook(request, env, ctx) {
   const ok = await verifyStripeSignature(payload, request.headers.get('stripe-signature'), env.STRIPE_WEBHOOK_SECRET);
   if (!ok) return json({ error: 'Bad signature.' }, 400);
   const event = JSON.parse(payload);
-  // Membership subscriptions: renewals, failed payments, cancellations.
-  if (['customer.subscription.updated', 'customer.subscription.deleted'].includes(event.type)) {
-    await applySubscription(env, event.data.object);
-    return json({ received: true });
-  }
   if (!['checkout.session.completed', 'checkout.session.async_payment_succeeded'].includes(event.type)) return json({ received: true });
   const session = event.data.object;
   if (session.payment_status !== 'paid') return json({ received: true, note: 'not paid yet' });
-  if (session.metadata?.kind === 'membership') {
-    await activateMembership(env, session, ctx);
-    return json({ received: true });
-  }
+  // The paid membership ended on Dec 19 2026 (everything is free); ignore any stray old session.
+  if (session.metadata?.kind === 'membership') return json({ received: true });
   await fulfil(env, session);
   return json({ received: true });
 }
