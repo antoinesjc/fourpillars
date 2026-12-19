@@ -215,3 +215,79 @@
 .bl-tile .bl-dm{font-family:'DotGothic16',sans-serif;font-size:52px;line-height:1.1;color:#22211F;letter-spacing:0}
 .bl-tiles-10 .bl-tile b{font-size:20px}
 @media (max-width:620px){.bl-tiles-10{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Tai Sui 2027 (.ts-*) */
+.ts-art{padding-top:110px}
+.ts-seal{width:84px;height:118px;background:#A33A2C;border:3px solid #22211F;box-shadow:6px 6px 0 #22211F;display:flex;align-items:center;justify-content:center;color:#F2EEE6;font-size:40px;line-height:1.15;text-align:center;align-self:center}
+.ts-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:22px}
+.ts-card{border:3px solid #F2EEE6;background:#2D2B28;padding:20px;display:flex;flex-direction:column;gap:8px}
+.ts-card .wb-label{color:#E07A68}
+.ts-card h3{margin:0;color:#F2EEE6;font-size:26px}
+.ts-card p{margin:0;color:#D6D0C6;font-size:19px;line-height:1.35}
+.ts-card a{color:#F2EEE6}
+.ts-table{min-width:560px}
+.ts-yrs{display:flex;flex-wrap:wrap;gap:6px 14px;font-family:'Space Grotesk','Noto Sans TC',sans-serif;font-size:17px}
+.ts-yrs a{font-weight:600}
+.ts-yrs small{font-size:12px;color:#7C766E;margin-left:-9px;align-self:flex-start}
+.ts-compass{position:relative;width:min(320px,80vw);aspect-ratio:1;margin:0 auto;border:3px solid #F2EEE6;border-radius:50%;font-family:'Space Grotesk','Noto Sans TC',sans-serif;font-weight:600;color:#F2EEE6}
+.ts-compass>span{position:absolute;translate:-50% -50%;font-size:14px;letter-spacing:.08em}
+.ts-n{left:50%;top:9%}.ts-s{left:50%;top:91%}.ts-e{left:91%;top:50%}.ts-w{left:9%;top:50%}
+.ts-mid{left:50%;top:50%;font-size:64px!important;color:#5E5953}
+.ts-pin{display:flex;flex-direction:column;align-items:center;gap:2px;background:#A33A2C;border:3px solid #F2EEE6;padding:6px 10px}
+.ts-pin b{font-size:20px;font-family:'Noto Sans TC',sans-serif;font-weight:500}
+.ts-sw{left:22%;top:78%;box-shadow:0 0 0 6px rgba(163,58,44,.35)}
+.ts-ne{left:78%;top:22%}.ts-pin.is-dim{background:#3D3A36}
+/* Lucky colours 2027 (.lc-*) */
+.lc-n{font-family:'Space Grotesk','Noto Sans TC',sans-serif}
+.lc-art{position:relative;min-height:360px;display:flex;align-items:center;justify-content:center}
+.lc-stack{display:grid;grid-template-columns:repeat(3,96px);gap:12px;transform:rotate(-4deg)}
+.lc-stack i{display:block;height:96px;border:3px solid #22211F;box-shadow:5px 5px 0 #22211F}
+.lc-knot{position:absolute;top:0;right:8%}.lc-coin{position:absolute;bottom:12px;left:10%}
+.lc-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-bottom:22px}
+.lc-el{border:3px solid #F2EEE6;border-top:12px solid var(--c);background:#2D2B28;padding:20px;display:flex;flex-direction:column;gap:14px;color:#D6D0C6;font-size:19px}
+.lc-el p{margin:0}.lc-el .wb-label{color:#BDB6AB}.lc-el b{color:#F2EEE6;font-family:'Space Grotesk','Noto Sans TC',sans-serif;font-size:20px;margin-right:16px}
+.lc-sw{display:flex;flex-wrap:wrap;gap:10px}
+.lc-sw li{display:flex;align-items:center;gap:8px;border:2px solid #F2EEE6;padding:6px 12px 6px 6px;font-family:'Space Grotesk','Noto Sans TC',sans-serif;font-weight:600;font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:#F2EEE6}
+.lc-sw i{width:26px;height:26px;border:2px solid #F2EEE6;display:block}
+.lc-signs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.lc-sign{border:3px solid #22211F;background:#FAF8F3;padding:16px;display:flex;flex-direction:column;gap:8px;font-family:'Space Grotesk','Noto Sans TC',sans-serif}
+.lc-sign>a:first-child{display:flex;align-items:center;gap:10px;text-decoration:none}
+.lc-sign svg{width:44px;height:44px}
+.lc-sign b{font-family:'FP Five','Pixelify Sans',monospace;font-weight:500;font-size:24px}
+.lc-dots{display:flex;gap:6px}.lc-dots i{width:26px;height:26px;border:2px solid #22211F;display:block}
+.lc-names{font-size:15px;color:#3D3A36}
+.lc-nums{font-size:17px;font-weight:600}
+.lc-ts{align-self:flex-start;background:#A33A2C;color:#F2EEE6;font-size:11px;font-weight:600;letter-spacing:.06em;padding:4px 8px}
+.lc-more{margin-top:auto;font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+.lc-wheel{display:flex;flex-direction:column;gap:10px;align-self:center}
+.lc-wheel span{border:3px solid #F2EEE6;border-left:28px solid var(--c);padding:10px 14px;font-family:'Space Grotesk','Noto Sans TC',sans-serif;font-weight:600;letter-spacing:.1em;color:#F2EEE6}
+/* Feng shui 2027 (.fs-*) */
+.fs-art{display:flex;align-items:center;justify-content:center;min-height:360px}
+.fs-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:min(420px,100%)}
+.fs-hero{width:min(340px,80vw);transform:rotate(-3deg)}
+.fs-sq{aspect-ratio:1;border:3px solid #22211F;background:#FAF8F3;color:#22211F;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;position:relative}
+.fs-sq b{font-family:'Space Grotesk','Noto Sans TC',sans-serif;font-size:44px;font-weight:600;line-height:1}
+.fs-dir{font-family:'Space Grotesk','Noto Sans TC',sans-serif;font-size:11px;font-weight:600;letter-spacing:.08em;color:#4F4B46}
+.fs-sq .cjk{font-size:15px;font-family:'Noto Sans TC',sans-serif;color:#4F4B46}
+.fs-sq.is-good{background:#E3EADF}.fs-sq.is-bad{background:#F0D9D3}.fs-sq.is-mid{background:#F1E8D2}
+.fs-sq.is-c{background:#6E4A7E;color:#F2EEE6;animation:fs-glow 2s steps(2) infinite}
+.fs-sq.is-c .fs-dir,.fs-sq.is-c .cjk{color:#F2EEE6}
+@keyframes fs-glow{50%{box-shadow:0 0 0 6px #D98C8C}}
+.wb-dark .fs-sq{border-color:#F2EEE6}
+.fs-big{align-self:center;margin:0 auto}
+.fs-key{display:flex;flex-wrap:wrap;gap:14px;font-family:'Space Grotesk','Noto Sans TC',sans-serif;font-size:15px;color:#D6D0C6}
+.fs-key li{display:flex;align-items:center;gap:8px}.fs-key i{width:20px;height:20px;border:2px solid #F2EEE6}
+.fs-key i.is-good{background:#E3EADF}.fs-key i.is-bad{background:#F0D9D3}.fs-key i.is-mid{background:#F1E8D2}
+.fs-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:16px}
+.fs-card{border:3px solid #22211F;background:#FAF8F3;padding:18px;display:flex;gap:16px;align-items:flex-start}
+.fs-card.is-good{border-left:12px solid #5E8A5C}.fs-card.is-bad{border-left:12px solid #A33A2C}.fs-card.is-mid{border-left:12px solid #C8A24A}
+.fs-num{font-family:'Space Grotesk','Noto Sans TC',sans-serif;font-size:48px;font-weight:600;line-height:1;min-width:36px}
+.fs-card h3{margin:6px 0;font-size:24px}
+.fs-card p{margin:0;font-size:19px;color:#3D3A36;line-height:1.35}
+.fs-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.fs-steps li{border:3px solid #22211F;background:#FAF8F3;padding:18px;display:flex;flex-direction:column;gap:8px}
+.fs-steps b{font-family:'Space Grotesk','Noto Sans TC',sans-serif;font-size:34px;font-weight:600;color:#A33A2C;line-height:1}
+.fs-steps h3{margin:0;font-size:22px}.fs-steps p{margin:0;font-size:18px;color:#3D3A36}
+.bl-dm-intro{margin-top:24px;max-width:860px}
+@media (max-width:900px){.lc-signs{grid-template-columns:repeat(2,minmax(0,1fr))}.fs-steps{grid-template-columns:repeat(2,minmax(0,1fr))}.lc-pair{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:480px){.lc-signs,.fs-steps{grid-template-columns:minmax(0,1fr)}.lc-stack{grid-template-columns:repeat(3,72px)}.lc-stack i{height:72px}.fs-cards{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){.fs-sq.is-c{animation:none}}

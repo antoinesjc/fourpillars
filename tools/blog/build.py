@@ -171,6 +171,66 @@ def sprites_svg(body):
     return re.sub(r'\{\{SPRITE:(\w+):(#[0-9A-Fa-f]{6}):([\w -]*)\}\}', rep, body)
 
 
+# ---- data placeholders for the 2027 guides ----
+ORDER12 = ["rat", "ox", "tiger", "rabbit", "dragon", "snake", "horse", "goat", "monkey", "rooster", "dog", "pig"]
+HEX = {"blue": "#3B5B7A", "gold": "#C8A24A", "green": "#5E8A5C", "white": "#FFFFFF", "yellow": "#D9B45A", "grey": "#9A958D",
+       "orange": "#D9803A", "red": "#A33A2C", "pink": "#D98C8C", "purple": "#6E4A7E", "silver": "#BFC2C4",
+       "light yellow": "#EBD891", "black": "#22211F", "brown": "#7A5636"}
+# Traditional lucky colours and numbers of each animal.
+LUCKY_SIGNS = {
+    "rat": (["blue", "gold", "green"], "2, 3"), "ox": (["white", "yellow", "green"], "1, 4"),
+    "tiger": (["blue", "grey", "orange"], "1, 3, 4"), "rabbit": (["red", "pink", "purple", "blue"], "3, 4, 6"),
+    "dragon": (["gold", "silver", "grey"], "1, 6, 7"), "snake": (["red", "light yellow", "black"], "2, 8, 9"),
+    "horse": (["yellow", "green"], "2, 3, 7"), "goat": (["brown", "red", "purple"], "2, 7"),
+    "monkey": (["white", "blue", "gold"], "4, 9"), "rooster": (["gold", "brown", "yellow"], "5, 7, 8"),
+    "dog": (["red", "green", "purple"], "3, 4, 9"), "pig": (["yellow", "grey", "brown", "gold"], "2, 5, 8"),
+}
+TAI_SUI_27 = {"goat": "own year", "ox": "clash", "dog": "punishment", "rat": "harm"}
+
+
+def lucky_signs():
+    out = []
+    for a in ORDER12:
+        cols, nums = LUCKY_SIGNS[a]
+        sw = ''.join(f'<i style="background: {HEX[c]}" title="{c}"></i>' for c in cols)
+        names = ', '.join(cols)
+        ts = TAI_SUI_27.get(a)
+        note = (f'<span class="lc-ts">TAI SUI · {ts.upper()}: ' + ('RED ALL YEAR' if 'red' in cols else 'ADD RED') + '</span>') if ts else ''
+        out.append(f'<li class="lc-sign wb-pop"><a href="/zodiac/{a}">' + sprites_svg('{{SPRITE:%s:#22211F:}}' % a)
+                   + f'<b>{a.title()}</b></a><span class="lc-dots">{sw}</span><span class="lc-names">{names}</span>'
+                   f'<span class="lc-nums"><span class="wb-label">NUMBERS</span> {nums}</span>{note}'
+                   f'<a class="lc-more" href="/blog/{a}-2027-horoscope">{a} in 2027 →</a></li>')
+    return '\n'.join(out)
+
+
+def sign_years(a):
+    i = ORDER12.index(a)
+    ys = [y for y in range(1924, 2028) if (y - 4) % 12 == i]
+    return ' '.join(f'<a href="/zodiac/{y}">{y}</a><small>{2027 - y}</small>' if y < 2027 else f'<a href="/zodiac/{y}">{y}</a><small>born now</small>'
+                    for y in reversed(ys))
+
+
+FS = {"NW": (1, "is-good"), "N": (5, "is-bad"), "NE": (3, "is-bad"), "W": (2, "is-bad"), "C": (9, "is-good"),
+      "E": (7, "is-bad"), "SW": (6, "is-good"), "S": (4, "is-good"), "SE": (8, "is-mid")}
+FS_TAG = {"N": "五黃", "W": "三煞", "SW": "太歲", "NE": "歲破", "C": "九紫"}
+
+
+def fs_grid(kind):
+    cells = ''
+    for d in ["NW", "N", "NE", "W", "C", "E", "SW", "S", "SE"]:
+        n, cls = FS[d]
+        tag = f'<span class="cjk" lang="zh-Hant">{FS_TAG[d]}</span>' if d in FS_TAG else ''
+        cells += f'<li class="fs-sq {cls}{" is-c" if d == "C" else ""}"><span class="fs-dir">{"CENTRE" if d == "C" else d}</span><b>{n}</b>{tag}</li>'
+    return f'<ol class="fs-grid fs-{kind}" style="list-style: none; margin: 0; padding: 0" aria-hidden="{"true" if kind == "hero" else "false"}">{cells}</ol>'
+
+
+def fill(body):
+    body = body.replace('{{LUCKYSIGNS}}', lucky_signs())
+    body = re.sub(r'\{\{YEARS:(\w+)\}\}', lambda m: sign_years(m.group(1)), body)
+    body = re.sub(r'\{\{FSGRID:(\w+)\}\}', lambda m: fs_grid(m.group(1)), body)
+    return body
+
+
 def article(a):
     url = f"{SITE}/blog/{a['slug']}"
     body = sprites_svg(a['body']).replace('{{MOUNTAINS}}', MOUNTAINS).replace('{{FAQ}}', faq_html(a))
@@ -178,6 +238,7 @@ def article(a):
               f'<li><a href="/blog">BLOG</a></li><li aria-current="page">{html.escape(a["crumb"].upper())}</li></ol></nav>')
     body = body.replace('{{CRUMBS}}', crumbs)
     body = re.sub(r'\{\{DMART:(.)\}\}', lambda m: dm_art.svg(m.group(1)), body)
+    body = fill(body)
     return (head(a['title'], a['description'], url, a['og_title'], a['og_desc'], jsonld(a))
             + '\n<main>\n<article>\n' + body + '\n</article>\n\n'
             + cta(a['cta_title'], a['cta_text']) + '\n</main>\n' + TAIL)
@@ -248,12 +309,109 @@ def hub(articles):
             + '\n</main>\n' + TAIL)
 
 
+def horo_tiles(articles):
+    horo = {a['slug'].split('-')[0]: a for a in articles if a['slug'].endswith('-2027-horoscope')}
+    return '\n'.join(
+        f'<li class="bl-tile wb-pop"><a href="/blog/{k}-2027-horoscope">'
+        + sprites_svg('{{SPRITE:%s:#22211F:}}' % k)
+        + f'<b>{k.title()}</b><span>{horo[k]["kicker"].split(" · ")[1]} · 2027</span></a></li>'
+        for k in ORDER12 if k in horo)
+
+
+def dm_tiles(articles):
+    dm_order = '甲乙丙丁戊己庚辛壬癸'
+    dms = sorted([a for a in articles if a['slug'].endswith('-day-master')], key=lambda a: dm_order.index(a['kicker'][-1]))
+    return '\n'.join(
+        f'<li class="bl-tile wb-pop"><a href="/blog/{a["slug"]}"><span class="bl-dm cjk" lang="zh-Hant">{a["kicker"][-1]}</span>'
+        f'<b>{a["crumb"].replace(" Day Master", "")}</b><span>{a["card_title"].split(": ")[1].upper()}</span></a></li>' for a in dms), dms
+
+
+def cards_html(cards):
+    return '\n'.join(
+        f'<li class="bl-card wb-pop"><a href="{c["href"]}"><span class="wb-label">{c["kicker"]}</span>'
+        f'<h2>{c["title"]}</h2><p>{c["blurb"]}</p><span class="bl-more">READ →</span></a></li>'
+        for c in cards)
+
+
+def topic_page(path, crumb, kicker, h1, answer, sections, title, desc, og_title, og_desc, items, cta_t, cta_x):
+    url = SITE + path
+    ld = json.dumps({"@context": "https://schema.org", "@graph": [
+        {"@type": "CollectionPage", "name": og_title, "url": url, "inLanguage": "en", "description": desc,
+         "mainEntity": {"@type": "ItemList", "itemListElement": [{"@type": "ListItem", "position": n + 1, "name": nm, "url": SITE + h} for n, (nm, h) in enumerate(items)]}},
+        {"@type": "BreadcrumbList", "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "Four Pillars", "item": SITE + "/"},
+            {"@type": "ListItem", "position": 2, "name": og_title, "item": url}]}]}, ensure_ascii=False, indent=1)
+    body = f'''<div class="wb-wrap">
+<nav aria-label="Breadcrumb"><ol class="wb-crumbs"><li><a href="/">HOME</a></li><li aria-current="page">{crumb}</li></ol></nav>
+<section class="wb-sec" style="padding-top: 24px" aria-labelledby="top">
+<div class="wb-head">
+<p class="wb-kicker">{kicker}</p>
+<h1 id="top">{h1}</h1>
+<div class="wb-answer" style="max-width: 860px"><span class="wb-label">THE SHORT ANSWER</span><p>{answer}</p></div>
+</div>
+{sections}
+</section>
+</div>
+'''
+    return (head(title, desc, url, og_title, og_desc, ld, og_type="website") + '\n<main>\n' + body + MOUNTAINS + '\n'
+            + cta(cta_t, cta_x) + '\n</main>\n' + TAIL)
+
+
+def hub_2027(articles):
+    by = {a['slug']: a for a in articles}
+    guides = [{"href": "/2027-fire-goat", "kicker": "2027 · 丁未", "title": "2027 is the Year of the Fire Goat",
+               "blurb": "Two dates to know, what 丁未 means, and how the Goat meets all twelve signs."}]
+    for s in ['chinese-new-year-2027', 'tai-sui-2027', 'lucky-colours-2027', 'feng-shui-2027']:
+        if s in by:
+            a = by[s]
+            guides.append({"href": f"/blog/{s}", "kicker": a['kicker'], "title": a['card_title'], "blurb": a['og_desc']})
+    guides.append({"href": "/zodiac/2027", "kicker": "BABIES · 2027", "title": "Born in 2027: the Fire Goat baby",
+                   "blurb": "The dates, the Lichun cut-off on 4 February, and what the Fire Goat is like."})
+    sections = f'''<h2 class="bl-sub" id="guides">Guides to the year</h2>
+<ul class="bl-cards" style="list-style: none; margin: 0; padding: 0">
+{cards_html(guides)}
+</ul>
+<h2 class="bl-sub" id="horoscopes">2027 horoscopes, sign by sign</h2>
+<ul class="bl-tiles" style="list-style: none; margin: 0; padding: 0">
+{horo_tiles(articles)}
+</ul>'''
+    items = [(g['title'], g['href']) for g in guides] + [(f'{k.title()} 2027 horoscope', f'/blog/{k}-2027-horoscope') for k in ORDER12]
+    return topic_page('/2027', '2027', '<span class="cjk" lang="zh-Hant">丁未</span> THE YEAR 2027',
+                      'The 2027 Fire Goat year, all in one place',
+                      '2027 is <span class="cjk" lang="zh-Hant">丁未</span>, the Year of the <strong>Fire Goat</strong>. The BaZi year starts at Lichun on <strong>4 February 2027</strong> and Chinese New Year is <strong>Saturday 6 February</strong>. Here are the guides to the year, from Tai Sui to feng shui, and the horoscope for every sign.',
+                      sections, '2027 Year of the Fire Goat: horoscopes, Chinese New Year, Tai Sui and feng shui · Four Pillars',
+                      'Everything for 2027, the Year of the Fire Goat (丁未): the twelve 2027 horoscopes, Chinese New Year 2027, Tai Sui, lucky colours and the feng shui flying stars.',
+                      '2027, the Year of the Fire Goat', 'The 2027 horoscopes and guides to the Fire Goat year, in one place.', items,
+                      'See how 2027 meets your own chart.', 'The year meets all four of your pillars, not only your animal. The free reading shows your Day Master and your element balance. Free, no sign-up.')
+
+
+def hub_dm(articles):
+    tiles, dms = dm_tiles(articles)
+    sections = f'''<h2 class="bl-sub" id="day-masters">The ten Day Masters</h2>
+<ul class="bl-tiles bl-tiles-10" style="list-style: none; margin: 0; padding: 0">
+{tiles}
+</ul>
+<div class="bl-dm-intro">
+<p class="wb-muted">Each stem is one element in a Yang (outgoing) or Yin (inward) form: Wood is a tree or a vine, Fire the sun or a candle, Earth a mountain or a field, Metal an axe or a jewel, Water the ocean or the rain. Your Day Master is the stem of the day you were born, so you need your birth date, not only your year. <a href="/what-is-bazi">What is BaZi? →</a></p>
+</div>'''
+    items = [(a['crumb'], f"/blog/{a['slug']}") for a in dms]
+    return topic_page('/day-masters', 'DAY MASTERS', '<span class="cjk" lang="zh-Hant">日主</span> BAZI · THE DAY MASTER',
+                      'The ten Day Masters of BaZi',
+                      'Your <strong>Day Master</strong> (<span class="cjk" lang="zh-Hant">日主</span>) is the heavenly stem of the day you were born, and the centre of your BaZi chart: it is <strong>you</strong>, and every other character is read against it. There are ten, from Yang Wood <span class="cjk" lang="zh-Hant">甲</span> to Yin Water <span class="cjk" lang="zh-Hant">癸</span>.',
+                      sections, 'The ten Day Masters of BaZi: find yours and read its guide · Four Pillars',
+                      'The ten BaZi Day Masters, from Yang Wood (甲) to Yin Water (癸): what each one is like, in love and at work, and how to find yours from your birth date.',
+                      'The ten Day Masters', 'All ten BaZi Day Masters and how to find yours.', items,
+                      'Find your Day Master.', 'It takes your birth date, and your birth time if you have it. The free reading shows your Day Master, your four pillars and your element balance. Free, no sign-up.')
+
+
 def main():
     OUT.mkdir(exist_ok=True)
     articles = [load(p) for p in sorted(SRC.glob('*.html'))]
     for a in articles:
         (OUT / f"{a['slug']}.html").write_text(article(a))
     (OUT / "index.html").write_text(hub(articles))
+    (ROOT / "public/2027.html").write_text(hub_2027(articles))
+    (ROOT / "public/day-masters.html").write_text(hub_dm(articles))
     print(f"built {len(articles)} article(s) + hub into {OUT}")
 
 

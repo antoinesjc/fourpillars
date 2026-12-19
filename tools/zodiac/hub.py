@@ -45,7 +45,7 @@ html=head+'<script type="application/ld+json">\n'+json.dumps(ld,ensure_ascii=Fal
 </div>
 {P['mtn']}
 <section class="wb-wrap wb-sec" aria-labelledby="all-h">
-<div class="wb-head"><h2 id="all-h">The twelve, in order</h2><p class="wb-muted">Each animal has its own page: years and the five element kinds, personality, compatibility on the wheel, and what the 2027 Fire Goat year means for it.</p></div>
+<div class="wb-head"><h2 id="all-h">The twelve, in order</h2><p class="wb-muted">Each animal has its own page: years and the five element kinds, personality, compatibility on the wheel, and what the 2027 Fire Goat year means for it. Looking for one year? <a href="/zodiac/years">Every birth year from 1924 to 2043 →</a></p></div>
 <div class="zh-grid">{cards}</div>
 </section>
 <section class="wb-wrap wb-sec" style="padding-top: 0" aria-labelledby="faq-h">
@@ -55,7 +55,7 @@ html=head+'<script type="application/ld+json">\n'+json.dumps(ld,ensure_ascii=Fal
 </main>
 '''+cta
 # finder script
-js='<script>{const L='+json.dumps(lichun,separators=(',',':'))+';const N='+json.dumps(NAMES)+';const I='+json.dumps(IDS)+';'+r'''const f=document.getElementById('finder'),o=document.getElementById('zh-out');f.addEventListener('submit',e=>{e.preventDefault();const v=document.getElementById('zh-date').value;if(!v)return;let y=+v.slice(0,4);const md=v.slice(5);const lc=L[y];if(lc&&md<lc)y--;if(!L[y]&&!L[y+1]){o.textContent='Try a date between 1900 and 2045.';return}const i=((y-1900)%12+12)%12;const k=(i+0)%12;o.innerHTML='You are a <a href="/zodiac/'+I[k]+'"><strong>'+N[k]+'</strong></a> ('+y+' zodiac year'+(lc&&md<lc?', since you were born before Lichun on '+(+lc.slice(3))+' Feb':'')+'). <a href="/zodiac/'+I[k]+'">Read the '+N[k]+' page ›</a>'});}</script>'''
+js='<script>{const L='+json.dumps(lichun,separators=(',',':'))+';const N='+json.dumps(NAMES)+';const I='+json.dumps(IDS)+';'+r'''const f=document.getElementById('finder'),o=document.getElementById('zh-out');f.addEventListener('submit',e=>{e.preventDefault();const v=document.getElementById('zh-date').value;if(!v)return;let y=+v.slice(0,4);const md=v.slice(5);const lc=L[y];if(lc&&md<lc)y--;if(!L[y]&&!L[y+1]){o.textContent='Try a date between 1900 and 2045.';return}const i=((y-1900)%12+12)%12;const k=(i+0)%12;o.innerHTML='You are a <a href="/zodiac/'+I[k]+'"><strong>'+N[k]+'</strong></a> ('+(y>=1924&&y<=2043?'<a href="/zodiac/'+y+'">'+y+' zodiac year</a>':y+' zodiac year')+(lc&&md<lc?', since you were born before Lichun on '+(+lc.slice(3))+' Feb':'')+'). <a href="/zodiac/'+I[k]+'">Read the '+N[k]+' page ›</a>'});}</script>'''
 html=html.replace('<script type="module" src="/js/home.js"></script>',js+'\n<script type="module" src="/js/home.js"></script>')
 assert '{{' not in html, html[html.index('{{')-50:html.index('{{')+40]
 open(sys.argv[1],'w').write(html)
