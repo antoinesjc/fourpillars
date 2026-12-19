@@ -136,6 +136,7 @@ function fakeDb() {
             async first() { return rows.get(a[0]) || null; },
             async run() {
               if (sql.startsWith('INSERT')) rows.set(a[0], { stripe_session_id: a[0], status: 'paid', printify_order_id: null });
+              else if (sql.includes('payment_intent = COALESCE')) { const r = rows.get(a[2]); if (r) Object.assign(r, { amount: a[0], payment_intent: a[1] }); }
               else if (sql.includes("status = 'placing'")) {
                 const r = rows.get(a[0]);
                 if (!r || r.printify_order_id || r.status === 'placing') return { meta: { changes: 0 } };

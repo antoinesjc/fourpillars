@@ -1,5 +1,5 @@
 import { wirePlaceSearch } from '/js/signup.js';
-import { track } from '/js/hit.js';
+import { track, visit } from '/js/hit.js';
 import { pay } from '/js/pay.js';
 import { cardButtons, CARD_V } from '/js/share-card.js';
 import { printOffer } from '/js/card-prints.js';
@@ -62,6 +62,7 @@ async function load() {
   // A place chosen from the list wins over a manual time zone.
   if (q.get('place')) q.delete('tz');
   if (again) q.set('again', '1');
+  q.set('tab', visit().tab); // links this reading to merch picked in the same tab (/stats)
   try { if (localStorage.getItem('fp-owner')) q.set('owner', '1'); } catch {}
   try {
     const res = await fetch(`/api/reading?${q}`);

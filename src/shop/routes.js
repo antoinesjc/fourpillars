@@ -13,6 +13,7 @@ import { sendOrderEmail } from './notify.js';
 import { orderConfirmEmail, sendConfirm } from '../confirm-email.js';
 import { currentAccount } from '../account.js';
 import { resolveCardPrint } from '../card/print.js';
+import { cleanVisit } from '../visit.js';
 import { codePillars, cardPrintUrl } from '../card/routes.js';
 import { CARD_VERSION } from '../card/cards.js';
 import { DAY_MASTERS } from '../content.js';
@@ -181,9 +182,9 @@ export async function checkout(request, env) {
 
   if (env.DB) {
     await env.DB.prepare(
-      `INSERT INTO orders (stripe_session_id, design_code, product, colour, size, variant_id, amount, currency, status, account_id)
-       VALUES (?, ?, ?, ?, ?, ?, ?, 'usd', 'checkout', ?)`,
-    ).bind(session.id, design.code, item.product, item.colour, item.size, item.variantId, item.price, accountId).run();
+      `INSERT INTO orders (stripe_session_id, design_code, product, colour, size, variant_id, amount, currency, status, account_id, tab, ref, src, medium, campaign, placement)
+       VALUES (?, ?, ?, ?, ?, ?, ?, 'usd', 'checkout', ?, ?, ?, ?, ?, ?, ?)`,
+    ).bind(session.id, design.code, item.product, item.colour, item.size, item.variantId, item.price, accountId, ...attribution(body)).run();
   }
   return json(reply);
 }
@@ -224,9 +225,9 @@ async function checkoutFixed(body, env, accountId = null) {
   }, { embedded: body.embedded === true });
   if (env.DB) {
     await env.DB.prepare(
-      `INSERT INTO orders (stripe_session_id, design_code, product, colour, size, variant_id, amount, currency, status, account_id)
-       VALUES (?, ?, ?, ?, ?, ?, ?, 'usd', 'checkout', ?)`,
-    ).bind(session.id, code, item.product, item.colour, item.size, item.variantId, item.price, accountId).run();
+      `INSERT INTO orders (stripe_session_id, design_code, product, colour, size, variant_id, amount, currency, status, account_id, tab, ref, src, medium, campaign, placement)
+       VALUES (?, ?, ?, ?, ?, ?, ?, 'usd', 'checkout', ?, ?, ?, ?, ?, ?, ?)`,
+    ).bind(session.id, code, item.product, item.colour, item.size, item.variantId, item.price, accountId, ...attribution(body)).run();
   }
   return json(reply);
 }
@@ -266,9 +267,9 @@ async function checkoutCardPrint(body, env, accountId = null) {
   }, { embedded: body.embedded === true });
   if (env.DB) {
     await env.DB.prepare(
-      `INSERT INTO orders (stripe_session_id, design_code, product, colour, size, variant_id, amount, currency, status, account_id)
-       VALUES (?, ?, ?, ?, ?, ?, ?, 'usd', 'checkout', ?)`,
-    ).bind(session.id, code, item.product, item.colour, item.size, item.variantId, item.price, accountId).run();
+      `INSERT INTO orders (stripe_session_id, design_code, product, colour, size, variant_id, amount, currency, status, account_id, tab, ref, src, medium, campaign, placement)
+       VALUES (?, ?, ?, ?, ?, ?, ?, 'usd', 'checkout', ?, ?, ?, ?, ?, ?, ?)`,
+    ).bind(session.id, code, item.product, item.colour, item.size, item.variantId, item.price, accountId, ...attribution(body)).run();
   }
   return json(reply);
 }
@@ -279,6 +280,7 @@ export async function stripeWebhook(request, env, ctx) {
   const ok = await verifyStripeSignature(payload, request.headers.get('stripe-signature'), env.STRIPE_WEBHOOK_SECRET);
   if (!ok) return json({ error: 'Bad signature.' }, 400);
   const event = JSON.parse(payload);
+  if (event.type === 'charge.refunded') return refunded(env, event.data.object);
   if (!['checkout.session.completed', 'checkout.session.async_payment_succeeded'].includes(event.type)) return json({ received: true });
   const session = event.data.object;
   if (session.payment_status !== 'paid') return json({ received: true, note: 'not paid yet' });
@@ -286,6 +288,23 @@ export async function stripeWebhook(request, env, ctx) {
   if (session.metadata?.kind === 'membership') return json({ received: true });
   await fulfil(env, session);
   return json({ received: true });
+}
+
+// A refund made in the Stripe dashboard (full or partial): kept on the order for /stats.
+// Printify is not touched: cancelling a print job stays a manual step.
+async function refunded(env, charge) {
+  if (charge?.payment_intent && env.DB) {
+    await env.DB.prepare(
+      "UPDATE orders SET refunded_amount = ?, refunded_at = datetime('now'), updated_at = datetime('now') WHERE payment_intent = ?",
+    ).bind(charge.amount_refunded ?? null, charge.payment_intent).run();
+  }
+  return json({ received: true });
+}
+
+// Order attribution from public/js/hit.js visit(): tab, referrer, utm tags, page with the button.
+function attribution(body) {
+  const v = cleanVisit(body?.visit);
+  return [v.tab, v.ref, v.src, v.medium, v.campaign, v.page];
 }
 
 // Create the Printify order for a paid session. Safe to call more than once.
@@ -301,12 +320,17 @@ export async function fulfil(env, session) {
       ? resolveFixed({ design: m.design.slice(6), product: m.product, colour: m.colour, size: m.size })
       : resolveItem({ product: m.product, colour: m.colour, size: m.size });
   const row = await env.DB.prepare('SELECT * FROM orders WHERE stripe_session_id = ?').bind(session.id).first();
+  // What was really paid, and the payment id a later refund will name (for /stats).
+  if (row) {
+    await env.DB.prepare('UPDATE orders SET amount = COALESCE(?, amount), payment_intent = COALESCE(?, payment_intent) WHERE stripe_session_id = ?')
+      .bind(session.amount_total ?? null, session.payment_intent ?? null, session.id).run();
+  }
   if (row?.printify_order_id) return row;
   if (!row) {
     await env.DB.prepare(
-      `INSERT INTO orders (stripe_session_id, design_code, product, colour, size, variant_id, amount, currency, status)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'paid')`,
-    ).bind(session.id, m.design || '', m.product || '', m.colour || '', m.size || '', item?.variantId ?? null, session.amount_total ?? null, session.currency || 'usd').run();
+      `INSERT INTO orders (stripe_session_id, design_code, product, colour, size, variant_id, amount, currency, status, payment_intent)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'paid', ?)`,
+    ).bind(session.id, m.design || '', m.product || '', m.colour || '', m.size || '', item?.variantId ?? null, session.amount_total ?? null, session.currency || 'usd', session.payment_intent ?? null).run();
   }
   const setStatus = (status, extra = {}) => env.DB.prepare(
     `UPDATE orders SET status = ?, printify_order_id = COALESCE(?, printify_order_id), error = ?, updated_at = datetime('now') WHERE stripe_session_id = ?`,

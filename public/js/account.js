@@ -3,6 +3,7 @@
 // Everything is free (the paid membership was dropped on Dec 19 2026).
 // Talks to /api/account/* (src/account.js).
 import { wirePlaceSearch } from '/js/signup.js';
+import { visit } from '/js/hit.js';
 import { cardButtons, CARD_V } from '/js/share-card.js';
 import { printOffer } from '/js/card-prints.js';
 import { renderCollection, collectionMarkup } from '/js/collection.js';
@@ -74,7 +75,7 @@ function showSignedOut() {
       const birth = f.date.value ? { date: f.date.value, time: f.time.value || null, place: f.place.value || null, tz: f.tz.value || null, solar: f.solar.value === '1' } : null;
       await api('start', {
         email: f.email.value, name: f.name.value, website: f.website.value,
-        birth, forecastTz: browserTz,
+        birth, forecastTz: browserTz, visit: visit(),
       });
       form.hidden = true;
       $('ac-sent-to').textContent = f.email.value.trim();
