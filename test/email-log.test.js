@@ -78,5 +78,5 @@ test('sent emails are logged with their kind, webhook events fill opens and clic
   assert.equal(s.mailing.sent, 5);
   const html = renderStats(s);
   assert.match(html, /Which card are you\?/);
-  assert.match(html, /click-through rate/);
+  assert.match(html, /Click-through/);
 });

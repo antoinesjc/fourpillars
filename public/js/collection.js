@@ -185,6 +185,7 @@ const money = (cents) => `$${(cents / 100).toFixed(cents % 100 ? 2 : 0)}`;
 export function renderCollection(col, chart, { onNotify, owner, product } = {}) {
   // owner: the name of the person a gift is for (their chart, not the buyer's).
   const tag = owner ? 'gift' : 'chart';
+  const seg = { animal: chart?.animal, dm: chart?.dayMaster?.stem }; // which charts lead to merch (/stats)
   // Prices differ for US and other addresses; guess from the time zone, the buyer can switch.
   const usZone = /^America\/(New_York|Chicago|Denver|Phoenix|Los_Angeles|Anchorage|Detroit|Boise|Indiana|Kentucky|North_Dakota|Juneau|Sitka|Nome|Adak|Yakutat|Metlakatla|Menominee)|^Pacific\/Honolulu/;
   const region = usZone.test(Intl.DateTimeFormat().resolvedOptions().timeZone || '') ? 'us' : 'intl';
@@ -232,14 +233,14 @@ export function renderCollection(col, chart, { onNotify, owner, product } = {}) 
     draw();
   }
 
-  $('zc-tabs').addEventListener('click', (ev) => { const b = ev.target.closest('[data-product]'); if (b) { pick(b.dataset.product); track('pick', `${tag}-${b.dataset.product}`); } });
+  $('zc-tabs').addEventListener('click', (ev) => { const b = ev.target.closest('[data-product]'); if (b) { pick(b.dataset.product); track('pick', `${tag}-${b.dataset.product}`, seg); } });
   $('zc-colours').addEventListener('click', (ev) => { const b = ev.target.closest('[data-colour]'); if (b) { state.colour = b.dataset.colour; draw(); } });
   $('zc-sizes').addEventListener('click', (ev) => { const b = ev.target.closest('[data-size]'); if (b) { state.size = b.dataset.size; draw(); } });
   $('zc-ship').addEventListener('click', (ev) => { const b = ev.target.closest('[data-region]'); if (b) { state.region = b.dataset.region; draw(); } });
   $('zc-order').addEventListener('click', async () => {
     const btn = $('zc-order');
     $('zc-error').hidden = true;
-    track('buy', `${tag}-${state.product}`);
+    track('buy', `${tag}-${state.product}`, seg);
     if (!col.open) {
       // Shop not switched on yet: count interest, and let the page offer the letter.
       const productId = `zodiac-${state.product}`;
@@ -262,4 +263,14 @@ export function renderCollection(col, chart, { onNotify, owner, product } = {}) 
     }
   });
   pick(product && col.products[product] ? product : 'tee');
+  // /stats: the collection was seen (scrolled into view), once per render, with the product shown.
+  const box = $('zc-tabs');
+  if (window.IntersectionObserver && box) {
+    const io = new IntersectionObserver((entries) => {
+      if (!entries.some((e) => e.isIntersecting)) return;
+      io.disconnect();
+      track('open', `${tag}-${state.product}`, seg);
+    }, { threshold: 0.5 });
+    io.observe(box);
+  }
 }

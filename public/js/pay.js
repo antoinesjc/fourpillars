@@ -4,6 +4,8 @@
 //   import { pay } from '/js/pay.js';
 //   await pay('/api/checkout', { ...order });   // throws Error(message) on a server error
 
+import { visit } from '/js/hit.js';
+
 const STRIPE_JS = 'https://js.stripe.com/endive/stripe.js';
 let loading = null;
 let current = null;
@@ -60,7 +62,7 @@ function modal() {
 export async function pay(endpoint, body) {
   // Start loading Stripe.js while the server creates the session.
   const stripeReady = loadStripe().catch(() => null);
-  let data = await post(endpoint, { ...body, embedded: true });
+  let data = await post(endpoint, { ...body, embedded: true, visit: visit() });
   const Stripe = data.clientSecret ? await stripeReady : null;
   if (data.clientSecret && Stripe) {
     const m = modal();
@@ -77,6 +79,6 @@ export async function pay(endpoint, body) {
     }
   }
   // Fallback: the Stripe-hosted page.
-  if (!data.url) data = await post(endpoint, { ...body, embedded: false });
+  if (!data.url) data = await post(endpoint, { ...body, embedded: false, visit: visit() });
   location.href = data.url;
 }

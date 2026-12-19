@@ -8,6 +8,7 @@ import { search, resolvePlace } from './places.js';
 import { runCards, CARDS_CRON } from './series.js';
 import { merchClick } from './merch-promo.js';
 import { stats } from './stats.js';
+import { cleanVisit } from './visit.js';
 import { resendWebhook } from './email-log.js';
 import { cardRoutes } from './card/routes.js';
 import { accountRoutes, accountsExport, subscribersExport, runForecasts } from './account.js';
@@ -99,8 +100,8 @@ async function reading(url, env, ctx) {
   // Anonymous count for /stats. The site owner's own browser (owner=1) is left out;
   // repeat=1 marks a recalculation or reload in a tab that already had a reading.
   if (env.DB && q.get('owner') !== '1') {
-    ctx.waitUntil(env.DB.prepare('INSERT INTO readings (animal, day_master, has_time, has_place, repeat) VALUES (?, ?, ?, ?, ?)')
-      .bind(chart.animal, chart.dayMaster.stem, chart.input.time ? 1 : 0, timeZone ? 1 : 0, q.get('again') === '1' ? 1 : 0)
+    ctx.waitUntil(env.DB.prepare('INSERT INTO readings (animal, day_master, has_time, has_place, repeat, tab) VALUES (?, ?, ?, ?, ?, ?)')
+      .bind(chart.animal, chart.dayMaster.stem, chart.input.time ? 1 : 0, timeZone ? 1 : 0, q.get('again') === '1' ? 1 : 0, cleanVisit({ tab: q.get('tab') }).tab)
       .run().catch((e) => console.error(e)));
   }
   const collection = { code: designCode(chart.pillars), v: DESIGN_VERSION, animal: chart.animal, products: publicCatalog(), open: Boolean(env.STRIPE_SECRET_KEY) };
@@ -125,7 +126,7 @@ async function interest(request, env) {
 }
 
 // Anonymous page view or merch click from public/js/hit.js, for /stats.
-const HIT_KINDS = ['view', 'pick', 'buy', 'card'];
+const HIT_KINDS = ['view', 'open', 'pick', 'buy', 'card'];
 async function hit(request, env, ctx) {
   const body = await request.json().catch(() => ({}));
   const kind = HIT_KINDS.includes(body.kind) ? body.kind : null;
@@ -133,8 +134,13 @@ async function hit(request, env, ctx) {
   if (!kind || !path || !env.DB) return new Response(null, { status: 204 });
   const label = typeof body.label === 'string' && /^[\w-]{1,60}$/.test(body.label) ? body.label : null;
   const ref = typeof body.ref === 'string' && /^[a-z0-9.-]{1,80}$/i.test(body.ref) ? body.ref.toLowerCase() : null;
-  ctx.waitUntil(env.DB.prepare('INSERT INTO events (kind, path, label, entry, ref) VALUES (?, ?, ?, ?, ?)')
-    .bind(kind, path, label, kind === 'view' && body.entry ? 1 : 0, ref).run().catch((e) => console.error(e)));
+  const v = cleanVisit(body);
+  const animal = ANIMALS.includes(body.animal) ? body.animal : null;
+  const dm = typeof body.dm === 'string' && body.dm.length === 1 && STEMS.includes(body.dm) ? body.dm : null;
+  const entry = kind === 'view' && body.entry ? 1 : 0;
+  ctx.waitUntil(env.DB.prepare('INSERT INTO events (kind, path, label, entry, ref, tab, animal, dm, src, medium, campaign) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+    .bind(kind, path, label, entry, ref, v.tab, animal, dm, entry ? v.src : null, entry ? v.medium : null, entry ? v.campaign : null)
+    .run().catch((e) => console.error(e)));
   return new Response(null, { status: 204 });
 }
 

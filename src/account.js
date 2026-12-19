@@ -6,6 +6,7 @@
 // page (POST /api/account/code) creates the account on first use and sets a 90-day session cookie.
 // Only SHA-256 hashes of codes and session ids are stored. Asking for a new code cancels the old one.
 
+import { cleanVisit } from './visit.js';
 import { computeChart, ChartInputError } from './bazi.js';
 import { resolvePlace } from './places.js';
 import { designCode, DESIGN_VERSION } from './design/layout.js';
@@ -157,6 +158,9 @@ async function start(request, env, ctx) {
   const payload = {};
   if (body.name) payload.name = String(body.name).trim().slice(0, 60);
   if (body.forecastTz) payload.forecastTz = String(body.forecastTz).slice(0, 60);
+  // Where the sign-up started (for /stats): last page before the form and the visit's source.
+  const v = cleanVisit(body.visit);
+  payload.visit = { from: v.from, ref: v.ref, src: v.src };
   if (body.birth?.date) {
     try { payload.birth = await birthFields(env, body.birth); } catch (err) {
       if (err instanceof ChartInputError) return json({ error: err.message }, 400);
@@ -237,7 +241,9 @@ async function signIn(env, row, ctx) {
   let acc = await env.DB.prepare('SELECT * FROM accounts WHERE email = ?').bind(row.email).first();
   const isNew = !acc;
   if (isNew) {
-    acc = await env.DB.prepare('INSERT INTO accounts (email, email_token) VALUES (?, ?) RETURNING *').bind(row.email, randomHex(16)).first();
+    const v = payload.visit || {};
+    acc = await env.DB.prepare('INSERT INTO accounts (email, email_token, signup_from, signup_ref, signup_src) VALUES (?, ?, ?, ?, ?) RETURNING *')
+      .bind(row.email, randomHex(16), v.from ?? null, v.ref ?? null, v.src ?? null).first();
   }
   const b = payload.birth;
   const sets = ["last_login_at = datetime('now')", "updated_at = datetime('now')"];
@@ -256,9 +262,9 @@ async function signIn(env, row, ctx) {
   // account welcome email (what the account gives them), which replaced the old welcome series.
   if (isNew) {
     await env.DB.prepare(
-      `INSERT INTO subscribers (email, source, consent_at, unsubscribe_token, welcome_sent_at) VALUES (?, 'account', datetime('now'), ?, datetime('now'))
+      `INSERT INTO subscribers (email, source, consent_at, unsubscribe_token, welcome_sent_at, signup_from) VALUES (?, 'account', datetime('now'), ?, datetime('now'), ?)
        ON CONFLICT(email) DO NOTHING`,
-    ).bind(row.email, randomHex(16)).run();
+    ).bind(row.email, randomHex(16), payload.visit?.from ?? null).run();
     if (env.RESEND_API_KEY && env.EMAIL_FROM) {
       const fresh = await env.DB.prepare('SELECT * FROM accounts WHERE id = ?').bind(acc.id).first();
       const send = sendAccountWelcome(env, fresh).catch((e) => console.error('welcome email failed', e));
