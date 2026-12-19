@@ -182,7 +182,7 @@ function teeSvg(colour, href, alt) {
 }
 const money = (cents) => `$${(cents / 100).toFixed(cents % 100 ? 2 : 0)}`;
 
-export function renderCollection(col, chart, { onNotify, owner } = {}) {
+export function renderCollection(col, chart, { onNotify, owner, product } = {}) {
   // owner: the name of the person a gift is for (their chart, not the buyer's).
   const tag = owner ? 'gift' : 'chart';
   // Prices differ for US and other addresses; guess from the time zone, the buyer can switch.
@@ -261,5 +261,5 @@ export function renderCollection(col, chart, { onNotify, owner } = {}) {
       btn.textContent = 'ORDER';
     }
   });
-  pick('tee');
+  pick(product && col.products[product] ? product : 'tee');
 }

@@ -8,12 +8,12 @@ const json = (data, status = 200) => new Response(JSON.stringify(data), {
 });
 
 // Log a sent email. Never throws: a logging problem must not look like a failed send.
-export async function logSent(env, res, kind, subject) {
+export async function logSent(env, res, kind, subject, merch = null) {
   if (!env.DB || !kind) return;
   try {
     const { id } = await res.json();
     if (!id) return;
-    await env.DB.prepare('INSERT OR IGNORE INTO email_log (id, kind, subject) VALUES (?, ?, ?)').bind(id, kind, String(subject || '').slice(0, 200)).run();
+    await env.DB.prepare('INSERT OR IGNORE INTO email_log (id, kind, subject, merch) VALUES (?, ?, ?, ?)').bind(id, kind, String(subject || '').slice(0, 200), merch).run();
   } catch (e) {
     console.error('email log', e);
   }

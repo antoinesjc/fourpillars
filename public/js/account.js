@@ -13,6 +13,8 @@ const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const cap = (s) => (s ? s[0].toUpperCase() + s.slice(1) : '');
 const params = new URLSearchParams(location.search);
+// ?pick=<product>: opened from the merch box of an email (/go/merch), show that piece first.
+const pick = /^[a-z]{2,12}$/.test(params.get('pick') || '') ? params.get('pick') : null;
 const inviteToken = /^[a-f0-9]{48}$/.test(params.get('invite') || '') ? params.get('invite') : null;
 let invitePreview = null;
 let inviteAnswered = false;
@@ -216,7 +218,7 @@ function drawMerch() {
   if (!merchData || !zc || zc.querySelector('#zc-tabs')) return;
   $('pp-res')?.querySelector('.gf-box')?.remove(); // a gift box elsewhere holds the zc-* ids
   zc.innerHTML = collectionMarkup();
-  renderCollection(merchData.collection, merchData.chart);
+  renderCollection(merchData.collection, merchData.chart, { product: pick });
 }
 
 function renderWeek(d) {
@@ -342,6 +344,7 @@ async function load(flash, peopleFlash) {
   showSignedIn(d, flash, peopleFlash);
   if (first && location.search) history.replaceState(null, '', `/account${location.hash}`);
   if (first && location.hash === '#ac-cards' && !$('ac-cards').hidden) $('ac-cards').scrollIntoView({ block: 'start' });
+  if (first && location.hash === '#ac-settings') $('ac-settings').scrollIntoView({ block: 'start' });
 }
 
 $('ac-logout').addEventListener('click', async () => { await api('logout', {}).catch(() => {}); location.href = '/'; });
