@@ -1,8 +1,8 @@
 // /account: create an account or sign in (emailed 6-digit code), then the account page:
-// saved chart, this week's forecast (full for members, headline for free accounts),
-// membership, orders and email settings. Talks to /api/account/* (src/account.js).
+// saved chart, this week's forecast, luck pillars, My people, orders and email settings.
+// Everything is free (the paid membership was dropped on Dec 19 2026).
+// Talks to /api/account/* (src/account.js).
 import { wirePlaceSearch } from '/js/signup.js';
-import { pay } from '/js/pay.js';
 import { cardButtons, CARD_V } from '/js/share-card.js';
 import { printOffer } from '/js/card-prints.js';
 import { renderCollection, collectionMarkup } from '/js/collection.js';
@@ -72,7 +72,7 @@ function showSignedOut() {
       const birth = f.date.value ? { date: f.date.value, time: f.time.value || null, place: f.place.value || null, tz: f.tz.value || null, solar: f.solar.value === '1' } : null;
       await api('start', {
         email: f.email.value, name: f.name.value, website: f.website.value,
-        birth, forecastTz: browserTz, plan: params.get('plan') || undefined,
+        birth, forecastTz: browserTz,
       });
       form.hidden = true;
       $('ac-sent-to').textContent = f.email.value.trim();
@@ -223,23 +223,16 @@ function renderWeek(d) {
   const box = $('ac-week');
   const w = d.week;
   if (!w) { box.innerHTML = '<h2>This week</h2><p class="rd-small" style="margin:0">Add your birth details and your week appears here.</p>'; return; }
-  const member = d.membership.member;
   const strip = w.days.map((x) => {
     const cls = w.best?.date === x.date ? ' is-best' : (w.easy?.date === x.date ? ' is-easy' : '');
     const [s, br] = [x.pillar[0], x.pillar[1]];
-    return `<div class="ac-day${cls}"><b>${x.dow}</b><span class="cjk">${s}<br>${br}</span>${member ? `<span class="ac-dots">${dots(x.rating)}</span>` : `<span class="rd-small" style="font-size:15px">${Number(x.date.slice(8))}</span>`}</div>`;
+    return `<div class="ac-day${cls}"><b>${x.dow}</b><span class="cjk">${s}<br>${br}</span><span class="ac-dots">${dots(x.rating)}</span></div>`;
   }).join('');
   const headline = `${w.best ? `<p style="margin:0"><b>Best day:</b> ${w.best.dow} ${Number(w.best.date.slice(8))} <span class="cjk-inline">${w.best.pillar}</span>, ${esc(w.best.title.toLowerCase())}.` : ''}${w.easy ? ` <b style="color:#A33A2C">Go easy:</b> ${w.easy.dow} ${Number(w.easy.date.slice(8))} <span class="cjk-inline">${w.easy.pillar}</span>, ${esc(w.easy.title.toLowerCase())}.` : ''}</p>`;
-  let body;
-  if (member) {
-    body = `<p style="margin:0;color:#3D3A36">${esc(w.intro)}</p>${headline}
+  const body = `<p style="margin:0;color:#3D3A36">${esc(w.intro)}</p>${headline}
 ${w.days.map((x) => `<div class="ac-dayrow"><span class="cjk">${x.pillar[0]}<br>${x.pillar[1]}</span><div><b>${x.dow} ${Number(x.date.slice(8))} · ${esc(x.title)}</b> <span class="ac-dots">${dots(x.rating)}</span><p>${esc(x.text)} ${esc(x.notes.join(' '))}</p></div></div>`).join('')}
 <p class="rd-small" style="margin:0">Colour for the week: ${esc(w.colour.name)}.</p>
 ${d.past.length ? `<p class="rd-label" style="margin:6px 0 0">PAST WEEKS</p><div style="display:flex;flex-wrap:wrap;gap:8px 20px">${d.past.map((p) => `<button type="button" class="ac-link" data-week="${p.monday}">${esc(p.label)}</button>`).join('')}</div>` : ''}`;
-  } else {
-    body = `${headline}
-<div class="ac-locked"><p style="margin:0">Members see every day of the week, read against their own four pillars, and get it by email every Sunday morning.</p><a href="#membership" class="ac-btn is-light" style="align-self:flex-start">UNLOCK THE FULL WEEK</a></div>`;
-  }
   box.innerHTML = `<div class="ac-head"><h2 id="ac-week-title">This week</h2><span class="rd-small">${esc(w.label)}</span></div><div class="ac-days">${strip}</div>${body}`;
   for (const btn of box.querySelectorAll('[data-week]')) {
     btn.addEventListener('click', async () => {
@@ -251,44 +244,6 @@ ${d.past.length ? `<p class="rd-label" style="margin:6px 0 0">PAST WEEKS</p><div
       } catch (e) { alertFlash(e.message); }
     });
   }
-}
-
-function renderMember(d) {
-  const box = $('ac-member');
-  const m = d.membership;
-  if (m.member) {
-    let status;
-    if (m.plan === 'lifetime') status = `Lifetime member since ${esc(fmtDate(m.since))}. Thank you.`;
-    else if (m.cancelAtPeriodEnd) status = `Monthly membership, cancelled. You keep your forecasts until ${esc(fmtDate(m.until))}.`;
-    else if (m.status === 'past_due') status = 'Monthly membership. Your last payment did not go through: please update your card.';
-    else status = `Monthly membership, $5 a month${m.until ? `. Renews ${esc(fmtDate(m.until))}` : ''}.`;
-    box.innerHTML = `<h2>Membership</h2><p style="margin:0">${status}</p>
-<p class="rd-small" style="margin:0">${d.weekly ? 'Your forecast arrives every Sunday at 8am.' : 'Weekly emails are off: turn them on under Email settings.'}</p>
-${m.canManage ? '<button type="button" class="ac-btn is-light" id="ac-portal" style="align-self:flex-start">MANAGE OR CANCEL</button><p class="rd-small" style="margin:0">Opens Stripe, our payment provider, to change your card or cancel.</p>' : ''}
-${m.plan === 'monthly' && !m.cancelAtPeriodEnd ? `<button type="button" class="ac-link" data-plan="lifetime" style="align-self:flex-start">Switch to lifetime for ${money(m.prices.lifetime)}</button>` : ''}`;
-  } else {
-    box.innerHTML = `<h2>Become a member</h2>
-<ul class="rd-list" style="margin:0"><li>Your full forecast every Sunday at 8am: seven days, each read against your own pillars</li><li>Your luck pillars 大運: your life in ten-year eras, and what each one brings</li><li>Relationship deep dive: the whole of two charts compared, for anyone on My people</li></ul>
-<div style="display:flex;flex-direction:column;gap:12px">
-<button type="button" class="ac-btn" data-plan="monthly"><span class="ac-num">${money(m.prices.monthly)}</span>&nbsp;/ MONTH</button>
-<button type="button" class="ac-btn is-light" data-plan="lifetime"><span class="ac-num">${money(m.prices.lifetime)}</span>&nbsp;ONCE · LIFETIME</button>
-</div>
-<p class="rd-small" style="margin:0">Monthly: cancel any time, you keep access until the end of the month you paid for. Secure payment by Stripe.</p>
-${d.chart ? '' : '<p class="px-error" style="margin:0">Add your birth details first: the forecast is built from your chart.</p>'}
-${m.open ? '' : '<p class="rd-small" style="margin:0">Memberships open very soon.</p>'}`;
-  }
-  for (const btn of box.querySelectorAll('[data-plan]')) {
-    btn.disabled = !d.chart || !m.open;
-    btn.addEventListener('click', async () => {
-      btn.disabled = true;
-      try { await pay('/api/account/membership', { plan: btn.dataset.plan }); } catch (e) { alertFlash(e.message); }
-      btn.disabled = false;
-    });
-  }
-  $('ac-portal')?.addEventListener('click', async (ev) => {
-    ev.target.disabled = true;
-    try { location.href = (await api('portal', {})).url; } catch (e) { alertFlash(e.message); ev.target.disabled = false; }
-  });
 }
 
 const PRODUCT = { pendant: 'Engraved pendant', dogtag: 'Engraved dog tag', bar: 'Bar necklace', bracelet: 'Bar bracelet', tee: 'Zodiac tee', print: 'Art print', mug: 'Mug', journal: 'Journal', tote: 'Tote', crewneck: 'Crewneck', cap: 'Cap', socks: 'Socks', phone: 'Phone case', stickers: 'Sticker sheet', cards: 'New Year cards', 'tarot-poster': 'Card poster', 'tarot-framed': 'Framed card print' };
@@ -318,7 +273,7 @@ function renderSettings(d) {
 <form class="ac-settings" id="ac-settings-form">
 <label class="px-field" style="flex:1 1 200px"><span class="px-label">FIRST NAME</span><input type="text" name="name" maxlength="60" value="${esc(d.name || '')}"></label>
 <label class="px-field" style="flex:1 1 260px"><span class="px-label">SUNDAY 8AM IN</span><select name="tz">${zones.map((z) => `<option value="${esc(z)}"${z === tz ? ' selected' : ''}>${esc(z.replaceAll('_', ' '))}</option>`).join('')}</select></label>
-<label class="px-consent" style="flex:1 1 260px"><input type="checkbox" name="weekly"${d.weekly ? ' checked' : ''}> Weekly forecast email${d.membership.member ? '' : ' (for members)'}</label>
+<label class="px-consent" style="flex:1 1 260px"><input type="checkbox" name="weekly"${d.weekly ? ' checked' : ''}> Weekly forecast email, every Sunday</label>
 <label class="px-consent" style="flex:1 1 260px"><input type="checkbox" name="news"${d.news ? ' checked' : ''}> Four Pillars letter: news, new designs, the year ahead (untick to unsubscribe)</label>
 <button type="submit" class="ac-btn">SAVE</button>
 </form>`;
@@ -329,11 +284,11 @@ function renderSettings(d) {
   });
 }
 
-// Tabs: My account / Membership / My chart merch (#membership and #merch open the others).
-const TAB_HASH = { member: '#membership', merch: '#merch' };
+// Tabs: My account / My chart merch (#merch opens it).
+const TAB_HASH = { merch: '#merch' };
 function showTab(name, push) {
   for (const b of document.querySelectorAll('.ac-tab')) b.setAttribute('aria-selected', String(b.dataset.tab === name));
-  for (const t of ['account', 'member', 'merch']) $(`ac-tab-${t}`).hidden = name !== t;
+  for (const t of ['account', 'merch']) $(`ac-tab-${t}`).hidden = name !== t;
   if (name === 'merch') drawMerch();
   if (push) history.replaceState(null, '', `/account${TAB_HASH[name] || ''}`);
 }
@@ -359,11 +314,9 @@ function showSignedIn(d, flash, peopleFlash) {
   renderCards(d);
   renderMerch(d);
   renderWeek(d);
-  renderMember(d);
   renderOrders(d);
   renderSettings(d);
-  if (params.get('joined')) showTab('member');
-  else if (tabFromHash()) showTab(tabFromHash());
+  if (tabFromHash()) showTab(tabFromHash());
   if (flash) alertFlash(flash);
   $('ac-in').hidden = false;
 }
@@ -377,31 +330,23 @@ let firstLoad = true;
 async function load(flash, peopleFlash) {
   const first = firstLoad;
   firstLoad = false;
-  const joined = first ? params.get('joined') : null;
   let d;
-  try { d = await api(joined ? 'me?check=1' : 'me'); } catch { d = { signedIn: false }; }
+  try { d = await api('me'); } catch { d = { signedIn: false }; }
   $('ac-loading').hidden = true;
   if (!d.signedIn) { showSignedOut(); return; }
   if (first) await getInvitePreview();
   if (!flash && first) {
-    if (joined && d.membership.member) flash = joined === 'lifetime' ? 'Welcome, lifetime member. Your first forecast is on its way to your inbox.' : 'Welcome to the membership. Your first forecast is on its way to your inbox.';
-    else if (joined) flash = 'Payment received. Your membership will show here in a minute: refresh the page.';
-    else if (params.get('stopped')) flash = 'Weekly emails are off. Turn them back on below any time.';
+    if (params.get('stopped')) flash = 'Weekly emails are off. Turn them back on below any time.';
     else if (params.get('welcome')) flash = d.chart ? 'You are signed in and your chart is saved.' : 'You are signed in. Add your birth details below to save your chart.';
   }
   showSignedIn(d, flash, peopleFlash);
-  // Came from "become a member" before signing in: go straight to checkout.
-  const plan = first ? params.get('plan') : null;
-  if (plan && !d.membership.member && d.chart && d.membership.open) {
-    history.replaceState(null, '', '/account');
-    try { await pay('/api/account/membership', { plan }); } catch (e) { alertFlash(e.message); }
-  } else if (first && location.search) history.replaceState(null, '', `/account${location.hash}`);
+  if (first && location.search) history.replaceState(null, '', `/account${location.hash}`);
   if (first && location.hash === '#ac-cards' && !$('ac-cards').hidden) $('ac-cards').scrollIntoView({ block: 'start' });
 }
 
 $('ac-logout').addEventListener('click', async () => { await api('logout', {}).catch(() => {}); location.href = '/'; });
 $('ac-delete').addEventListener('click', async () => {
-  if (!confirm('Delete your account, your saved chart and your birth details? A monthly membership is cancelled too. This cannot be undone.')) return;
+  if (!confirm('Delete your account, your saved chart and your birth details? This cannot be undone.')) return;
   try { await api('delete', {}); location.href = '/'; } catch (e) { alertFlash(e.message); }
 });
 load();

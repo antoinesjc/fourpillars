@@ -1,7 +1,7 @@
 // GET /api/card/dm/<design code>.png    the Day Master story card for a chart (signed-in accounts;
 //                                        ?preview=1 gives anyone a half-size preview;
 //                                        ?style=landscape|chart|tarot|poster, tarot by default)
-// GET /api/card/week.png?w=YYYY-MM-DD    a member's weekly card (session, or ?t=<email token> from
+// GET /api/card/week.png?w=YYYY-MM-DD    an account's weekly card (session, or ?t=<email token> from
 //                                        the Sunday email, where no cookie is sent)
 // Add &download=1 to get it as a file download.
 // GET /api/card/print/v<CARD_VERSION>/<print>/<design code>.png   the print file Printify downloads
@@ -10,7 +10,7 @@
 
 import { dayMasterCard, weekCard, tarotPrint, CARD_VERSION, CARD_STYLES } from './cards.js';
 import { CARD_PRINTS, publicCardPrints } from './print.js';
-import { currentAccount, chartOf, isMember, currentWeek } from '../account.js';
+import { currentAccount, chartOf, currentWeek } from '../account.js';
 import { weekForecast, mondayOf } from '../forecast.js';
 import { STEMS, BRANCHES } from '../bazi.js';
 import { DAY_MASTERS } from '../content.js';
@@ -93,7 +93,6 @@ export async function cardRoutes(request, url, env, ctx) {
     if (token && /^[a-f0-9]{32}$/.test(token) && env.DB) acc = await env.DB.prepare('SELECT * FROM accounts WHERE email_token = ?').bind(token).first();
     else acc = await currentAccount(request, env);
     if (!acc) return json({ error: 'Sign in to see your weekly card.' }, 401);
-    if (!isMember(acc)) return json({ error: 'The weekly card is for members.' }, 403);
     const chart = chartOf(acc);
     if (!chart) return json({ error: 'Add your birth details first.' }, 400);
     const w = url.searchParams.get('w');

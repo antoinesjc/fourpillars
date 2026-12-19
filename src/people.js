@@ -152,7 +152,7 @@ export function deleteStatements(env, accId) {
 }
 
 /** /api/account/people*, /compare and /invite* routes. Returns null when the path is not ours. */
-export async function peopleRoutes(path, m, request, env, acc, url, ctx, chartOf, member = false) {
+export async function peopleRoutes(path, m, request, env, acc, url, ctx, chartOf) {
   const body = m === 'POST' ? await request.json().catch(() => ({})) : null;
   const site = env.SITE_URL.replace(/\/$/, '');
 
@@ -200,11 +200,9 @@ export async function peopleRoutes(path, m, request, env, acc, url, ctx, chartOf
     if (!a.chart || !b.chart) return json({ error: `${(a.chart ? b : a).name} has no chart yet.` }, 400);
     const label = (x) => (x.kind === 'me' ? (acc.name || 'You') : x.name);
     const result = compareCharts({ name: label(a), chart: a.chart }, { name: label(b), chart: b.chart });
-    // Members: the deep dive. Sex at birth only sets each person's luck direction (timing section).
-    if (member) {
-      result.deep = deepDive({ name: label(a), chart: a.chart, sex: a.sex }, { name: label(b), chart: b.chart, sex: b.sex });
-      result.deep.timingMissing = [a, b].filter((x) => !x.sex).map((x) => ({ id: x.id, name: label(x), kind: x.kind }));
-    }
+    // The deep dive. Sex at birth only sets each person's luck direction (timing section).
+    result.deep = deepDive({ name: label(a), chart: a.chart, sex: a.sex }, { name: label(b), chart: b.chart, sex: b.sex });
+    result.deep.timingMissing = [a, b].filter((x) => !x.sex).map((x) => ({ id: x.id, name: label(x), kind: x.kind }));
     return json({ result });
   }
   if (path === '/invite' && m === 'POST') {

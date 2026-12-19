@@ -1,4 +1,4 @@
-// Account emails: the sign-in code and the Sunday weekly forecast (members only).
+// Account emails: the sign-in code and the Sunday weekly forecast (every account with a chart, free).
 // Same table-based, inline-styled look as the welcome series in email.js.
 
 import { shell, kicker, h1, p, label, cjk, button, section, esc, INK, PAPER, CARD, RED, MUTED, BODY, PIXEL, MONO, SMALL, CJK, CJK_PX } from './email.js';
@@ -70,8 +70,8 @@ ${f.days.map((d) => dayRow(d, f.best?.date)).join('\n')}
 ${p('●●●● a day that works with your chart · ●○○○ a day that pushes against it.', `font-size:14px;color:${MUTED}`)}
 ${button(accountUrl, 'OPEN MY CHART →')}`, 'padding-top:0');
   const subject = `Your week, ${f.label}${f.best ? `: ${f.best.dow[0]}${f.best.dow.slice(1).toLowerCase()} is your day` : ''}`;
-  const footer = `${first ? 'Welcome to the membership. Your forecast arrives every Sunday morning.' : 'You get this because you are a Four Pillars member with weekly forecasts on.'} Reply any time: it goes to a real person.<br>
-For reflection, not prediction. · <a href="${accountUrl}" style="color:${MUTED}">Manage membership</a> · <a href="${stopUrl}" style="color:${MUTED}">Stop weekly emails</a>`;
+  const footer = `${first ? 'Your weekly forecast is now part of your free Four Pillars account. It arrives every Sunday morning.' : 'You get this because you have a free Four Pillars account with weekly forecasts on.'} Reply any time: it goes to a real person.<br>
+For reflection, not prediction. · <a href="${accountUrl}" style="color:${MUTED}">My account</a> · <a href="${stopUrl}" style="color:${MUTED}">Stop weekly emails</a>`;
   const text = `${hi}${headline}
 ${f.label}
 
@@ -80,7 +80,7 @@ ${f.best ? `Best day: ${f.best.dow} ${fmtDay(f.best.date)} (${f.best.pillar})\n`
 
 ${f.days.map((d) => `${d.dow} ${fmtDay(d.date)} ${d.pillar} · ${d.title} (${d.tenGod}) ${dots(d.rating)}\n${d.text}${d.notes.length ? ` ${d.notes.join(' ')}` : ''}`).join('\n\n')}
 
-${cardUrl ? `Your week card for stories: ${cardUrl}\n` : ''}Your chart and membership: ${accountUrl}
+${cardUrl ? `Your week card for stories: ${cardUrl}\n` : ''}Your account: ${accountUrl}
 Stop weekly emails: ${stopUrl}
 For reflection, not prediction.`;
   return {

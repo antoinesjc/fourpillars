@@ -1,4 +1,4 @@
-// Confirmation emails to buyers (Stripe's own receipts are off): merch orders and memberships.
+// Confirmation emails to buyers (Stripe's own receipts are off): merch orders.
 // Same table-based look as the other emails in email.js.
 
 import { shell, kicker, h1, p, label, button, section, esc, INK, CARD, MUTED, MONO, sendEmail } from './email.js';
@@ -28,24 +28,6 @@ ${p('Want to know where it is, or need to change the address? Just reply to this
     subject,
     html: shell({ site, unsub: site, preheader: 'Your payment went through. Your piece is being made.', title: subject, rows, footer: footer(site) }),
     text: `${hi}\n\nYour payment went through. We print each piece to order, so it usually ships within 1 to 3 weeks, with free shipping.\n\nItem: ${o.product}\nDesign: ${o.design}\nPaid: ${money(o.amount, o.currency)}\nOrder ref: ${o.ref}\n\nQuestions or address changes: reply to this email.\n${site}`,
-  };
-}
-
-/** m = { plan: 'monthly'|'lifetime', amount, currency, name, upgraded } */
-export function membershipConfirmEmail(site, m) {
-  const lifetime = m.plan === 'lifetime';
-  const hi = m.name ? `Welcome, ${esc(m.name)}.` : 'Welcome to the membership.';
-  const rows = section(`${kicker(lifetime ? 'LIFETIME MEMBER' : 'MEMBER')}
-${h1(hi, 32)}
-${p(lifetime ? 'Your lifetime membership is active. You paid once and the Sunday forecast is yours for good.' : 'Your monthly membership is active. Cancel any time from your account page; you keep access until the end of the month you paid for.')}
-${table(row('Plan', lifetime ? 'Lifetime membership' : 'Monthly membership') + row('Paid', esc(`${money(m.amount, m.currency)}${lifetime ? ' once' : ' per month'}`)) + row('Forecast', 'Every Sunday at 8am your time, read against your own four pillars'))}
-${p(m.upgraded ? 'Your monthly plan has been cancelled, so you will not be charged again.' : 'Your first forecast, for the rest of this week, is in a separate email.')}
-${button(`${site}/account`, 'OPEN MY ACCOUNT →')}`);
-  const subject = lifetime ? 'You are a lifetime member' : 'Your Four Pillars membership is active';
-  return {
-    subject,
-    html: shell({ site, unsub: site, preheader: 'Your membership is active. Your forecast arrives every Sunday.', title: subject, rows, footer: footer(site) }),
-    text: `${hi}\n\n${lifetime ? 'Lifetime membership' : 'Monthly membership'}: ${money(m.amount, m.currency)}${lifetime ? ' once' : ' per month'}.\nYour forecast arrives every Sunday at 8am your time.\n\nYour account: ${site}/account\nQuestions: reply to this email.`,
   };
 }
 

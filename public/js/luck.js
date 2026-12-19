@@ -1,6 +1,6 @@
-// Account page, members: "My luck pillars" (大運, the ten-year eras) and the relationship deep
-// dive shown under a compare result on My people. Data from /api/account/me (d.luck) and
-// /api/account/compare (result.deep). Free accounts get a short preview and the way to join.
+// Account page: "My luck pillars" (大運, the ten-year eras) and the relationship deep dive
+// shown under a compare result on My people. Data from /api/account/me (d.luck) and
+// /api/account/compare (result.deep). Free on every account.
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -18,8 +18,7 @@ export function renderLuck(d, onSex) {
   const box = $('ac-luck');
   if (!box) return;
   if (!d.chart) { box.hidden = true; return; }
-  const member = d.membership.member;
-  const head = `<div class="ac-head"><h2>My luck pillars <span class="lp-cjk">大運</span></h2><span class="rd-small">Your life in ten-year eras${member ? '' : ' · <span class="lp-tag">MEMBERS</span>'}</span></div>`;
+  const head = `<div class="ac-head"><h2>My luck pillars <span class="lp-cjk">大運</span></h2><span class="rd-small">Your life in ten-year eras</span></div>`;
   const L = d.luck;
   if (!L) {
     // No sex at birth yet: one question, asked once.
@@ -31,21 +30,14 @@ export function renderLuck(d, onSex) {
     box.hidden = false;
     return;
   }
-  const strip = L.decades.map((x) => `<div class="lp-dec${x.now ? ' is-now' : ''}${member ? '' : ' is-locked'}">
+  const strip = L.decades.map((x) => `<div class="lp-dec${x.now ? ' is-now' : ''}">
 ${x.now ? '<span class="lp-now">NOW</span>' : ''}
 <span class="lp-age">age ${x.age}</span>
 <span class="cjk">${x.stem}<br>${x.branch}</span>
 <span class="lp-yrs">${x.from}–${yy(x.to)}</span>
-${member ? `<span class="lp-fam">${FAMILY[x.family]}</span>${sq(x.tone)}` : ''}
+<span class="lp-fam">${FAMILY[x.family]}</span>${sq(x.tone)}
 </div>`).join('');
   const C = L.current;
-  if (!member) {
-    box.innerHTML = `${head}<div class="lp-strip">${strip}</div>
-${C ? `<p style="margin:0">You are in your <b>${esc(C.pillar)}</b> decade, ${C.from} to ${C.to}: <b>${esc(C.title.toLowerCase())}</b>.</p>` : ''}
-<div class="ac-locked"><p style="margin:0">Members see what each era brings: its theme, how well it suits your chart, the big moves (career, home, relationships) and the ten years inside your current decade, year by year.</p><a href="#membership" class="ac-btn is-light" style="align-self:flex-start">UNLOCK MY LUCK PILLARS</a></div>`;
-    box.hidden = false;
-    return;
-  }
   const mv = (x) => (x.moves.length ? `<ul class="lp-moves">${x.moves.map((m) => `<li class="is-${m.kind}">${esc(m.text)}</li>`).join('')}</ul>` : '');
   const N = L.next;
   const years = L.years.map((y) => `<div class="lp-yr${y.now ? ' is-now' : ''}${y.clash ? ' is-clash' : ''}"><b>${y.year}</b><span class="cjk">${y.pillar}</span>${sq(y.tone)}<span class="lp-yt">${esc(y.theme)}</span></div>`).join('');
@@ -110,12 +102,7 @@ function timeline(r) {
 <p class="rd-small" style="margin:0">Lighter = a more supportive decade for that person. The line is today. ${esc(T.text)}</p></div>`;
 }
 
-export function deepDiveMarkup(r, member) {
-  if (!member) {
-    return `<div class="dd-locked"><p class="rd-label">RELATIONSHIP DEEP DIVE · MEMBERS</p>
-<p style="margin:0">The whole of both charts, not just the animals: every link between your eight characters, what you are for each other, five scores (attraction, understanding, daily life, balance, timing) and your luck decades side by side.</p>
-<a href="#membership" class="ac-btn">UNLOCK THE DEEP DIVE</a></div>`;
-  }
+export function deepDiveMarkup(r) {
   const areas = r.areas.map((x) => `<div class="dd-area"><span class="rd-label">${x.label}</span>${sq(x.score, 5)}<p>${esc(x.text)}</p></div>`).join('');
   const role = (who, x) => `<div class="dd-role"><p class="rd-label">${esc(who)}</p><div class="lp-title"><span class="cjk">${x.tenGod}</span><b>${esc(x.title)}</b></div><p>${esc(x.text)}</p></div>`;
   const links = r.links.map((l) => `<li class="${l.good ? 'g' : 'b'}"><span class="cjk-inline">${esc(l.chars)}</span> <b>${l.cjk} ${esc(l.label)}</b> · ${esc(l.who)}. ${esc(l.text)}</li>`).join('');

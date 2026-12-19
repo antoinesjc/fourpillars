@@ -1,4 +1,4 @@
-// Ten-year luck pillars (大運) for members.
+// Ten-year luck pillars (大運), free on every account.
 //
 // Each decade of life has its own pillar, a stem and a branch, counted forward or backward from
 // the month pillar. The direction depends on sex at birth and the year stem (yang man / yin woman:
