@@ -30,7 +30,7 @@ def page(A):
     rows=''
     for y in years:
         st=STEMS[(y-4)%10]; el=SEL[(y-4)%10]; yy='Yang' if (y-4)%2==0 else 'Yin'
-        rows+=f'<tr><td><strong>{y}</strong></td><td>{d(LC[str(y)])} – {dayminus(LC[str(y+1)])}</td><td class="cjk" lang="zh-Hant">{st}{br}</td><td><i class="sw el-{el}" aria-hidden="true"></i>{el.title()} {name}</td></tr>'
+        rows+=f'<tr><td><a href="/zodiac/{y}"><strong>{y}</strong></a></td><td>{d(LC[str(y)])} – {dayminus(LC[str(y+1)])}</td><td class="cjk" lang="zh-Hant">{st}{br}</td><td><i class="sw el-{el}" aria-hidden="true"></i><a href="/zodiac/{el}-{slug}">{el.title()} {name}</a></td></tr>'
     # five types
     seen={}
     for y in range(1924+i,2045,12):
@@ -40,7 +40,7 @@ def page(A):
     for k,el in enumerate(order):
         ys=', '.join(str(y) for y in seen[el] if 1920<y<2040)
         st=STEMS[(seen[el][0]-4)%10]
-        types+=f'<li class="zd-type wb-pop" style="--c:{COL[el]};animation-delay:{2*k}s">{svg(slug,COL[el])}<h3>{el.upper()} {name.upper()} <span class="cjk" lang="zh-Hant">{st}{br}</span></h3><p>{A["types"][el]}</p><p class="zd-years">{ys}</p></li>'
+        types+=f'<li class="zd-type wb-pop" style="--c:{COL[el]};animation-delay:{2*k}s">{svg(slug,COL[el])}<h3><a href="/zodiac/{el}-{slug}" style="text-decoration: none">{el.upper()} {name.upper()}</a> <span class="cjk" lang="zh-Hant">{st}{br}</span></h3><p>{A["types"][el]}</p><p class="zd-years">{ys}</p></li>'
     tri=[(i+4)%12,(i+8)%12]; six=(1-i)%12; clash=(i+6)%12; harm=(7-i)%12
     trel=TRINE_EL[i%4]
     # wheel nodes

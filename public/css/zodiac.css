@@ -101,3 +101,41 @@
 .zh-find{align-self:center}
 .zh-find .px-field{flex:none}
 .zd-shop-img.is-photo{display:block;background:#FFF!important}
+/* Birth-year pages and element animals (tools/zodiac/years.py) */
+.zy-hero-pillar{font-size:min(210px,40vw);letter-spacing:-.05em}
+.zy-seal{position:absolute;right:0;top:8px;width:48px;height:48px;display:flex;align-items:center;justify-content:center;background:#A33A2C;color:#F2EEE6;font-size:30px;border:3px solid #22211F;font-family:'Noto Sans TC',sans-serif}
+.zy-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.zy-card{border:3px solid #22211F;background:#FAF8F3;padding:20px;display:flex;flex-direction:column;gap:10px}
+.zy-card h3{margin:0;font-size:26px}
+.zy-card p{margin:0;font-size:19px;color:#3D3A36;line-height:1.35}
+.zy-sw{display:flex;flex-wrap:wrap;gap:12px}
+.zy-sw li{display:flex;align-items:center;gap:10px;border:3px solid #22211F;background:#FAF8F3;padding:8px 14px 8px 8px;font-family:'Space Grotesk','Noto Sans TC',sans-serif;font-weight:600;font-size:15px;letter-spacing:.04em;text-transform:uppercase}
+.zy-sw i{width:28px;height:28px;border:2px solid #22211F;display:block}
+.zy-nums{margin:0;font-family:'Space Grotesk','Noto Sans TC',sans-serif;font-size:18px}
+.zy-nums b{font-weight:600}
+.zy-line{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px!important}
+.zy-line li{border:3px solid #22211F;background:#FAF8F3;padding:14px;display:flex;flex-direction:column;gap:6px;font-size:18px;color:#3D3A36}
+.zy-line li b{font-family:'FP Five','Pixelify Sans',monospace;font-weight:500;font-size:24px;color:#22211F}
+.zy-line li b a{text-decoration:none}
+.zy-line li.is-red{border-color:#A33A2C;box-shadow:5px 5px 0 #A33A2C}
+.zy-chips{display:flex;flex-wrap:wrap;gap:8px}
+.zy-chip{border:2px solid #22211F;background:#FAF8F3;padding:6px 12px;text-decoration:none;font-family:'Space Grotesk','Noto Sans TC',sans-serif;font-weight:600;font-size:16px}
+.zy-chip.is-me{background:#22211F;color:#F2EEE6}
+.zy-steps{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.zy-step{font-family:'Space Grotesk','Noto Sans TC',sans-serif;font-weight:600;font-size:15px;letter-spacing:.06em;text-transform:uppercase}
+.zy-yrs,.zy-yrs a{font-family:'Space Grotesk','Noto Sans TC',sans-serif;font-size:17px;color:#4F4B46}
+.zy-five{grid-template-columns:repeat(5,minmax(0,1fr))!important;max-width:640px}
+.zy-table td{vertical-align:middle}
+.zy-table td,.zy-table th{white-space:nowrap}
+.zy-table tr.zy-new td{border-top:3px solid #22211F}
+.zy-an{display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+.zy-an svg{width:28px;height:28px}
+.zy-row-h{margin:28px 0 10px;font-family:'Space Grotesk','Noto Sans TC',sans-serif;font-size:14px;font-weight:600;letter-spacing:.08em}
+.zy-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.zy-cell{border:2px solid #22211F;background:#FAF8F3;padding:10px 6px;display:flex;flex-direction:column;align-items:center;gap:4px;text-decoration:none;text-align:center}
+.zy-cell svg{width:56px;height:56px}
+.zy-cell b{font-family:'Space Grotesk','Noto Sans TC',sans-serif;font-size:13px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+.zy-cell .cjk{font-size:18px;font-family:'Noto Sans TC',sans-serif;color:#4F4B46}
+.zy-cell:hover{box-shadow:4px 4px 0 #22211F;transform:translate(-2px,-2px)}
+@media (max-width:900px){.zy-line{grid-template-columns:repeat(2,minmax(0,1fr))}.zy-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.zy-two{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:560px){.zy-line{grid-template-columns:minmax(0,1fr)}.zy-five{grid-template-columns:repeat(5,minmax(0,1fr))!important}}
