@@ -246,6 +246,8 @@ def article(a):
 
 # Older guides that live outside /blog but belong in the list.
 EXTRA = [
+    {"href": "/chinese-sayings", "kicker": "老話", "title": "Deep Chinese sayings",
+     "blurb": "Letting go, missing someone, patience, change: old sayings with pinyin, meanings and origins.", "date": "2026-12-23"},
     {"href": "/2027-fire-goat", "kicker": "2027 · 丁未", "title": "2027 is the Year of the Fire Goat",
      "blurb": "Two dates to know, what 丁未 means, and how the Goat meets all twelve signs.", "date": "2026-12-12"},
     {"href": "/what-is-bazi", "kicker": "BAZI · 八字", "title": "What is BaZi?",

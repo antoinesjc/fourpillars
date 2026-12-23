@@ -110,7 +110,7 @@ function showSignedOut() {
     try {
       const r = await api('code', { email: form.elements.email.value, code });
       const next = r.next || '/account';
-      location.replace(`${next}${inviteToken ? `${next.includes('?') ? '&' : '?'}invite=${inviteToken}` : ''}${params.get('then') === 'card' ? '#ac-cards' : ''}`);
+      location.replace(`${next}${inviteToken ? `${next.includes('?') ? '&' : '?'}invite=${inviteToken}` : ''}${{ card: '#ac-cards', saying: '#ac-saying' }[params.get('then')] || ''}`);
     } catch (e) {
       codeErr.textContent = e.message;
       codeErr.hidden = false;
@@ -174,6 +174,25 @@ function wireBirthForm(root) {
       load('Chart saved.');
     } catch (e) { err.textContent = e.message; err.hidden = false; }
   });
+}
+
+// The Chinese saying that represents this chart (src/saying.js).
+function renderSaying(d) {
+  const box = $('ac-saying');
+  const s = d.saying;
+  box.hidden = !s;
+  if (!s) return;
+  const long = Math.max(...s.zh.map((l) => l.length)) > 4;
+  box.innerHTML = `<div class="sg-scroll${long ? ' is-long' : ''}" lang="zh-Hant">${s.zh.map((l) => `<span>${esc(l)}</span>`).join('')}</div>
+<div class="sg-text">
+<p class="rd-label">THE SAYING THAT REPRESENTS YOU</p>
+<h2>${esc(s.en)}</h2>
+<p class="sg-py">${esc(s.py)}</p>
+<p>${esc(s.why)}</p>
+<p class="sg-carry">${esc(s.carry)}</p>
+<p class="rd-small">${esc(s.from)}</p>
+<details class="cp-fold"><summary>How we chose it</summary><p class="rd-small">Each of the ten Day Masters has two sayings: one for a strong Day Master, with plenty of support in the chart, and one for a gentle one. Yours is ${esc(cap(d.chart.dayMaster.polarity))} ${esc(cap(d.chart.dayMaster.element))} (${esc(s.stem)}), and it reads as ${s.strong ? 'strong' : 'gentle'}. No AI and nothing random: the same chart always gets the same saying. <a href="/chinese-sayings">More Chinese sayings &gt;</a></p></details>
+</div>`;
 }
 
 // Story cards: the four designs of the Day Master card.
@@ -312,6 +331,7 @@ function showSignedIn(d, flash, peopleFlash) {
   renderChart(d);
   renderLuck(d, async (sex) => { try { await api('update', { sex }); load(); } catch (e) { alertFlash(e.message); } });
   renderInvites(d, inviteAnswered ? null : inviteToken, invitePreview, reloadPeople);
+  renderSaying(d);
   renderLucky(d);
   renderPeople(d, reloadPeople, peopleFlash);
   renderCards(d);
@@ -345,6 +365,7 @@ async function load(flash, peopleFlash) {
   showSignedIn(d, flash, peopleFlash);
   if (first && location.search) history.replaceState(null, '', `/account${location.hash}`);
   if (first && location.hash === '#ac-cards' && !$('ac-cards').hidden) $('ac-cards').scrollIntoView({ block: 'start' });
+  if (first && (location.hash === '#ac-saying' || params.get('then') === 'saying') && !$('ac-saying').hidden) $('ac-saying').scrollIntoView({ block: 'start' });
   if (first && location.hash === '#ac-settings') $('ac-settings').scrollIntoView({ block: 'start' });
 }
 

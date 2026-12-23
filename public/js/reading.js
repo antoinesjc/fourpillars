@@ -221,12 +221,15 @@ function renderShare(code, dm) {
 function showSavePrompt() {
   if (/(?:^|;\s*)fp_in=1/.test(document.cookie)) {
     $('rd-acc-link').textContent = 'OPEN MY ACCOUNT →';
+    $('rd-saying-link').textContent = 'SEE MY SAYING →';
+    $('rd-saying-note').textContent = 'It’s on your account page, for the chart you saved there.';
     return;
   }
   const q = new URLSearchParams();
   for (const k of ['date', 'time', 'place', 'tz', 'solar']) if (params.get(k)) q.set(k, params.get(k));
   $('rd-save-link').href = `/account?${q}`;
   $('rd-acc-link').href = `/account?${q}`;
+  $('rd-saying-link').href = `/account?${q}&then=saying`;
   $('rd-save').hidden = false;
 }
 
