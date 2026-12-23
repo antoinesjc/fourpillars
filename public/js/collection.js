@@ -4,6 +4,9 @@
 // page; both carry the same zc-* markup (collectionMarkup() writes it).
 //
 //   renderCollection(collection, chart, { onNotify })   collection as /api/reading returns it
+//
+// On the account page the collection also carries `saying` (the personal Chinese saying on a tee,
+// bar necklace or bracelet): a DESIGN switch then offers both. Returns { show(product, design) }.
 
 import { track } from '/js/hit.js';
 import { pay } from '/js/pay.js';
@@ -17,6 +20,7 @@ export function collectionMarkup() {
   return `<div class="zc-body">
 <div class="zc-stage" id="zc-stage" aria-live="polite"></div>
 <div class="zc-panel">
+<div class="zc-opt" id="zc-design" hidden><span class="zc-optlabel">DESIGN</span><div class="zc-choices" id="zc-designs"></div></div>
 <div class="zc-tabs" role="tablist" id="zc-tabs"></div>
 <p class="zc-desc" id="zc-desc"></p>
 <div class="zc-opt"><span class="zc-optlabel">COLOUR</span><div class="zc-choices" id="zc-colours"></div></div>
@@ -182,16 +186,26 @@ function teeSvg(colour, href, alt) {
 }
 const money = (cents) => `$${(cents / 100).toFixed(cents % 100 ? 2 : 0)}`;
 
-export function renderCollection(col, chart, { onNotify, owner, product } = {}) {
+export function renderCollection(base, chart, { onNotify, owner, product, design } = {}) {
+  let col = base; // the pillars collection, or its saying version
   // owner: the name of the person a gift is for (their chart, not the buyer's).
-  const tag = owner ? 'gift' : 'chart';
+  let tag = owner ? 'gift' : 'chart';
   const seg = { animal: chart?.animal, dm: chart?.dayMaster?.stem }; // which charts lead to merch (/stats)
   // Prices differ for US and other addresses; guess from the time zone, the buyer can switch.
   const usZone = /^America\/(New_York|Chicago|Denver|Phoenix|Los_Angeles|Anchorage|Detroit|Boise|Indiana|Kentucky|North_Dakota|Juneau|Sitka|Nome|Adak|Yakutat|Metlakatla|Menominee)|^Pacific\/Honolulu/;
   const region = usZone.test(Intl.DateTimeFormat().resolvedOptions().timeZone || '') ? 'us' : 'intl';
   const state = { product: 'tee', colour: 'ivory', size: 'M', region };
-  const ids = Object.keys(col.products);
-  $('zc-tabs').innerHTML = ids.map((id) => `<button type="button" role="tab" class="zc-tab" data-product="${id}">${esc(col.products[id].tab || col.products[id].name)}</button>`).join('');
+  function setDesign(name) {
+    const saying = name === 'saying' && base.saying;
+    col = saying ? { ...base, ...base.saying } : base;
+    tag = saying ? 'saying' : owner ? 'gift' : 'chart';
+    $('zc-tabs').innerHTML = Object.keys(col.products).map((id) => `<button type="button" role="tab" class="zc-tab" data-product="${id}">${esc(col.products[id].tab || col.products[id].name)}</button>`).join('');
+    if (!base.saying || !$('zc-design')) return;
+    $('zc-fine').textContent = `Free shipping. Made for you and shipped in 1 to 3 weeks. We keep only ${saying ? 'which saying it is' : 'your eight characters'} for the piece, never your birth details.`;
+    $('zc-design').hidden = false;
+    $('zc-designs').innerHTML = [['pillars', 'My four pillars'], ['saying', `My saying <span class="zc-zh" lang="zh-Hant">${esc(base.saying.zh)}</span>`]]
+      .map(([id, label]) => `<button type="button" class="zc-choice" data-design="${id}" aria-pressed="${(id === 'saying') === Boolean(saying)}">${label}</button>`).join('');
+  }
   const preview = (over = {}) => `/api/design/preview.svg?${new URLSearchParams({ code: col.code, product: state.product, colour: state.colour, size: state.size, v: col.v, ...over })}`;
 
   function draw() {
@@ -204,7 +218,7 @@ export function renderCollection(col, chart, { onNotify, owner, product } = {}) 
     $('zc-ship').innerHTML = [['us', 'United States'], ['intl', 'Other countries']].map(([id, label]) => `<button type="button" class="zc-choice" data-region="${id}" aria-pressed="${id === state.region}">${label}</button>`).join('');
     $('zc-price').textContent = money(state.region === 'intl' ? size.priceIntl : size.price);
     $('zc-order').textContent = col.open ? 'ORDER' : 'NOTIFY ME';
-    const alt = `${cap(chart.animal)} with ${owner ? `${owner}'s` : 'your'} four pillars`;
+    const alt = tag === 'saying' ? `Your Chinese saying ${base.saying.zh}` : `${cap(chart.animal)} with ${owner ? `${owner}'s` : 'your'} four pillars`;
     const oldTrack = $('zc-stage').querySelector('.zc-track');
     const shot = oldTrack && state.shown === state.product ? Math.round(oldTrack.scrollLeft / Math.max(1, oldTrack.clientWidth)) : 0;
     state.shown = state.product;
@@ -224,16 +238,23 @@ export function renderCollection(col, chart, { onNotify, owner, product } = {}) 
     if (track && shot) track.scrollLeft = Math.min(shot, track.children.length - 1) * track.clientWidth;
   }
 
-  function pick(product) {
+  function pick(product, keep) {
     const p = col.products[product];
     state.product = product;
     if (!p.colours.some((c) => c.id === state.colour)) state.colour = p.colours[0].id;
     if (!p.sizes.some((s) => s.id === state.size)) state.size = p.sizes[Math.min(1, p.sizes.length - 1)].id;
-    if (product === 'print') state.size = p.sizes[0].id;
+    if (product === 'print' && !keep) state.size = p.sizes[0].id;
     draw();
   }
 
   $('zc-tabs').addEventListener('click', (ev) => { const b = ev.target.closest('[data-product]'); if (b) { pick(b.dataset.product); track('pick', `${tag}-${b.dataset.product}`, seg); } });
+  $('zc-designs')?.addEventListener('click', (ev) => {
+    const b = ev.target.closest('[data-design]');
+    if (!b) return;
+    setDesign(b.dataset.design);
+    pick(col.products[state.product] ? state.product : 'tee', true);
+    track('pick', `${tag}-${state.product}`, seg);
+  });
   $('zc-colours').addEventListener('click', (ev) => { const b = ev.target.closest('[data-colour]'); if (b) { state.colour = b.dataset.colour; draw(); } });
   $('zc-sizes').addEventListener('click', (ev) => { const b = ev.target.closest('[data-size]'); if (b) { state.size = b.dataset.size; draw(); } });
   $('zc-ship').addEventListener('click', (ev) => { const b = ev.target.closest('[data-region]'); if (b) { state.region = b.dataset.region; draw(); } });
@@ -243,7 +264,7 @@ export function renderCollection(col, chart, { onNotify, owner, product } = {}) 
     track('buy', `${tag}-${state.product}`, seg);
     if (!col.open) {
       // Shop not switched on yet: count interest, and let the page offer the letter.
-      const productId = `zodiac-${state.product}`;
+      const productId = `${tag === 'saying' ? 'saying' : 'zodiac'}-${state.product}`;
       fetch('/api/interest', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ productId, animal: chart.animal, dayMaster: chart.dayMaster.stem }) }).catch(() => {});
       onNotify?.(productId);
       return;
@@ -262,7 +283,11 @@ export function renderCollection(col, chart, { onNotify, owner, product } = {}) 
       btn.textContent = 'ORDER';
     }
   });
-  pick(product && col.products[product] ? product : 'tee');
+  function show(id, name) {
+    setDesign(name);
+    pick(id && col.products[id] ? id : 'tee');
+  }
+  show(product, design);
   // /stats: the collection was seen (scrolled into view), once per render, with the product shown.
   const box = $('zc-tabs');
   if (window.IntersectionObserver && box) {
@@ -273,4 +298,5 @@ export function renderCollection(col, chart, { onNotify, owner, product } = {}) 
     }, { threshold: 0.5 });
     io.observe(box);
   }
+  return { show };
 }

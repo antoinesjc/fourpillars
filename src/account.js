@@ -10,13 +10,14 @@ import { cleanVisit } from './visit.js';
 import { computeChart, ChartInputError } from './bazi.js';
 import { resolvePlace } from './places.js';
 import { designCode, DESIGN_VERSION } from './design/layout.js';
-import { publicCatalog } from './shop/catalog.js';
+import { publicCatalog, sayingCatalog, SAYING_VERSION } from './shop/catalog.js';
 import { weekForecast, mondayOf, nextMonday, fmtWeek } from './forecast.js';
 import { sendEmail } from './email.js';
 import { signInEmail, forecastEmail, accountWelcomeEmail } from './account-email.js';
 import { randomPromo, weeklyPromo } from './merch-promo.js';
 import { favourable } from './lucky.js';
 import { sayingFor } from './saying.js';
+import { sayingCode } from './design/saying.js';
 import { luckPillars } from './luck.js';
 import { board, publicBoard, incomingInvites, peopleRoutes, invitePreview, deleteStatements, BOARD_MAX, INVITES_PER_MONTH, RELATIONS } from './people.js';
 
@@ -315,6 +316,7 @@ async function me(env, acc) {
       past.push({ monday: mon, label: fmtWeek(mon) });
     }
   }
+  const saying = chart ? sayingFor(chart) : null;
   return {
     signedIn: true,
     email: acc.email,
@@ -323,7 +325,11 @@ async function me(env, acc) {
     chart,
     designCode: acc.design_code,
     // The pieces made from this chart (same shape as /api/reading's collection).
-    collection: chart && acc.design_code ? { code: acc.design_code, v: DESIGN_VERSION, animal: chart.animal, products: publicCatalog(), open: Boolean(env.STRIPE_SECRET_KEY) } : null,
+    collection: chart && acc.design_code ? {
+      code: acc.design_code, v: DESIGN_VERSION, animal: chart.animal, products: publicCatalog(), open: Boolean(env.STRIPE_SECRET_KEY),
+      // The same shop with the personal saying on the piece instead of the pillars.
+      saying: { code: sayingCode(saying.stem, saying.strong), v: SAYING_VERSION, zh: saying.zh.join(' '), products: sayingCatalog() },
+    } : null,
     // Without a chart of their own, the catalogue still comes for gifts to people on the board.
     shop: chart && acc.design_code ? null : { v: DESIGN_VERSION, products: publicCatalog(), open: Boolean(env.STRIPE_SECRET_KEY) },
     week,
@@ -334,7 +340,7 @@ async function me(env, acc) {
     orders,
     site,
     // The saying that represents this chart: only ever sent to its account, never by /api/reading.
-    saying: chart ? sayingFor(chart) : null,
+    saying,
     lucky: chart ? favourable(chart) : null,
     // Luck pillars need sex at birth (their direction).
     luck: chart && acc.sex ? luckPillars(chart, acc.sex) : null,

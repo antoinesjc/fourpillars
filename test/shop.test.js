@@ -302,3 +302,27 @@ test('a failed Printify order emails the owner once, even when Stripe retries', 
     assert.deepEqual(mails[0].body.to, ['hello@fourpillarsastro.com']);
   } finally { globalThis.fetch = realFetch; }
 });
+
+test('a paid saying order prints the saying file, and says so to the owner and the buyer', async () => {
+  const calls = [];
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async (url, init) => { calls.push({ url: String(url), body: JSON.parse(init.body || 'null') }); return new Response(JSON.stringify({ id: 'pf_s' }), { status: 200 }); };
+  try {
+    const env = {
+      DB: fakeDb(), SITE_URL: 'https://fourpillarsastro.com', PRINTIFY_API_TOKEN: 't', PRINTIFY_SHOP_ID: '30106505',
+      PRINTIFY_SEND_TO_PRODUCTION: 'false', RESEND_API_KEY: 're_test', EMAIL_FROM: 'x', ORDER_NOTIFY_TO: 'owner@example.com',
+    };
+    await fulfil(env, {
+      id: 'cs_saying', payment_status: 'paid', amount_total: 3800, currency: 'usd',
+      metadata: { design: 's1s', product: 'tee', colour: 'black', size: 'L' },
+      customer_details: { email: 'buyer@example.com', name: 'Ada Lovelace' },
+      collected_information: { shipping_details: { name: 'Ada Lovelace', address: { line1: '1 Main St', city: 'Austin', state: 'TX', postal_code: '78701', country: 'US' } } },
+    });
+    const order = calls.find((c) => c.url.endsWith('/orders.json')).body;
+    assert.equal(order.line_items[0].variant_id, 73204);
+    assert.equal(order.line_items[0].print_areas.front, 'https://fourpillarsastro.com/merch/saying/v1/s1s/tee-black.png');
+    const mails = calls.filter((c) => c.url.includes('resend'));
+    assert.ok(mails.length >= 1);
+    for (const m of mails) assert.match(m.body.html, /野火燒不盡 春風吹又生/);
+  } finally { globalThis.fetch = realFetch; }
+});

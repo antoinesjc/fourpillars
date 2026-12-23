@@ -105,6 +105,7 @@ export function orderKey(o) {
   const p = String(o.product || '');
   if (d.startsWith('fixed:')) return `${d.slice(6) === 'twelve' ? 'twelve' : 'zodiac'}-${p}`;
   if (d.startsWith('card:')) return `card-${p.replace(/^tarot-/, '')}`;
+  if (/^s\d[sg]$/.test(d)) return `saying-${p}`;
   return `chart-${p}`;
 }
 /** Animal and Day Master of the chart an order was made from (none for shop designs). */
@@ -122,11 +123,12 @@ export function productName(k) {
   const [head, ...rest] = s.split('-');
   const tail = rest.join('-');
   if (head === 'chart') return `Your chart: ${PRODUCT_NAMES[tail] || tail.replaceAll('-', ' ')}`;
+  if (head === 'saying') return `Your saying: ${PRODUCT_NAMES[tail] || tail.replaceAll('-', ' ')}`;
   if (head === 'gift') return `Gift for someone: ${PRODUCT_NAMES[tail] || tail.replaceAll('-', ' ')}`;
   if (head === 'card') return `Day Master card: ${tail.replaceAll('-', ' ')}`;
   return cap(s.replaceAll('-', ' '));
 }
-const placeOf = (k) => (k.startsWith('chart-') ? 'reading / account' : k.startsWith('gift-') ? 'my people' : k.startsWith('card-') ? 'card' : 'shop');
+const placeOf = (k) => (k.startsWith('chart-') ? 'reading / account' : k.startsWith('saying-') ? 'account' : k.startsWith('gift-') ? 'my people' : k.startsWith('card-') ? 'card' : 'shop');
 
 // --- where visits came from ----------------------------------------------------------------------
 
@@ -492,7 +494,7 @@ export function renderStats(s, { key = '' } = {}) {
     kpi('Merch attach rate', c.tabs ? fmtPct(pctNum(c.tabsBought, c.tabs)) : na('Needs readings with a tab id (new tracking): then it is chart makers who paid for merch in the same tab ÷ chart makers'), c.tabs ? `${c.tabsBought} of ${c.tabs} chart makers bought` : '% of chart makers who buy'),
   ].join('');
   // Funnel for the chart collection (reading, account, gifts): seen → picked → buy → paid.
-  const chartish = prodRows.filter((x) => /^(chart|gift)-/.test(x.k));
+  const chartish = prodRows.filter((x) => /^(chart|gift|saying)-/.test(x.k));
   const f = { seen: c.opens, picked: chartish.reduce((a, x) => a + x.picked, 0), buy: chartish.reduce((a, x) => a + x.buy, 0), paid: chartish.reduce((a, x) => a + x.paid, 0) };
   const fMax = Math.max(1, f.seen, f.picked, f.buy, f.paid);
   const step = (label, n, prevN, why) => {

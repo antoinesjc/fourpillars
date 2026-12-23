@@ -109,6 +109,8 @@ details.rd-more summary{cursor:pointer;font-family:'Space Grotesk', 'Noto Sans T
 .zc-choices{display:flex;flex-wrap:wrap;gap:8px}
 .zc-choice{font:inherit;font-size:13px;letter-spacing:.08em;min-width:48px;min-height:42px;padding:0 14px;background:transparent;color:#1A1A18;border:1px solid #CFC9BE;cursor:pointer;display:inline-flex;align-items:center;gap:10px}
 .zc-choice[aria-pressed=true]{border-color:#1A1A18;box-shadow:inset 0 0 0 1px #1A1A18}
+.zc-zh{font-family:'FP Brush','Noto Sans TC',serif;font-size:17px;letter-spacing:.04em;white-space:nowrap}
+@media (max-width:640px){.zc-zh{display:none}}
 .zc-swatch{width:16px;height:16px;border-radius:50%;border:1px solid #BDB6AB;flex:none}
 .zc-buy{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:8px;border-top:1px solid #D8D3C9}
 .zc-price{font-size:22px;letter-spacing:.04em}
