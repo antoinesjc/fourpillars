@@ -15,7 +15,10 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 const cap = (s) => (s ? s[0].toUpperCase() + s.slice(1) : '');
 const params = new URLSearchParams(location.search);
 // ?pick=<product>: opened from the merch box of an email (/go/merch), show that piece first.
-const pick = /^[a-z]{2,12}$/.test(params.get('pick') || '') ? params.get('pick') : null;
+// ?pick=saying-<product>: the same piece with the personal saying on it.
+const picked = /^(saying-)?([a-z]{2,12})$/.exec(params.get('pick') || '');
+const pick = picked?.[2] || null;
+let merchDesign = picked?.[1] ? 'saying' : null;
 const inviteToken = /^[a-f0-9]{48}$/.test(params.get('invite') || '') ? params.get('invite') : null;
 let invitePreview = null;
 let inviteAnswered = false;
@@ -191,8 +194,15 @@ function renderSaying(d) {
 <p>${esc(s.why)}</p>
 <p class="sg-carry">${esc(s.carry)}</p>
 <p class="rd-small">${esc(s.from)}</p>
+${d.collection?.saying ? '<p><button type="button" class="rd-btn" id="sg-wear">WEAR YOUR SAYING →</button></p><p class="rd-small">In brush characters on a tee, a bar necklace or a bracelet.</p>' : ''}
 <details class="cp-fold"><summary>How we chose it</summary><p class="rd-small">Each of the ten Day Masters has two sayings: one for a strong Day Master, with plenty of support in the chart, and one for a gentle one. Yours is ${esc(cap(d.chart.dayMaster.polarity))} ${esc(cap(d.chart.dayMaster.element))} (${esc(s.stem)}), and it reads as ${s.strong ? 'strong' : 'gentle'}. No AI and nothing random: the same chart always gets the same saying. <a href="/chinese-sayings">More Chinese sayings &gt;</a></p></details>
 </div>`;
+  $('sg-wear')?.addEventListener('click', () => {
+    merchDesign = 'saying';
+    showTab('merch', true); // draws the collection if it isn't there yet
+    merchView?.show(null, 'saying');
+    scrollTo(0, 0);
+  });
 }
 
 // Story cards: the four designs of the Day Master card.
@@ -220,12 +230,13 @@ function renderCards(d) {
 // first time the tab opens (its photos only load then). A gift box on My people uses the
 // same zc-* ids, so only one of the two is in the page at a time.
 let merchData = null;
+let merchView = null;
 function renderMerch(d) {
   const box = $('ac-merch');
   const col = d.collection;
   merchData = col && d.chart ? d : null;
   const head = `<div class="ac-merch-art" aria-hidden="true"><i class="mo mo-lantern mo-light" style="--s:3"></i><i class="mo mo-coin mo-light" style="--s:2"></i></div>
-<div class="ac-head"><h2>My chart merch</h2><span class="rd-small">Tees, prints, mugs, journals and engraved jewellery, made from your chart</span></div>`;
+<div class="ac-head"><h2>My chart merch</h2><span class="rd-small">Tees, prints, mugs, journals and engraved jewellery, made from your chart or your Chinese saying</span></div>`;
   if (!merchData) { delete box.dataset.code; box.innerHTML = `${head}<p style="margin:0">Add your birth details on My account and the pieces made from your chart appear here.</p>`; return; }
   if (box.dataset.code === col.code) return; // already set up for this chart
   box.dataset.code = col.code;
@@ -238,7 +249,7 @@ function drawMerch() {
   if (!merchData || !zc || zc.querySelector('#zc-tabs')) return;
   $('pp-res')?.querySelector('.gf-box')?.remove(); // a gift box elsewhere holds the zc-* ids
   zc.innerHTML = collectionMarkup();
-  renderCollection(merchData.collection, merchData.chart, { product: pick });
+  merchView = renderCollection(merchData.collection, merchData.chart, { product: pick, design: merchDesign });
 }
 
 function renderWeek(d) {
@@ -277,9 +288,9 @@ function renderOrders(d) {
   const items = d.orders.map((o) => {
     const mine = o.design_code && o.design_code === d.designCode;
     const card = String(o.design_code || '').startsWith('card:');
-    const design = String(o.design_code || '').startsWith('fixed:') ? cap(o.design_code.slice(6).replace(/^(animal|motif)-/, '').replaceAll('-', ' ')) : card ? (o.design_code.slice(5) === d.designCode ? 'Your Day Master card' : 'A Day Master card') : (mine ? 'Your chart' : 'A chart');
+    const design = String(o.design_code || '').startsWith('fixed:') ? cap(o.design_code.slice(6).replace(/^(animal|motif)-/, '').replaceAll('-', ' ')) : card ? (o.design_code.slice(5) === d.designCode ? 'Your Day Master card' : 'A Day Master card') : (mine ? 'Your chart' : /^s\d[sg]$/.test(o.design_code || '') ? 'Your Chinese saying' : 'A chart');
     const detail = card ? esc(o.size.replace('×', ' × ')) : `${esc(cap(o.colour))}${o.size && o.size !== 'one' ? `, ${esc(o.size)}` : ''}`;
-    return `<div class="ac-order"><span class="rd-label">${esc(fmtDate(o.created_at))}${o.amount ? ` · ${money(o.amount)}` : ''}</span><b>${esc(PRODUCT[o.product] || cap(o.product))}</b><span>${esc(design)} · ${detail}</span><span class="rd-label" style="color:#5E8A5C">■ ${esc(STATUS[o.status] || cap(o.status))}</span></div>`;
+    return `<div class="ac-order"><span class="rd-label">${esc(fmtDate(o.created_at))}${o.amount ? ` · ${money(o.amount)}` : ''}</span><b>${esc(o.product === 'tee' && /^s\d/.test(o.design_code || '') ? 'Tee' : PRODUCT[o.product] || cap(o.product))}</b><span>${esc(design)} · ${detail}</span><span class="rd-label" style="color:#5E8A5C">■ ${esc(STATUS[o.status] || cap(o.status))}</span></div>`;
   }).join('');
   box.onclick = (ev) => { if (ev.target.closest('[data-open-merch]')) { ev.preventDefault(); showTab('merch', true); scrollTo(0, 0); } };
   box.innerHTML = `<div class="ac-head"><h2>My orders</h2><span class="rd-small">${link}</span></div>

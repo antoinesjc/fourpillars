@@ -231,6 +231,44 @@ export function resolveItem({ product, colour, size, region = 'us' }) {
   };
 }
 
+// The same tee, bar necklace and bar bracelet with the buyer's personal saying (src/saying.js)
+// in place of the pillars: same blanks, prices and Printify variants, another drawing.
+export const SEAL_INK = '#B23A2A';
+const SAYING_PIECES = {
+  tee: {
+    description: 'Comfort Colors 1717, 100% ring-spun cotton, garment-dyed. Your saying in brush characters down the chest, read top to bottom and right to left, with a red seal of your Day Master.',
+    // Same 15 x 17 in canvas at 250 dpi: characters up to 1.8 in, the whole block up to 9.6 in tall.
+    canvas: { width: 3745, height: 4248, layout: 'columns', maxEm: 450, maxHeight: 2400, top: 240, dpi: 250 },
+  },
+  bar: {
+    description: 'Slim vertical bar necklace in stainless steel. Your saying engraved top to bottom in brush characters, as Chinese is written. Comes on an 18 in chain.',
+    canvas: { width: 423, height: 2860, layout: 'column', maxEm: 290, fill: 0.88, dpi: 1900 },
+  },
+  bracelet: {
+    description: 'Flat bar bracelet in stainless steel on an adjustable chain. Your saying engraved in one line of brush characters. Comes in a gift box.',
+    canvas: { width: 2860, height: 424, layout: 'row', maxEm: 290, fill: 0.88, dpi: 1900 },
+  },
+};
+
+// There are only 20 sayings, so their print files are ready-made: scripts/build-saying-merch.mjs
+// writes them to public/merch/saying/. Bump the version when the drawing changes.
+export const SAYING_VERSION = 1;
+export const SAYING_PRODUCTS = Object.keys(SAYING_PIECES);
+
+// resolveItem for a personal saying (code: src/design/saying.js): only the pieces above.
+export function resolveSayingItem(code, choice) {
+  const piece = Object.hasOwn(SAYING_PIECES, choice.product) ? SAYING_PIECES[choice.product] : null;
+  const item = piece && resolveItem(choice);
+  // Engraving is the same black file for every metal; the tee's ink follows the cloth.
+  const file = `/merch/saying/v${SAYING_VERSION}/${code}/${choice.product}${choice.product === 'tee' ? `-${choice.colour}` : ''}.png`;
+  return item ? { ...item, ...piece, sealInk: SEAL_INK, file } : null;
+}
+
+export function sayingCatalog() {
+  const all = publicCatalog();
+  return Object.fromEntries(Object.entries(SAYING_PIECES).map(([id, p]) => [id, { ...all[id], description: p.description }]));
+}
+
 // What the reading page needs to draw the picker.
 export function publicCatalog() {
   return Object.fromEntries(Object.entries(PRODUCTS).map(([id, p]) => [id, {

@@ -8,6 +8,7 @@
 // Workers, and needs no CompressionStream.
 
 import { GLYPH_DATA, GLYPH_INDEX } from './glyphs.js';
+import { markBitmap } from './brush.js';
 
 let glyphBytes = null;
 async function glyphData() {
@@ -172,10 +173,14 @@ function hexRgb(hex) {
   return [n >> 16, (n >> 8) & 0xFF, n & 0xFF];
 }
 
-// placed: output of placeDesign(); opts: { width, height, ink, paper?, labelAlpha (0..1), dpi }
+// placed: output of placeDesign() or placeSaying(); opts: { width, height, ink, paper?, labelAlpha (0..1), dpi, sealInk? }
+// With a seal the palette is split: 0..127 is the ink at alpha i/127, 128..255 the seal's red at (i-128)/127.
 export async function renderPng(placed, opts) {
   const { width: W, height: H } = opts;
-  const glyphs = await glyphData();
+  const marks = placed.marks || [];
+  const glyphs = placed.glyphs.length ? await glyphData() : null;
+  const two = marks.some((m) => m.kind === 'seal');
+  if (two && opts.paper) throw new Error('a seal needs a transparent print');
   const labelAlpha = opts.labelAlpha ?? 1;
 
   // Row items: animal spans and glyph bitmap rows, keyed by y.
@@ -185,6 +190,16 @@ export async function renderPng(placed, opts) {
     const [gx, gy, gw, gh, off] = GLYPH_INDEX[g.key];
     const scale = g.key.startsWith('L') ? labelAlpha : 1;
     items.push({ y0: g.y + gy, y1: g.y + gy + gh, x0: g.x + gx, w: gw, off, scale, oy: g.y + gy });
+  }
+  const drawn = new Map();
+  for (const m of marks) {
+    const id = `${m.kind}${m.char}${m.size}`;
+    if (!drawn.has(id)) {
+      const data = markBitmap(m);
+      if (two) for (let i = 0; i < data.length; i++) { const v = data[i] >> 1; data[i] = m.kind === 'seal' && v ? 128 + v : v; }
+      drawn.set(id, data);
+    }
+    items.push({ y0: m.y, y1: m.y + m.size, x0: m.x, w: m.size, off: 0, scale: 1, oy: m.y, data: drawn.get(id) });
   }
   for (const it of items) {
     if (it.x0 < 0 || it.y0 < 0 || it.y1 > H || (it.w ? it.x0 + it.w : it.spans.at(-1)?.[1] ?? 0) > W) throw new Error('design does not fit the canvas');
@@ -211,12 +226,13 @@ export async function renderPng(placed, opts) {
       z.run(0, a - x);
       if (!g) z.run(255, b - a);
       else {
+        const src = g.data || glyphs;
         const base = g.off + (y - g.oy) * g.w;
         let i = 0;
         while (i < g.w) {
-          const v = glyphs[base + i];
+          const v = src[base + i];
           let j = i + 1;
-          while (j < g.w && glyphs[base + j] === v) j++;
+          while (j < g.w && src[base + j] === v) j++;
           z.run(g.scale === 1 ? v : Math.round(v * g.scale), j - i);
           i = j;
         }
@@ -239,6 +255,13 @@ export async function renderPng(placed, opts) {
   for (let i = 0; i < 256; i++) {
     for (let k = 0; k < 3; k++) plte[i * 3 + k] = paper ? Math.round(paper[k] + (ink[k] - paper[k]) * (i / 255)) : ink[k];
     trns[i] = i;
+  }
+  if (two) {
+    const seal = hexRgb(opts.sealInk);
+    for (let i = 0; i < 256; i++) {
+      if (i >= 128) plte.set(seal, i * 3);
+      trns[i] = Math.round(((i % 128) * 255) / 127);
+    }
   }
   const ppm = Math.round((opts.dpi || 300) / 0.0254);
   const phys = new Uint8Array(9);
