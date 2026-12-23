@@ -252,7 +252,7 @@ const SAYING_PIECES = {
 
 // There are only 20 sayings, so their print files are ready-made: scripts/build-saying-merch.mjs
 // writes them to public/merch/saying/. Bump the version when the drawing changes.
-export const SAYING_VERSION = 1;
+export const SAYING_VERSION = 2;
 export const SAYING_PRODUCTS = Object.keys(SAYING_PIECES);
 
 // resolveItem for a personal saying (code: src/design/saying.js): only the pieces above.

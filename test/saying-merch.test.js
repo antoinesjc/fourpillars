@@ -57,7 +57,7 @@ test('only the tee, bar necklace and bracelet carry a saying, at the usual price
   const choice = { product: 'bar', colour: 'gold', size: 'one', region: 'intl' };
   const [a, b] = [resolveSayingItem('s0s', choice), resolveItem(choice)];
   for (const k of ['price', 'variantId', 'blueprintId', 'printProviderId', 'title']) assert.equal(a[k], b[k]);
-  assert.equal(printUrl({ SITE_URL: 'https://fourpillarsastro.com' }, a, 's0s'), 'https://fourpillarsastro.com/merch/saying/v1/s0s/bar.png');
+  assert.equal(printUrl({ SITE_URL: 'https://fourpillarsastro.com' }, a, 's0s'), 'https://fourpillarsastro.com/merch/saying/v2/s0s/bar.png');
 });
 
 test('preview, and names on /stats', async () => {
@@ -71,4 +71,10 @@ test('preview, and names on /stats', async () => {
   assert.equal((await designPreview(new Request(mug), mug, {})).status, 400);
   assert.equal(orderKey({ design_code: 's1s', product: 'bar' }), 'saying-bar');
   assert.equal(productName('saying-bar'), 'Your saying: bar necklace');
+});
+
+test('海 器 煉 鍊 use the Traditional Chinese drawing, not the Japanese one', () => {
+  // Yuji Boku draws these the Japanese way; the site and the print files take them from the second font.
+  const second = readFileSync('public/css/brush.css', 'utf8').split('fp-brush-2.woff2')[1];
+  for (const c of '海器煉鍊') assert.ok(second.includes(`U+${c.codePointAt(0).toString(16).toUpperCase()}`), c);
 });

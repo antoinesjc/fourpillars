@@ -320,7 +320,7 @@ test('a paid saying order prints the saying file, and says so to the owner and t
     });
     const order = calls.find((c) => c.url.endsWith('/orders.json')).body;
     assert.equal(order.line_items[0].variant_id, 73204);
-    assert.equal(order.line_items[0].print_areas.front, 'https://fourpillarsastro.com/merch/saying/v1/s1s/tee-black.png');
+    assert.equal(order.line_items[0].print_areas.front, 'https://fourpillarsastro.com/merch/saying/v2/s1s/tee-black.png');
     const mails = calls.filter((c) => c.url.includes('resend'));
     assert.ok(mails.length >= 1);
     for (const m of mails) assert.match(m.body.html, /野火燒不盡 春風吹又生/);
