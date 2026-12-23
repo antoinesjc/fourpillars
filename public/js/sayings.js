@@ -113,9 +113,12 @@ const SCENES = {
   // The stream falls, the sash blows, and the sun and moon take turns.
   change: [212, 212, 24, 18, (c, t) => {
     const p = (t % 12) / 12, night = floor(t / 12) % 2;
-    const x = 22 + p * 118, y = 92 - sin(p * PI) * 52;
-    if (night) disc(c, round(x), round(y), 11, (i, j) => (hypot(i + 5, j + 2) > 9 ? GOLD : null), INK);
-    else disc(c, round(x), round(y), 11, () => RED, RED);
+    // The arc stays in the open sky, clear of the figure's face.
+    const x = round(36 + p * 44), y = round(98 - sin(p * PI) * 54);
+    dither(c, min(1, p * 7, (1 - p) * 7), (s) => {
+      if (night) disc(s, x, y, 11, (i, j) => (hypot(i + 5, j + 2) > 9 ? GOLD : null), INK);
+      else disc(s, x, y, 11, () => RED, RED);
+    });
     put(c, 'ladyFill');
     dither(c, 0.999, (s) => {
       putRows(s, 'stream', (j) => (j < 42 ? sin(j * 0.35 - t * 2.2) * 1.3 : j > 76 ? sin(j * 0.5 - t * 1.6) * 2 : 0));
