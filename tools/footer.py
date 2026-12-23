@@ -18,6 +18,7 @@ HUBS = [
     ('/2027', 'The 2027 Fire Goat year', 'Horoscopes, CNY, Tai Sui, feng shui'),
     ('/compatibility', 'Compatibility', 'Calculator and all 78 pairs'),
     ('/day-masters', 'Day Masters', 'The ten Day Masters of BaZi'),
+    ('/chinese-sayings', 'Chinese sayings', 'Old words and what they mean'),
     ('/blog', 'Guides', 'What is BaZi, yin and yang and more'),
     ('/#chart', 'Free reading', 'Your four pillars in seconds'),
     ('/shop', 'Shop', 'The Zodiac Collection'),

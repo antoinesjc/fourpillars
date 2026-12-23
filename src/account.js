@@ -16,6 +16,7 @@ import { sendEmail } from './email.js';
 import { signInEmail, forecastEmail, accountWelcomeEmail } from './account-email.js';
 import { randomPromo, weeklyPromo } from './merch-promo.js';
 import { favourable } from './lucky.js';
+import { sayingFor } from './saying.js';
 import { luckPillars } from './luck.js';
 import { board, publicBoard, incomingInvites, peopleRoutes, invitePreview, deleteStatements, BOARD_MAX, INVITES_PER_MONTH, RELATIONS } from './people.js';
 
@@ -332,6 +333,8 @@ async function me(env, acc) {
     forecastTz: acc.forecast_tz || acc.birth_tz || null,
     orders,
     site,
+    // The saying that represents this chart: only ever sent to its account, never by /api/reading.
+    saying: chart ? sayingFor(chart) : null,
     lucky: chart ? favourable(chart) : null,
     // Luck pillars need sex at birth (their direction).
     luck: chart && acc.sex ? luckPillars(chart, acc.sex) : null,

@@ -535,3 +535,25 @@ h1,h2,h3,.wb-btn{font-variant-ligatures:none}
 .hp-faq .ans p{margin:0 0 10px}.hp-faq .ans p:last-child{margin:0}
 @media (max-width:760px){.hp-faq summary{font-size:20px;padding:14px 16px}.hp-faq .ans{font-size:19px;padding:12px 16px 16px}}
 .la-card:last-child:nth-child(3n+1){grid-column:1/-1}
+
+/* The saying that represents you: on /account, and locked on /reading */
+.sg-box{background:#22211F;color:#F2EEE6;box-shadow:6px 6px 0 #A33A2C;flex-direction:row;gap:36px;align-items:center;padding:32px 40px}
+.sg-scroll{position:relative;flex:none;box-sizing:border-box;min-width:170px;min-height:330px;padding:34px 28px;background:#FAF8F3;color:#22211F;display:flex;flex-direction:row-reverse;gap:12px;justify-content:center;align-items:flex-start;font-family:'FP Brush','Noto Sans TC',serif;font-size:62px;line-height:1.08}
+.sg-scroll::before,.sg-scroll::after{content:'';position:absolute;left:-10px;right:-10px;height:12px;background:#A33A2C}
+.sg-scroll::before{top:0}.sg-scroll::after{bottom:0}
+.sg-scroll span{writing-mode:vertical-rl;white-space:nowrap}
+.sg-scroll.is-long{font-size:46px}
+.sg-text{display:flex;flex-direction:column;gap:12px;min-width:0}
+.sg-text p{margin:0}
+.sg-box .rd-label,.sg-box .rd-small{color:#D6D0C6}
+.ac-box.sg-box h2{font-size:38px}
+.sg-py{color:#E07A68;font-family:'Space Grotesk',sans-serif;font-size:17px}
+.sg-carry{border-left:4px solid #A33A2C;padding-left:14px}
+.sg-box .cp-fold{border-top:2px dashed #4F4B46;padding-top:14px}
+.sg-box a:not(.rd-btn){color:#F2EEE6}
+.sg-box .rd-btn{border-color:#F2EEE6;display:inline-flex;align-items:center}
+.sg-text p:has(.rd-btn){flex:none}
+.sg-lock .sg-scroll{flex-direction:column;align-items:center;justify-content:center;gap:14px}
+.sg-lock .sg-scroll i{width:48px;height:48px;background:conic-gradient(#22211F 25%,#8E887F 0 50%,#22211F 0 75%,#C9C3B9 0) 0 0/12px 12px}
+@media (max-width:760px){.sg-box{flex-direction:column;padding:28px 20px;gap:26px}.ac-box.sg-box h2{font-size:32px}.sg-scroll{min-height:290px}}
+.sg-box .cp-fold summary{color:#D6D0C6}
