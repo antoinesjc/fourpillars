@@ -423,6 +423,9 @@ header.fp-menu-open > nav[aria-label="Main"] a:active{background:#22211F;color:#
 .ac-tabs{display:flex;flex-wrap:wrap;gap:8px}
 .ac-tab{cursor:pointer;border:2px solid #22211F}
 .ac-tab[aria-selected="false"]{background:transparent;color:#22211F}.ac-tab[aria-selected="false"]:hover{background:#E8E2D8}
+.ac-tab[data-tab=merch],.ac-tab[data-tab=merch][aria-selected="false"]{background:#A33A2C;border-color:#A33A2C;color:#FAF8F3}
+.ac-tab[data-tab=merch][aria-selected="false"]:hover{background:#8A2F23;border-color:#8A2F23}
+.ac-tab[data-tab=merch][aria-selected="true"]{border-color:#22211F;box-shadow:3px 3px 0 #22211F}
 .ac-pane{display:flex;flex-direction:column;gap:28px}.ac-pane[hidden]{display:none}
 #ac-tab-member .ac-box{max-width:720px}
 /* Members: luck pillars (public/js/luck.js) */

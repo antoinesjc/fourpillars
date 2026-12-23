@@ -84,7 +84,7 @@ test('Sunday forecast goes to every account with it on, at 8am their time, once'
     assert.deepEqual(sent.map((m) => m.to[0]), ['member@x.co', 'free@x.co']);
     assert.match(sent[0].subject, /14–20 Dec/);
     assert.match(sent[1].html, /now part of your free Four Pillars account/); // first one says hello
-    assert.match(sent[0].html, /go\/merch\?p=\w+&(amp;)?e=forecast/); // ends with the merch box
+    assert.match(sent[0].html, /go\/merch\?p=[\w-]+&(amp;)?e=forecast/); // ends with the merch box
     assert.equal((await runForecasts(env, sun + 3600e3)).sent, 0); // not twice
     assert.equal(DB.raw.prepare("SELECT last_forecast_week FROM accounts WHERE email = 'member@x.co'").get().last_forecast_week, '2026-12-14');
   } finally {
@@ -189,7 +189,7 @@ test('new accounts join the email list once, with the welcome email; toggle and 
     assert.equal(sent.filter((m) => m.to[0] === 'new@x.co' && /Welcome/.test(m.subject)).length, 1); // no second welcome
     const w = sent.find((m) => m.to[0] === 'new@x.co' && /Welcome/.test(m.subject));
     assert.match(w.html, /WHAT YOUR ACCOUNT GIVES YOU/);
-    assert.match(w.html, /\/go\/merch\?p=\w+&amp;e=account-welcome&amp;t=[a-f0-9]{32}|\/go\/merch\?p=\w+&e=account-welcome&t=[a-f0-9]{32}/);
+    assert.match(w.html, /\/go\/merch\?p=[\w-]+&amp;e=account-welcome&amp;t=[a-f0-9]{32}|\/go\/merch\?p=[\w-]+&e=account-welcome&t=[a-f0-9]{32}/);
     assert.deepEqual(w.tags, [{ name: 'kind', value: 'account-welcome' }]);
 
     // The chart's merch shows on the account page once a chart is saved.
@@ -217,7 +217,7 @@ test('mailing list CSV leaves out test addresses', () => {
 
 test('merch box: a different piece each week, tracked clicks land on the piece', async () => {
   const { weeklyPromo, randomPromo, PROMO_IDS, merchClick, promoBlock } = await import('../src/merch-promo.js');
-  const weeks = ['2026-12-21', '2026-12-28', '2027-01-04', '2027-01-11', '2027-01-18', '2027-01-25', '2027-02-01'];
+  const weeks = ['2026-12-21', '2026-12-28', '2027-01-04', '2027-01-11', '2027-01-18', '2027-01-25', '2027-02-01', '2027-02-08', '2027-02-15', '2027-02-22'];
   const seq = weeks.map((w) => weeklyPromo(7, w));
   for (let i = 1; i < seq.length; i++) assert.notEqual(seq[i], seq[i - 1]);
   assert.equal(new Set(seq.slice(0, PROMO_IDS.length)).size, PROMO_IDS.length); // all pieces before any repeats
@@ -228,6 +228,14 @@ test('merch box: a different piece each week, tracked clicks land on the piece',
   const b = promoBlock({ site: 'https://x.co', id: 'pendant', kind: 'forecast', token: 'a'.repeat(32), chart });
   assert.match(b.html, /email\/merch\/pendant\.jpg/);
   assert.match(b.html, /Dog and your eight characters/);
+  // The saying pieces show the reader's own saying, in words and in the photo.
+  const { sayingFor } = await import('../src/saying.js');
+  const { SAYING_CODES, sayingCode } = await import('../src/design/saying.js');
+  const s = sayingFor(chart);
+  const own = promoBlock({ site: 'https://x.co', id: 'saying-bar', kind: 'forecast', token: 'a'.repeat(32), chart });
+  assert.ok(own.html.includes(`email/merch/saying/bar-${sayingCode(s.stem, s.strong)}.jpg`) && own.html.includes(s.zh.join(' ')));
+  assert.match(promoBlock({ site: 'https://x.co', id: 'saying-tee', kind: 'account-welcome' }).html, /saying\/tee-s1s\.jpg/);
+  for (const c of SAYING_CODES) for (const k of ['tee', 'bar', 'bracelet']) assert.ok(readFileSync(`public/email/merch/saying/${k}-${c}.jpg`).length > 3000);
 
   const DB = fakeDb();
   DB.raw.prepare("INSERT INTO accounts (email, email_token) VALUES ('a@x.co', ?)").run('b'.repeat(32));
@@ -236,6 +244,8 @@ test('merch box: a different piece each week, tracked clicks land on the piece',
   assert.equal(r.headers.get('location'), 'https://fourpillarsastro.com/account?pick=pendant#merch');
   r = await merchClick(new URL('https://fourpillarsastro.com/go/merch?p=cardprint&e=account-welcome'), env);
   assert.equal(r.headers.get('location'), 'https://fourpillarsastro.com/account#ac-cards');
+  r = await merchClick(new URL('https://fourpillarsastro.com/go/merch?p=saying-bar&e=nope'), env);
+  assert.equal(r.headers.get('location'), 'https://fourpillarsastro.com/account?pick=saying-bar#merch');
   r = await merchClick(new URL('https://fourpillarsastro.com/go/merch?p=nope&e=forecast'), env);
   assert.equal(r.headers.get('location'), 'https://fourpillarsastro.com/account#merch');
   const rows = DB.raw.prepare('SELECT kind, product, account_id FROM email_merch_clicks ORDER BY id').all();

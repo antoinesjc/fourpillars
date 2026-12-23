@@ -628,7 +628,7 @@ ${step('Paid', f.paid, f.buy)}</div>`;
       String(m.sent), m.sent ? fmtPct(pctNum(m.delivered || 0, m.sent)) : '—', m.rates.open, m.rates.click, m.rates.clickToOpen, String((m.bounced || 0) + (m.complained || 0)),
     ], { empty: 'No tracked emails yet.', raw: (m) => [m.name, m.sent, m.delivered, m.opened, m.clicked, m.opened ? m.clicked / m.opened : -1, (m.bounced || 0) + (m.complained || 0)] });
   exportData.email = mailRows.map((m) => ({ email: m.name, kind: m.kind, sent: m.sent, delivered: m.delivered, opened: m.opened, clicked: m.clicked, bounced: m.bounced, complained: m.complained, first: m.first, last: m.last }));
-  const PIECES = { tee: 'Chart tee', pendant: 'Round pendant', dogtag: 'Dog tag', bar: 'Bar necklace', bracelet: 'Bar bracelet', cardprint: 'Day Master card print' };
+  const PIECES = { 'saying-tee': 'Saying tee', 'saying-bar': 'Saying bar necklace', 'saying-bracelet': 'Saying bracelet', tee: 'Chart tee', pendant: 'Round pendant', dogtag: 'Dog tag', bar: 'Bar necklace', bracelet: 'Bar bracelet', cardprint: 'Day Master card print' };
   const emT = table('emT', [{ label: 'Email' }, { label: 'Piece shown' }, { label: 'Sent', num: 1 }, { label: 'Clicks', num: 1 }, { label: 'People', num: 1 }, { label: 'Click rate', num: 1 }],
     s.emailMerch, (m) => [esc(MAIL_NAMES[m.kind] || m.kind), esc(PIECES[m.product] || m.product), String(m.sent), String(m.clicks), String(m.people), m.sent ? fmtPct(pctNum(m.people, m.sent)) : '—'],
     { empty: 'No account emails with a merch box sent yet.', raw: (m) => [m.kind, m.product, m.sent, m.clicks, m.people, m.sent ? m.people / m.sent : -1] });
