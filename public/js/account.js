@@ -288,7 +288,7 @@ function renderOrders(d) {
   const items = d.orders.map((o) => {
     const mine = o.design_code && o.design_code === d.designCode;
     const card = String(o.design_code || '').startsWith('card:');
-    const design = String(o.design_code || '').startsWith('fixed:') ? cap(o.design_code.slice(6).replace(/^(animal|motif)-/, '').replaceAll('-', ' ')) : card ? (o.design_code.slice(5) === d.designCode ? 'Your Day Master card' : 'A Day Master card') : (mine ? 'Your chart' : /^s\d[sg]$/.test(o.design_code || '') ? 'Your Chinese saying' : 'A chart');
+    const design = String(o.design_code || '').startsWith('fixed:') ? cap(o.design_code.slice(6).replace(/^(animal|motif)-/, '').replaceAll('-', ' ').replace(/^paper(animal)? /, 'paper-cut ')) : card ? (o.design_code.slice(5) === d.designCode ? 'Your Day Master card' : 'A Day Master card') : (mine ? 'Your chart' : /^s\d[sg]$/.test(o.design_code || '') ? 'Your Chinese saying' : 'A chart');
     const detail = card ? esc(o.size.replace('×', ' × ')) : `${esc(cap(o.colour))}${o.size && o.size !== 'one' ? `, ${esc(o.size)}` : ''}`;
     return `<div class="ac-order"><span class="rd-label">${esc(fmtDate(o.created_at))}${o.amount ? ` · ${money(o.amount)}` : ''}</span><b>${esc(o.product === 'tee' && /^s\d/.test(o.design_code || '') ? 'Tee' : PRODUCT[o.product] || cap(o.product))}</b><span>${esc(design)} · ${detail}</span><span class="rd-label" style="color:#257A4C">■ ${esc(STATUS[o.status] || cap(o.status))}</span></div>`;
   }).join('');

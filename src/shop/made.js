@@ -72,7 +72,7 @@ export const MADE = {
     art: (a, c) => `emb-${a}-${c === 'black' ? 'cream' : 'ink'}.png`,
   },
   hoodie: {
-    name: 'Hoodie', tab: 'Hoodie', kind: 'Hoodies', designs: ['motif-gate', 'motif-lionhead'],
+    name: 'Hoodie', tab: 'Hoodie', kind: 'Hoodies', designs: ['motif-gate', 'motif-lionhead', 'paper-dragon'],
     colour: { black: { label: 'Black', swatch: '#1E1E1E' }, sand: { label: 'Sand', swatch: '#DCD2BE' } },
     size: CREW_SIZES, sizeLabels: {},
     variants: Object.fromEntries(Object.entries(HOODIE).map(([c, ids]) => [c, Object.fromEntries(CREW_SIZES.map((s, i) => [s, ids[i]]))])),
@@ -116,7 +116,7 @@ export const PRINTIFY_PRODUCTS = {
     dragon: '6b1cce81106e39543402d512', snake: '6b1cced08827d9c11300afbf', horse: '6b1ccef7f675756e7d07df6e', goat: '6b1ccefa8827d9c11300b007',
     monkey: '6b1ccefb8827d9c11300b00a', rooster: '6b1ccefd7af0efc5df022000', dog: '6b1cceff7ee43857f00137db', pig: '6b1ccf007af0efc5df022010',
   },
-  hoodie: { gate: '6b20a031a9fae8508c0e85da', lionhead: '6b20a033f78814ddfa0d3e95' },
+  hoodie: { gate: '6b20a031a9fae8508c0e85da', lionhead: '6b20a033f78814ddfa0d3e95', paperdragon: '6b2d41563f838ad54408fccc' },
   phone: {
     rat: '6b1ccf0e7771576db509b618', ox: '6b1ccf42106e39543402d658', tiger: '6b1ccf448827d9c11300b093', rabbit: '6b1ccf457af0efc5df02206c',
     dragon: '6b1ccf47106e39543402d65f', snake: '6b1ccf49106e39543402d661', horse: '6b1ccf4b106e39543402d665', goat: '6b1ccf77b0f79b8c1a0a4182',
@@ -132,7 +132,7 @@ export const PRINTIFY_PRODUCTS = {
 export const MADE_COUNTRIES = TEE_COUNTRIES;
 
 // The key a piece's photos and Printify product go by: 'cap-dragon', 'sticker-twelve', 'cap-cloud'.
-export const madeKey = (product, design) => `${product}-${design === 'twelve' ? 'twelve' : design.replace(/^(animal|motif)-/, '')}`;
+export const madeKey = (product, design) => `${product}-${design === 'twelve' ? 'twelve' : design.replace(/^(animal|motif)-/, '').replace(/^paper-/, 'paper')}`;
 
 // Photos of one made piece for the mockup proxy: { colours: { colour: [productId, variantId] }, cameras }.
 export function madeMockup(key) {

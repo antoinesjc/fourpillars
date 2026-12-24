@@ -75,12 +75,13 @@ function shotMatrix(h, w, ht) {
   return `matrix3d(${a / w},${d / w},0,${g / w},${b / ht},${e / ht},0,${hh / ht},0,0,1,0,${c},${f},0,${i})`;
 }
 
-const printImg = (s, href, w, ht, lazy) => (s.h ? `<img class="zc-shot-print" src="${href}" alt=""${lazy ? ' loading="lazy"' : ''} style="width:${w}px;height:${ht}px;transform:${shotMatrix(s.h, w, ht)}${s.clip ? `;clip-path:${s.clip}` : ''}">` : '');
+const printImg = (s, href, w, ht, lazy) => (s.h && href ? `<img class="zc-shot-print" src="${href}" alt=""${lazy ? ' loading="lazy"' : ''} style="width:${w}px;height:${ht}px;transform:${shotMatrix(s.h, w, ht)}${s.clip ? `;clip-path:${s.clip}` : ''}">` : '');
 
 // key: the photo set in /api/mockup/<key>/..., the product itself unless it is a made piece
 // such as cap-dragon. scene: an optional branded photo shown first (rice-paper scene with the
 // print already on it, from scripts/shop-scenes/build.py).
-export function gallery(product, colour, href, alt, key = product, scene = null) {
+// line 'paper': the paper-cut line, whose photos skip the rice paper and seal (css .zc-gallery-paperline).
+export function gallery(product, colour, href, alt, key = product, scene = null, line = '') {
   const { aspect, shots } = SHOTS[product];
   const w = DESIGN_BASE;
   const ht = Math.round(DESIGN_BASE * aspect * 10) / 10;
@@ -90,7 +91,7 @@ export function gallery(product, colour, href, alt, key = product, scene = null)
 <img class="zc-shot-photo" src="${s.scene || `/api/mockup/${key}/${colour}/${s.cam}.jpg`}" alt="" width="${SHOT_PX}" height="${SHOT_PX}"${n ? ' loading="lazy"' : ''}>
 ${s.scene ? '' : printImg(s, href, w, ht, false)}
 </div></div>`).join('');
-  return `<div class="zc-gallery zc-gallery-${colour}" role="region" aria-roledescription="carousel" aria-label="${esc(alt)}">
+  return `<div class="zc-gallery zc-gallery-${colour}${line ? ` zc-gallery-${line}line` : ''}" role="region" aria-roledescription="carousel" aria-label="${esc(alt)}">
 <div class="zc-track" tabindex="0">${slides}</div>
 <button type="button" class="zc-nav zc-prev" aria-label="Previous photo">‹</button>
 <button type="button" class="zc-nav zc-next" aria-label="Next photo">›</button>

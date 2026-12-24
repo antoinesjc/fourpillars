@@ -103,6 +103,7 @@ const between = (col, r) => `date(${col}, '${TZ}') BETWEEN '${r.from}' AND '${r.
 export function orderKey(o) {
   const d = String(o.design_code || '');
   const p = String(o.product || '');
+  if (d.startsWith('fixed:paper')) return d.startsWith('fixed:paper-') ? `paper-dragon-${p}` : `paper-animal-${p}`;
   if (d.startsWith('fixed:')) return `${d.slice(6) === 'twelve' ? 'twelve' : 'zodiac'}-${p}`;
   if (d.startsWith('card:')) return `card-${p.replace(/^tarot-/, '')}`;
   if (/^s\d[sg]$/.test(d)) return `saying-${p}`;
@@ -479,7 +480,7 @@ export function renderStats(s, { key = '' } = {}) {
   for (const v of s.shopViews) { const x = prod(v.k); x.opened += v.n; x.shop = true; }
   for (const o of s.orders) {
     const x = prod(orderKey(o));
-    if (x.k.startsWith('twelve-') || x.k.startsWith('zodiac-')) x.shop = true;
+    if (x.k.startsWith('twelve-') || x.k.startsWith('zodiac-') || x.k.startsWith('paper-')) x.shop = true;
     x.checkouts += 1;
     if (o.paid) { x.paid += 1; x.revenue += (o.amount || 0) - (o.refunded_amount || 0); if (o.refunded_amount) x.refunds += 1; }
   }

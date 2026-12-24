@@ -96,6 +96,11 @@ const MOCKUPS = {
     colours: { white: ['6b1cba0dedc1cc68a70441d4', 65216] },
     cameras: { right: 6311, 'context-4': 71723, 'context-7': 71754 },
   },
+  // "Four Pillars: Paper dragon mug (site photos, do not delete)": the art is already on it.
+  'mug-paperdragon': {
+    colours: { white: ['6b2d4157d4de58738500212e', 65216] },
+    cameras: { right: 6311, 'context-4': 71723, 'context-7': 71754 },
+  },
   journal: {
     colours: { cream: ['6b1cba1ccf8c3ed42d00d7b1', 65223], black: ['6b1cba1d9b4f81664e0cd1ad', 65223] },
     cameras: { front: 7338, opened: 7340, cover: 7342, context: 7343 },
