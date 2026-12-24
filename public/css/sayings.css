@@ -1,10 +1,9 @@
 /* Chinese sayings: /chinese-sayings and its articles. Builds on bazi.css (wb-*) and blog.css. */
-.sy-scene,.sy-step{image-rendering:pixelated;display:block;max-width:100%;height:auto}
+.sy-scene,.sy-step{display:block;max-width:100%;height:auto}
 .sy-intro{color:#33363B;font-size:24px}
 .sy-n{font-family:Archivo, 'Noto Sans TC', sans-serif;font-size:.78em;font-weight:600}
 .sy-hero-art{align-items:center;padding-bottom:16px}
-.sy-hero-art .sy-scene{width:min(100%,520px)}
-.sy-hero-art .sy-missing{width:min(100%,420px)}
+.sy-hero-art .sy-scene{width:min(100%,620px);border-radius:22px}
 .sy-link{margin-left:18px}
 
 /* The five sayings, listed under the hero */
@@ -25,12 +24,6 @@
 .sy-zh.is-long{font-size:clamp(38px,4.6vw,60px)}
 .sy-py{margin:0;color:#CF3F27;font-family:Archivo, 'Noto Sans TC', sans-serif;font-size:17px;line-height:1.4}
 .sy-step{margin-top:16px}
-.sy-step[data-say=step-letting]{width:405px}
-.sy-step[data-say=step-missing]{width:180px}
-.sy-step[data-say=step-patience]{width:120px}
-.sy-step[data-say=step-change]{width:111px}
-.sy-step[data-say=step-behind]{width:325px}
-.sy-step[data-say=step-uncertainty]{width:450px}
 .sy-right{display:flex;flex-direction:column;gap:18px}
 .sy-right p{color:#33363B}
 .sy-right .wb-label{color:#CF3F27;margin:0}
@@ -57,11 +50,10 @@
 
 /* Topic cards */
 .sy-cards{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
-.sy-card a{box-sizing:border-box;display:flex;flex-direction:column;gap:10px;height:100%;background:#FFFFFF;padding:20px;text-decoration:none;color:#17191C;transition:transform .1s,box-shadow .1s;border-radius:18px}
+.sy-card a{overflow:hidden;box-sizing:border-box;display:flex;flex-direction:column;gap:10px;height:100%;background:#FFFFFF;padding:20px;text-decoration:none;color:#17191C;transition:transform .1s,box-shadow .1s;border-radius:18px}
 .sy-card a:hover{transform:translateY(-4px);}
-.sy-card-art{height:240px;margin:-20px -20px 6px;padding:16px;background:#F3F2EE;border-bottom:1px solid #D9D8D4;display:flex;align-items:center;justify-content:center;box-sizing:border-box}
-.sy-card-art .sy-scene{max-height:100%;width:auto;height:100%}
-.sy-card-art .sy-patience{height:auto;width:100%}
+.sy-card-art{display:block;margin:-20px -20px 6px}
+.sy-card-art .sy-scene{width:100%}
 .wb .sy-card h3{font-size:27px;line-height:1.12;letter-spacing:0;font-weight:500}
 .sy-card p{margin:0;color:#33363B;font-size:21px}
 
@@ -112,7 +104,7 @@
   .sy-link{display:inline-block;margin:14px 0 0}
   .sy-hub-hero .wb-hero-art{min-height:0}
 }
-@media (max-width:620px){.sy-cards{grid-template-columns:1fr}.sy-kinds ul{grid-template-columns:1fr}.sy-card-art{height:220px}}
+@media (max-width:620px){.sy-cards{grid-template-columns:1fr}.sy-kinds ul{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.sy-seal i,.sy-slide.on .sy-vert span{animation:none}}
 .sy-yours .wb-btn{border-color:#F3F2EE}
 .sy-card .wb-label .cjk{font-size:17px;letter-spacing:0;margin-right:4px}

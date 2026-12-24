@@ -13,7 +13,7 @@ TOPICS = [
  "description": "Five Chinese sayings about letting go, with characters, pinyin, word-by-word meanings and where each one comes from: 順其自然, 拿得起放得下 and more.",
  "og_desc": "Five Chinese sayings for when it is time to open your hands, with pinyin, meanings and origins.",
  "blurb": "For the thing you keep holding on to. A melon, a banquet, a step back and an open hand.",
- "alt": "Pixel drawing of a woman kneeling by a river and letting a paper lantern float away on the water",
+ "alt": "Paper-cut picture of a woman kneeling by a river and letting a paper lantern float away on the water at night",
  "intro": "In Chinese, letting go is <span class=\"cjk\" lang=\"zh-Hant\">放下</span> (fàng xià): literally, to put something down. You don't throw it away and you don't pretend it never mattered. You were carrying it, and now you set it on the ground. These five sayings are about how to do that.",
  "sayings": [
   {"zh": ["強扭的瓜不甜"], "py": "qiǎng niǔ de guā bù tián", "en": "A melon twisted off the vine isn’t sweet",
@@ -61,7 +61,7 @@ TOPICS = [
  "description": "Five Chinese sayings and lines of poetry about missing someone, with characters, pinyin, meanings and the stories behind them: 一日不見如隔三秋, 但願人長久 and more.",
  "og_desc": "Three autumns, one shared moon and a jacket on a hook: five Chinese lines for someone far away.",
  "blurb": "Three autumns in a day, one moon for two people, and a friend at the end of the earth.",
- "alt": "Pixel drawing of two cranes calling to each other across a large golden moon",
+ "alt": "Paper-cut picture of two cranes calling to each other across a large golden moon",
  "intro": "Chinese poetry has always had a lot to say about being apart. Officials were posted a thousand miles away, letters took months, and the one thing two people could look at together was the moon. The word for this kind of missing is <span class=\"cjk\" lang=\"zh-Hant\">思念</span> (sī niàn): to think of someone and keep them in mind.",
  "sayings": [
   {"zh": ["一日不見", "如隔三秋"], "py": "yí rì bú jiàn, rú gé sān qiū", "en": "One day apart feels like three autumns",
@@ -109,7 +109,7 @@ TOPICS = [
  "description": "Five Chinese sayings about patience, with characters, pinyin, word-by-word meanings and sources: 水滴石穿, 欲速則不達, 大器晚成 and more.",
  "og_desc": "Dripping water, a long road and a great vessel: five Chinese sayings about taking your time.",
  "blurb": "Water and stone, the first step of a long road, and why great things are late.",
- "alt": "Pixel drawing of a woman playing the guzheng beside a green bamboo grove that sways in the wind",
+ "alt": "Paper-cut picture of a woman playing the guzheng beside a green bamboo grove that sways in the wind",
  "intro": "The Chinese word for patience is <span class=\"cjk\" lang=\"zh-Hant\">耐心</span> (nài xīn): an enduring heart. In these sayings patience is hardly ever about waiting. It’s about continuing, at a pace you can keep up.",
  "sayings": [
   {"zh": ["水滴石穿"], "py": "shuǐ dī shí chuān", "en": "Dripping water wears through stone",
@@ -157,7 +157,7 @@ TOPICS = [
  "description": "Five Chinese sayings for when you feel behind in life, with characters, pinyin, word-by-word meanings and origins: 笨鳥先飛, 不怕慢只怕站, 梅花香自苦寒來 and more.",
  "og_desc": "The slow bird, the green hills and the plum blossom: five Chinese sayings for when everyone seems ahead.",
  "blurb": "The slow bird that leaves early, the hills that stay green, and a flower that needs the cold.",
- "alt": "Pixel drawing of a traveller with a straw hat climbing a mountain path, with a red plum tree in bloom and a small bird flying ahead",
+ "alt": "Paper-cut picture of a traveller with a straw hat climbing a mountain path, with a red plum tree in bloom and a small bird flying ahead",
  "intro": "When someone in Taiwan or China sees you rushing, they’ll often say <span class=\"cjk\" lang=\"zh-Hant\">慢慢來</span> (màn màn lái): take your time, come slowly. It’s one of the kindest things you can say to a person who feels late. These five sayings are for the days when everyone else seems to be further up the mountain.",
  "sayings": [
   {"zh": ["不怕慢", "只怕站"], "py": "bú pà màn, zhǐ pà zhàn", "en": "Don’t fear going slowly. Only fear standing still",
@@ -205,7 +205,7 @@ TOPICS = [
  "description": "Five Chinese sayings about change, with characters, pinyin, meanings and stories: 塞翁失馬, 物極必反, 窮則變變則通 and more.",
  "og_desc": "A lost horse, a dead end and a turning point: five Chinese sayings about change.",
  "blurb": "The old man’s horse, the dead end that opens, and the turn at every extreme.",
- "alt": "Pixel drawing of a woman whose robe becomes a mountain on one side and a falling stream on the other, while the sun and moon pass behind her",
+ "alt": "Paper-cut picture of a woman whose robe becomes a mountain on one side and a falling stream on the other, while the sun and moon pass behind her",
  "intro": "One of China’s oldest books is about change, and says so in its name: the <em>Yijing</em> or <em>I Ching</em> (<span class=\"cjk\" lang=\"zh-Hant\">易經</span>), the <em>Book of Changes</em>. Its view is that change isn’t an interruption of life. It’s what life is made of, and it has a pattern you can learn to read.",
  "sayings": [
   {"zh": ["窮則變", "變則通"], "py": "qióng zé biàn, biàn zé tōng", "en": "At a dead end, change. Change, and the way opens",
@@ -253,7 +253,7 @@ TOPICS = [
  "description": "Five Chinese sayings for when life feels uncertain, with characters, pinyin, meanings and origins: 船到橋頭自然直, 柳暗花明又一村, 坐看雲起時 and more.",
  "og_desc": "You don’t always need to know the whole path: five Chinese sayings for not knowing what comes next.",
  "blurb": "A boat, a bridge, a hidden village. For when you can’t see what comes next.",
- "alt": "Pixel drawing of a mountain with a small red pavilion and a green pine, with clouds rising around it",
+ "alt": "Paper-cut picture of a mountain with a small red pavilion and a green pine, with clouds rising around it",
  "intro": "Sometimes the hardest part of uncertainty is not knowing what comes next. We want the answer, the plan, the promise that it will all work out. These five sayings offer a different kind of comfort: you don’t always need to know the whole path.",
  "sayings": [
   {"zh": ["山重水複疑無路", "柳暗花明又一村"], "py": "shān chóng shuǐ fù yí wú lù, liǔ àn huā míng yòu yì cūn", "en": "When mountains and rivers seem to block the way, another village appears beyond the willows and flowers",

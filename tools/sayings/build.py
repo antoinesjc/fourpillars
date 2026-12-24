@@ -2,7 +2,7 @@
 
     python3 tools/sayings/build.py
 
-Text lives in tools/sayings/data.py. Page chrome (header, mountains, free-reading form, footer) comes
+Text lives in tools/sayings/data.py, pictures in tools/sayings/scenes.mjs (run art.mjs after changing them). Page chrome (header, mountains, free-reading form, footer) comes
 from tools/blog/build.py. After adding a saying, also run tools/sayings/font.py (brush characters),
 and add new pages to public/sitemap.xml.
 """
@@ -28,6 +28,8 @@ BASE = '/chinese-sayings'
 DATE = '2026-12-23'
 NUM = '一二三四五'
 TOPICS = data.TOPICS
+# size of the small picture next to each saying, as in tools/sayings/scenes.mjs
+STEP = {'letting': (420, 150), 'missing': (220, 170), 'patience': (200, 250), 'change': (180, 180), 'behind': (420, 150), 'uncertainty': (450, 160)}
 TAIL = blog.TAIL.replace('<script type="module" src="/js/home.js">', '<script type="module" src="/js/sayings.js"></script>\n<script type="module" src="/js/home.js">')
 
 
@@ -53,8 +55,9 @@ def anchor(s):
     return '-'.join(re.findall('[a-z]+', t)[:5])
 
 
-def scene(name, alt, cls=''):
-    return f'<canvas class="sy-scene sy-{name} {cls}" data-say="{name}" role="img" aria-label="{html.escape(alt)}"></canvas>'
+def scene(name, alt, lazy=True):
+    """A picture that moves by itself (tools/sayings/art.mjs)."""
+    return (f'<img class="sy-scene" src="/img/sayings/{name}.svg" width="800" height="560" alt="{html.escape(alt)}"' + (' loading="lazy"' if lazy else '') + '>')
 
 
 def yours(where):
@@ -113,7 +116,7 @@ def saying(t, s, i):
 <div class="sy-left">
 {zh(s)}
 <p class="sy-py">{s['py']}</p>
-<canvas class="sy-step" data-say="step-{t['scene']}" data-step="{i}" aria-hidden="true"></canvas>
+<img class="sy-step is-{t['scene']}" src="/img/sayings/{t['scene']}-{i + 1}.svg" width="{STEP[t['scene']][0]}" height="{STEP[t['scene']][1]}" alt="" loading="lazy">
 </div>
 <div class="sy-right">
 <p class="wb-label">SAYING {i + 1} OF 5</p>
@@ -143,7 +146,7 @@ def article(t):
 <h1 id="top">{t['h1']}</h1>
 <p class="sy-intro">{t['intro']}</p>
 </div>
-<div class="wb-hero-art sy-hero-art">{scene(t['scene'], t['alt'])}</div>
+<div class="wb-hero-art sy-hero-art">{scene(t['scene'], t['alt'], lazy=False)}</div>
 </section>
 <nav class="sy-toc" aria-label="The five sayings"><ol>{toc}</ol></nav>
 </div>
