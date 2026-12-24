@@ -107,7 +107,7 @@ const layers = (shapes) => {
 const browser = await chromium.launch();
 const page = await browser.newPage();
 fs.mkdirSync(`${OUT}animals`, { recursive: true });
-const markup = {};
+const markup = {}, single = {};
 for (const [file, [drawing, colours, width]] of Object.entries({ ...FILES, ...FLAT })) {
   const [w, h, shapes, rough] = make(colours)[drawing];
   const wide = drawing.startsWith('hills');
@@ -137,7 +137,11 @@ for (const [file, [drawing, colours, width]] of Object.entries({ ...FILES, ...FL
   fs.writeFileSync(`${OUT}${file}.webp`, Buffer.from(webp, 'base64'));
   console.log(file, width * shots.length, height);
 
-  if (parts.length < 2) continue;
+  if (parts.length < 2) {
+    // one sheet: a plain picture, so a page can use it in a <span class="an"> too
+    single[file] = `<img class="${file === 'wood' ? 'tree' : 'still'}" src="/img/papercut/${file}.webp" width="${width}" height="${height}" alt="" loading="lazy">`;
+    continue;
+  }
   const pct = (v, size) => `${+(((v + m) / size) * 100).toFixed(1)}%`;
   const imgs = parts.map((part, i) => {
     const turn = part.x === undefined ? '' : `;transform-origin:${pct(part.x, W)} ${pct(part.y, H)}`;
@@ -168,6 +172,10 @@ fs.writeFileSync(new URL('layers.json', import.meta.url), `${JSON.stringify(mark
 for (const name of ['index', 'what-is-bazi', 'yin-yang', '2027-fire-goat']) {
   const PAGE = new URL(`../../public/${name}.html`, import.meta.url).pathname;
   fs.writeFileSync(PAGE, fs.readFileSync(PAGE, 'utf8')
-    .replace(/(<span class="an[^"]*" data-art="([^"]+)"[^>]*>).*?<\/span><!--an-->/g, (_, open, file) => `${open}${markup[file]}</span><!--an-->`)
+    .replace(/(<span class="an[^"]*" data-art="([^"]+)"[^>]*>).*?<\/span><!--an-->/g, (_, open, file) => {
+      const art = markup[file] || single[file];
+      if (!art) throw new Error(`${name}.html asks for art that does not exist: ${file}`);
+      return `${open}${art}</span><!--an-->`;
+    })
     .replace(/(<svg class="dragon"[^>]*>).*?<\/svg>/, (_, open) => `${open}${dragonMarkup((d) => curves.get(d))}</svg>`));
 }

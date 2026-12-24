@@ -7,7 +7,7 @@
 .yy-frame{background:#FFFFFF;position:relative;border-radius:12px}
 .yy-hill-wrap{max-width:860px;margin:0 auto;width:100%}
 .yy-hill{position:relative}
-.yy-tag{position:absolute;top:44%;font-family:'Dela Gothic One', 'Noto Sans TC', sans-serif;font-size:clamp(22px,3vw,38px);line-height:1;background:#17191C;color:#F3F2EE;padding:4px 8px;transition:left .3s}
+.yy-tag{position:absolute;top:44%;font-family:'Noto Sans TC', sans-serif;font-size:clamp(22px,3vw,38px);line-height:1;background:#17191C;color:#F3F2EE;padding:4px 8px;transition:left .3s}
 .yy-tag.is-yang{background:#FFFFFF;color:#17191C;border-radius:12px}
 .yy-cap{margin:0;padding:12px 16px;border-top:1px solid #D9D8D4;font-family:Archivo, 'Noto Sans TC', sans-serif;font-size:14px;font-weight:600;letter-spacing:.03em;min-height:2.6em;background:#FFFFFF}
 .yy-etym{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
@@ -23,7 +23,7 @@
 .yy-pair span{padding:10px 12px;font-size:20px;line-height:1.15}
 .yy-pair span:first-child{background:#FFFFFF;color:#17191C}
 .yy-pair span:last-child{background:#17191C;color:#F3F2EE}
-.yy-pair b{display:block;font-family:'Dela Gothic One', 'Noto Sans TC', sans-serif;font-weight:400;font-size:26px}
+.yy-pair b{display:block;font-family:'Noto Sans TC', sans-serif;font-weight:400;font-size:26px}
 .yy-pairs-head{display:grid;grid-template-columns:1fr 1fr;max-width:250px}
 
 /* Anatomy */
@@ -34,7 +34,7 @@
 .yy-anat li{background:#FFFFFF;padding:16px 18px;display:flex;flex-direction:column;gap:6px;transition:transform .15s,box-shadow .15s;border-radius:18px}
 .yy-anat li.is-on{transform:translateY(-4px);}
 .yy-anat li h3{display:flex;gap:10px;align-items:baseline}
-.yy-anat li h3 .cjk{font-family:'Dela Gothic One', 'Noto Sans TC', sans-serif;font-size:22px;color:#CF3F27}
+.yy-anat li h3 .cjk{font-family:'Noto Sans TC', sans-serif;font-size:22px;color:#CF3F27}
 .yy-anat li p{font-size:21px;color:#33363B}
 
 /* Cycle widget */
@@ -59,7 +59,7 @@
 .yy-idea{background:#FFFFFF;display:flex;flex-direction:column;border-radius:12px}
 .yy-idea canvas{border-bottom:1px solid #D9D8D4}
 .yy-idea div{padding:16px 18px;display:flex;flex-direction:column;gap:8px}
-.yy-idea h3 .cjk{font-family:'Dela Gothic One', 'Noto Sans TC', sans-serif;font-size:22px;color:#CF3F27;margin-right:6px}
+.yy-idea h3 .cjk{font-family:'Noto Sans TC', sans-serif;font-size:22px;color:#CF3F27;margin-right:6px}
 .yy-idea p{font-size:20px;color:#33363B;line-height:1.25}
 @media (max-width:1000px){.yy-ideas{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:560px){.yy-ideas,.yy-etym{grid-template-columns:1fr}}
@@ -67,7 +67,7 @@
 /* Stems strip */
 .yy-strip{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px;list-style:none;margin:0;padding:0}
 .yy-strip li{border:2px solid #F3F2EE;padding:10px 2px;text-align:center;display:flex;flex-direction:column;gap:2px;animation:yy-run 10s ease-in-out infinite;border-radius:12px}
-.yy-strip li .cjk{font-family:'Dela Gothic One', 'Noto Sans TC', sans-serif;font-size:34px;line-height:1.1}
+.yy-strip li .cjk{font-family:'Noto Sans TC', sans-serif;font-size:34px;line-height:1.1}
 .yy-strip li small{font-family:Archivo, 'Noto Sans TC', sans-serif;font-size:11px;font-weight:600;letter-spacing:.03em;color:#B4B5B4}
 .yy-strip li.is-yang{background:#F3F2EE;color:#17191C}
 .yy-strip li.is-yang small{color:#4A4E54}
@@ -86,8 +86,8 @@
 .yy-pillar{font:inherit;cursor:pointer;background:#17191C;color:#F3F2EE;padding:10px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;border-radius:12px}
 .yy-pillar[aria-pressed="true"]{background:#FFFFFF;color:#17191C}
 .yy-pillar .cap{font-family:Archivo, 'Noto Sans TC', sans-serif;font-size:11px;font-weight:600;letter-spacing:.03em}
-.yy-pillar .yy-chars{font-family:'Dela Gothic One', 'Noto Sans TC', sans-serif;font-size:30px;line-height:1.05;display:block}
-.yy-pillar .yy-pol{font-family:'Dela Gothic One', 'Noto Sans TC', sans-serif;font-size:18px;color:#F07A5E}
+.yy-pillar .yy-chars{font-family:'Noto Sans TC', sans-serif;font-size:30px;line-height:1.05;display:block}
+.yy-pillar .yy-pol{font-family:'Noto Sans TC', sans-serif;font-size:18px;color:#F07A5E}
 .yy-pillar[aria-pressed="true"] .yy-pol{color:#CF3F27}
 .yy-presets{display:flex;flex-wrap:wrap;gap:10px}
 .yy-presets .yy-btn{font-size:15px;padding:6px 12px;min-height:40px}
@@ -103,7 +103,7 @@
 .yy-years{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;list-style:none;margin:0;padding:0}
 .yy-year{padding:12px 6px;text-align:center;display:flex;flex-direction:column;gap:4px;background:#17191C;color:#F3F2EE;border-radius:12px}
 .yy-year.is-yang{background:#FFFFFF;color:#17191C}
-.yy-year .cjk{font-family:'Dela Gothic One', 'Noto Sans TC', sans-serif;font-size:34px;line-height:1.05}
+.yy-year .cjk{font-family:'Noto Sans TC', sans-serif;font-size:34px;line-height:1.05}
 .yy-year small{font-family:Archivo, 'Noto Sans TC', sans-serif;font-size:12px;font-weight:600;letter-spacing:.03em}
 .yy-year.is-now{transform:translateY(-4px)}
 @media (max-width:760px){.yy-years{grid-template-columns:repeat(3,minmax(0,1fr))}}
