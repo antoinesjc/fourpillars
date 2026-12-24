@@ -35,8 +35,8 @@ const WHISKER = 'M-196 -34C-236 -30 -262 0 -250 34C-244 54 -222 56 -216 42C-222 
 const TAIL = [['M-14 -10C10 -26 34 -22 52 -52C58 -26 50 -10 40 0C60 -6 76 -4 94 -20C90 8 70 22 48 24C58 32 62 42 78 48C50 60 18 48 -10 12Z', 'm']];
 
 // rough: turns a smooth path into the wobbly hand-cut outline (done in the browser by build.mjs)
-export function dragonMarkup(rough) {
-  const f = frame(0.4);
+// f: where the body and pieces go; the homepage pose unless another is passed (merch-dragon.mjs)
+export function dragonMarkup(rough, f = frame(0.4)) {
   const draw = (list) => list.map(([d, c]) => `<path class="${c}" d="${rough(d)}"/>`).join('');
   const g = (name, inner) => `<g data-p="${name}" transform="${f[name]}">${inner}</g>`;
   const p = (name, cls) => `<path data-p="${name}" class="${cls}" d="${f[name]}"/>`;
