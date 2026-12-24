@@ -4,7 +4,7 @@
 
 Each article is tools/blog/articles/<slug>.html: a JSON head between
 <!--META ... META--> followed by the article body (sections only).
-Shared chrome (header, mountains, free-reading form, footer) is copied
+Shared chrome (header, hills, free-reading form, footer) is copied
 from public/2027-fire-goat.html so the blog always matches the site.
 """
 import html
@@ -14,7 +14,8 @@ import re
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-import dm_art  # noqa: E402
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / 'papercut'))
+import pc  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 SRC = ROOT / "tools/blog/articles"
@@ -30,17 +31,9 @@ def chunk(start, end, text=TEMPLATE):
 
 
 HEADER = chunk('<header ', '</header>')
-MOUNTAINS = chunk('<div role="img" aria-label="Pixel ink-wash mountains', '</svg>\n</div>')
+MOUNTAINS = chunk('<div class="hills is-page"', '</div>')
 FOOTER = chunk('<footer ', '</footer>')
 CTA_FORM = chunk('<form action="/reading"', '</form>')
-
-
-def sprite(animal, fill):
-    """The pixel animal from the 2027 guide's sign list, recoloured."""
-    li = chunk(f'<li class="fg-sign wb-pop" id="{animal}"', '</li>') if animal != 'goat' else \
-        chunk('<li class="fg-sign wb-pop is-goat" id="goat"', '</li>')
-    svg = re.search(r'<svg viewBox="([^"]+)"[^>]*><path d="([^"]+)"', li)
-    return svg.group(1), svg.group(2), fill
 
 
 def load(path):
@@ -109,11 +102,12 @@ def head(title, description, url, og_title, og_desc, ld, og_type="article"):
 <meta property="og:description" content="{e(og_desc)}">
 <meta property="og:image" content="{SITE}/img/four-pillars-logo.png">
 <meta name="twitter:card" content="summary">
-<meta name="theme-color" content="#F2EEE6">
+<meta name="theme-color" content="#F3F2EE">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600&amp;family=Noto+Sans+TC:wght@400;500&amp;family=DotGothic16&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&amp;family=Noto+Sans+TC:wght@400;700;900&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/paper.css">
 <link rel="stylesheet" href="/css/site.css">
 <link rel="stylesheet" href="/css/bazi.css">
 <link rel="stylesheet" href="/css/blog.css">
@@ -123,8 +117,6 @@ def head(title, description, url, og_title, og_desc, ld, og_type="article"):
 </head>
 <body>
 <div class="wb">
-<div class="px-dots" aria-hidden="true" style="position: absolute; inset: 0; opacity: .06; pointer-events: none"></div>
-
 {HEADER}
 '''
 
@@ -134,7 +126,7 @@ def cta(title, text):
 <div class="wb-wrap wb-sec">
 <div class="wb-two">
 <div style="display: flex; flex-direction: column; gap: 18px">
-<p class="wb-label" style="color: #E07A68">FREE · TAKES SECONDS</p>
+<p class="wb-label" style="color: #F07A5E">FREE · TAKES SECONDS</p>
 <h2 id="cta-h">{title}</h2>
 <p class="wb-muted">{text}</p>
 </div>
@@ -163,19 +155,20 @@ def faq_html(a):
 
 
 def sprites_svg(body):
-    """Replace {{SPRITE:animal:#hex:class}} with inline pixel art."""
+    """Replace {{SPRITE:animal:#hex:class}} with the paper-cut animal. An element colour gives the animal in that
+    element; the classes bl-vs-ox, bl-vs-goat and cp-face mark the big ones, whose parts move."""
     def rep(m):
-        vb, d, fill = sprite(m.group(1), m.group(2))
-        return (f'<svg class="px {m.group(3)}" viewBox="{vb}" aria-hidden="true">'
-                f'<path d="{d}" fill="{fill}" shape-rendering="crispEdges"/></svg>')
+        el = next((e for e, h in pc.EL_HEX.items() if h.lower() == m.group(2).lower()), '')
+        big = any(c in m.group(3) for c in ('bl-vs', 'cp-hop', 'cp-face'))
+        return (pc.hero if big else pc.animal)(m.group(1), el, m.group(3))
     return re.sub(r'\{\{SPRITE:(\w+):(#[0-9A-Fa-f]{6}):([\w -]*)\}\}', rep, body)
 
 
 # ---- data placeholders for the 2027 guides ----
 ORDER12 = ["rat", "ox", "tiger", "rabbit", "dragon", "snake", "horse", "goat", "monkey", "rooster", "dog", "pig"]
-HEX = {"blue": "#3B5B7A", "gold": "#C8A24A", "green": "#5E8A5C", "white": "#FFFFFF", "yellow": "#D9B45A", "grey": "#9A958D",
-       "orange": "#D9803A", "red": "#A33A2C", "pink": "#D98C8C", "purple": "#6E4A7E", "silver": "#BFC2C4",
-       "light yellow": "#EBD891", "black": "#22211F", "brown": "#7A5636"}
+HEX = {"blue": "#2F6FB0", "gold": "#C8A24A", "green": "#257A4C", "white": "#FFFFFF", "yellow": "#D9B45A", "grey": "#9A958D",
+       "orange": "#D9803A", "red": "#CF3F27", "pink": "#D98C8C", "purple": "#6E4A7E", "silver": "#BFC2C4",
+       "light yellow": "#EBD891", "black": "#17191C", "brown": "#7A5636"}
 # Traditional lucky colours and numbers of each animal.
 LUCKY_SIGNS = {
     "rat": (["blue", "gold", "green"], "2, 3"), "ox": (["white", "yellow", "green"], "1, 4"),
@@ -196,7 +189,7 @@ def lucky_signs():
         names = ', '.join(cols)
         ts = TAI_SUI_27.get(a)
         note = (f'<span class="lc-ts">TAI SUI · {ts.upper()}: ' + ('RED ALL YEAR' if 'red' in cols else 'ADD RED') + '</span>') if ts else ''
-        out.append(f'<li class="lc-sign wb-pop"><a href="/zodiac/{a}">' + sprites_svg('{{SPRITE:%s:#22211F:}}' % a)
+        out.append(f'<li class="lc-sign wb-pop"><a href="/zodiac/{a}">' + sprites_svg('{{SPRITE:%s:#17191C:}}' % a)
                    + f'<b>{a.title()}</b></a><span class="lc-dots">{sw}</span><span class="lc-names">{names}</span>'
                    f'<span class="lc-nums"><span class="wb-label">NUMBERS</span> {nums}</span>{note}'
                    f'<a class="lc-more" href="/blog/{a}-2027-horoscope">{a} in 2027 →</a></li>')
@@ -237,7 +230,7 @@ def article(a):
     crumbs = (f'<nav aria-label="Breadcrumb"><ol class="wb-crumbs"><li><a href="/">HOME</a></li>'
               f'<li><a href="/blog">BLOG</a></li><li aria-current="page">{html.escape(a["crumb"].upper())}</li></ol></nav>')
     body = body.replace('{{CRUMBS}}', crumbs)
-    body = re.sub(r'\{\{DMART:(.)\}\}', lambda m: dm_art.svg(m.group(1)), body)
+    body = re.sub(r'\{\{DMART:([\w-]+)\}\}', lambda m: pc.art(m.group(1), 'dm-pic'), body)
     body = fill(body)
     return (head(a['title'], a['description'], url, a['og_title'], a['og_desc'], jsonld(a))
             + '\n<main>\n<article>\n' + body + '\n</article>\n\n'
@@ -263,7 +256,7 @@ def hub(articles):
     horo = {a['slug'].split('-')[0]: a for a in articles if a['slug'].endswith('-2027-horoscope')}
     tiles = '\n'.join(
         f'<li class="bl-tile wb-pop"><a href="/blog/{k}-2027-horoscope">'
-        + sprites_svg('{{SPRITE:%s:#22211F:}}' % k)
+        + sprites_svg('{{SPRITE:%s:#17191C:}}' % k)
         + f'<b>{k.title()}</b><span>{horo[k]["kicker"].split(" · ")[1]} · 2027</span></a></li>'
         for k in order if k in horo)
     cards = [{"href": f"/blog/{a['slug']}", "kicker": a['kicker'], "title": a['card_title'],
@@ -272,7 +265,7 @@ def hub(articles):
     dm_order = '甲乙丙丁戊己庚辛壬癸'
     dms = sorted([a for a in articles if a['slug'].endswith('-day-master')], key=lambda a: dm_order.index(a['kicker'][-1]))
     dm_tiles = '\n'.join(
-        f'<li class="bl-tile wb-pop"><a href="/blog/{a["slug"]}"><span class="bl-dm cjk" lang="zh-Hant">{a["kicker"][-1]}</span>'
+        f'<li class="bl-tile wb-pop"><a href="/blog/{a["slug"]}">{pc.art(a["slug"].removesuffix("-day-master"), "pc")}<span class="bl-dm cjk" lang="zh-Hant">{a["kicker"][-1]}</span>'
         f'<b>{a["crumb"].replace(" Day Master", "")}</b><span>{a["card_title"].split(": ")[1].upper()}</span></a></li>' for a in dms)
     li = '\n'.join(
         f'<li class="bl-card wb-pop"><a href="{c["href"]}"><span class="wb-label">{c["kicker"]}</span>'
@@ -315,7 +308,7 @@ def horo_tiles(articles):
     horo = {a['slug'].split('-')[0]: a for a in articles if a['slug'].endswith('-2027-horoscope')}
     return '\n'.join(
         f'<li class="bl-tile wb-pop"><a href="/blog/{k}-2027-horoscope">'
-        + sprites_svg('{{SPRITE:%s:#22211F:}}' % k)
+        + sprites_svg('{{SPRITE:%s:#17191C:}}' % k)
         + f'<b>{k.title()}</b><span>{horo[k]["kicker"].split(" · ")[1]} · 2027</span></a></li>'
         for k in ORDER12 if k in horo)
 
@@ -324,7 +317,7 @@ def dm_tiles(articles):
     dm_order = '甲乙丙丁戊己庚辛壬癸'
     dms = sorted([a for a in articles if a['slug'].endswith('-day-master')], key=lambda a: dm_order.index(a['kicker'][-1]))
     return '\n'.join(
-        f'<li class="bl-tile wb-pop"><a href="/blog/{a["slug"]}"><span class="bl-dm cjk" lang="zh-Hant">{a["kicker"][-1]}</span>'
+        f'<li class="bl-tile wb-pop"><a href="/blog/{a["slug"]}">{pc.art(a["slug"].removesuffix("-day-master"), "pc")}<span class="bl-dm cjk" lang="zh-Hant">{a["kicker"][-1]}</span>'
         f'<b>{a["crumb"].replace(" Day Master", "")}</b><span>{a["card_title"].split(": ")[1].upper()}</span></a></li>' for a in dms), dms
 
 

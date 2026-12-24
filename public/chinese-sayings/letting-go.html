@@ -13,11 +13,12 @@
 <meta property="og:description" content="Five Chinese sayings for when it is time to open your hands, with pinyin, meanings and origins.">
 <meta property="og:image" content="https://fourpillarsastro.com/img/four-pillars-logo.png">
 <meta name="twitter:card" content="summary">
-<meta name="theme-color" content="#F2EEE6">
+<meta name="theme-color" content="#F3F2EE">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600&amp;family=Noto+Sans+TC:wght@400;500&amp;family=DotGothic16&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&amp;family=Noto+Sans+TC:wght@400;700;900&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/paper.css">
 <link rel="stylesheet" href="/css/site.css">
 <link rel="stylesheet" href="/css/bazi.css">
 <link rel="stylesheet" href="/css/blog.css">
@@ -126,11 +127,9 @@
 </head>
 <body>
 <div class="wb">
-<div class="px-dots" aria-hidden="true" style="position: absolute; inset: 0; opacity: .06; pointer-events: none"></div>
-
-<header style="position: relative; max-width: 1200px; margin: 0 auto; padding: 24px 32px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
-<a href="/" class="fp-logo" aria-label="Four Pillars home"><svg width="25" height="27" viewBox="0 0 79 86" aria-hidden="true"><path d="M0 25h12v61H0zM22 1h12v85H22zM44 44h12v42H44zM66 13h12v73H66z" fill="currentColor"></path></svg><span>FOUR PILLARS</span></a>
-<nav aria-label="Main" style="display: flex; flex-wrap: wrap; gap: 24px; font-size: 24px"><a href="/#chart" style="text-decoration: none">&gt; free chart</a><a href="/what-is-bazi" style="text-decoration: none">&gt; bazi</a><a href="/#elements" style="text-decoration: none">&gt; elements</a><a href="/shop" style="text-decoration: none">&gt; shop</a><a href="/account" data-account-link style="text-decoration: none">&gt; create account / log in</a></nav>
+<header class="top is-page">
+<a href="/" class="logo" aria-label="Four Pillars home"><svg width="25" height="27" viewBox="0 0 79 86" aria-hidden="true"><path d="M0 25h12v61H0z" fill="#2F8F5B"/><path d="M22 1h12v85H22z" fill="#CF3F27"/><path d="M44 44h12v42H44z" fill="#E09A1F"/><path d="M66 13h12v73H66z" fill="#2F6FB0"/></svg><span>FOUR PILLARS</span></a>
+<nav aria-label="Main"><a href="/#chart">Free chart</a><a href="/what-is-bazi">BaZi</a><a href="/#elements">Elements</a><a href="/shop">Shop</a><a href="/account" class="nav-btn" data-account-link data-signed-in="My account">Create account / log in</a></nav>
 </header>
 
 <main>
@@ -232,7 +231,7 @@
 <p class="wb-label">ONE OF THEM IS YOURS</p>
 <h2 id="yours-a">Which saying represents you?</h2>
 <p class="wb-muted">We matched twenty sayings to the ten Day Masters of BaZi. Yours depends on the day you were born and on how strong that day is in your chart. Get your free reading, create a free account, and your saying is waiting there with its meaning and its story.</p>
-<p><a class="wb-btn" href="#reading">▶ GET MY FREE READING</a></p>
+<p><a class="wb-btn" href="#reading">Get my free reading</a></p>
 <p class="sy-small">Already have your chart? <a href="/account?then=saying">Create your free account or log in →</a></p>
 </div>
 </div>
@@ -250,7 +249,7 @@
 <div class="wb-wrap wb-sec">
 <div class="wb-two">
 <div style="display: flex; flex-direction: column; gap: 18px">
-<p class="wb-label" style="color: #E07A68">FREE · TAKES SECONDS</p>
+<p class="wb-label" style="color: #F07A5E">FREE · TAKES SECONDS</p>
 <h2 id="cta-h">What are you ready to let go of?</h2>
 <p class="wb-muted">Your birth chart shows what you hold on to and what comes easily to you. The free reading gives you your four pillars, your Day Master and your element balance. Free, no sign-up.</p>
 </div>
@@ -261,8 +260,8 @@
 <label class="px-field"><span class="px-label">BIRTHPLACE</span><input type="text" name="place" list="cities" autocomplete="off" placeholder="Taipei"></label>
 </div>
 <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 18px">
-<button type="submit" class="wb-btn">▶ REVEAL MY PILLARS<span class="px-blink">_</span></button>
-<span style="color: #4F4B46">No birth hour? Leave it blank.</span>
+<button type="submit" class="wb-btn">Reveal my pillars</button>
+<span style="color: #4A4E54">No birth hour? Leave it blank.</span>
 <datalist id="cities"></datalist>
 </div>
 </form>
@@ -271,11 +270,11 @@
 </section>
 </main>
 
-<footer style="position: relative; background: #22211F; color: #D6D0C6; border-top: 2px solid #3D3A36">
+<footer class="foot">
 <nav class="ft-hubs" aria-label="Explore"><a class="ft-hub" href="/zodiac"><b>Chinese zodiac</b><span>The twelve animals</span></a><a class="ft-hub" href="/zodiac/years"><b>Birth years</b><span>Your animal and element by year</span></a><a class="ft-hub" href="/2027"><b>The 2027 Fire Goat year</b><span>Horoscopes, CNY, Tai Sui, feng shui</span></a><a class="ft-hub" href="/compatibility"><b>Compatibility</b><span>Calculator and all 78 pairs</span></a><a class="ft-hub" href="/day-masters"><b>Day Masters</b><span>The ten Day Masters of BaZi</span></a><a class="ft-hub" href="/chinese-sayings"><b>Chinese sayings</b><span>Old words and what they mean</span></a><a class="ft-hub" href="/blog"><b>Guides</b><span>What is BaZi, yin and yang and more</span></a><a class="ft-hub" href="/#chart"><b>Free reading</b><span>Your four pillars in seconds</span></a><a class="ft-hub" href="/shop"><b>Shop</b><span>The Zodiac Collection</span></a></nav>
 <div style="max-width: 1200px; margin: 0 auto; padding: 28px 32px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px">
-<span style="font-family: 'Space Grotesk', 'Noto Sans TC', sans-serif; font-size: 14px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase">FOUR PILLARS · <span style="font-family: 'Noto Sans TC', sans-serif">四柱</span></span>
-<span>For reflection, not prediction. © 2026 · <a href="/privacy" style="color: #D6D0C6">privacy</a> · <a href="/terms" style="color: #D6D0C6">terms</a> · <a href="/shipping" style="color: #D6D0C6">shipping &amp; returns</a></span>
+<span class="foot-name">FOUR PILLARS <span class="cjk">四柱</span></span>
+<span>For reflection, not prediction. © 2026 · <a href="/privacy" style="color: #CFCFCB">privacy</a> · <a href="/terms" style="color: #CFCFCB">terms</a> · <a href="/shipping" style="color: #CFCFCB">shipping &amp; returns</a></span>
 </div>
 </footer>
 </div>

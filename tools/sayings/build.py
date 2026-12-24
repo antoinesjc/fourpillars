@@ -67,7 +67,7 @@ def yours(where):
 <p class="wb-label">ONE OF THEM IS YOURS</p>
 <h2 id="yours-{where}">Which saying represents you?</h2>
 <p class="wb-muted">We matched twenty sayings to the ten Day Masters of BaZi. Yours depends on the day you were born and on how strong that day is in your chart. Get your free reading, create a free account, and your saying is waiting there with its meaning and its story.</p>
-<p><a class="wb-btn" href="#reading">▶ GET MY FREE READING</a></p>
+<p><a class="wb-btn" href="#reading">Get my free reading</a></p>
 <p class="sy-small">Already have your chart? <a href="/account?then=saying">Create your free account or log in →</a></p>
 </div>
 </div>
@@ -204,7 +204,7 @@ def hub():
 <p class="wb-kicker"><span class="cjk" lang="zh-Hant">老話</span> OLD WORDS</p>
 <h1 id="top">Deep Chinese sayings, and what they really mean</h1>
 <p class="sy-intro">Chinese has a saying for almost everything: the goodbye you didn’t want, the friend who lives too far away, the year when nothing seems to move. Here are <span class="sy-n">{n}</span> of them, with the characters, how to say them, what they mean in plain English and where they come from.</p>
-<p><a class="wb-btn" href="#topics">▼ PICK A FEELING</a> <a class="sy-link" href="#yours">Or find the one that represents you →</a></p>
+<p><a class="wb-btn" href="#topics">Pick a feeling</a> <a class="sy-link" href="#yours">Or find the one that represents you →</a></p>
 </div>
 <div class="wb-hero-art sy-scroll-art"><div class="sy-scroll" data-scroll>{slides}</div></div>
 </section>

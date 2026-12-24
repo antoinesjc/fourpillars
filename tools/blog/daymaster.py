@@ -4,7 +4,7 @@
 
 Personality lines (strengths, watch, thrives) match src/content.js, the free
 reading, so the blog and the reading say the same thing. Hero art comes from
-dm_art.py via the {{DMART:x}} placeholder.
+tools/papercut via the {{DMART:yang-wood}} placeholder.
 """
 import json
 import pathlib
@@ -14,7 +14,7 @@ CLOUDS = ('<div class="bl-sky" aria-hidden="true"><i class="bl-c" style="--y:2%;
           '<i class="bl-c" style="--y:36%;--w:96px;--t:70s;--d:-30s"></i><i class="bl-c" style="--y:40%;--w:160px;--t:70s;--d:-65s"></i>'
           '<i class="bl-c" style="--y:70%;--w:224px;--t:120s;--d:-80s"></i><i class="bl-c" style="--y:74%;--w:128px;--t:120s;--d:-20s"></i></div>')
 ORDER = '甲乙丙丁戊己庚辛壬癸'
-ELEMENT = {'wood': ('木', '#5E8A5C'), 'fire': ('火', '#A33A2C'), 'earth': ('土', '#5C3D24'), 'metal': ('金', '#22211F'), 'water': ('水', '#3B5B7A')}
+ELEMENT = {'wood': ('木', '#257A4C'), 'fire': ('火', '#CF3F27'), 'earth': ('土', '#A8650A'), 'metal': ('金', '#66717A'), 'water': ('水', '#2F6FB0')}
 GEN = ['wood', 'fire', 'earth', 'metal', 'water']          # each produces the next
 SEASON_ICON = ['mo-bamboo', 'mo-fan', 'mo-coin', 'mo-lantern']
 SEASON = [('春', 'SPRING · FEB TO MAY'), ('夏', 'SUMMER · MAY TO AUG'), ('秋', 'AUTUMN · AUG TO NOV'), ('冬', 'WINTER · NOV TO FEB')]
@@ -80,7 +80,7 @@ SEASONS = {
 
 DM = {
  '甲': dict(slug='yang-wood', name='Yang Wood', el='wood', img='the tall tree', py='jiǎ', pin='Jia', noun='tree',
-   art='A tall pixel pine tree, 甲 Yang Wood, growing up out of the mountains',
+   art='A pine tree, 甲 Yang Wood',
    short='You grow straight toward the light: <strong>steady, principled and quietly ambitious</strong>, the one other people lean on. You thrive with room to grow and a clear direction, and you struggle when you have to bend or start over.',
    nature='The classics call 甲 the towering tree that "reaches to heaven" (甲木參天). It is the first of the ten stems, and like the first green of spring it pushes up and out. A tree doesn\'t run, it doesn\'t bend easily, and it gives shade to everything below it.',
    love='Loyal, protective and slow to commit, then committed for good. The classic match is <strong>Yin Earth</strong>: 甲己合, the tree rooted in fertile soil. Water Day Masters nourish you; Fire ones bring out your playful side.',
@@ -92,7 +92,7 @@ DM = {
    need="It depends on the season you were born in and the rest of your chart. A tree born in summer usually needs Water; one born in winter needs Fire, the sun; one born in autumn faces Metal, the axe, and benefits from Water to soften it.",
    good27="2027 is 丁未. For Yang Wood the 丁 candle is the Hurting Officer (傷官), the star of expression, talent and rule-breaking, and 未 is warm earth holding a wood root. A creative, outspoken year with real money in it, if you keep your temper with bosses."),
  '乙': dict(slug='yin-wood', name='Yin Wood', el='wood', img='the climbing vine', py='yǐ', pin='Yi', noun='vine',
-   art='A pixel flowering vine climbing a bamboo stake, 乙 Yin Wood, growing out of the mountains',
+   art='A flowering vine climbing a bamboo stake, 乙 Yin Wood',
    short='You find a way: <strong>adaptable, graceful and resourceful</strong>, you reach your goals by weaving around obstacles instead of pushing them over. You thrive with good people and beauty around you, and you struggle when you have no one to lean on.',
    nature='The classics say 乙 Wood "is soft, yet it can cut through the goat and pierce the ox" (乙木雖柔，刲羊解牛): the vine looks gentle but gets everywhere. Flowers, grass and climbing plants all belong to 乙. It wins by bending, not breaking.',
    love='Warm, attentive and good at reading a partner. The classic match is <strong>Yang Metal</strong>: 乙庚合, the vine wound around the blade, soft and strong together. Water Day Masters nourish you; Earth ones give you somewhere to grow.',
@@ -104,7 +104,7 @@ DM = {
    need='A vine in summer needs Water; in autumn it meets Metal and needs Water and Fire to manage it; in winter it needs the sun, Fire. In spring it is strong and wants Fire to flower.',
    good27='2027 is 丁未. For Yin Wood the 丁 candle is the Eating God (食神), the star of enjoyment and easy talent, and 未 holds your own 乙 root. A warm, creative year that feels like home.'),
  '丙': dict(slug='yang-fire', name='Yang Fire', el='fire', img='the sun', py='bǐng', pin='Bing', noun='sun',
-   art='A red pixel sun, 丙 Yang Fire, rising behind the mountains with long fading rays',
+   art='A sun, 丙 Yang Fire, with bright rays',
    short='You light up the room without trying: <strong>warm, generous and visible</strong>, you shine on everyone more or less equally. You thrive with an audience and a cause, and you struggle when you are left in the shade.',
    nature='The classics call 丙 Fire "fierce, scorning frost and snow" (丙火猛烈，欺霜侮雪). It is the sun itself: it rises every day, warms everything it touches and does not choose favourites. Nothing about 丙 is hidden.',
    love='Open-hearted and generous, sometimes too generous with your attention. The classic match is <strong>Yin Metal</strong>: 丙辛合, sunlight on a jewel, each making the other shine. Wood Day Masters feed you; Earth ones help you rest.',
@@ -116,7 +116,7 @@ DM = {
    need='Fire born in summer is already blazing and needs Water and Earth; in autumn and winter it needs Wood to feed it. In spring it is well fed and wants Earth to give its heat a use.',
    good27='2027 is 丁未. For Yang Fire the 丁 candle is Rob Wealth (劫財), more fire competing for the same fuel, and 未 is the Hurting Officer (傷官), the star of bold expression. A loud, sociable year: partner up and mind your money.'),
  '丁': dict(slug='yin-fire', name='Yin Fire', el='fire', img='the candle flame', py='dīng', pin='Ding', noun='flame',
-   art='A red pixel candle, 丁 Yin Fire, with a glowing flickering flame, rising from the mountains',
+   art='A candle, 丁 Yin Fire, with a glowing flickering flame',
    short='You are the lamp in a dark room: <strong>perceptive, thoughtful and quietly inspiring</strong> to the few who sit close. You thrive with calm and meaningful company, and you struggle when the wind keeps changing.',
    nature='The classics say 丁 Fire is "soft and gentle, bright inside" (丁火柔中，內性昭融). It is the candle, the lamp, the star at night: small, steady, and seen most clearly when everything else is dark.',
    love='Devoted, intuitive and private. The classic match is <strong>Yang Water</strong>: 丁壬合, a lantern reflected on the river. Wood Day Masters keep you burning; Earth ones give your warmth a home.',
@@ -128,7 +128,7 @@ DM = {
    need='A candle in winter needs Wood and other Fire; in summer it is strong and wants Earth and some Water; in autumn it needs Wood, its fuel. In spring it burns easily and wants Earth to use its warmth.',
    good27='2027 is 丁未, your own stem. The candle is the Friend (比肩), more strength and confidence, and 未 is the Eating God (食神), easy talent and enjoyment. A self-assured, creative year.'),
  '戊': dict(slug='yang-earth', name='Yang Earth', el='earth', img='the mountain', py='wù', pin='Wu', noun='mountain',
-   art='A pixel ink mountain with a pavilion and a pine, 戊 Yang Earth, rising from the mountains below',
+   art='A mountain with a pavilion and a pine, 戊 Yang Earth',
    short='You are the still point: <strong>reliable, solid and slow to be moved</strong>, and people feel safe in your shadow. You thrive on stable ground and chosen responsibility, and you struggle when change is forced on you.',
    nature='The classics call 戊 Earth "solid and heavy, both centred and upright" (戊土固重，既中且正). It is the mountain and the city wall: it does not move, it holds things together, and everything else is measured against it.',
    love='Loyal, steady and protective, slow to show feelings. The classic match is <strong>Yin Water</strong>: 戊癸合, mist resting on the mountain. Fire Day Masters warm you; Metal ones bring out what you are hiding.',
@@ -140,7 +140,7 @@ DM = {
    need='A mountain born in winter or spring needs Fire to warm it; in summer it is dry and needs Water; in autumn its strength drains into Metal and it needs Fire to refill it.',
    good27='2027 is 丁未. For Yang Earth the 丁 candle is the Direct Resource (正印), support and learning, and 未 is Rob Wealth (劫財), allies and rivals. A supported, sociable year; be careful with shared money.'),
  '己': dict(slug='yin-earth', name='Yin Earth', el='earth', img='the garden field', py='jǐ', pin='Ji', noun='field',
-   art='A floating pixel rice terrace with green rice plants, 己 Yin Earth, above the mountains',
+   art='A rice terrace with green rice plants, 己 Yin Earth',
    short='You are fertile ground: <strong>nurturing, practical and full of potential</strong>, and things grow when you tend them. You thrive with something to cultivate, and you struggle when you carry everyone else\'s worries.',
    nature='The classics call 己 Earth "low and moist, centred and upright, able to store" (己土卑濕，中正蓄藏). It is the field and the garden bed: not grand like the mountain, but it is where the food comes from.',
    love='Caring, patient and attentive to small things. The classic match is <strong>Yang Wood</strong>: 甲己合, the tree rooted in the field. Fire Day Masters warm you; Metal ones bring your skills out.',
@@ -152,7 +152,7 @@ DM = {
    need='A field born in winter needs Fire, the sun, before anything; in summer it is parched and needs Water; in spring it is broken by Wood and needs Fire and Earth. In autumn its strength drains into Metal.',
    good27='2027 is 丁未. For Yin Earth the 丁 candle is the Indirect Resource (偏印), intuition and unusual learning, and 未 is the Friend (比肩), strength and confidence. A self-assured, studious year.'),
  '庚': dict(slug='yang-metal', name='Yang Metal', el='metal', img='the sword', py='gēng', pin='Geng', noun='sword',
-   art='A floating pixel sword with a red tassel, 庚 Yang Metal, angled above the mountains',
+   art='A sword with a red tassel, 庚 Yang Metal',
    short='You cut through: <strong>decisive, direct and strong-willed</strong>, at your best when life tests you. You thrive with a worthy challenge and fair rules, and you struggle when you have to soften every word.',
    nature='The classics say 庚 Metal "carries a killing edge, the strongest of all" (庚金帶煞，剛健為最). It is raw ore, the axe and the sword: hard, honest and unfinished until fire forges it.',
    love='Loyal and protective, blunt with feelings. The classic match is <strong>Yin Wood</strong>: 乙庚合, the vine wound around the blade. Earth Day Masters support you; Fire ones forge you into your best shape.',
@@ -164,7 +164,7 @@ DM = {
    need='Metal born in autumn is sharp and needs Fire to forge it; in summer it is melting and needs Water and wet Earth; in winter it needs Fire for warmth; in spring Earth to support it.',
    good27='2027 is 丁未. For Yang Metal the 丁 candle is the Direct Officer (正官), recognition and responsibility, and 未 is the Direct Resource (正印), support. A year of promotion and structure.'),
  '辛': dict(slug='yin-metal', name='Yin Metal', el='metal', img='the jewel', py='xīn', pin='Xin', noun='jewel',
-   art='A floating pixel ruby crystal, 辛 Yin Metal, sparkling above the mountains',
+   art='A jewel, 辛 Yin Metal',
    short='You are refined: <strong>precise, elegant and sensitive to quality</strong>, you notice what others miss. You thrive with beautiful work and recognition, and you struggle under rough handling.',
    nature='The classics call 辛 Metal "soft and fine, warm and clear" (辛金軟弱，溫潤而清). It is the jewel, the needle and the fine blade: already finished, and best kept clean and shown in good light.',
    love='Romantic and selective, sensitive to how you are treated. The classic match is <strong>Yang Fire</strong>: 丙辛合, sunlight on a jewel. Earth Day Masters protect you; Water ones wash you and show your shine.',
@@ -176,7 +176,7 @@ DM = {
    need='A jewel likes Water to wash it and show its shine, and Earth that does not bury it. In summer it needs Water and wet Earth; in winter some Fire for warmth; in autumn Water to polish it.',
    good27='2027 is 丁未. For Yin Metal the 丁 candle is Seven Killings (七殺), pressure and ambition, and 未 is the Indirect Resource (偏印), intuition. A demanding year that can sharpen you.'),
  '壬': dict(slug='yang-water', name='Yang Water', el='water', img='the great river', py='rén', pin='Ren', noun='river',
-   art='A floating pixel island with a river pouring off its edge, 壬 Yang Water, falling behind the mountains',
+   art='A great river falling between two cliffs, 壬 Yang Water',
    short='You move and you carry: <strong>curious, resourceful and restless</strong>, with a mind that never quite stops flowing. You thrive with space to roam, and you struggle when someone tries to dam you in.',
    nature='The classics say 壬 Water "connects to the rivers and runs to the sea" (壬水通河，能洩金氣). It is the great river and the ocean: powerful, always moving, carving its way through whatever is in front of it.',
    love='Adventurous, generous and hard to pin down. The classic match is <strong>Yin Fire</strong>: 丁壬合, a lantern reflected on the river. Metal Day Masters feed you; Earth ones give you banks.',
@@ -188,7 +188,7 @@ DM = {
    need='A river in winter is in full flood and needs Fire and Earth; in summer it dries up and needs Metal and Water; in spring Wood drains it and Metal refills it. In autumn it is well fed and wants Wood or Earth to direct it.',
    good27='2027 is 丁未. For Yang Water the 丁 candle is Direct Wealth (正財), steady money, and 未 is the Direct Officer (正官), status. A practical year for income and position.'),
  '癸': dict(slug='yin-water', name='Yin Water', el='water', img='the rain', py='guǐ', pin='Gui', noun='rain',
-   art='A dark pixel cloud, 癸 Yin Water, with rain falling onto the mountains',
+   art='A cloud, 癸 Yin Water, with rain falling from it',
    short='You seep in: <strong>intuitive, gentle and quietly persuasive</strong>, you change things slowly from the inside. You thrive with quiet time and people who listen, and you struggle when you soak up everyone\'s moods.',
    nature='The classics call 癸 Water "the weakest, reaching the ford of heaven" (癸水至弱，達於天津). It is rain, dew and mist: small drops that still feed every field and wear away stone.',
    love='Tender, imaginative and deeply loyal. The classic match is <strong>Yang Earth</strong>: 戊癸合, mist resting on the mountain. Metal Day Masters refill you; Wood ones give your care somewhere to go.',
@@ -290,16 +290,16 @@ def page(stem):
 <p>If you were born on a <strong>{c(stem)} ({d['pin']}) day</strong>, your Day Master is <strong>{name}</strong>, {d['img']}. {d['short']}</p>
 </div>
 <nav aria-label="On this page"><ul class="wb-toc">
-<li><a href="#nature">nature</a></li><li><a href="#elements">the five elements</a></li><li><a href="#seasons">your season</a></li><li><a href="#love-work">love &amp; work</a></li><li><a href="#y2027">2027</a></li><li><a href="#faq">faq</a></li>
+<li><a href="#nature">nature</a></li><li><a href="#elements">the five elements</a></li><li><a href="#seasons">your season</a></li><li><a href="#love-work">love &amp; work</a></li><li><a href="#y2027">2027</a></li><li><a href="#faq">FAQ</a></li>
 </ul></nav>
 </div>
 <div class="wb-hero-art dm-art" role="img" aria-label="{d['art']}">
 <div class="dm-seal" aria-hidden="true" style="background:{col}"><span class="cjk" lang="zh-Hant">{stem}</span><small>{d['py'].upper()} · {name.upper()}</small></div>
+{{{{DMART:{d['slug']}}}}}
 </div>
 </section>
 </div>
 
-<div class="wb-wrap dm-tree-wrap" aria-hidden="true">{{{{DMART:{stem}}}}}</div>
 {{{{MOUNTAINS}}}}
 
 <section id="nature" class="wb-dark" aria-labelledby="nature-h">
@@ -333,7 +333,7 @@ def page(stem):
 </div>
 </section>
 
-<section id="seasons" style="border-top: 3px solid #22211F; border-bottom: 3px solid #22211F; background: #E6E1D8" aria-labelledby="sea-h">
+<section id="seasons" style="background: #E4E3DF" aria-labelledby="sea-h">
 <div class="wb-wrap wb-sec">
 <div class="wb-head">
 <h2 id="sea-h">Your season of birth</h2>
@@ -357,12 +357,12 @@ def page(stem):
 <div class="wb-wrap wb-sec">
 <div class="wb-two">
 <div style="display: flex; flex-direction: column; gap: 18px">
-<p class="wb-label" style="color: #E07A68">THE YEAR AHEAD · {c('丁未')}</p>
+<p class="wb-label" style="color: #F07A5E">THE YEAR AHEAD · {c('丁未')}</p>
 <h2 id="y27-h">{name} in 2027</h2>
-<p class="wb-muted">The <a href="/2027-fire-goat" style="color: #F2EEE6">Fire Goat year</a> puts a candle ({c('丁')}) above warm summer earth ({c('未')}). {cjk(d['y27'])}</p>
-<p class="wb-muted">{d['y27b']} <a href="/blog/chinese-new-year-2027" style="color: #F2EEE6">Chinese New Year 2027 dates →</a></p>
+<p class="wb-muted">The <a href="/2027-fire-goat" style="color: #F3F2EE">Fire Goat year</a> puts a candle ({c('丁')}) above warm summer earth ({c('未')}). {cjk(d['y27'])}</p>
+<p class="wb-muted">{d['y27b']} <a href="/blog/chinese-new-year-2027" style="color: #F3F2EE">Chinese New Year 2027 dates →</a></p>
 </div>
-<div class="dm-y27 wb-pop"><div><span class="cjk" lang="zh-Hant" style="color:#E07A68">丁</span><b>{t1}</b><small>{s1}</small></div><div><span class="cjk" lang="zh-Hant" style="color:#C9A24A">未</span><b>{t2}</b><small>{s2}</small></div></div>
+<div class="dm-y27 wb-pop"><div><span class="cjk" lang="zh-Hant" style="color:#F07A5E">丁</span><b>{t1}</b><small>{s1}</small></div><div><span class="cjk" lang="zh-Hant" style="color:#E0A52E">未</span><b>{t2}</b><small>{s2}</small></div></div>
 </div>
 </div>
 </section>

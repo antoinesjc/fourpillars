@@ -37,7 +37,7 @@ function modal() {
   wrap.setAttribute('aria-label', 'Checkout');
   wrap.innerHTML = `<div class="pay-box">
 <div class="pay-head"><span class="pay-title">SECURE CHECKOUT</span><button type="button" class="pay-close" aria-label="Close checkout">✕</button></div>
-<div class="pay-body"><p class="pay-wait">Loading checkout<span class="px-blink">_</span></p><div class="pay-mount"></div></div>
+<div class="pay-body"><p class="pay-wait">Loading checkout</p><div class="pay-mount"></div></div>
 <p class="pay-note">Payments are handled by Stripe. Your card details never reach Four Pillars.</p>
 </div>`;
   document.body.append(wrap);

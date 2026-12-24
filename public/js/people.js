@@ -9,7 +9,7 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 const cap = (s) => (s ? s[0].toUpperCase() + s.slice(1) : '');
 const EL = { wood: 'Wood', fire: 'Fire', earth: 'Earth', metal: 'Metal', water: 'Water' };
 const EL_CHAR = { wood: '木', fire: '火', earth: '土', metal: '金', water: '水' };
-const EL_HEX = { wood: '#5E8A5C', fire: '#A33A2C', earth: '#5C3D24', metal: '#F2EEE6', water: '#3B5B7A' };
+const EL_HEX = { wood: '#257A4C', fire: '#CF3F27', earth: '#A8650A', metal: '#F3F2EE', water: '#2F6FB0' };
 const COMPASS = ['NW', 'N', 'NE', 'W', 'C', 'E', 'SW', 'S', 'SE'];
 
 async function api(path, body) {
@@ -28,12 +28,12 @@ export function renderLucky(d) {
   const L = d.lucky;
   if (!L) { box.hidden = true; return; }
   const [p1, p2] = [L.primary, L.secondary];
-  const dirCls = (c) => (L.directions[p1].includes(c) ? ` class="on" style="background:${EL_HEX[p1] === '#F2EEE6' ? '#22211F' : EL_HEX[p1]};border-color:${EL_HEX[p1] === '#F2EEE6' ? '#22211F' : EL_HEX[p1]}"` : L.directions[p2].includes(c) ? ' class="on2"' : '');
+  const dirCls = (c) => (L.directions[p1].includes(c) ? ` class="on" style="background:${EL_HEX[p1] === '#F3F2EE' ? '#17191C' : EL_HEX[p1]};border-color:${EL_HEX[p1] === '#F3F2EE' ? '#17191C' : EL_HEX[p1]}"` : L.directions[p2].includes(c) ? ' class="on2"' : '');
   box.innerHTML = `<div class="ac-head"><h2>My lucky elements</h2><span class="rd-small">From your favourable element</span></div>
 <div class="lk-grid">
 <div class="lk-tile is-main">
 <p class="rd-label">FAVOURABLE ELEMENT</p>
-<div class="lk-big"><span class="cjk" style="background:${EL_HEX[p1]};color:${p1 === 'metal' ? '#22211F' : '#F2EEE6'}">${EL_CHAR[p1]}</span><div><div class="lk-name">${EL[p1]}</div><div class="rd-small">backed by <span style="color:#F2EEE6">${EL[p2]} ${EL_CHAR[p2]}</span></div></div></div>
+<div class="lk-big"><span class="cjk" style="background:${EL_HEX[p1]};color:${p1 === 'metal' ? '#17191C' : '#F3F2EE'}">${EL_CHAR[p1]}</span><div><div class="lk-name">${EL[p1]}</div><div class="rd-small">backed by <span style="color:#F3F2EE">${EL[p2]} ${EL_CHAR[p2]}</span></div></div></div>
 <p class="rd-small lk-why">${esc(L.why)}</p>
 </div>
 <div class="lk-tile">
@@ -51,7 +51,7 @@ export function renderLucky(d) {
 <p class="rd-small">${esc(L.directionText)} Face them at your desk, or sleep with your head toward them.</p>
 </div>
 </div>
-<div class="lk-avoid"><span class="rd-label" style="color:#A33A2C">GO EASY ON</span><span><i class="lk-dot" style="background:${EL_HEX[L.avoid] === '#F2EEE6' ? '#FFFFFF' : EL_HEX[L.avoid]}"></i>${esc(L.avoidColours.join(', ').replace(/, ([^,]*)$/, ' and $1'))} (${EL[L.avoid]}), and ${L.avoidNumbers.join(' and ')}</span><span class="rd-small lk-tip">Tip: wear a lucky colour on this week's go-easy day.</span></div>
+<div class="lk-avoid"><span class="rd-label" style="color:#CF3F27">GO EASY ON</span><span><i class="lk-dot" style="background:${EL_HEX[L.avoid] === '#F3F2EE' ? '#FFFFFF' : EL_HEX[L.avoid]}"></i>${esc(L.avoidColours.join(', ').replace(/, ([^,]*)$/, ' and $1'))} (${EL[L.avoid]}), and ${L.avoidNumbers.join(' and ')}</span><span class="rd-small lk-tip">Tip: wear a lucky colour on this week's go-easy day.</span></div>
 <details class="cp-fold lk-how"><summary>How we work it out</summary><p class="rd-small">We weigh how much of your chart supports your Day Master (its own element and the element that feeds it), with the month you were born in counting double, because the season matters most. Your chart has ${L.support} of ${L.total} in support, so your Day Master reads as <b>${L.strong ? 'strong' : 'weak'}</b>. ${L.strong ? 'A strong Day Master is helped by elements that give its energy an outlet.' : 'A weaker Day Master is helped by the element that feeds it and by more of its own.'} Colours, numbers (from the 河圖 He Tu diagram) and directions follow those elements. This is the classic "support or restrain" (扶抑) method, simplified; a full consultation also looks at climate and luck pillars.</p></details>`;
   box.hidden = false;
 }
@@ -90,7 +90,7 @@ const relOptions = (d, v) => d.relations.map((r) => `<option value="${r}"${r ===
 function addForm(d, x) {
   const b = x?.birth || {};
   return `<form class="pp-card pp-form" data-id="${x ? x.id : ''}">
-<div class="ac-head"><span class="pp-name">${x ? `Edit ${esc(x.name)}` : 'Add someone'}</span><span class="rd-small">${x ? '<button type="button" class="ac-link" data-remove-form style="color:#A33A2C">remove</button> · ' : ''}<button type="button" class="ac-link" data-cancel>cancel</button></span></div>
+<div class="ac-head"><span class="pp-name">${x ? `Edit ${esc(x.name)}` : 'Add someone'}</span><span class="rd-small">${x ? '<button type="button" class="ac-link" data-remove-form style="color:#CF3F27">remove</button> · ' : ''}<button type="button" class="ac-link" data-cancel>cancel</button></span></div>
 <div class="pp-tabs" ${x ? 'hidden' : ''}><button type="button" class="pp-tab is-on" data-tab="type">TYPE THEIR BIRTH DETAILS</button><button type="button" class="pp-tab" data-tab="invite">INVITE BY EMAIL</button></div>
 <div data-pane="type" class="pp-fields">
 <label class="px-field" style="flex:1 1 170px"><span class="px-label">NAME</span><input name="name" maxlength="40" value="${esc(x?.name || '')}"></label>
@@ -99,7 +99,7 @@ function addForm(d, x) {
 <label class="px-field" style="flex:1 1 130px"><span class="px-label">BIRTH TIME</span><input type="time" name="time" value="${esc(b.time || '')}"></label>
 <label class="px-field" style="flex:1 1 180px"><span class="px-label">BIRTHPLACE</span><input name="place" list="pp-cities" autocomplete="off" placeholder="Taipei" value="${esc(b.place || '')}"></label>
 <label class="px-field" style="flex:1 1 150px"><span class="px-label">BORN (OPTIONAL)</span><select name="sex"><option value="">Not set</option><option value="m"${x?.sex === 'm' ? ' selected' : ''}>Male</option><option value="f"${x?.sex === 'f' ? ' selected' : ''}>Female</option></select></label>
-<button type="submit" class="ac-btn">SAVE CHART</button>
+<button type="submit" class="ac-btn">Save chart</button>
 <p class="rd-small" style="margin:0;flex-basis:100%">Don't know the birth time? Leave it empty: we read the other three pillars. "Born" only sets which way their ten-year luck pillars run, for the timing part of a compare. Only you can see the people you add.</p>
 </div>
 <div data-pane="invite" class="pp-fields" hidden>
@@ -107,7 +107,7 @@ function addForm(d, x) {
 <label class="px-field" style="flex:1 1 150px"><span class="px-label">THEIR NAME</span><input name="iname" maxlength="40"></label>
 <label class="px-field" style="flex:1 1 150px"><span class="px-label">THEY ARE MY</span><select name="irelation">${relOptions(d, 'partner')}</select></label>
 ${d.name ? '' : '<label class="px-field" style="flex:1 1 150px"><span class="px-label">YOUR FIRST NAME</span><input name="from" maxlength="40" placeholder="So they know it\'s you"></label>'}
-<button type="submit" class="ac-btn" ${d.peopleLimits.invitesLeft ? '' : 'disabled'}>✉ SEND INVITE</button>
+<button type="submit" class="ac-btn" ${d.peopleLimits.invitesLeft ? '' : 'disabled'}>Send invite</button>
 <p class="rd-small" style="margin:0;flex-basis:100%">We send one email, never a reminder. Once they accept, you see each other's four pillars (not birth dates, times or places), and either of you can remove it any time. ${d.peopleLimits.invitesLeft ? `You have ${d.peopleLimits.invitesLeft} of ${d.peopleLimits.invitesPerMonth} invites left this month.` : `You've used your ${d.peopleLimits.invitesPerMonth} invites for this month.`}</p>
 </div>
 <datalist id="pp-cities"></datalist>
@@ -129,7 +129,7 @@ ${comparable.length >= 2 ? `<form class="pp-bar" id="pp-bar">
 <label class="px-field"><span class="px-label">COMPARE</span><select name="a">${opt(compareSel.a)}</select></label>
 <span class="pp-amp">&amp;</span>
 <label class="px-field"><span class="px-label">WITH</span><select name="b"><option value="">Pick someone</option>${opt(compareSel.b)}</select></label>
-<button type="submit" class="ac-btn">COMPARE CHARTS →</button>
+<button type="submit" class="ac-btn">Compare charts →</button>
 </form><div id="pp-res"></div>` : `<p class="rd-small" style="margin:0">${d.chart ? 'Add someone to compare your charts.' : 'Save your own chart above, then add someone to compare.'}</p>`}
 <p class="px-error" id="pp-error" role="alert" hidden style="margin:0"></p>`;
   if (flash) { const e = $('pp-error'); e.textContent = flash; e.hidden = false; e.classList.add('is-ok'); }
@@ -262,13 +262,13 @@ export function renderInvites(d, token, preview, reload) {
     ? '<div class="pp-invite"><p class="rd-label">INVITE</p><p style="margin:0">This invite has expired or was already answered. Ask them to send a new one.</p></div>'
     : `<form class="pp-invite" data-n="${n}">
 <p class="rd-label">AN INVITE FOR YOU</p>
-<p class="pp-invite-title">${esc(c.from)} wants to add you to their people<span class="px-blink">_</span></p>
-<p style="margin:0;color:#D6D0C6">If you accept, ${esc(c.from)} sees your four pillars and you see theirs, to compare your charts. Neither of you sees the other's birth date, time or place. You can remove it any time from My people.</p>
+<p class="pp-invite-title">${esc(c.from)} wants to add you to their people</p>
+<p style="margin:0;color:#CFCFCB">If you accept, ${esc(c.from)} sees your four pillars and you see theirs, to compare your charts. Neither of you sees the other's birth date, time or place. You can remove it any time from My people.</p>
 ${d.chart ? '' : '<p style="margin:0;color:#F2B8AE">Save your birth details below too, so they can see your chart.</p>'}
 <div class="pp-fields" style="align-items:flex-end">
-<label class="px-field" style="flex:0 1 220px"><span class="px-label" style="color:#D6D0C6">${esc(c.from).toUpperCase()} IS MY</span><select name="relation">${relOptions(d, 'friend')}</select></label>
-<button type="submit" class="ac-btn">ACCEPT</button>
-<button type="button" class="ac-link" data-decline style="color:#D6D0C6">no thanks</button>
+<label class="px-field" style="flex:0 1 220px"><span class="px-label" style="color:#CFCFCB">${esc(c.from).toUpperCase()} IS MY</span><select name="relation">${relOptions(d, 'friend')}</select></label>
+<button type="submit" class="ac-btn">Accept</button>
+<button type="button" class="ac-link" data-decline style="color:#CFCFCB">no thanks</button>
 </div>
 <p class="px-error" role="alert" hidden style="margin:0"></p>
 </form>`)).join('');

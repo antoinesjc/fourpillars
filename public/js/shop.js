@@ -82,7 +82,7 @@ export async function initShopGrid() {
   const draw = () => {
     $('shop-filters').innerHTML = [['all', 'All'], ...Object.entries(KIND)].map(([id, label]) => `<button type="button" class="shop-filter" data-kind="${id}" aria-pressed="${id === kind}">${label}</button>`).join('');
     $('shop-region').innerHTML = regionSwitch();
-    const own = `<a class="shop-card shop-card-own" href="/#chart" data-kind="tee"><span class="shop-card-zh" style="font-size: 30px">年 月 日 時</span><span style="font-size: 18px; letter-spacing: .06em">Your own four pillars</span><span style="font-size: 14px; color: #CFC9BE">Enter your birth date for a free reading, then put your animal and your eight characters on a tee, print, mug or journal.</span><span style="font-size: 12px; letter-spacing: .3em">GET MY READING ›</span></a>`;
+    const own = `<a class="shop-card shop-card-own" href="/#chart" data-kind="tee"><span class="shop-card-zh" style="font-size: 30px">年 月 日 時</span><span style="font-size: 18px; letter-spacing: .03em">Your own four pillars</span><span style="font-size: 14px; color: #CFCFCB">Enter your birth date for a free reading, then put your animal and your eight characters on a tee, print, mug or journal.</span><span style="font-size: 12px; letter-spacing: .03em">GET MY READING ›</span></a>`;
     $('shop-grid').innerHTML = LISTINGS.filter((l) => kind === 'all' || l.product === kind).map((l) => card(cat, l)).join('') + (kind === 'all' ? own : '');
     fitStills($('shop-grid'));
   };

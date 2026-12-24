@@ -133,7 +133,7 @@ function renderChart(d) {
   const box = $('ac-chart');
   if (!d.chart) {
     box.innerHTML = `<div class="ac-head"><h2>My chart</h2></div>
-<p style="margin:0;color:#3D3A36">Add your birth details to save your chart. The weekly forecast is built from it.</p>
+<p style="margin:0;color:#33363B">Add your birth details to save your chart. The weekly forecast is built from it.</p>
 ${birthForm(null)}`;
     wireBirthForm(box);
     return;
@@ -159,7 +159,7 @@ function birthForm(b) {
 <label class="px-field"><span class="px-label">BIRTH DATE</span><input type="date" name="date" required min="1900-01-01" max="2100-12-31" value="${esc(b?.date || '')}"></label>
 <label class="px-field"><span class="px-label">BIRTH TIME</span><input type="time" name="time" value="${esc(b?.time || '')}"></label>
 <label class="px-field"><span class="px-label">BIRTHPLACE</span><input type="text" name="place" list="cities2" autocomplete="off" placeholder="Taipei" value="${esc(b?.place || '')}"></label>
-<button type="submit" class="ac-btn">SAVE CHART</button></div>
+<button type="submit" class="ac-btn">Save chart</button></div>
 <datalist id="cities2"></datalist>
 <p class="px-error" role="alert" hidden style="margin:0"></p></form>`;
 }
@@ -194,7 +194,7 @@ function renderSaying(d) {
 <p>${esc(s.why)}</p>
 <p class="sg-carry">${esc(s.carry)}</p>
 <p class="rd-small">${esc(s.from)}</p>
-${d.collection?.saying ? '<p><button type="button" class="rd-btn" id="sg-wear">WEAR YOUR SAYING →</button></p><p class="rd-small">In brush characters on a tee, a bar necklace or a bracelet.</p>' : ''}
+${d.collection?.saying ? '<p><button type="button" class="rd-btn" id="sg-wear">Wear your saying →</button></p><p class="rd-small">In brush characters on a tee, a bar necklace or a bracelet.</p>' : ''}
 <details class="cp-fold"><summary>How we chose it</summary><p class="rd-small">Each of the ten Day Masters has two sayings: one for a strong Day Master, with plenty of support in the chart, and one for a gentle one. Yours is ${esc(cap(d.chart.dayMaster.polarity))} ${esc(cap(d.chart.dayMaster.element))} (${esc(s.stem)}), and it reads as ${s.strong ? 'strong' : 'gentle'}. No AI and nothing random: the same chart always gets the same saying. <a href="/chinese-sayings">More Chinese sayings &gt;</a></p></details>
 </div>`;
   $('sg-wear')?.addEventListener('click', () => {
@@ -261,8 +261,8 @@ function renderWeek(d) {
     const [s, br] = [x.pillar[0], x.pillar[1]];
     return `<div class="ac-day${cls}"><b>${x.dow}</b><span class="cjk">${s}<br>${br}</span><span class="ac-dots">${dots(x.rating)}</span></div>`;
   }).join('');
-  const headline = `${w.best ? `<p style="margin:0"><b>Best day:</b> ${w.best.dow} ${Number(w.best.date.slice(8))} <span class="cjk-inline">${w.best.pillar}</span>, ${esc(w.best.title.toLowerCase())}.` : ''}${w.easy ? ` <b style="color:#A33A2C">Go easy:</b> ${w.easy.dow} ${Number(w.easy.date.slice(8))} <span class="cjk-inline">${w.easy.pillar}</span>, ${esc(w.easy.title.toLowerCase())}.` : ''}</p>`;
-  const body = `<p style="margin:0;color:#3D3A36">${esc(w.intro)}</p>${headline}
+  const headline = `${w.best ? `<p style="margin:0"><b>Best day:</b> ${w.best.dow} ${Number(w.best.date.slice(8))} <span class="cjk-inline">${w.best.pillar}</span>, ${esc(w.best.title.toLowerCase())}.` : ''}${w.easy ? ` <b style="color:#CF3F27">Go easy:</b> ${w.easy.dow} ${Number(w.easy.date.slice(8))} <span class="cjk-inline">${w.easy.pillar}</span>, ${esc(w.easy.title.toLowerCase())}.` : ''}</p>`;
+  const body = `<p style="margin:0;color:#33363B">${esc(w.intro)}</p>${headline}
 ${w.days.map((x) => `<div class="ac-dayrow"><span class="cjk">${x.pillar[0]}<br>${x.pillar[1]}</span><div><b>${x.dow} ${Number(x.date.slice(8))} · ${esc(x.title)}</b> <span class="ac-dots">${dots(x.rating)}</span><p>${esc(x.text)} ${esc(x.notes.join(' '))}</p></div></div>`).join('')}
 <p class="rd-small" style="margin:0">Colour for the week: ${esc(w.colour.name)}.</p>
 ${d.past.length ? `<p class="rd-label" style="margin:6px 0 0">PAST WEEKS</p><div style="display:flex;flex-wrap:wrap;gap:8px 20px">${d.past.map((p) => `<button type="button" class="ac-link" data-week="${p.monday}">${esc(p.label)}</button>`).join('')}</div>` : ''}`;
@@ -290,7 +290,7 @@ function renderOrders(d) {
     const card = String(o.design_code || '').startsWith('card:');
     const design = String(o.design_code || '').startsWith('fixed:') ? cap(o.design_code.slice(6).replace(/^(animal|motif)-/, '').replaceAll('-', ' ')) : card ? (o.design_code.slice(5) === d.designCode ? 'Your Day Master card' : 'A Day Master card') : (mine ? 'Your chart' : /^s\d[sg]$/.test(o.design_code || '') ? 'Your Chinese saying' : 'A chart');
     const detail = card ? esc(o.size.replace('×', ' × ')) : `${esc(cap(o.colour))}${o.size && o.size !== 'one' ? `, ${esc(o.size)}` : ''}`;
-    return `<div class="ac-order"><span class="rd-label">${esc(fmtDate(o.created_at))}${o.amount ? ` · ${money(o.amount)}` : ''}</span><b>${esc(o.product === 'tee' && /^s\d/.test(o.design_code || '') ? 'Tee' : PRODUCT[o.product] || cap(o.product))}</b><span>${esc(design)} · ${detail}</span><span class="rd-label" style="color:#5E8A5C">■ ${esc(STATUS[o.status] || cap(o.status))}</span></div>`;
+    return `<div class="ac-order"><span class="rd-label">${esc(fmtDate(o.created_at))}${o.amount ? ` · ${money(o.amount)}` : ''}</span><b>${esc(o.product === 'tee' && /^s\d/.test(o.design_code || '') ? 'Tee' : PRODUCT[o.product] || cap(o.product))}</b><span>${esc(design)} · ${detail}</span><span class="rd-label" style="color:#257A4C">■ ${esc(STATUS[o.status] || cap(o.status))}</span></div>`;
   }).join('');
   box.onclick = (ev) => { if (ev.target.closest('[data-open-merch]')) { ev.preventDefault(); showTab('merch', true); scrollTo(0, 0); } };
   box.innerHTML = `<div class="ac-head"><h2>My orders</h2><span class="rd-small">${link}</span></div>
@@ -308,7 +308,7 @@ function renderSettings(d) {
 <label class="px-field" style="flex:1 1 260px"><span class="px-label">SUNDAY 8AM IN</span><select name="tz">${zones.map((z) => `<option value="${esc(z)}"${z === tz ? ' selected' : ''}>${esc(z.replaceAll('_', ' '))}</option>`).join('')}</select></label>
 <label class="px-consent" style="flex:1 1 260px"><input type="checkbox" name="weekly"${d.weekly ? ' checked' : ''}> Weekly forecast email, every Sunday</label>
 <label class="px-consent" style="flex:1 1 260px"><input type="checkbox" name="news"${d.news ? ' checked' : ''}> Four Pillars letter: news, new designs, the year ahead (untick to unsubscribe)</label>
-<button type="submit" class="ac-btn">SAVE</button>
+<button type="submit" class="ac-btn">Save</button>
 </form>`;
   $('ac-settings-form').addEventListener('submit', async (ev) => {
     ev.preventDefault();
@@ -337,7 +337,7 @@ function alertFlash(msg) {
 }
 
 function showSignedIn(d, flash, peopleFlash) {
-  $('ac-hello').innerHTML = `${d.name ? `Hi ${esc(d.name)}` : 'Hello'}<span class="px-blink">_</span>`;
+  $('ac-hello').innerHTML = `${d.name ? `Hi ${esc(d.name)}` : 'Hello'}`;
   $('ac-email').textContent = d.email;
   renderChart(d);
   renderLuck(d, async (sex) => { try { await api('update', { sex }); load(); } catch (e) { alertFlash(e.message); } });
