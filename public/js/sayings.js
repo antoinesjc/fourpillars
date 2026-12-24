@@ -4,7 +4,7 @@
 // here only moves those layers. 10 fps, only while on screen, one still frame for reduced motion.
 import { ART } from '/js/sayings-art.js';
 
-const INK = '#22211F', RED = '#A33A2C', GOLD = '#E2B054', GREEN = '#5E8A5C', PAPER = '#FAF8F3', STONE = '#8E887F';
+const INK = '#17191C', RED = '#CF3F27', GOLD = '#E2B054', GREEN = '#257A4C', PAPER = '#FFFFFF', STONE = '#85888C';
 const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const image = (src) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
 const { sin, cos, round, floor, min, max, PI, hypot } = Math;

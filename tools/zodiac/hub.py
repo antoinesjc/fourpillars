@@ -1,6 +1,6 @@
 import json,sys,re
 import os; HERE=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,HERE)
-from build import svg, IDS, NAMES, ZH, BR, COL, HOURS, P
+from build import svg, IDS, NAMES, ZH, BR, COL, HOURS, HILLS
 from data import ANIMALS
 cards=''
 for i,A in enumerate(ANIMALS):
@@ -38,12 +38,12 @@ html=head+'<script type="application/ld+json">\n'+json.dumps(ld,ensure_ascii=Fal
 <form class="zh-find wb-cta-form" id="finder" style="flex: 1 1 380px">
 <span class="wb-label">FIND YOUR ANIMAL</span>
 <label class="px-field"><span class="px-label">BIRTH DATE</span><input type="date" id="zh-date" required min="1900-01-01" max="2045-12-31"></label>
-<button type="submit" class="wb-btn">▶ FIND MY ANIMAL</button>
+<button type="submit" class="wb-btn">Find my animal</button>
 <p id="zh-out" role="status" style="min-height: 1.3em">Born in January or early February? This checks the Lichun date for you.</p>
 </form>
 </section>
 </div>
-{P['mtn']}
+{HILLS}
 <section class="wb-wrap wb-sec" aria-labelledby="all-h">
 <div class="wb-head"><h2 id="all-h">The twelve, in order</h2><p class="wb-muted">Each animal has its own page: years and the five element kinds, personality, compatibility on the wheel, and what the 2027 Fire Goat year means for it. Looking for one year? <a href="/zodiac/years">Every birth year from 1924 to 2043 →</a></p></div>
 <div class="zh-grid">{cards}</div>

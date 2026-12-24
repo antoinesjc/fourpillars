@@ -9,7 +9,7 @@ const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const cap = (s) => s[0].toUpperCase() + s.slice(1);
 // Site-wide element colours (also in css/bazi.css and the homepage icons).
-const EL_HEX = { wood: '#5E8A5C', fire: '#A33A2C', earth: '#5C3D24', metal: '#22211F', water: '#3B5B7A' };
+const EL_HEX = { wood: '#257A4C', fire: '#CF3F27', earth: '#A8650A', metal: '#66717A', water: '#2F6FB0' };
 const EL_CHAR = { wood: '木', fire: '火', earth: '土', metal: '金', water: '水' };
 
 const form = $('rd-form');
@@ -82,7 +82,7 @@ function render({ chart, reading, collection, place }) {
   $('rd-title').textContent = `You are ${dm.name}: ${dm.image}.`;
   const when = new Date(`${chart.input.date}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
   $('rd-subtitle').textContent = `Born ${when}${chart.input.time ? ` at ${chart.input.time}` : ''}${place ? ` in ${place}` : chart.input.timeZone ? ` (${chart.input.timeZone.replaceAll('_', ' ')})` : ''}. A ${cap(chart.yearElement)} ${cap(chart.animal)} with a ${dm.name} Day Master.`;
-  form.querySelector('button').textContent = '▶ RECALCULATE';
+  form.querySelector('button').textContent = 'Recalculate';
   $('rd-advanced').removeAttribute('open');
 
   if (chart.notes.length) {
@@ -95,7 +95,7 @@ function render({ chart, reading, collection, place }) {
   $('rd-pillars').innerHTML = order.map(([key, label]) => {
     const p = chart.pillars[key];
     if (!p) {
-      return `<div class="rd-pillar is-empty"><span class="rd-label" style="color: #BDB6AB">${label}</span><span class="rd-chars">?<br>?</span><span class="rd-sub" style="color: #BDB6AB">Add your birth time to see this pillar.</span></div>`;
+      return `<div class="rd-pillar is-empty"><span class="rd-label" style="color: #B4B5B4">${label}</span><span class="rd-chars">?<br>?</span><span class="rd-sub" style="color: #B4B5B4">Add your birth time to see this pillar.</span></div>`;
     }
     const tg = p.stemTenGod && reading.tenGodMeaning[p.stemTenGod];
     const god = tg ? `${tg.plain} <span class="cjk" style="font-family: 'Noto Sans TC', sans-serif">${p.stemTenGod}</span>` : 'This is you <span class="cjk" style="font-family: \'Noto Sans TC\', sans-serif">日主</span>';
@@ -115,7 +115,7 @@ function render({ chart, reading, collection, place }) {
   else if (chart.input.timeZone) method.push(`local clock time, ${chart.input.timeZone.replaceAll('_', ' ')} (UTC${fmtOffset(chart.input.utcOffsetMinutes)} on that date)`);
   else method.push('clock time as entered; add a birthplace for exact solar-term timing');
   method.push("year and month change at the exact solar terms, checked against Taiwan's Central Weather Administration");
-  $('rd-method').textContent = `// calculated with ${method.join('; ')}.`;
+  $('rd-method').textContent = `Calculated with ${method.join('; ')}.`;
 
   // Day Master
   $('rd-dm-title').textContent = dm.heading;
@@ -130,7 +130,7 @@ function render({ chart, reading, collection, place }) {
   $('rd-el-text').innerHTML = [...(el.strong || []), ...el.weak].map((t) => `<p>${esc(t)}</p>`).join('')
     + `<p class="rd-small">We counted the elements in your ${el.total} characters. A full professional reading also weighs the season you were born in, so treat this as a sketch.</p>`;
   $('rd-el-bars').innerHTML = el.rows.map((r) => `<div class="rd-bar" role="listitem" aria-label="${r.name}: ${r.count} of ${el.total}">
-<span style="font-family: 'Space Grotesk', 'Noto Sans TC', sans-serif; font-size: 15px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase">${r.name.toUpperCase()} <span class="cjk" style="font-family: 'Noto Sans TC', sans-serif">${r.char}</span></span>
+<span style="font-family: Archivo, 'Noto Sans TC', sans-serif; font-size: 15px; font-weight: 600; letter-spacing: .03em; text-transform: uppercase">${r.name.toUpperCase()} <span class="cjk" style="font-family: 'Noto Sans TC', sans-serif">${r.char}</span></span>
 <span class="rd-blocks" aria-hidden="true">${Array.from({ length: el.total }, (_, i) => `<span class="rd-block" style="${i < r.count ? `background: ${EL_HEX[r.element]}` : ''}"></span>`).join('')}</span>
 <span style="text-align: right">${r.count}</span></div>`).join('');
   $('rd-yinyang').textContent = `Yin and yang: ${el.yinYang.yang} yang, ${el.yinYang.yin} yin.`;
@@ -207,7 +207,7 @@ function renderShare(code, dm) {
       const q = new URLSearchParams();
       for (const k of ['date', 'time', 'place', 'tz', 'solar']) if (params.get(k)) q.set(k, params.get(k));
       q.set('then', 'card');
-      box.innerHTML = `<div class="sc-btns"><a class="rd-btn" href="/account?${q}">+ CREATE A FREE ACCOUNT OR LOG IN TO DOWNLOAD</a><p class="rd-small sc-note">Free, no card needed. Your chart is saved and all four cards are waiting on your account page.</p></div>`;
+      box.innerHTML = `<div class="sc-btns"><a class="rd-btn" href="/account?${q}">Create a free account or log in to download</a><p class="rd-small sc-note">Free, no card needed. Your chart is saved and all four cards are waiting on your account page.</p></div>`;
     }
   };
   for (const b of picks.querySelectorAll('.sc-pick')) b.addEventListener('click', () => choose(b.dataset.style));

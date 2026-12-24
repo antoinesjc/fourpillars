@@ -44,14 +44,14 @@ async function printBox({ code, from = 'reading' }) {
   const img = (id) => `/api/card/print/v${CARD_V}/${id}/${code}.png?preview=1`;
   box.innerHTML = `<div class="cp-show"></div>
 <div class="cp-copy">
-<span class="rd-label" style="color:#A33A2C">YOUR CARD AS A PRINT · 印</span>
+<span class="rd-label" style="color:#CF3F27">YOUR CARD AS A PRINT · 印</span>
 <h3 class="cp-title">Hang your Day Master on the wall.</h3>
 <p class="rd-small cp-desc" style="margin:0"></p>
 <div class="zc-choices cp-prints" role="group" aria-label="Print">${list.map((p) => `<button type="button" class="zc-choice" data-print="${p.id}">${esc(p.name)} · ${esc(p.size)}</button>`).join('')}</div>
 <div class="zc-choices cp-ship" role="group" aria-label="Shipping to">${[['us', 'United States'], ['intl', 'Other countries']].map(([id, label]) => `<button type="button" class="zc-choice" data-region="${id}">${label}</button>`).join('')}</div>
 <div class="sc-btns"><span class="zc-price cp-price"></span><span class="rd-small">free shipping</span></div>
-<div class="sc-btns"><button type="button" class="rd-btn cp-buy">BUY THIS PRINT</button></div>
-<p class="rd-small cp-err" style="margin:0;color:#A33A2C" hidden></p>
+<div class="sc-btns"><button type="button" class="rd-btn cp-buy">Buy this print</button></div>
+<p class="rd-small cp-err" style="margin:0;color:#CF3F27" hidden></p>
 </div>`;
   const draw = () => {
     const p = list.find((x) => x.id === state.print);

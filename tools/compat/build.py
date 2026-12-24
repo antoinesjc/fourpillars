@@ -48,8 +48,8 @@ PUNISH_KIND = {
 }
 SEAL = {'six': '合', 'trine': '合', 'clash': '沖', 'punish': '刑', 'harm': '害', 'break': '破',
         'season': '會', 'same': '比', 'selfpunish': '刑', 'neutral': '和'}
-REL_COL = {'six': '#3B5B7A', 'trine': '#5E8A5C', 'season': '#5E8A5C', 'same': '#3B5B7A', 'clash': '#A33A2C',
-           'punish': '#8A6A2E', 'selfpunish': '#8A6A2E', 'harm': '#8A6A2E', 'break': '#8A6A2E', 'neutral': '#4F4B46'}
+REL_COL = {'six': '#2F6FB0', 'trine': '#257A4C', 'season': '#257A4C', 'same': '#2F6FB0', 'clash': '#CF3F27',
+           'punish': '#8F5712', 'selfpunish': '#8F5712', 'harm': '#8F5712', 'break': '#8F5712', 'neutral': '#4A4E54'}
 POSITIVE = {'six', 'trine', 'season', 'same', 'neutral'}
 
 
@@ -244,7 +244,7 @@ def wheel(a, b, rels):
         if k == 'harm':
             for x, y in [(a, d['pa']), (b, d['pb'])]:
                 (x1, y1), (x2, y2) = pts[x], pts[y]
-                lines += f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" stroke="#3B5B7A" stroke-width=".8" stroke-dasharray="1.5 1.5"/>'
+                lines += f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" stroke="#2F6FB0" stroke-width=".8" stroke-dasharray="1.5 1.5"/>'
     if a != b:
         (x1, y1), (x2, y2) = pts[a], pts[b]
         lines += f'<line class="cp-main" x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" stroke="{REL_COL[dominant(rels)]}" stroke-width="2" pathLength="100"/>'
@@ -256,50 +256,20 @@ def wheel(a, b, rels):
         x, y = pts[j]
         cls = 'cp-n' + (' is-a' if j == a else '') + (' is-b' if j == b and a != b else '') + (' is-third' if j in third else '')
         nodes += (f'<a class="{cls}" href="/zodiac/{IDS[j]}" style="left:{x:.1f}%;top:{y:.1f}%" aria-label="{NAMES[j]}">'
-                  + blog.sprites_svg('{{SPRITE:%s:%s:}}' % (IDS[j], '#F2EEE6' if j in (a, b) else '#22211F')) + '</a>')
-    return (f'<div class="cp-wheel"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40" fill="none" stroke="#BDB6AB" '
+                  + blog.sprites_svg('{{SPRITE:%s:%s:}}' % (IDS[j], '#F3F2EE' if j in (a, b) else '#17191C')) + '</a>')
+    return (f'<div class="cp-wheel"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40" fill="none" stroke="#B4B5B4" '
             f'stroke-width=".5" stroke-dasharray="1.5 1.5"/>{lines}</svg>{nodes}</div>')
 
 
-# ---------------------------------------------------------------- hero options
-HERO = 'cards'
-
-
-def hero_thread(a, b, dom, s, tcol):
-    """Red thread of fate (紅線) tying the two animals, inside a ring of the twelve branches."""
-    ring = ''
-    for j in range(12):
-        ang = math.radians(-90 + 30 * j)
-        x, y = 50 + 46 * math.cos(ang), 50 + 46 * math.sin(ang)
-        cls = ' is-a' if j == a else (' is-b' if j == b else '')
-        ring += f'<span class="cp-ring-c{cls}" style="left:{x:.1f}%;top:{y:.1f}%">{BR[j]}</span>'
-    # sagging thread, sampled on a 2-unit grid so it reads as pixels
-    pts = []
-    for k in range(0, 41):
-        x = 28 + k * 1.1
-        t = (x - 28) / 44
-        y = 58 + 14 * math.sin(math.pi * t)
-        pts.append(f'{round(x / 1.1) * 1.1:.1f},{round(y / 1.1) * 1.1:.1f}')
-    seal = SEAL[dom]
-    same = a == b
-    return (f'<div class="wb-hero-art cp-thread" role="img" aria-label="A pixel {NAMES[a]} and a red pixel {NAMES[b]} tied by a red thread, inside the ring of the twelve branches">'
-            f'<div class="cp-ring cjk" lang="zh-Hant" aria-hidden="true">{ring}</div>'
-            f'<svg class="cp-string" viewBox="0 0 100 100" aria-hidden="true"><polyline points="{" ".join(pts)}" fill="none" stroke="#A33A2C" stroke-width="1.3" shape-rendering="crispEdges" pathLength="100"/></svg>'
-            f'<div class="cp-th-a">{blog.sprites_svg("{{SPRITE:%s:#22211F:cp-bob}}" % IDS[a])}</div>'
-            f'<div class="cp-th-b">{blog.sprites_svg("{{SPRITE:%s:#A33A2C:cp-bob cp-flip}}" % IDS[b])}</div>'
-            f'<div class="cp-th-knot"><i class="mo mo-knot" style="--s:2" aria-hidden="true"></i>'
-            f'<span class="cp-th-seal cjk" lang="zh-Hant" style="background:{REL_COL[dom]}">{seal}</span></div>'
-            '</div>')
-
-
+# ---------------------------------------------------------------- hero
 def hero_cards(a, b, dom, s, tcol):
     """Two name-plate cards leaning in, stamped with the score seal."""
     def card(i, fill, cls):
         return (f'<div class="cp-card {cls}"><span class="cp-card-top cjk" lang="zh-Hant">{ZH[i]} · {BR[i]}</span>'
-                + blog.sprites_svg('{{SPRITE:%s:%s:}}' % (IDS[i], fill))
+                + blog.sprites_svg('{{SPRITE:%s:%s:cp-face}}' % (IDS[i], fill))
                 + f'<b>{NAMES[i]}</b><span class="cp-card-el">{A[IDS[i]]["pol"].upper()} {EL[i].upper()} {ELZH[EL[i]]}</span></div>')
-    return (f'<div class="wb-hero-art cp-cards" role="img" aria-label="Two cards, a pixel {NAMES[a]} and a pixel {NAMES[b]}, stamped with a seal reading {s}">'
-            + card(a, '#22211F', 'cp-card-l') + card(b, '#A33A2C', 'cp-card-r')
+    return (f'<div class="wb-hero-art cp-cards" role="img" aria-label="Two cards, a {NAMES[a]} and a {NAMES[b]}, stamped with a seal reading {s}">'
+            + card(a, '#17191C', 'cp-card-l') + card(b, '#17191C', 'cp-card-r')
             + f'<div class="cp-stamp" style="--c:{REL_COL[dom]}"><span class="cjk" lang="zh-Hant">{SEAL[dom]}</span><b>{s}</b></div>'
             '</div>')
 
@@ -308,7 +278,7 @@ def hero_cards(a, b, dom, s, tcol):
 SKY = ('<div class="bl-sky" aria-hidden="true"><i class="bl-c" style="--y:2%;--w:192px;--t:95s;--d:-10s"></i><i class="bl-c" style="--y:4%;--w:128px;--t:95s;--d:-58s"></i>'
        '<i class="bl-c" style="--y:36%;--w:96px;--t:70s;--d:-30s"></i><i class="bl-c" style="--y:40%;--w:160px;--t:70s;--d:-65s"></i>'
        '<i class="bl-c" style="--y:70%;--w:224px;--t:120s;--d:-80s"></i><i class="bl-c" style="--y:74%;--w:128px;--t:120s;--d:-20s"></i></div>')
-RIVER = ('<div class="bl-river" role="img" aria-label="A pixel boat sailing past under drifting clouds">'
+RIVER = ('<div class="bl-river" role="img" aria-label="A boat sailing past under drifting clouds">'
          '<div class="bl-river-sky" aria-hidden="true"><i class="bl-c" style="--y:4%;--w:128px;--t:60s;--d:-5s"></i><i class="bl-c" style="--y:8%;--w:96px;--t:60s;--d:-35s"></i>'
          '<i class="bl-c" style="--y:26%;--w:128px;--t:80s;--d:-20s"></i><i class="bl-c" style="--y:30%;--w:96px;--t:80s;--d:-50s"></i><i class="bl-c" style="--y:28%;--w:96px;--t:80s;--d:-72s"></i>'
          '<i class="bl-c" style="--y:52%;--w:96px;--t:50s;--d:-12s"></i><i class="bl-c" style="--y:50%;--w:96px;--t:50s;--d:-38s"></i></div>'
@@ -375,7 +345,7 @@ def sign_row(i, cur):
         s = score(i, j); name, col = tier(s)
         is_cur = slug(i, j) == cur
         tiles += (f'<li class="cp-tile{" is-cur" if is_cur else ""}"><a href="/compatibility/{slug(i, j)}"{" aria-current=\"page\"" if is_cur else ""}>'
-                  + blog.sprites_svg('{{SPRITE:%s:#22211F:}}' % IDS[j])
+                  + blog.sprites_svg('{{SPRITE:%s:#17191C:}}' % IDS[j])
                   + f'<b>{NAMES[j]}</b><span class="cp-score" style="background:{col}">{s}</span></a></li>')
     return f'<ul class="cp-tiles" style="list-style: none; margin: 0; padding: 0">{tiles}</ul>'
 
@@ -428,20 +398,7 @@ def pair_page(a, b):
                 'Your year animal is one of eight characters in your BaZi chart. A real reading compares both Day Masters, the elements each chart needs, '
                 'and how the month, day and hour branches meet. Start with your <a href="#reading">free reading</a>, then compare it with your partner\'s.'))
 
-    seal = SEAL[dom]
-    calm = '' if dom in ('clash', 'punish', 'harm') else ' is-calm'
-    hop = 'cp-hop' if dom in POSITIVE else 'bl-vs-ox'
-    hop_b = 'cp-hop-r' if dom in POSITIVE else 'bl-vs-goat'
-    hero_art = (f'<div class="wb-hero-art bl-vs{calm}" role="img" aria-label="A pixel {A_} and a red pixel {B_} facing each other across the character {seal}">'
-                '<i class="mo mo-lantern bl-lan bl-lan-l" style="--s:3" aria-hidden="true"></i><i class="mo mo-lantern bl-lan bl-lan-r" style="--s:3" aria-hidden="true"></i>'
-                f'<div class="bl-vs-side">{blog.sprites_svg("{{SPRITE:%s:#22211F:%s}}" % (IDS[a], hop))}{cjk(BR[a])}</div>'
-                f'<span class="bl-vs-mid cjk" lang="zh-Hant" style="background:{REL_COL[dom]}">{seal}</span>'
-                f'<div class="bl-vs-side">{blog.sprites_svg("{{SPRITE:%s:#A33A2C:%s}}" % (IDS[b], hop_b))}<span class="cjk" lang="zh-Hant" style="color: #A33A2C">{BR[b]}</span></div>'
-                '</div>')
-    if HERO == 'thread':
-        hero_art = hero_thread(a, b, dom, s, tcol)
-    elif HERO == 'cards':
-        hero_art = hero_cards(a, b, dom, s, tcol)
+    hero_art = hero_cards(a, b, dom, s, tcol)
     rel_html = ''.join(
         f'<li class="cp-rel wb-pop" style="--c:{REL_COL[k]}"><span class="zd-tag cp-tag">{cjk(z)} {t}</span><p>{txt}</p></li>'
         for (k, _), (z, t, txt) in zip(rels, cards))
@@ -462,7 +419,7 @@ def pair_page(a, b):
 <p>{answer}</p>
 </div>
 <nav aria-label="On this page"><ul class="wb-toc">
-<li><a href="#wheel">the wheel</a></li><li><a href="#elements">elements</a></li><li><a href="#life">love, work, money</a></li><li><a href="#advice">make it work</a></li><li><a href="#matches">other matches</a></li><li><a href="#faq">faq</a></li>
+<li><a href="#wheel">the wheel</a></li><li><a href="#elements">elements</a></li><li><a href="#life">love, work, money</a></li><li><a href="#advice">make it work</a></li><li><a href="#matches">other matches</a></li><li><a href="#faq">FAQ</a></li>
 </ul></nav>
 <p class="cp-again"><a href="/compatibility" class="fg-link">← TRY ANOTHER PAIR</a></p>
 </div>
@@ -491,12 +448,12 @@ def pair_page(a, b):
 <p class="wb-muted">{etext}</p>
 </div>
 <div class="cp-els">
-<div class="cp-el wb-pop">{blog.sprites_svg("{{SPRITE:%s:#22211F:}}" % IDS[a])}<div><span class="wb-label">{A_.upper()} · {cjk(BR[a])}</span><h3>{A[IDS[a]]["pol"]} {EL[a].title()} {cjk(ELZH[EL[a]])}</h3><p>{A[IDS[a]]["season"].capitalize()}, born {A[IDS[a]]["month"]}. Hour: {HOURS[a]}.</p></div></div>
-{"" if same else f'<div class="cp-el wb-pop">{blog.sprites_svg("{{SPRITE:%s:#A33A2C:}}" % IDS[b])}<div><span class="wb-label">{B_.upper()} · {cjk(BR[b])}</span><h3>{A[IDS[b]]["pol"]} {EL[b].title()} {cjk(ELZH[EL[b]])}</h3><p>{A[IDS[b]]["season"].capitalize()}, born {A[IDS[b]]["month"]}. Hour: {HOURS[b]}.</p></div></div>'}
+<div class="cp-el wb-pop">{blog.sprites_svg("{{SPRITE:%s:#17191C:}}" % IDS[a])}<div><span class="wb-label">{A_.upper()} · {cjk(BR[a])}</span><h3>{A[IDS[a]]["pol"]} {EL[a].title()} {cjk(ELZH[EL[a]])}</h3><p>{A[IDS[a]]["season"].capitalize()}, born {A[IDS[a]]["month"]}. Hour: {HOURS[a]}.</p></div></div>
+{"" if same else f'<div class="cp-el wb-pop">{blog.sprites_svg("{{SPRITE:%s:#17191C:}}" % IDS[b])}<div><span class="wb-label">{B_.upper()} · {cjk(BR[b])}</span><h3>{A[IDS[b]]["pol"]} {EL[b].title()} {cjk(ELZH[EL[b]])}</h3><p>{A[IDS[b]]["season"].capitalize()}, born {A[IDS[b]]["month"]}. Hour: {HOURS[b]}.</p></div></div>'}
 </div>
 </section>
 
-<section id="life" style="border-top: 3px solid #22211F; border-bottom: 3px solid #22211F; background: #E6E1D8" aria-labelledby="life-h">
+<section id="life" style="background: #E4E3DF" aria-labelledby="life-h">
 <div class="wb-wrap wb-sec">
 <div class="wb-head">
 <h2 id="life-h">{title_pair} in love, friendship, work and money</h2>
@@ -519,7 +476,7 @@ def pair_page(a, b):
 </div>
 <div class="fg-shop wb-pop cp-beyond">
 <span class="wb-label">BEYOND TWO ANIMALS</span>
-<div class="cp-beyond-art">{blog.sprites_svg("{{SPRITE:%s:#22211F:}}" % IDS[a])}<span class="cjk" lang="zh-Hant">八字</span>{blog.sprites_svg("{{SPRITE:%s:#A33A2C:}}" % IDS[b])}</div>
+<div class="cp-beyond-art">{blog.sprites_svg("{{SPRITE:%s:#17191C:}}" % IDS[a])}<span class="cjk" lang="zh-Hant">八字</span>{blog.sprites_svg("{{SPRITE:%s:#17191C:}}" % IDS[b])}</div>
 <h3>Your animal is one character of eight</h3>
 <p>Real compatibility (合婚) compares two whole charts: both Day Masters, the elements each one lacks, and the month, day and hour branches. A "clash" in the year can be a perfect match in the day.</p>
 <a href="#reading" class="fg-link">GET YOUR FREE CHART →</a>
@@ -527,7 +484,7 @@ def pair_page(a, b):
 </div>
 </section>
 
-<section id="matches" style="border-top: 3px solid #22211F; border-bottom: 3px solid #22211F; background: #E6E1D8" aria-labelledby="m-h">
+<section id="matches" style="background: #E4E3DF" aria-labelledby="m-h">
 <div class="wb-wrap wb-sec">
 <div class="wb-head">
 <h2 id="m-h">Other matches</h2>
@@ -559,13 +516,13 @@ def pair_page(a, b):
 
 # ---------------------------------------------------------------- hub / calculator
 REL_GUIDE = [
-    ('六合', 'SECRET FRIENDS', '#3B5B7A', 'Six pairs that combine: Rat–Ox, Tiger–Pig, Rabbit–Dog, Dragon–Rooster, Snake–Monkey, Horse–Goat. The closest bond.'),
-    ('三合', 'TRIANGLES OF AFFINITY', '#5E8A5C', 'Animals four apart share an element and a way of seeing the world: Rat–Dragon–Monkey, Ox–Snake–Rooster, Tiger–Horse–Dog, Rabbit–Goat–Pig.'),
-    ('三會', 'SAME SEASON', '#5E8A5C', 'The three animals of one season: same rhythm, same pace.'),
-    ('沖', 'CLASH', '#A33A2C', 'Opposites on the wheel, six apart. Strong pull, strong friction; a lively match that needs space.'),
-    ('刑', 'PUNISHMENT', '#8A6A2E', 'Tiger–Snake–Monkey, Ox–Goat–Dog, Rat–Rabbit: pride, ingratitude or crossed boundaries.'),
-    ('害', 'HARM', '#8A6A2E', 'Each one clashes with the other\'s secret friend: small misunderstandings, often through third people.'),
-    ('破', 'BREAK', '#8A6A2E', 'A minor crack: changed plans, unfinished things.'),
+    ('六合', 'SECRET FRIENDS', '#2F6FB0', 'Six pairs that combine: Rat–Ox, Tiger–Pig, Rabbit–Dog, Dragon–Rooster, Snake–Monkey, Horse–Goat. The closest bond.'),
+    ('三合', 'TRIANGLES OF AFFINITY', '#257A4C', 'Animals four apart share an element and a way of seeing the world: Rat–Dragon–Monkey, Ox–Snake–Rooster, Tiger–Horse–Dog, Rabbit–Goat–Pig.'),
+    ('三會', 'SAME SEASON', '#257A4C', 'The three animals of one season: same rhythm, same pace.'),
+    ('沖', 'CLASH', '#CF3F27', 'Opposites on the wheel, six apart. Strong pull, strong friction; a lively match that needs space.'),
+    ('刑', 'PUNISHMENT', '#8F5712', 'Tiger–Snake–Monkey, Ox–Goat–Dog, Rat–Rabbit: pride, ingratitude or crossed boundaries.'),
+    ('害', 'HARM', '#8F5712', 'Each one clashes with the other\'s secret friend: small misunderstandings, often through third people.'),
+    ('破', 'BREAK', '#8F5712', 'A minor crack: changed plans, unfinished things.'),
 ]
 
 
@@ -573,22 +530,22 @@ def hub():
     url = SITE + '/compatibility'
     pick = lambda side: ''.join(  # noqa: E731
         f'<label class="cp-pick"><input type="radio" name="{side}" value="{IDS[j]}" required>'
-        + blog.sprites_svg('{{SPRITE:%s:#22211F:}}' % IDS[j])
+        + blog.sprites_svg('{{SPRITE:%s:#17191C:}}' % IDS[j])
         + f'<b>{NAMES[j]}</b>{cjk(ZH[j])}</label>' for j in range(12))
     head_row = '<th scope="col"><span class="sr">sign</span></th>' + ''.join(
-        f'<th scope="col"><a href="/zodiac/{IDS[j]}" title="{NAMES[j]}">' + blog.sprites_svg('{{SPRITE:%s:#22211F:}}' % IDS[j]) + f'<span>{NAMES[j]}</span></a></th>' for j in range(12))
+        f'<th scope="col"><a href="/zodiac/{IDS[j]}" title="{NAMES[j]}">' + blog.sprites_svg('{{SPRITE:%s:#17191C:}}' % IDS[j]) + f'<span>{NAMES[j]}</span></a></th>' for j in range(12))
     rows = ''
     for i in range(12):
         cells = ''
         for j in range(12):
             s = score(i, j); _, col = tier(s)
             cells += f'<td><a href="/compatibility/{slug(i, j)}" style="background:{col}" title="{NAMES[i]} & {NAMES[j]}: {s}">{s}</a></td>'
-        rows += f'<tr><th scope="row"><a href="/zodiac/{IDS[i]}">' + blog.sprites_svg('{{SPRITE:%s:#22211F:}}' % IDS[i]) + f'<span>{NAMES[i]}</span></a></th>{cells}</tr>'
+        rows += f'<tr><th scope="row"><a href="/zodiac/{IDS[i]}">' + blog.sprites_svg('{{SPRITE:%s:#17191C:}}' % IDS[i]) + f'<span>{NAMES[i]}</span></a></th>{cells}</tr>'
     legend = ''.join(f'<li><i style="background:{c}"></i>{n} {t}+</li>' if t else f'<li><i style="background:{c}"></i>{n}</li>'
                      for t, n, c in __import__('relations').TIERS)
     guide = ''.join(f'<li class="cp-rel wb-pop" style="--c:{c}"><span class="zd-tag cp-tag">{cjk(z)} {t}</span><p>{txt}</p></li>' for z, t, c, txt in REL_GUIDE)
     best = ''.join(
-        f'<li><a href="/compatibility/{slug(i, best_of(i)[0][0])}">' + blog.sprites_svg('{{SPRITE:%s:#22211F:}}' % IDS[i])
+        f'<li><a href="/compatibility/{slug(i, best_of(i)[0][0])}">' + blog.sprites_svg('{{SPRITE:%s:#17191C:}}' % IDS[i])
         + f'<span><b>{NAMES[i]}</b> best with the {NAMES[best_of(i)[0][0]]} and {NAMES[best_of(i)[0][1]]}</span></a></li>' for i in range(12))
     faq = [
         ('How does Chinese zodiac compatibility work?',
@@ -624,7 +581,7 @@ def hub():
 <fieldset><legend><span class="wb-label">2 · THEIR SIGN</span><span class="cp-year">or birth year <input type="number" inputmode="numeric" min="1900" max="2100" data-for="b" aria-label="Their birth year"></span></legend>
 <div class="cp-picks">{pick("b")}</div></fieldset>
 <div class="cp-go"><p class="cp-note" id="cp-note">Born in January or early February? You are probably the year before's animal: the zodiac year starts around 4 February.</p>
-<button type="submit" class="cp-btn" disabled>CALCULATE <span aria-hidden="true">→</span></button></div>
+<button type="submit" class="cp-btn" disabled>Calculate <span aria-hidden="true">→</span></button></div>
 </form>
 </div>
 
@@ -649,7 +606,7 @@ def hub():
 <ul class="cp-legend" style="list-style: none; margin: 0; padding: 0">{legend}</ul>
 </section>
 
-<section id="best" style="border-top: 3px solid #22211F; border-bottom: 3px solid #22211F; background: #E6E1D8" aria-labelledby="best-h">
+<section id="best" style="background: #E4E3DF" aria-labelledby="best-h">
 <div class="wb-wrap wb-sec">
 <div class="wb-head"><h2 id="best-h">Best match for each sign</h2></div>
 <ul class="cp-best" style="list-style: none; margin: 0; padding: 0">{best}</ul>

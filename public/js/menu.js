@@ -1,4 +1,4 @@
-// Phones: the main menu folds into a pixel "MENU" button next to the logo.
+// Phones: the main menu folds into a "Menu" button next to the logo.
 // Desktop is unchanged (the CSS only hides the menu below 760px).
 const nav = document.querySelector('header > nav[aria-label="Main"]');
 const header = nav && nav.parentElement;

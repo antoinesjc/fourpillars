@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Swap the hard-to-read pixel text fonts for readable ones, keep the pixel look.
+"""Pages now use Archivo (public/css/paper.css). Only --tc is still in use: it refreshes the Chinese body subset.
+
+History: swap the hard-to-read pixel text fonts for readable ones, keep the pixel look.
 
 Rules (Antoine picked Option A, Dec 2026):
   VT323 body text        -> 'FP Body' (self-hosted Space Grotesk with size-adjust 75%,

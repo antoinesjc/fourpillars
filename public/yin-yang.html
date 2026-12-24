@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Yin and yang explained: what balance really means · Four Pillars</title>
-<meta name="description" content="Yin and yang (陰陽), explained from scratch with pixel animations: the sunny and shady sides of a hill, the taiji symbol, why balance isn't 50/50, and how to read the yin and yang in your BaZi chart.">
+<meta name="description" content="Yin and yang (陰陽), explained from scratch with moving pictures: the sunny and shady sides of a hill, the taiji symbol, why balance isn't 50/50, and how to read the yin and yang in your BaZi chart.">
 <link rel="canonical" href="https://fourpillarsastro.com/yin-yang">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Four Pillars">
@@ -13,11 +13,12 @@
 <meta property="og:description" content="It's not about being 50/50. It's about knowing which way you lean, and when. A beginner's guide to 陰陽.">
 <meta property="og:image" content="https://fourpillarsastro.com/img/four-pillars-logo.png">
 <meta name="twitter:card" content="summary">
-<meta name="theme-color" content="#F2EEE6">
+<meta name="theme-color" content="#F3F2EE">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600&amp;family=Noto+Sans+TC:wght@400;500&amp;family=DotGothic16&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&amp;family=Noto+Sans+TC:wght@400;700;900&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/paper.css">
 <link rel="stylesheet" href="/css/site.css">
 <link rel="stylesheet" href="/css/bazi.css">
 <link rel="stylesheet" href="/css/yinyang.css">
@@ -65,11 +66,9 @@
 </head>
 <body>
 <div class="wb">
-<div class="px-dots" aria-hidden="true" style="position: absolute; inset: 0; opacity: .06; pointer-events: none"></div>
-
-<header style="position: relative; max-width: 1200px; margin: 0 auto; padding: 24px 32px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
-<a href="/" class="fp-logo" aria-label="Four Pillars home"><svg width="25" height="27" viewBox="0 0 79 86" aria-hidden="true"><path d="M0 25h12v61H0zM22 1h12v85H22zM44 44h12v42H44zM66 13h12v73H66z" fill="currentColor"></path></svg><span>FOUR PILLARS</span></a>
-<nav aria-label="Main" style="display: flex; flex-wrap: wrap; gap: 24px; font-size: 24px"><a href="/#chart" style="text-decoration: none">&gt; free chart</a><a href="/what-is-bazi" style="text-decoration: none">&gt; bazi</a><a href="/#elements" style="text-decoration: none">&gt; elements</a><a href="/shop" style="text-decoration: none">&gt; shop</a><a href="/account" data-account-link style="text-decoration: none">&gt; create account</a></nav>
+<header class="top is-page">
+<a href="/" class="logo" aria-label="Four Pillars home"><svg width="25" height="27" viewBox="0 0 79 86" aria-hidden="true"><path d="M0 25h12v61H0z" fill="#2F8F5B"/><path d="M22 1h12v85H22z" fill="#CF3F27"/><path d="M44 44h12v42H44z" fill="#E09A1F"/><path d="M66 13h12v73H66z" fill="#2F6FB0"/></svg><span>FOUR PILLARS</span></a>
+<nav aria-label="Main"><a href="/#chart">Free chart</a><a href="/what-is-bazi">BaZi</a><a href="/#elements">Elements</a><a href="/shop">Shop</a><a href="/account" class="nav-btn" data-account-link data-signed-in="My account">Create account / log in</a></nav>
 </header>
 
 <main>
@@ -87,10 +86,10 @@
 </div>
 <p class="wb-muted">New to all this? Good. You don't need any background. We'll start with a hill and a sunny morning, and by the end you'll be able to read the yin and yang in your own chart.</p>
 <nav aria-label="On this page"><ul class="wb-toc">
-<li><a href="#hill">the hill</a></li><li><a href="#pairs">pairs</a></li><li><a href="#symbol">the symbol</a></li><li><a href="#cycle">the cycle</a></li><li><a href="#four-ideas">four ideas</a></li><li><a href="#not-5050">not 50/50</a></li><li><a href="#in-bazi">in bazi</a></li><li><a href="#lean">your lean</a></li><li><a href="#when">and when</a></li><li><a href="#myths">myths</a></li><li><a href="#faq">faq</a></li>
+<li><a href="#hill">the hill</a></li><li><a href="#pairs">pairs</a></li><li><a href="#symbol">the symbol</a></li><li><a href="#cycle">the cycle</a></li><li><a href="#four-ideas">four ideas</a></li><li><a href="#not-5050">not 50/50</a></li><li><a href="#in-bazi">in BaZi</a></li><li><a href="#lean">your lean</a></li><li><a href="#when">and when</a></li><li><a href="#myths">myths</a></li><li><a href="#faq">FAQ</a></li>
 </ul></nav>
 </div>
-<div class="yy-hero-art"><canvas class="yy-cv" data-yy="hero" width="72" height="72" role="img" aria-label="A pixel yin yang symbol turning slowly, with a small sun and moon circling it on opposite sides"></canvas></div>
+<div class="yy-hero-art"><canvas class="yy-cv" data-yy="hero" width="72" height="72" role="img" aria-label="A yin yang symbol turning slowly, with a small sun and moon circling it on opposite sides"></canvas></div>
 </section>
 </div>
 
@@ -101,7 +100,7 @@
 </div>
 <div class="yy-frame yy-hill-wrap">
 <div class="yy-hill">
-<canvas class="yy-cv" data-yy="hill" width="120" height="60" role="img" aria-label="A pixel hill through one day. In the morning the east slope is lit and the west slope is in shade; in the evening they swap; at night the whole hill is dark."></canvas>
+<canvas class="yy-cv" data-yy="hill" width="120" height="60" role="img" aria-label="A hill through one day. In the morning the east slope is lit and the west slope is in shade; in the evening they swap; at night the whole hill is dark."></canvas>
 <span class="yy-tag is-yang" data-yy-hill="yang" lang="zh-Hant" style="left: 22%">陽</span>
 <span class="yy-tag" data-yy-hill="yin" lang="zh-Hant" style="left: 64%">陰</span>
 </div>
@@ -144,7 +143,7 @@
 <p class="wb-muted">The black-and-white circle is called the <strong>taiji diagram</strong>, roughly "the diagram of the supreme ultimate". Every part of it is saying something. Watch the highlight move through its four parts.</p>
 </div>
 <div class="yy-anat">
-<div class="yy-anat-art"><canvas class="yy-cv" data-yy="anatomy" width="48" height="48" role="img" aria-label="A pixel yin yang symbol. Its outer circle, its light half, its S-shaped curve and its two small dots light up in turn."></canvas></div>
+<div class="yy-anat-art"><canvas class="yy-cv" data-yy="anatomy" width="48" height="48" role="img" aria-label="A yin yang symbol. Its outer circle, its light half, its S-shaped curve and its two small dots light up in turn."></canvas></div>
 <ol>
 <li data-yy-part><h3>1 · THE CIRCLE <span class="cjk" lang="zh-Hant">太極</span></h3><p>One whole. Yin and yang aren't two separate forces fighting. They're two halves of the same thing, the way the sunny and shady sides belong to one hill.</p></li>
 <li data-yy-part><h3>2 · THE TWO HALVES <span class="cjk" lang="zh-Hant">兩儀</span></h3><p>Light is yang, dark is yin. Each is exactly as big as the other <em>over a full turn</em>. At any single moment, though, one side has more of the circle than the other.</p></li>
@@ -154,14 +153,14 @@
 </div>
 </section>
 
-<section id="cycle" style="border-top: 3px solid #22211F; border-bottom: 3px solid #22211F; background: #E6E1D8" aria-labelledby="cycle-h">
+<section id="cycle" style="background: #E4E3DF" aria-labelledby="cycle-h">
 <div class="wb-wrap wb-sec">
 <div class="wb-head">
 <h2 id="cycle-h">Watch it move: a day, a year</h2>
 <p class="wb-muted">This is the most important idea on the page. Yin and yang aren't a fixed amount. They <strong>rise and fall like a tide</strong>. Press play, or drag the slider through the hours. Then switch to the year.</p>
 </div>
 <div class="yy-cycle">
-<div class="yy-frame"><canvas class="yy-cv" data-yy="cycle" width="140" height="70" role="img" aria-label="A pixel scene that runs through a day or a year, with a light bar for yang and a dark bar for yin rising and falling in turn"></canvas></div>
+<div class="yy-frame"><canvas class="yy-cv" data-yy="cycle" width="140" height="70" role="img" aria-label="A scene that runs through a day or a year, with a light bar for yang and a dark bar for yin rising and falling in turn"></canvas></div>
 <div class="yy-cycle-side">
 <div class="yy-tabs" role="group" aria-label="Show a day or a year"><button type="button" data-yy-mode="day" aria-pressed="true">A DAY</button><button type="button" data-yy-mode="year" aria-pressed="false">A YEAR</button></div>
 <div class="yy-readout" aria-live="polite">
@@ -169,7 +168,7 @@
 <p data-yy-cycle="note">Midnight. Yin is at its deepest, and in that same moment one spark of yang is born.</p>
 <span class="meter" data-yy-cycle="meter">YANG 0% · YIN 100%</span>
 </div>
-<div class="yy-slider"><button type="button" class="yy-btn" data-yy-cycle="play" aria-pressed="true">❚❚ PAUSE</button><input type="range" min="0" max="999" value="0" data-yy-cycle="slider" aria-label="Time through the cycle"></div>
+<div class="yy-slider"><button type="button" class="yy-btn" data-yy-cycle="play" aria-pressed="true">Pause</button><input type="range" min="0" max="999" value="0" data-yy-cycle="slider" aria-label="Time through the cycle"></div>
 </div>
 </div>
 <p class="wb-muted">Two moments matter most. At the <strong>equinoxes</strong>, and at sunrise and sunset, yin and yang are exactly 50/50. But they're not "balanced" in the same way: in spring yang is climbing, in autumn yin is. A perfect split only lasts an instant, and what matters is the <strong>direction</strong>. And at the <strong>solstices</strong>, noon and midnight, one side peaks and in that moment the other is reborn. That's the seed in the symbol.</p>
@@ -185,7 +184,7 @@
 <div class="yy-idea"><canvas class="yy-cv" data-yy="oppose" width="48" height="36" role="img" aria-label="A sun and moon on opposite ends of a turning rod"></canvas><div><h3><span class="cjk" lang="zh-Hant">對立</span>OPPOSITES</h3><p>Yin and yang pull in opposite directions: up and down, hot and cold. That tension is what keeps things moving.</p></div></div>
 <div class="yy-idea"><canvas class="yy-cv" data-yy="root" width="48" height="36" role="img" aria-label="A post whose shadow swings as the sun crosses the sky"></canvas><div><h3><span class="cjk" lang="zh-Hant">互根</span>NEED EACH OTHER</h3><p>No shadow without light. No rest without effort. Each half only makes sense next to the other.</p></div></div>
 <div class="yy-idea"><canvas class="yy-cv" data-yy="wax" width="48" height="36" role="img" aria-label="Two bars, one light and one dark: as one rises the other falls"></canvas><div><h3><span class="cjk" lang="zh-Hant">消長</span>RISE AND FALL</h3><p>When one grows, the other shrinks, by the same amount. The total stays the same; the mix keeps shifting.</p></div></div>
-<div class="yy-idea"><canvas class="yy-cv" data-yy="turn" width="48" height="36" role="img" aria-label="A pixel moon waxing to full and waning back to new"></canvas><div><h3><span class="cjk" lang="zh-Hant">轉化</span>TURN INTO EACH OTHER</h3><p>Push anything to its extreme and it flips. A full moon starts to wane. The hottest day is when the year turns toward winter.</p></div></div>
+<div class="yy-idea"><canvas class="yy-cv" data-yy="turn" width="48" height="36" role="img" aria-label="A moon waxing to full and waning back to new"></canvas><div><h3><span class="cjk" lang="zh-Hant">轉化</span>TURN INTO EACH OTHER</h3><p>Push anything to its extreme and it flips. A full moon starts to wane. The hottest day is when the year turns toward winter.</p></div></div>
 </div>
 </section>
 
@@ -193,18 +192,18 @@
 <div class="wb-wrap wb-sec">
 <div class="wb-two">
 <div style="display: flex; flex-direction: column; gap: 20px">
-<p class="wb-label" style="color: #E07A68">THE BIG MISUNDERSTANDING</p>
+<p class="wb-label" style="color: #F07A5E">THE BIG MISUNDERSTANDING</p>
 <h2 id="n50-h">So why isn't balance <span class="yy-num">50/50</span>?</h2>
 <p class="wb-muted">Because nothing alive sits at 50/50 for long. A day that stopped at sunrise wouldn't be balanced; it would be stuck. Balance in the Chinese sense is closer to <strong>a tightrope walker than a set of scales</strong>: always leaning a little, always correcting.</p>
 <p class="wb-muted">So instead of asking "am I 50/50?", BaZi asks two better questions:</p>
-<ul class="fg-list" style="color: #D6D0C6">
-<li><strong style="color: #F2EEE6">Which way do I lean?</strong> Your chart has a built-in tilt, set at the moment you were born.</li>
-<li><strong style="color: #F2EEE6">When?</strong> Each year and each ten-year period has its own tilt, which meets yours. Sometimes it amplifies your lean, sometimes it evens it out.</li>
+<ul class="fg-list" style="color: #CFCFCB">
+<li><strong style="color: #F3F2EE">Which way do I lean?</strong> Your chart has a built-in tilt, set at the moment you were born.</li>
+<li><strong style="color: #F3F2EE">When?</strong> Each year and each ten-year period has its own tilt, which meets yours. Sometimes it amplifies your lean, sometimes it evens it out.</li>
 </ul>
 <p class="wb-muted">Leaning isn't a flaw to fix. A tall tree leans toward the light. The skill is to know your lean, use its strengths, and notice when you need a little of the other side.</p>
 </div>
 <div style="display: flex; flex-direction: column; gap: 14px; align-items: center">
-<div class="yy-disc"><svg class="px px-spin" width="220" height="220" viewBox="0 0 24 24" role="img" aria-label="Pixel yin yang" style="animation-duration: 20s"><circle cx="12" cy="12" r="11.6" fill="#FAF8F3"></circle><path d="M9 0h6v1h-6zM6 1h12v1h-12zM5 2h14v1h-14zM4 3h13v1h-13zM19 3h1v1h-1zM3 4h8v1h-8zM13 4h5v1h-5zM20 4h1v1h-1zM2 5h8v1h-8zM14 5h4v1h-4zM21 5h1v1h-1zM1 6h9v1h-9zM14 6h4v1h-4zM21 6h2v1h-2zM1 7h10v1h-10zM13 7h5v1h-5zM22 7h1v1h-1zM1 8h16v1h-16zM22 8h1v1h-1zM0 9h17v1h-17zM23 9h1v1h-1zM0 10h16v1h-16zM23 10h1v1h-1zM0 11h14v1h-14zM23 11h1v1h-1zM0 12h10v1h-10zM23 12h1v1h-1zM0 13h8v1h-8zM23 13h1v1h-1zM0 14h7v1h-7zM23 14h1v1h-1zM1 15h6v1h-6zM22 15h1v1h-1zM1 16h5v1h-5zM11 16h2v1h-2zM22 16h1v1h-1zM1 17h5v1h-5zM10 17h4v1h-4zM21 17h2v1h-2zM2 18h4v1h-4zM10 18h4v1h-4zM21 18h1v1h-1zM3 19h3v1h-3zM11 19h2v1h-2zM20 19h1v1h-1zM4 20h3v1h-3zM19 20h1v1h-1zM5 21h2v1h-2zM17 21h2v1h-2zM6 22h3v1h-3zM15 22h3v1h-3zM9 23h6v1h-6z" fill="#22211F"></path></svg></div>
+<div class="yy-disc"><img class="taiji" src="/img/papercut/carp.webp" width="760" height="760" alt="Two carp, one light and one dark, circling as yin and yang" loading="lazy"></div>
 <p class="wb-label" style="text-align: center">NOT A STILL PICTURE: A WHEEL THAT KEEPS TURNING</p>
 </div>
 </div>
@@ -238,14 +237,14 @@
 </div>
 </section>
 
-<section id="lean" style="border-top: 3px solid #22211F; border-bottom: 3px solid #22211F; background: #E6E1D8" aria-labelledby="lean-h">
+<section id="lean" style="background: #E4E3DF" aria-labelledby="lean-h">
 <div class="wb-wrap wb-sec">
 <div class="wb-head">
 <h2 id="lean-h">Try it: which way does a chart lean?</h2>
 <p class="wb-muted">Tap a pillar to flip it between yang (light) and yin (dark), and watch the scale tip. It starts on our example chart from <a href="/what-is-bazi#pillars">What is BaZi</a>: born 12 March 1994, 07:45, Taipei.</p>
 </div>
 <div class="yy-scale">
-<div class="yy-frame"><canvas class="yy-cv" data-yy="scale" width="120" height="64" role="img" aria-label="A pixel balance scale. The yang pan on the left and the yin pan on the right hold one block per character, and the beam tips toward the heavier side."></canvas></div>
+<div class="yy-frame"><canvas class="yy-cv" data-yy="scale" width="120" height="64" role="img" aria-label="A balance scale. The yang pan on the left and the yin pan on the right hold one block per character, and the beam tips toward the heavier side."></canvas></div>
 <div class="yy-scale-side">
 <div class="yy-pillars">
 <button type="button" class="yy-pillar" data-yy-pillar data-yang="甲戌" data-yin="乙亥" aria-pressed="true"><span class="cap">YEAR 年</span><span class="yy-chars" lang="zh-Hant">甲戌</span><span class="yy-pol" lang="zh-Hant">陽</span></button>
@@ -253,7 +252,7 @@
 <button type="button" class="yy-pillar" data-yy-pillar data-yang="丙申" data-yin="丁酉" aria-pressed="false"><span class="cap">DAY 日</span><span class="yy-chars" lang="zh-Hant">丁酉</span><span class="yy-pol" lang="zh-Hant">陰</span></button>
 <button type="button" class="yy-pillar" data-yy-pillar data-yang="壬辰" data-yin="癸巳" aria-pressed="true"><span class="cap">HOUR 時</span><span class="yy-chars" lang="zh-Hant">壬辰</span><span class="yy-pol" lang="zh-Hant">陽</span></button>
 </div>
-<div class="yy-presets"><button type="button" class="yy-btn" data-yy-preset="1001">EXAMPLE CHART</button><button type="button" class="yy-btn" data-yy-preset="1111">ALL YANG</button><button type="button" class="yy-btn" data-yy-preset="0000">ALL YIN</button></div>
+<div class="yy-presets"><button type="button" class="yy-btn" data-yy-preset="1001">Example chart</button><button type="button" class="yy-btn" data-yy-preset="1111">All yang</button><button type="button" class="yy-btn" data-yy-preset="0000">All yin</button></div>
 <div class="yy-readout" aria-live="polite">
 <span class="yy-scale-count" data-yy-scale="count">4 YANG · 4 YIN</span>
 <p data-yy-scale="out"></p>
@@ -305,7 +304,7 @@
 </div>
 </section>
 
-<section id="practice" style="border-top: 3px solid #22211F; background: #E6E1D8" aria-labelledby="practice-h">
+<section id="practice" style="background: #E4E3DF" aria-labelledby="practice-h">
 <div class="wb-wrap wb-sec">
 <div class="wb-head">
 <h2 id="practice-h">Living with your lean</h2>
@@ -346,7 +345,7 @@
 <div class="wb-wrap wb-sec">
 <div class="wb-two">
 <div style="display: flex; flex-direction: column; gap: 18px">
-<p class="wb-label" style="color: #E07A68">FREE · TAKES SECONDS</p>
+<p class="wb-label" style="color: #F07A5E">FREE · TAKES SECONDS</p>
 <h2 id="cta-h">Now read your own eight characters.</h2>
 <p class="wb-muted">See your four pillars, your Day Master, your zodiac animal and your five-element balance. Free, no sign-up.</p>
 </div>
@@ -357,8 +356,8 @@
 <label class="px-field"><span class="px-label">BIRTHPLACE</span><input type="text" name="place" list="cities" autocomplete="off" placeholder="Taipei"></label>
 </div>
 <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 18px">
-<button type="submit" class="wb-btn">▶ REVEAL MY PILLARS<span class="px-blink">_</span></button>
-<span style="color: #4F4B46">No birth hour? Leave it blank.</span>
+<button type="submit" class="wb-btn">Reveal my pillars</button>
+<span style="color: #4A4E54">No birth hour? Leave it blank.</span>
 <datalist id="cities"></datalist>
 </div>
 </form>
@@ -367,11 +366,11 @@
 </section>
 </main>
 
-<footer style="position: relative; background: #22211F; color: #D6D0C6; border-top: 2px solid #3D3A36">
+<footer class="foot">
 <nav class="ft-hubs" aria-label="Explore"><a class="ft-hub" href="/zodiac"><b>Chinese zodiac</b><span>The twelve animals</span></a><a class="ft-hub" href="/zodiac/years"><b>Birth years</b><span>Your animal and element by year</span></a><a class="ft-hub" href="/2027"><b>The 2027 Fire Goat year</b><span>Horoscopes, CNY, Tai Sui, feng shui</span></a><a class="ft-hub" href="/compatibility"><b>Compatibility</b><span>Calculator and all 78 pairs</span></a><a class="ft-hub" href="/day-masters"><b>Day Masters</b><span>The ten Day Masters of BaZi</span></a><a class="ft-hub" href="/chinese-sayings"><b>Chinese sayings</b><span>Old words and what they mean</span></a><a class="ft-hub" href="/blog"><b>Guides</b><span>What is BaZi, yin and yang and more</span></a><a class="ft-hub" href="/#chart"><b>Free reading</b><span>Your four pillars in seconds</span></a><a class="ft-hub" href="/shop"><b>Shop</b><span>The Zodiac Collection</span></a></nav>
 <div style="max-width: 1200px; margin: 0 auto; padding: 28px 32px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px">
-<span style="font-family: 'Space Grotesk', 'Noto Sans TC', sans-serif; font-size: 14px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase">FOUR PILLARS · <span style="font-family: 'Noto Sans TC', sans-serif">四柱</span></span>
-<span>For reflection, not prediction. © 2026 · <a href="/privacy" style="color: #D6D0C6">privacy</a> · <a href="/terms" style="color: #D6D0C6">terms</a> · <a href="/shipping" style="color: #D6D0C6">shipping &amp; returns</a></span>
+<span class="foot-name">FOUR PILLARS <span class="cjk">四柱</span></span>
+<span>For reflection, not prediction. © 2026 · <a href="/privacy" style="color: #CFCFCB">privacy</a> · <a href="/terms" style="color: #CFCFCB">terms</a> · <a href="/shipping" style="color: #CFCFCB">shipping &amp; returns</a></span>
 </div>
 </footer>
 </div>

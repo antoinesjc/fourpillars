@@ -1,7 +1,7 @@
 import json, sys, datetime, os
 import os; HERE=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,HERE)
 from data import ANIMALS
-P=json.load(open(os.path.join(HERE,'parts.json')))
+sys.path.insert(0,os.path.join(HERE,'..','papercut')); import pc
 LC=json.load(open(os.path.join(HERE,'lichun.json')))
 IDS=['rat','ox','tiger','rabbit','dragon','snake','horse','goat','monkey','rooster','dog','pig']
 NAMES=[i.title() for i in IDS]
@@ -9,15 +9,15 @@ ZH=['鼠','牛','虎','兔','龍','蛇','馬','羊','猴','雞','狗','豬']
 BR='子丑寅卯辰巳午未申酉戌亥'
 STEMS='甲乙丙丁戊己庚辛壬癸'
 SEL=['wood','wood','fire','fire','earth','earth','metal','metal','water','water']
-COL={'wood':'#5E8A5C','fire':'#A33A2C','earth':'#5C3D24','metal':'#22211F','water':'#3B5B7A'}
+COL={'wood':'#257A4C','fire':'#CF3F27','earth':'#A8650A','metal':'#66717A','water':'#2F6FB0'}
 HOURS=['23–01','01–03','03–05','05–07','07–09','09–11','11–13','13–15','15–17','17–19','19–21','21–23']
 TRINE_EL={0:'water',1:'metal',2:'fire',3:'wood'}
 MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']
-def svg(a,fill='#1A1A18',cls='',label=None):
-    vb,path=P['animals'][a]
-    path=path.replace('fill="#1A1A18"',f'fill="{fill}"')
-    lab=f'role="img" aria-label="{label}"' if label else 'aria-hidden="true"'
-    return f'<svg class="px {cls}" viewBox="{vb}" {lab}>{path}</svg>'
+HILLS='<div class="hills is-page" aria-hidden="true"><img src="/img/papercut/sun.webp" width="270" height="270" alt="" class="sun"><i></i><i></i></div>'
+def svg(a,fill='',cls=''):
+    """The paper-cut animal; an element colour as fill gives the animal in that element, zd-hero-animal the big one."""
+    el=next((e for e,h in COL.items() if h==fill),'')
+    return (pc.hero if 'zd-hero-animal' in cls else pc.animal)(a,el,cls)
 def d(s): # 'YYYY-MM-DD hh:mm:ss' -> '4 Feb 1996'
     y,m,dd=s[:10].split('-'); return f'{int(dd)} {MON[int(m)-1]} {y}'
 def dayminus(s):
@@ -56,10 +56,10 @@ def page(A):
         (x1,y1),(x2,y2)=pt(a),pt(b); return f'<line class="{cls}" x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" pathLength="100"></line>'
     lines=line(i,tri[0],'l-tri')+line(tri[0],tri[1],'l-tri')+line(tri[1],i,'l-tri')+line(i,six,'l-six')+line(i,clash,'l-clash')+line(i,harm,'l-harm')
     def mate(j): return f'<a href="/zodiac/{IDS[j]}">{NAMES[j]} <span class="cjk" lang="zh-Hant">{ZH[j]}</span></a>'
-    rel=f'''<li class="zd-rel wb-pop" style="--c:#5E8A5C"><span class="zd-tag"><span class="cjk" lang="zh-Hant">三合</span> TRIANGLE OF AFFINITY</span><p class="zd-mates">{mate(tri[0])} · {mate(tri[1])}</p><p>The three animals four years apart. Together they form a full {trel.title()} frame (<span class="cjk" lang="zh-Hant">{BR[min(i,tri[0],tri[1])]}{BR[sorted([i]+tri)[1]]}{BR[max(i,tri[0],tri[1])]}</span>): easy teamwork, shared rhythm.</p></li>
-<li class="zd-rel wb-pop" style="--c:#3B5B7A"><span class="zd-tag"><span class="cjk" lang="zh-Hant">六合</span> SECRET FRIEND</span><p class="zd-mates">{mate(six)}</p><p>Different temperaments that quietly complete each other. The classic pairing for close friendship and partnership.</p></li>
-<li class="zd-rel wb-pop" style="--c:#A33A2C"><span class="zd-tag"><span class="cjk" lang="zh-Hant">沖</span> CLASH</span><p class="zd-mates">{mate(clash)}</p><p>Your opposite on the wheel. Strong pull or strong friction; either way, things move. Not a bad match, a lively one.</p></li>
-<li class="zd-rel wb-pop" style="--c:#8A6A2E"><span class="zd-tag"><span class="cjk" lang="zh-Hant">害</span> HARM</span><p class="zd-mates">{mate(harm)}</p><p>A sign that rubs a little. Fine in small doses; misunderstandings need clear words.</p></li>'''
+    rel=f'''<li class="zd-rel wb-pop" style="--c:#257A4C"><span class="zd-tag"><span class="cjk" lang="zh-Hant">三合</span> TRIANGLE OF AFFINITY</span><p class="zd-mates">{mate(tri[0])} · {mate(tri[1])}</p><p>The three animals four years apart. Together they form a full {trel.title()} frame (<span class="cjk" lang="zh-Hant">{BR[min(i,tri[0],tri[1])]}{BR[sorted([i]+tri)[1]]}{BR[max(i,tri[0],tri[1])]}</span>): easy teamwork, shared rhythm.</p></li>
+<li class="zd-rel wb-pop" style="--c:#2F6FB0"><span class="zd-tag"><span class="cjk" lang="zh-Hant">六合</span> SECRET FRIEND</span><p class="zd-mates">{mate(six)}</p><p>Different temperaments that quietly complete each other. The classic pairing for close friendship and partnership.</p></li>
+<li class="zd-rel wb-pop" style="--c:#CF3F27"><span class="zd-tag"><span class="cjk" lang="zh-Hant">沖</span> CLASH</span><p class="zd-mates">{mate(clash)}</p><p>Your opposite on the wheel. Strong pull or strong friction; either way, things move. Not a bad match, a lively one.</p></li>
+<li class="zd-rel wb-pop" style="--c:#8F5712"><span class="zd-tag"><span class="cjk" lang="zh-Hant">害</span> HARM</span><p class="zd-mates">{mate(harm)}</p><p>A sign that rubs a little. Fine in small doses; misunderstandings need clear words.</p></li>'''
     hours=''.join(f'<li class="zd-h{" is-me" if j==i else ""}"><span class="cjk" lang="zh-Hant">{BR[j]}</span><small>{HOURS[j]}</small></li>' for j in range(12))
     tag,tagen,tagcol,t27=A['y2027']
     others=''.join(f'<a class="zd-other{" is-me" if j==i else ""}" href="/zodiac/{IDS[j]}"{" aria-current=\"page\"" if j==i else ""}>{svg(IDS[j])}<span>{NAMES[j]}</span></a>' for j in range(12))
@@ -78,14 +78,14 @@ def page(A):
     url=f'https://fourpillarsastro.com/zodiac/{slug}'
     title=f'Year of the {name} ({zh}): personality, years, elements and compatibility · Four Pillars'
     desc=f'Chinese zodiac {name} ({zh}, {br}): {A["lede"]}. {name} years and their elements, best and worst matches, and what the 2027 Fire Goat year means for the {name}.'
-    shop=''.join(f'<a class="zd-shop wb-pop" href="/shop/zodiac-{p}?animal={slug}" data-product="{p}" data-colour="{col}" data-cam="{cam}" data-animal="{slug}"><span class="zd-shop-img" style="background:{bg}"><img src="/merch/print/v1/animal-{slug}/{f}" alt="{name} {lab} design" width="400" height="400"></span><span class="zd-shop-name">{name} {lab}</span></a>' for p,f,lab,bg,col,cam in [('tote','tote-natural.png','tote','#E9E1CF','natural','lifestyle-front'),('tee','tee-black.png','tee','#22211F','black','front'),('print','print-paper-12x16.png','print','#FAF8F3','paper','context-2'),('mug','mug-white.png','mug','#FFFFFF','white','right')])
+    shop=''.join(f'<a class="zd-shop wb-pop" href="/shop/zodiac-{p}?animal={slug}" data-product="{p}" data-colour="{col}" data-cam="{cam}" data-animal="{slug}"><span class="zd-shop-img" style="background:{bg}"><img src="/merch/print/v1/animal-{slug}/{f}" alt="{name} {lab} design" width="400" height="400"></span><span class="zd-shop-name">{name} {lab}</span></a>' for p,f,lab,bg,col,cam in [('tote','tote-natural.png','tote','#E9E1CF','natural','lifestyle-front'),('tee','tee-black.png','tee','#17191C','black','front'),('print','print-paper-12x16.png','print','#FFFFFF','paper','context-2'),('mug','mug-white.png','mug','#FFFFFF','white','right')])
     t=open(os.path.join(HERE,'page.html')).read()
     rep=dict(NAME=name,ZH=zh,BR=br,PY=A['py'],SLUG=slug,URL=url,TITLE=title,DESC=desc,LEDE=A['lede'],
-      ANIMAL_HERO=svg(slug,'#22211F','zd-hero-animal',f'Pixel {name}'),ENSO=P['enso'].replace('style="position: absolute; left: 50%; top: 50%; width: 92%; margin-left: -46%; margin-top: -46%; opacity: .22"',''),
-      MTN=P['mtn'],EL=A['el'].title(),ELC=COL[A['el']],POL=A['pol'],HOUR=HOURS[i],MONTH=A['month'],JIE1=A['jie'][0],JIE2=A['jie'][1],SEASON=A['season'],DIR=A['dirn'],
+      ANIMAL_HERO=svg(slug,'','zd-hero-animal'),
+      MTN=HILLS,EL=A['el'].title(),ELC=COL[A['el']],POL=A['pol'],HOUR=HOURS[i],MONTH=A['month'],JIE1=A['jie'][0],JIE2=A['jie'][1],SEASON=A['season'],DIR=A['dirn'],
       FRIENDS=f'{NAMES[tri[0]]}, {NAMES[tri[1]]}, {NAMES[six]}',ROWS=rows,TYPES=types,STORY=A['story'],ELTEXT=A['water'],
       TRAITS=''.join(f'<li>{x}</li>' for x in A['traits']),SHADOWS=''.join(f'<li>{x}</li>' for x in A['shadows']),
-      NODES=nodes,LINES=lines,RELS=rel,HOURS=hours,TAG=tag,TAGPILL=(f'<span class="cjk" lang="zh-Hant">{tag}</span> ' if tag else ''),MEETTAG=(tag or '和'),LINK27=f'/blog/{slug}-2027-horoscope',TAGEN=tagen.upper(),TAGCOL=tagcol,T27=t27,GOAT=svg('goat','#A33A2C','zd-goat'),
+      NODES=nodes,LINES=lines,RELS=rel,HOURS=hours,TAG=tag,TAGPILL=(f'<span class="cjk" lang="zh-Hant">{tag}</span> ' if tag else ''),MEETTAG=(tag or '和'),LINK27=f'/blog/{slug}-2027-horoscope',TAGEN=tagen.upper(),TAGCOL=tagcol,T27=t27,GOAT=svg('goat','#CF3F27','zd-goat'),
       SHOP=shop,OTHERS=others,FAQ=faq_html,FAQLD=faq_ld,FIRST=str(recent[-1]),NEXT=str(years[-1]+12),LASTYEAR=str(max(y for y in years if y<=2026)),
       LOWER=name.lower(),RECENT=', '.join(str(y) for y in years if 1970<=y<=2026))
     for k,v in rep.items(): t=t.replace('{{'+k+'}}',v)

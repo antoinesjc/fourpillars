@@ -20,8 +20,8 @@ LICHUN = json.loads((ROOT / "tools/zodiac/lichun.json").read_text())
 BR = "子丑寅卯辰巳午未申酉戌亥"
 STEMS = "甲乙丙丁戊己庚辛壬癸"
 STEM_EL = ["wood", "wood", "fire", "fire", "earth", "earth", "metal", "metal", "water", "water"]
-EL_HEX = {"wood": "#5E8A5C", "fire": "#A33A2C", "earth": "#5C3D24", "metal": "#22211F", "water": "#3B5B7A"}
-GREEN, RED, BRONZE = "#5E8A5C", "#A33A2C", "#8A6A2E"
+EL_HEX = {"wood": "#257A4C", "fire": "#CF3F27", "earth": "#A8650A", "metal": "#66717A", "water": "#2F6FB0"}
+GREEN, RED, BRONZE = "#257A4C", "#CF3F27", "#8F5712"
 NAME = {a["br"]: a["name"] for a in ANIMALS}
 YEAR = 7  # 未
 
@@ -329,9 +329,9 @@ def article(a):
         tag, col, text = STEM_CARD[key]
         hl = ""
         if s == "癸" and k == "沖":
-            tag, hl = "天剋地沖 DOUBLE CLASH", ' style="box-shadow: 6px 6px 0 #A33A2C"'
+            tag, hl = "天剋地沖 DOUBLE CLASH", ''
         elif s == "癸":
-            hl = ' style="box-shadow: 6px 6px 0 #A33A2C"'
+            hl = ''
         if s == "丁" and br == "未":
             tag = "伏吟 SAME PILLAR"
             text = "Born in 丁未, you meet your exact pillar again (伏吟), sixty years on. A milestone year: tradition says to slow down, celebrate and let the young ones carry the load."
@@ -348,8 +348,8 @@ def article(a):
 <p>{text}{extra}</p>
 <p class="fg-years">{dates}</p>
 </li>''')
-    cards.append(f'''<li class="fg-sign wb-pop" style="background: #E6E1D8">
-<div class="fg-sign-top">{{{{SPRITE:goat:#A33A2C:}}}}<div><h3>Not a {A}?</h3><span class="fg-tag fg-tag-plain">ALL 12 SIGNS</span></div></div>
+    cards.append(f'''<li class="fg-sign wb-pop" style="background: #E4E3DF">
+<div class="fg-sign-top">{{{{SPRITE:goat:#CF3F27:}}}}<div><h3>Not a {A}?</h3><span class="fg-tag fg-tag-plain">ALL 12 SIGNS</span></div></div>
 <p>Each animal meets the Fire Goat differently: a clash for the Ox, a secret friend for the Horse, affinity for the Rabbit and Pig.</p>
 <p><a href="/2027-fire-goat#signs" class="fg-link">2027 FOR EVERY SIGN →</a></p>
 </li>''')
@@ -366,9 +366,9 @@ def article(a):
     flash = "" if T["flash"] else " is-calm"
     mid_bg = "" if T["flash"] else f' style="background: {T["glyph_bg"]}"'
     if br == "未":
-        hero_left = f'{{{{SPRITE:goat:#22211F:bl-vs-ox}}}}<span class="cjk" lang="zh-Hant">未</span>'
+        hero_left = f'{{{{SPRITE:goat:#17191C:bl-vs-ox}}}}<span class="cjk" lang="zh-Hant">未</span>'
     else:
-        hero_left = f'{{{{SPRITE:{a["id"]}:#22211F:bl-vs-ox}}}}<span class="cjk" lang="zh-Hant">{br}</span>'
+        hero_left = f'{{{{SPRITE:{a["id"]}:#17191C:bl-vs-ox}}}}<span class="cjk" lang="zh-Hant">{br}</span>'
     glyph = T["glyph"]
     mid_cls = "bl-vs-mid" + (" is-two" if len(glyph) > 1 else "")
 
@@ -437,14 +437,14 @@ META-->
 <p>{fmt(T["answer"])}</p>
 </div>
 <nav aria-label="On this page"><ul class="wb-toc">
-<li><a href="#why">why</a></li><li><a href="#your-{a["id"]}">your {A.lower()} year</a></li><li><a href="#life">work, love, money</a></li><li><a href="#months">month by month</a></li><li><a href="#tradition">what to do</a></li><li><a href="#faq">faq</a></li>
+<li><a href="#why">why</a></li><li><a href="#your-{a["id"]}">your {A.lower()} year</a></li><li><a href="#life">work, love, money</a></li><li><a href="#months">month by month</a></li><li><a href="#tradition">what to do</a></li><li><a href="#faq">FAQ</a></li>
 </ul></nav>
 </div>
-<div class="wb-hero-art bl-vs{flash}" role="img" aria-label="A pixel {A} and a red pixel Goat on either side of the character {glyph}, under two swaying lanterns">
+<div class="wb-hero-art bl-vs{flash}" role="img" aria-label="A {A} and a red Goat on either side of the character {glyph}, under two swaying lanterns">
 <i class="mo mo-lantern bl-lan bl-lan-l" style="--s:3" aria-hidden="true"></i><i class="mo mo-lantern bl-lan bl-lan-r" style="--s:3" aria-hidden="true"></i>
 <div class="bl-vs-side">{hero_left}</div>
 <span class="{mid_cls} cjk" lang="zh-Hant"{mid_bg}>{glyph}</span>
-<div class="bl-vs-side">{{{{SPRITE:goat:#A33A2C:bl-vs-goat}}}}<span class="cjk" lang="zh-Hant" style="color: #A33A2C">未</span></div>
+<div class="bl-vs-side">{{{{SPRITE:goat:#CF3F27:bl-vs-goat}}}}<span class="cjk" lang="zh-Hant" style="color: #CF3F27">未</span></div>
 </div>
 </section>
 </div>
@@ -475,7 +475,7 @@ META-->
 </ul>
 </section>
 
-<section id="life" style="border-top: 3px solid #22211F; border-bottom: 3px solid #22211F; background: #E6E1D8" aria-labelledby="life-h">
+<section id="life" style="background: #E4E3DF" aria-labelledby="life-h">
 <div class="wb-wrap wb-sec">
 <div class="wb-head">
 <h2 id="life-h">Work, love, money and health</h2>
@@ -496,7 +496,7 @@ META-->
 </ol>
 </section>
 
-<section id="tradition" style="border-top: 3px solid #22211F; background: #E6E1D8" aria-labelledby="trad-h">
+<section id="tradition" style="background: #E4E3DF" aria-labelledby="trad-h">
 <div class="wb-wrap wb-sec">
 <div class="wb-two">
 <div style="display: flex; flex-direction: column; gap: 18px">
@@ -508,10 +508,10 @@ META-->
 </div>
 <div class="fg-shop wb-pop">
 <span class="wb-label">FOR THE {A.upper()}</span>
-{{{{SPRITE:{a["id"]}:#22211F:bl-shop-ox}}}}
-<h3>The {A}, in pixels</h3>
+{{{{SPRITE:{a["id"]}:#17191C:bl-shop-ox}}}}
+<h3>The {A}, to wear or to gift</h3>
 <p>Tees, prints and mugs with the Four Pillars pixel {A}. A good-luck gift for the {A} in your life in 2027.</p>
-<p style="display: flex; flex-wrap: wrap; gap: 14px"><a href="/zodiac/{a["id"]}#shop" class="wb-btn">▶ {A.upper()} MERCH</a><a href="/zodiac/{a["id"]}" class="fg-link" style="color: #22211F">all about the {A.lower()} →</a></p>
+<p style="display: flex; flex-wrap: wrap; gap: 14px"><a href="/zodiac/{a["id"]}#shop" class="wb-btn">{A} merch</a><a href="/zodiac/{a["id"]}" class="fg-link" style="color: #17191C">all about the {A.lower()} →</a></p>
 </div>
 </div>
 </div>
@@ -523,7 +523,7 @@ META-->
 <p class="wb-muted">This is the traditional reading of your year animal, for reflection, not prediction. Your animal is one pillar of four: <a href="#reading">check 2027 against your whole chart</a>.</p>
 </section>
 
-<div class="bl-river" role="img" aria-label="A pixel boat sailing past under drifting clouds">
+<div class="bl-river" role="img" aria-label="A boat sailing past under drifting clouds">
 <div class="bl-river-sky" aria-hidden="true"><i class="bl-c" style="--y:4%;--w:128px;--t:60s;--d:-5s"></i><i class="bl-c" style="--y:8%;--w:96px;--t:60s;--d:-35s"></i><i class="bl-c" style="--y:26%;--w:128px;--t:80s;--d:-20s"></i><i class="bl-c" style="--y:30%;--w:96px;--t:80s;--d:-50s"></i><i class="bl-c" style="--y:28%;--w:96px;--t:80s;--d:-72s"></i><i class="bl-c" style="--y:52%;--w:96px;--t:50s;--d:-12s"></i><i class="bl-c" style="--y:50%;--w:96px;--t:50s;--d:-38s"></i></div>
 <div class="bl-river-boat" aria-hidden="true"><i class="mo mo-boat" style="--s:3"></i></div>
 </div>

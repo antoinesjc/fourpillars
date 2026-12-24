@@ -1,4 +1,5 @@
 import './menu.js';
+import './lit.js';
 // Anonymous page views and merch clicks for the owner's /stats page.
 // No cookies, no identifiers that outlive the tab, never the query string (it can hold a birth
 // date). Only utm_source / utm_medium / utm_campaign are read from it, on the first page of a visit.
@@ -53,5 +54,5 @@ send({ kind: 'view', entry: entry ? 1 : 0, ref: entry ? ref.replace(/^(www|m|l|l
 
 // Signed in (fp_in cookie, set with the account session): the menu says "my account".
 if (/(?:^|;\s*)fp_in=1/.test(document.cookie)) {
-  for (const a of document.querySelectorAll('a[data-account-link]')) a.textContent = a.dataset.signedIn || '> my account';
+  for (const a of document.querySelectorAll('a[data-account-link]')) a.textContent = a.dataset.signedIn || 'My account';
 }

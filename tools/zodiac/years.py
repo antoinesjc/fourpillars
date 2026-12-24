@@ -16,7 +16,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from build import svg, IDS, NAMES, ZH, BR, STEMS, SEL, COL, P  # noqa: E402
+from build import svg, IDS, NAMES, ZH, BR, STEMS, SEL, COL, HILLS  # noqa: E402
 from data import ANIMALS, G27  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(HERE))
@@ -80,11 +80,11 @@ WORK = {
     'water': 'research, trade, travel, writing and strategy: Water moves information and money.',
 }
 LUCKY = {
-    'wood': ([('Green', '#5E8A5C'), ('Jade', '#7FA88A'), ('Teal', '#3F7F7A')], '3 and 8', 'east and southeast'),
-    'fire': ([('Red', '#A33A2C'), ('Pink', '#D98C8C'), ('Purple', '#6E4A7E')], '2 and 7', 'south'),
+    'wood': ([('Green', '#257A4C'), ('Jade', '#7FA88A'), ('Teal', '#3F7F7A')], '3 and 8', 'east and southeast'),
+    'fire': ([('Red', '#CF3F27'), ('Pink', '#D98C8C'), ('Purple', '#6E4A7E')], '2 and 7', 'south'),
     'earth': ([('Yellow', '#D9B45A'), ('Ochre', '#B98B5A'), ('Beige', '#E7DCC5')], '5 and 0', 'northeast and southwest'),
     'metal': ([('White', '#FFFFFF'), ('Gold', '#C8A24A'), ('Silver', '#BFC2C4')], '4 and 9', 'west and northwest'),
-    'water': ([('Black', '#22211F'), ('Navy', '#2E3F5C'), ('Blue', '#3B5B7A')], '1 and 6', 'north'),
+    'water': ([('Black', '#17191C'), ('Navy', '#2E3F5C'), ('Blue', '#2F6FB0')], '1 and 6', 'north'),
 }
 Y27 = {
     'wood': ('OUTPUT', 'Your Wood feeds the year\'s Fire. Ideas, creativity and visibility come easily in 2027, and so does tiredness: pace yourself and finish what you start.'),
@@ -183,8 +183,7 @@ HEAD0 = T[:T.index('<script type="application/ld+json">')]
 HDR = T[T.index('<body>'):T.index('<main>')]
 CTA = T[T.index('<section id="reading"'):T.index('</main>')]
 TAIL = '</main>\n\n' + T[T.index('<footer'):]
-MTN = P['mtn']
-ENSO = P['enso'].replace('style="position: absolute; left: 50%; top: 50%; width: 92%; margin-left: -46%; margin-top: -46%; opacity: .22"', '')
+MTN = HILLS
 
 
 def head(title, desc, url, og_title, og_desc, ld, og_type='article'):
@@ -227,7 +226,7 @@ def faq_block(faq):
 
 
 def hero_art(k, label):
-    return (f'<div class="wb-hero-art zd-hero" role="img" aria-label="{esc(label)}">{ENSO}'
+    return (f'<div class="wb-hero-art zd-hero" role="img" aria-label="{esc(label)}">'
             f'<span class="zd-hero-br zy-hero-pillar cjk" aria-hidden="true">{k["st"]}{k["br"]}</span>'
             f'<div class="zd-hop">{svg(k["a"], COL[k["el"]], "zd-hero-animal")}</div><div class="zd-shadow" aria-hidden="true"></div>'
             f'<span class="zy-seal cjk" aria-hidden="true">{EL_ZH[k["el"]]}</span></div>')
@@ -249,7 +248,7 @@ def shop_links(a):
     name = NAMES[IDS.index(a)]
     return ''.join(
         f'<a class="zd-shop wb-pop" href="/shop/zodiac-{p}?animal={a}" data-product="{p}" data-colour="{col}" data-cam="{cam}" data-animal="{a}"><span class="zd-shop-img" style="background:{bg}"><img src="/merch/print/v1/animal-{a}/{f}" alt="{name} {lab} design" width="400" height="400" loading="lazy"></span><span class="zd-shop-name">{name} {lab}</span></a>'
-        for p, f, lab, bg, col, cam in [('tote', 'tote-natural.png', 'tote', '#E9E1CF', 'natural', 'lifestyle-front'), ('tee', 'tee-black.png', 'tee', '#22211F', 'black', 'front'), ('print', 'print-paper-12x16.png', 'print', '#FAF8F3', 'paper', 'context-2'), ('mug', 'mug-white.png', 'mug', '#FFFFFF', 'white', 'right')])
+        for p, f, lab, bg, col, cam in [('tote', 'tote-natural.png', 'tote', '#E9E1CF', 'natural', 'lifestyle-front'), ('tee', 'tee-black.png', 'tee', '#17191C', 'black', 'front'), ('print', 'print-paper-12x16.png', 'print', '#FFFFFF', 'paper', 'context-2'), ('mug', 'mug-white.png', 'mug', '#FFFFFF', 'white', 'right')])
 
 
 def y2027(k, who):
@@ -259,14 +258,14 @@ def y2027(k, who):
 <div class="wb-wrap wb-sec">
 <div class="wb-two">
 <div style="display: flex; flex-direction: column; gap: 18px">
-<p class="wb-label" style="color: #E07A68">2027 · {cj("丁未")} · FROM 4 FEBRUARY</p>
+<p class="wb-label" style="color: #F07A5E">2027 · {cj("丁未")} · FROM 4 FEBRUARY</p>
 <h2 id="y27-h">{who} in the Year of the Fire Goat</h2>
-<p style="display: flex; flex-wrap: wrap; gap: 8px"><span class="zd-tag" style="--c: {tagcol}">{cj(tag) + " " if tag else ""}{tagen.upper()}</span><span class="zd-tag" style="--c: #3D3A36">{EL_ZH[k["el"]]}{cj("→")}{cj("火")} {lab}</span></p>
-<p class="wb-muted"><strong style="color: #F2EEE6">The animal:</strong> {t27}</p>
-<p class="wb-muted"><strong style="color: #F2EEE6">The element:</strong> {txt}</p>
-<p style="display: flex; flex-wrap: wrap; gap: 14px"><a class="wb-btn" href="/blog/{k["a"]}-2027-horoscope" style="background: #F2EEE6; color: #22211F; border-color: #F2EEE6">▶ THE {k["name"].upper()} IN 2027</a><a href="/2027" style="color: #F2EEE6; align-self: center">everything about 2027 →</a></p>
+<p style="display: flex; flex-wrap: wrap; gap: 8px"><span class="zd-tag" style="--c: {tagcol}">{cj(tag) + " " if tag else ""}{tagen.upper()}</span><span class="zd-tag" style="--c: #33363B">{EL_ZH[k["el"]]}{cj("→")}{cj("火")} {lab}</span></p>
+<p class="wb-muted"><strong style="color: #F3F2EE">The animal:</strong> {t27}</p>
+<p class="wb-muted"><strong style="color: #F3F2EE">The element:</strong> {txt}</p>
+<p style="display: flex; flex-wrap: wrap; gap: 14px"><a class="wb-btn" href="/blog/{k["a"]}-2027-horoscope" style="background: #F3F2EE; color: #17191C; border-color: #F3F2EE">The {k["name"]} in 2027</a><a href="/2027" style="color: #F3F2EE; align-self: center">everything about 2027 →</a></p>
 </div>
-<div class="zd-meet" aria-hidden="true">{svg(k["a"], "#F2EEE6", "zd-hero-animal")}<span class="zd-meet-tag cjk">{tag or "和"}</span>{svg("goat", "#A33A2C", "zd-goat")}</div>
+<div class="zd-meet" aria-hidden="true">{svg(k["a"], COL[k["el"]])}<span class="zd-meet-tag cjk">{tag or "和"}</span>{svg("goat", "#CF3F27", "zd-goat")}</div>
 </div>
 </div>
 </section>'''
@@ -298,11 +297,11 @@ def kind_page(slug):
 
     def mate(j):
         return f'<a href="/zodiac/{IDS[j]}">{NAMES[j]} {cj(ZH[j])}</a>'
-    relhtml = f'''<li class="zd-rel wb-pop" style="--c:#5E8A5C"><span class="zd-tag">{cj("三合")} TRIANGLE OF AFFINITY</span><p class="zd-mates">{mate(r["tri"][0])} · {mate(r["tri"][1])}</p><p>Easy teamwork and a shared rhythm. <a href="{pair(i, r["tri"][0])}">{N} and {NAMES[r["tri"][0]]}</a> · <a href="{pair(i, r["tri"][1])}">{N} and {NAMES[r["tri"][1]]}</a></p></li>
-<li class="zd-rel wb-pop" style="--c:#3B5B7A"><span class="zd-tag">{cj("六合")} SECRET FRIEND</span><p class="zd-mates">{mate(r["six"])}</p><p>Quietly completes the {N}. <a href="{pair(i, r["six"])}">{N} and {NAMES[r["six"]]} compatibility</a></p></li>
-<li class="zd-rel wb-pop" style="--c:#A33A2C"><span class="zd-tag">{cj("沖")} CLASH</span><p class="zd-mates">{mate(r["clash"])}</p><p>The opposite sign: strong pull or strong friction. <a href="{pair(i, r["clash"])}">{N} and {NAMES[r["clash"]]} compatibility</a></p></li>'''
+    relhtml = f'''<li class="zd-rel wb-pop" style="--c:#257A4C"><span class="zd-tag">{cj("三合")} TRIANGLE OF AFFINITY</span><p class="zd-mates">{mate(r["tri"][0])} · {mate(r["tri"][1])}</p><p>Easy teamwork and a shared rhythm. <a href="{pair(i, r["tri"][0])}">{N} and {NAMES[r["tri"][0]]}</a> · <a href="{pair(i, r["tri"][1])}">{N} and {NAMES[r["tri"][1]]}</a></p></li>
+<li class="zd-rel wb-pop" style="--c:#2F6FB0"><span class="zd-tag">{cj("六合")} SECRET FRIEND</span><p class="zd-mates">{mate(r["six"])}</p><p>Quietly completes the {N}. <a href="{pair(i, r["six"])}">{N} and {NAMES[r["six"]]} compatibility</a></p></li>
+<li class="zd-rel wb-pop" style="--c:#CF3F27"><span class="zd-tag">{cj("沖")} CLASH</span><p class="zd-mates">{mate(r["clash"])}</p><p>The opposite sign: strong pull or strong friction. <a href="{pair(i, r["clash"])}">{N} and {NAMES[r["clash"]]} compatibility</a></p></li>'''
     others = ''.join(
-        f'<a class="zd-other{" is-me" if el == k["el"] else ""}" href="/zodiac/{el}-{k["a"]}"{" aria-current=\"page\"" if el == k["el"] else ""}>{svg(k["a"], "#F2EEE6" if el == k["el"] else COL[el])}<span>{el}</span></a>'
+        f'<a class="zd-other{" is-me" if el == k["el"] else ""}" href="/zodiac/{el}-{k["a"]}"{" aria-current=\"page\"" if el == k["el"] else ""}>{svg(k["a"], COL[el])}<span>{el}</span></a>'
         for el in ['wood', 'fire', 'earth', 'metal', 'water'])
     faq = [
         (f'What years are {K} years?', f'{", ".join(str(y) for y in past)} and next {nxt}. The pillar {k["st"]}{k["br"]} comes round every 60 years. Each {K} year starts at Lichun, around 4 February.'),
@@ -330,10 +329,10 @@ def kind_page(slug):
 <p>The <strong>{K}</strong> is the pillar {cj(k["st"] + k["br"])} ({py_st} {A["py"]}): {k["pol"]} {k["el"].title()}, {img}, over the <a href="/zodiac/{k["a"]}">{N}</a>. People born in <strong>{years_txt}</strong> are {K}s; the next {K} year is <strong>{nxt}</strong>. {lede}</p>
 </div>
 <nav aria-label="On this page"><ul class="wb-toc">
-<li><a href="#years">years</a></li><li><a href="#personality">personality</a></li><li><a href="#love-work">love &amp; work</a></li><li><a href="#colours">lucky colours</a></li><li><a href="#compatibility">compatibility</a></li><li><a href="#y2027">2027</a></li><li><a href="#faq">faq</a></li>
+<li><a href="#years">years</a></li><li><a href="#personality">personality</a></li><li><a href="#love-work">love &amp; work</a></li><li><a href="#colours">lucky colours</a></li><li><a href="#compatibility">compatibility</a></li><li><a href="#y2027">2027</a></li><li><a href="#faq">FAQ</a></li>
 </ul></nav>
 </div>
-{hero_art(k, f"A pixel {N} in {k['el']} colours in front of the characters {k['st']}{k['br']}")}
+{hero_art(k, f"A {N} in {k['el']} colours in front of the characters {k['st']}{k['br']}")}
 </section>
 {facts([("PILLAR", k["st"] + k["br"], f"{py_st} {A['py']}", True), ("STEM", f"{k['pol']} {k['el'].title()}", img, False), ("ANIMAL", f"{N}", f"{A['pol']} {A['el'].title()} {cj(k['br'])}", False), ("NAYIN", ny, NAYIN[ny].lower(), True), ("YEARS", years_txt, "and every 60 years", False), ("NEXT", str(nxt), "the next one", False)])}
 </div>
@@ -364,7 +363,7 @@ def kind_page(slug):
 <div class="zd-list wb-pop"><h3>WATCH FOR</h3><ul>{"".join(f"<li>{x}</li>" for x in A["shadows"][:2] + [minus])}</ul></div>
 <div class="zd-list wb-pop zd-el" style="--c: {COL[k["el"]]}"><h3>{k["pol"].upper()} {k["el"].upper()} {cj(k["st"])}</h3><p>{A["types"][k["el"]]} The stem {cj(k["st"])} is {img}.</p></div>
 </div>
-<p class="wb-muted" style="font-size: 20px">Your birth year is one pillar of four. Your month, day and hour change the picture, and your Day Master matters most: <a href="#reading" style="color: #F2EEE6">see all eight characters</a>.</p>
+<p class="wb-muted" style="font-size: 20px">Your birth year is one pillar of four. Your month, day and hour change the picture, and your Day Master matters most: <a href="#reading" style="color: #F3F2EE">see all eight characters</a>.</p>
 </div>
 </section>
 
@@ -378,7 +377,7 @@ def kind_page(slug):
 </div>
 </section>
 
-<section id="colours" style="border-top: 3px solid #22211F; border-bottom: 3px solid #22211F; background: #E6E1D8" aria-labelledby="col-h">
+<section id="colours" style="background: #E4E3DF" aria-labelledby="col-h">
 <div class="wb-wrap wb-sec">
 <div class="wb-two">
 <div style="display: flex; flex-direction: column; gap: 18px">
@@ -387,7 +386,7 @@ def kind_page(slug):
 {sw}
 <p class="zy-nums"><span class="wb-label">NUMBERS</span> <b>{nums}</b> <span class="wb-label" style="margin-left: 18px">DIRECTIONS</span> <b>{dirs}</b></p>
 </div>
-<div class="zy-card wb-pop" style="align-self: center"><span class="wb-label wb-red">YOUR OWN LUCKY COLOURS</span><h3>Your chart, not your year</h3><p>In BaZi your lucky colours come from the element your whole chart needs, which is often not your year's element. A free account works out yours, with your numbers and directions.</p><p><a href="/account" class="wb-btn">▶ FIND MY LUCKY COLOURS</a></p></div>
+<div class="zy-card wb-pop" style="align-self: center"><span class="wb-label wb-red">YOUR OWN LUCKY COLOURS</span><h3>Your chart, not your year</h3><p>In BaZi your lucky colours come from the element your whole chart needs, which is often not your year's element. A free account works out yours, with your numbers and directions.</p><p><a href="/account" class="wb-btn">Find my lucky colours</a></p></div>
 </div>
 </div>
 </section>
@@ -483,10 +482,10 @@ def year_page(y):
 <p>People born between <strong>{dlong(yi["lichun"])}</strong> and <strong>{dlong(yi["end"])}</strong> are <strong>{N}s</strong>, and their element is <strong>{yi["el"].title()}</strong>: the <a href="/zodiac/{yi["slug"]}">{K}</a>, {cj(yi["st"] + yi["br"])}. Born from 1 January to {yi["lichun"].day - 1} February {y}? You are {an(prev["kind"])}, the sign of <a href="/zodiac/{y - 1}">{y - 1}</a>.</p>
 </div>
 <nav aria-label="On this page"><ul class="wb-toc">
-<li><a href="#dates">dates</a></li><li><a href="#personality">personality</a></li><li><a href="#compatibility">compatibility</a></li><li><a href="#colours">lucky colours</a></li><li><a href="#y2027">2027</a></li><li><a href="#faq">faq</a></li>
+<li><a href="#dates">dates</a></li><li><a href="#personality">personality</a></li><li><a href="#compatibility">compatibility</a></li><li><a href="#colours">lucky colours</a></li><li><a href="#y2027">2027</a></li><li><a href="#faq">FAQ</a></li>
 </ul></nav>
 </div>
-{hero_art(k, f"A pixel {N} in {yi['el']} colours in front of the characters {yi['st']}{yi['br']}")}
+{hero_art(k, f"A {N} in {yi['el']} colours in front of the characters {yi['st']}{yi['br']}")}
 </section>
 {facts([("ANIMAL", N, f"{cj(ZH[i] + ' · ' + yi['br'])}", False), ("ELEMENT", yi["el"].title(), f"{yi['pol']} · stem {cj(yi['st'])}", False), ("PILLAR", yi["st"] + yi["br"], f"{STEM[yi['st']][0]} {A['py']}", True), ("NAYIN", ny, NAYIN[ny].lower(), True), ("STARTS", dshort(yi["lichun"]), f"Lichun, {yi['lichun_t']} China time", False), ("IN 2027", f"turns {age}" if age > 0 else ("born now" if age == 0 else "later"), "the Fire Goat year", False)])}
 </div>
@@ -518,7 +517,7 @@ def year_page(y):
 <div class="zd-list wb-pop"><h3>WATCH FOR</h3><ul>{"".join(f"<li>{x}</li>" for x in A["shadows"][:1] + [minus])}</ul></div>
 <div class="zd-list wb-pop zd-el" style="--c: {COL[yi["el"]]}"><h3>LOVE</h3><p>The {K} {LOVE[yi["el"]]}</p></div>
 </div>
-<p class="wb-muted" style="font-size: 20px"><a href="/zodiac/{yi["slug"]}" style="color: #F2EEE6">The full {K} guide: love, work and every {K} year →</a></p>
+<p class="wb-muted" style="font-size: 20px"><a href="/zodiac/{yi["slug"]}" style="color: #F3F2EE">The full {K} guide: love, work and every {K} year →</a></p>
 </div>
 </section>
 
@@ -528,14 +527,14 @@ def year_page(y):
 <p class="wb-muted">Compatibility follows the animal. Nearby years shown for each sign.</p>
 </div>
 <ul class="zd-rels" style="list-style: none; margin: 0; padding: 0">
-<li class="zd-rel wb-pop" style="--c:#5E8A5C"><span class="zd-tag">{cj("三合")} TRIANGLE OF AFFINITY</span><p class="zd-mates">{mates(r["tri"][0])} · {mates(r["tri"][1])}</p></li>
-<li class="zd-rel wb-pop" style="--c:#3B5B7A"><span class="zd-tag">{cj("六合")} SECRET FRIEND</span><p class="zd-mates">{mates(r["six"])}</p></li>
-<li class="zd-rel wb-pop" style="--c:#A33A2C"><span class="zd-tag">{cj("沖")} CLASH</span><p class="zd-mates">{mates(r["clash"])}</p></li>
+<li class="zd-rel wb-pop" style="--c:#257A4C"><span class="zd-tag">{cj("三合")} TRIANGLE OF AFFINITY</span><p class="zd-mates">{mates(r["tri"][0])} · {mates(r["tri"][1])}</p></li>
+<li class="zd-rel wb-pop" style="--c:#2F6FB0"><span class="zd-tag">{cj("六合")} SECRET FRIEND</span><p class="zd-mates">{mates(r["six"])}</p></li>
+<li class="zd-rel wb-pop" style="--c:#CF3F27"><span class="zd-tag">{cj("沖")} CLASH</span><p class="zd-mates">{mates(r["clash"])}</p></li>
 </ul>
 <p class="wb-muted"><a href="/compatibility">Check any two signs in the compatibility calculator →</a></p>
 </section>
 
-<section id="colours" style="border-top: 3px solid #22211F; border-bottom: 3px solid #22211F; background: #E6E1D8" aria-labelledby="col-h">
+<section id="colours" style="background: #E4E3DF" aria-labelledby="col-h">
 <div class="wb-wrap wb-sec">
 <div class="wb-two">
 <div style="display: flex; flex-direction: column; gap: 18px">
@@ -544,12 +543,12 @@ def year_page(y):
 {sw}
 <p class="zy-nums"><span class="wb-label">NUMBERS</span> <b>{nums}</b> <span class="wb-label" style="margin-left: 18px">DIRECTIONS</span> <b>{dirs}</b></p>
 </div>
-<div class="zy-card wb-pop" style="align-self: center"><span class="wb-label wb-red">YOUR OWN LUCKY COLOURS</span><h3>Your chart, not your year</h3><p>BaZi picks your lucky colours from the element your whole chart needs, which is often not your year's element. A free account works out yours.</p><p><a href="/account" class="wb-btn">▶ FIND MY LUCKY COLOURS</a></p></div>
+<div class="zy-card wb-pop" style="align-self: center"><span class="wb-label wb-red">YOUR OWN LUCKY COLOURS</span><h3>Your chart, not your year</h3><p>BaZi picks your lucky colours from the element your whole chart needs, which is often not your year's element. A free account works out yours.</p><p><a href="/account" class="wb-btn">Find my lucky colours</a></p></div>
 </div>
 </div>
 </section>
 
-{y2027(k, f"A {y} {N}").replace('<p class="wb-muted"><strong style="color: #F2EEE6">The animal:', f'<p class="wb-muted">{when27}</p>\n<p class="wb-muted"><strong style="color: #F2EEE6">The animal:', 1)}
+{y2027(k, f"A {y} {N}").replace('<p class="wb-muted"><strong style="color: #F3F2EE">The animal:', f'<p class="wb-muted">{when27}</p>\n<p class="wb-muted"><strong style="color: #F3F2EE">The animal:', 1)}
 
 <section id="faq" class="wb-wrap wb-sec" aria-labelledby="faq-h">
 <h2 id="faq-h">Questions about {y}</h2>

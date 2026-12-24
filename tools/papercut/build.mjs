@@ -1,6 +1,7 @@
 // Draws the paper-cut art (art.mjs) in ink greys and the five element colours and saves WebP files to public/img/papercut/.
 // Drawings with moving parts become one wide sheet, a picture per layer side by side. The homepage stacks the
-// layers and css/papercut.css moves them. This script also rewrites each <span class="an" data-art="..."> there.
+// layers and css/papercut.css moves them. This script also rewrites each <span class="an" data-art="..."> in the
+// handwritten pages; rerun the page generators after it (their layers come from layers.json).
 // Run: node tools/papercut/build.mjs   (needs Playwright's Chromium; the site itself does not)
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
@@ -52,7 +53,41 @@ const FILES = {
   rooster: ['z-rooster', { ...EL.metal, R: '#DB472E', C: '#FFFFFF' }, 400],
   dog: ['z-dog', { ...EL.earth, R: '#DB472E', G: '#D98E2B' }, 400],
   pig: ['z-pig', EL.water, 400],
+  // small objects for the guides
+  knot: ['knot', EL.fire, 260],
+  bamboo: ['bamboo', { ...EL.wood, G: '#1C5E3B', D: '#4FA873' }, 260],
+  teapot: ['teapot', EL.fire, 300],
+  boat: ['boat', EL.fire, 400],
+  incense: ['incense', { ...EL.earth, G: '#C9C9C6' }, 300],
+  fan: ['fan', EL.fire, 300],
+  // the ten Day Masters
+  'yang-wood': ['dm-甲', EL.wood, 620],
+  'yin-wood': ['dm-乙', EL.wood, 620],
+  'yang-fire': ['dm-丙', EL.fire, 620],
+  'yin-fire': ['dm-丁', EL.fire, 620],
+  'yang-earth': ['dm-戊', EL.earth, 620],
+  'yin-earth': ['dm-己', EL.earth, 620],
+  'yang-metal': ['dm-庚', { ...EL.metal, G: '#59646D' }, 620],
+  'yin-metal': ['dm-辛', { ...EL.metal, G: '#D9DEE2' }, 620],
+  'yang-water': ['dm-壬', { ...EL.water, G: '#BFD9EE' }, 620],
+  'yin-water': ['dm-癸', { ...EL.water, G: '#BFD9EE' }, 620],
 };
+
+// Every animal in one flat picture (animals/rat.webp) and once per element (animals/rat-wood.webp).
+// "body" says which colour of the drawing is the coat, so a Wood Goat is a green goat.
+const ANIMALS = ['rat', 'ox', 'tiger', 'rabbit', 'dragon', 'snake', 'horse', 'goat', 'monkey', 'rooster', 'dog', 'pig'];
+const body = {
+  rat: (e) => ({ ...e, K: e.D }), rabbit: (e) => ({ ...e, C: e.R, R: e.D }), snake: (e) => ({ ...e, G: e.R, R: e.D }),
+  goat: (e) => ({ ...e, C: e.R, R: e.G, G: e.D }), monkey: (e) => ({ ...e, D: e.R, R: e.D }),
+  rooster: (e) => ({ ...e, C: e.R, R: e.D, D: e.K }), dog: (e) => ({ ...e, G: e.R, R: e.D, K: e.D }),
+};
+const FLAT = {};
+for (const a of ANIMALS) {
+  const [drawing, colours] = FILES[a === 'tiger' ? 'tiger-head' : a];
+  // a darker cream than on the homepage: these sit on white cards
+  FLAT[`animals/${a}`] = [drawing, ['rabbit', 'goat', 'rooster'].includes(a) ? { ...colours, C: '#E6DAC0' } : colours, 360];
+  for (const [name, e] of Object.entries(EL)) FLAT[`animals/${a}-${name}`] = [drawing, (body[a] || ((x) => x))(e), 360];
+}
 
 // Cuts a drawing at its <!--part name x y--> marks: [{ name, x, y, shapes }], bottom layer first.
 const layers = (shapes) => {
@@ -71,14 +106,14 @@ const layers = (shapes) => {
 
 const browser = await chromium.launch();
 const page = await browser.newPage();
-fs.mkdirSync(OUT, { recursive: true });
+fs.mkdirSync(`${OUT}animals`, { recursive: true });
 const markup = {};
-for (const [file, [drawing, colours, width]] of Object.entries(FILES)) {
+for (const [file, [drawing, colours, width]] of Object.entries({ ...FILES, ...FLAT })) {
   const [w, h, shapes, rough] = make(colours)[drawing];
   const wide = drawing.startsWith('hills');
   const m = wide ? 0 : 12; // room for the rough edges
   const W = w + 2 * m, H = h + 2 * m, height = Math.round((width * H) / W);
-  const parts = layers(shapes);
+  const parts = file in FLAT ? [{ name: 'still', shapes }] : layers(shapes);
   await page.setViewportSize({ width, height });
   const shots = [];
   for (const part of parts) {
@@ -127,7 +162,12 @@ for (const d of curves.keys()) {
 }
 await browser.close();
 
-const HOME = new URL('../../public/index.html', import.meta.url).pathname;
-fs.writeFileSync(HOME, fs.readFileSync(HOME, 'utf8').replace(/(<span class="an[^"]*" data-art="([^"]+)"[^>]*>).*?<\/span><!--an-->/g,
-  (_, open, file) => `${open}${markup[file]}</span><!--an-->`)
-  .replace(/(<svg class="dragon"[^>]*>).*?<\/svg>/, (_, open) => `${open}${dragonMarkup((d) => curves.get(d))}</svg>`));
+// The page generators (tools/blog, tools/zodiac, tools/compat) read the layers from here.
+fs.writeFileSync(new URL('layers.json', import.meta.url), `${JSON.stringify(markup, null, 1)}\n`);
+
+for (const name of ['index', 'what-is-bazi', 'yin-yang', '2027-fire-goat']) {
+  const PAGE = new URL(`../../public/${name}.html`, import.meta.url).pathname;
+  fs.writeFileSync(PAGE, fs.readFileSync(PAGE, 'utf8')
+    .replace(/(<span class="an[^"]*" data-art="([^"]+)"[^>]*>).*?<\/span><!--an-->/g, (_, open, file) => `${open}${markup[file]}</span><!--an-->`)
+    .replace(/(<svg class="dragon"[^>]*>).*?<\/svg>/, (_, open) => `${open}${dragonMarkup((d) => curves.get(d))}</svg>`));
+}

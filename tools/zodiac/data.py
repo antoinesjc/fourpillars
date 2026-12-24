@@ -7,21 +7,21 @@ ANIMALS=[
   shadows=['Restless, can overthink and worry','Keeps score, holds a little back','Can chase opportunity over depth'],
   water='Water is the element of wisdom and flow in Chinese thought. The Rat is the heart of winter, when life goes underground and plans are made in the dark.',
   types={'wood':'Steady and generous. Water feeds Wood, so this Rat turns ideas into growth.','fire':'Warm, bright and social. Fire over Water: lively, sometimes restless.','earth':'Grounded and practical. Earth steadies the Rat\'s quick mind.','metal':'Sharp, decisive, principled. Metal feeds Water: a determined Rat.','water':'Double water: deep, intuitive, strategic. Still waters, quick currents.'},
-  y2027=('害','friction','#8A6A2E','The Goat and the Rat rub a little (害, harm). Expect small misunderstandings rather than big storms: say what you mean, read the small print, and keep promises light.'),
+  y2027=('害','friction','#8F5712','The Goat and the Rat rub a little (害, harm). Expect small misunderstandings rather than big storms: say what you mean, read the small print, and keep promises light.'),
  ),
 ]
 G27={
- 'ox':('沖','clash','#A33A2C','The Goat sits opposite the Ox on the wheel (沖, clash). Change and movement are likely: a good year to travel, move or renovate, and to pause before big decisions.'),
- 'tiger':('','easy company','#5E8A5C','The Goat and the Tiger get along easily. A calm, steady year to focus on what you care about and let plans ripen.'),
- 'rabbit':('三合','affinity','#5E8A5C','The Goat belongs to the Rabbit\'s triangle of affinity (三合, with the Pig). A natural year to build momentum and join forces with others.'),
- 'dragon':('','easy company','#5E8A5C','The Goat and the Dragon get along easily. A calm, steady year: good for finishing what the last two years started.'),
- 'snake':('','easy company','#5E8A5C','The Goat and the Snake get along easily, and the year\'s Fire is the Snake\'s own element. A warm year for quiet progress.'),
- 'horse':('六合','secret friend','#3B5B7A','The Goat is the Horse\'s secret friend (六合). Expect quiet support, good partnerships and help arriving from unexpected places.'),
- 'goat':('本命年','your own year','#A33A2C','2027 is the Goat\'s own year (本命年), when the year meets your birth animal. Tradition says to wear something red and move steadily: a year of meeting yourself.'),
- 'monkey':('','easy company','#5E8A5C','The Goat and the Monkey get along easily. A calm, steady year to focus on what you care about.'),
- 'rooster':('','easy company','#5E8A5C','The Goat and the Rooster get along easily. A calm year to polish your craft and tidy your plans.'),
- 'dog':('刑','punishment','#8A6A2E','The Dog and the Goat form a punishment (刑, with the Ox). A year that tests rules and pride: play it straight, avoid disputes, and let others overplay their hand.'),
- 'pig':('三合','affinity','#5E8A5C','The Goat belongs to the Pig\'s triangle of affinity (三合, with the Rabbit). A natural year to build momentum and join forces with others.'),
+ 'ox':('沖','clash','#CF3F27','The Goat sits opposite the Ox on the wheel (沖, clash). Change and movement are likely: a good year to travel, move or renovate, and to pause before big decisions.'),
+ 'tiger':('','easy company','#257A4C','The Goat and the Tiger get along easily. A calm, steady year to focus on what you care about and let plans ripen.'),
+ 'rabbit':('三合','affinity','#257A4C','The Goat belongs to the Rabbit\'s triangle of affinity (三合, with the Pig). A natural year to build momentum and join forces with others.'),
+ 'dragon':('','easy company','#257A4C','The Goat and the Dragon get along easily. A calm, steady year: good for finishing what the last two years started.'),
+ 'snake':('','easy company','#257A4C','The Goat and the Snake get along easily, and the year\'s Fire is the Snake\'s own element. A warm year for quiet progress.'),
+ 'horse':('六合','secret friend','#2F6FB0','The Goat is the Horse\'s secret friend (六合). Expect quiet support, good partnerships and help arriving from unexpected places.'),
+ 'goat':('本命年','your own year','#CF3F27','2027 is the Goat\'s own year (本命年), when the year meets your birth animal. Tradition says to wear something red and move steadily: a year of meeting yourself.'),
+ 'monkey':('','easy company','#257A4C','The Goat and the Monkey get along easily. A calm, steady year to focus on what you care about.'),
+ 'rooster':('','easy company','#257A4C','The Goat and the Rooster get along easily. A calm year to polish your craft and tidy your plans.'),
+ 'dog':('刑','punishment','#8F5712','The Dog and the Goat form a punishment (刑, with the Ox). A year that tests rules and pride: play it straight, avoid disputes, and let others overplay their hand.'),
+ 'pig':('三合','affinity','#257A4C','The Goat belongs to the Pig\'s triangle of affinity (三合, with the Rabbit). A natural year to build momentum and join forces with others.'),
 }
 def A_(**k): k['y2027']=G27[k['id']]; return k
 ANIMALS+=[

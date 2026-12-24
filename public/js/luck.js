@@ -6,7 +6,7 @@ const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const EL = { wood: 'Wood', fire: 'Fire', earth: 'Earth', metal: 'Metal', water: 'Water' };
 const EL_CHAR = { wood: '木', fire: '火', earth: '土', metal: '金', water: '水' };
-const EL_HEX = { wood: '#5E8A5C', fire: '#A33A2C', earth: '#5C3D24', metal: '#BFC2C4', water: '#3B5B7A' };
+const EL_HEX = { wood: '#257A4C', fire: '#CF3F27', earth: '#A8650A', metal: '#8E979F', water: '#2F6FB0' };
 const FAMILY = { self: 'SELF', output: 'CREATIVITY', wealth: 'WEALTH', power: 'CAREER', resource: 'LEARNING' };
 const TONE = ['', 'demanding', 'mixed', 'supportive', 'very supportive'];
 const sq = (n, of = 4) => `<span class="lp-sq" aria-label="${n} of ${of}">${'<i class="on"></i>'.repeat(n)}${'<i></i>'.repeat(of - n)}</span>`;
@@ -24,7 +24,7 @@ export function renderLuck(d, onSex) {
     // No sex at birth yet: one question, asked once.
     box.innerHTML = `${head}<div class="lp-ask"><p style="margin:0">One question, and your ten-year timeline appears.</p>
 <p class="rd-small" style="margin:0"><b>Why we ask:</b> in BaZi, luck pillars are counted from your month pillar, forward or backward. The direction comes from two things: whether your birth year is yin or yang, and your sex at birth. It changes the order of your decades and nothing else. It is not used anywhere else, and works the same for any relationship you compare.</p>
-<div class="lp-ask-row"><span class="rd-label">I WAS BORN</span><button type="button" class="ac-btn is-light" data-sex="m">MALE</button><button type="button" class="ac-btn is-light" data-sex="f">FEMALE</button></div>
+<div class="lp-ask-row"><span class="rd-label">I WAS BORN</span><button type="button" class="ac-btn is-light" data-sex="m">Male</button><button type="button" class="ac-btn is-light" data-sex="f">Female</button></div>
 <p class="rd-small" style="margin:0">Only you see it. Change it any time.</p></div>`;
     box.querySelectorAll('[data-sex]').forEach((b) => b.addEventListener('click', () => onSex?.(b.dataset.sex)));
     box.hidden = false;

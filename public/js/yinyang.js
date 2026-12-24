@@ -1,83 +1,78 @@
-// Pixel animations for the yin and yang guide (/yin-yang).
-// Every <canvas data-yy="name"> is drawn at its own tiny resolution and scaled up with
-// image-rendering: pixelated, so each canvas pixel reads as one chunky pixel.
-// Animations tick at 12 fps, only while on screen, and hold one still frame for
-// visitors who ask for reduced motion.
+// Paper-cut animations for the yin and yang guide (/yin-yang).
+// Every <canvas data-yy="name"> is drawn in the small units of its width and height
+// attributes, on a backing store big enough to stay sharp at its size on the page.
+// Time is counted in twelfths of a second. Animations run only while on screen, and hold
+// one still frame for visitors who ask for reduced motion.
 
-const INK = '#22211F', PAPER = '#FAF8F3', BG = '#F2EEE6', SAND = '#E6E1D8', STONE = '#C9C3B9',
-  GREY = '#8E887F', DUSK = '#4F4B46', RED = '#A33A2C', GOLD = '#E8B04A', GREEN = '#5E8A5C',
-  LEAF = '#7FA86F', PINK = '#E07A68', NIGHT = '#2E2C29';
+const INK = '#17191C', PAPER = '#FFFFFF', BG = '#F3F2EE', SAND = '#E4E3DF', STONE = '#C9C9C6',
+  GREY = '#85888C', DUSK = '#4A4E54', RED = '#CF3F27', GOLD = '#F0B53A', GREEN = '#257A4C',
+  LEAF = '#7FA86F', PINK = '#F07A5E', NIGHT = '#2A2C30';
 
-const FPS = 12;
+const FPS = 12; // one unit of `frame`
 const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/* ---------- small pixel helpers ---------- */
-const px = (c, x, y, col) => { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), 1, 1); };
-const rect = (c, x, y, w, h, col) => { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
-function line(c, x0, y0, x1, y1, col) {
-  x0 = Math.round(x0); y0 = Math.round(y0); x1 = Math.round(x1); y1 = Math.round(y1);
-  const dx = Math.abs(x1 - x0), dy = -Math.abs(y1 - y0), sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1;
-  let err = dx + dy;
-  for (;;) {
-    px(c, x0, y0, col);
-    if (x0 === x1 && y0 === y1) break;
-    const e2 = 2 * err;
-    if (e2 >= dy) { err += dy; x0 += sx; }
-    if (e2 <= dx) { err += dx; y0 += sy; }
+/* ---------- small paper helpers ---------- */
+const dot = (c, x, y, col, r = 0.5) => { c.fillStyle = col; c.beginPath(); c.arc(x + 0.5, y + 0.5, r, 0, 2 * Math.PI); c.fill(); };
+const rect = (c, x, y, w, h, col) => { c.fillStyle = col; c.fillRect(x, y, w, h); };
+function line(c, x0, y0, x1, y1, col, w = 1) {
+  c.strokeStyle = col; c.lineWidth = w; c.lineCap = 'round';
+  c.beginPath(); c.moveTo(x0 + 0.5, y0 + 0.5); c.lineTo(x1 + 0.5, y1 + 0.5); c.stroke();
+}
+function poly(c, pts, col) {
+  c.fillStyle = col; c.beginPath(); pts.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.closePath(); c.fill();
+}
+// a circle cut with scissors: slightly uneven, and always uneven in the same places
+function cutCircle(c, cx, cy, r, turn = 0) {
+  c.beginPath();
+  for (let k = 0; k <= 60; k++) {
+    const t = (k / 60) * 2 * Math.PI, w = 1 + 0.007 * Math.sin(5 * t + 1) + 0.006 * Math.sin(11 * t) + 0.004 * Math.sin(17 * t + 2);
+    c.lineTo(cx + Math.cos(t + turn) * r * w, cy + Math.sin(t + turn) * r * w);
   }
+  c.closePath();
 }
-function disc(c, cx, cy, r, col) {
-  for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) if (x * x + y * y <= r * r + r * 0.6) px(c, cx + x, cy + y, col);
-}
-function ring(c, cx, cy, r, col) {
-  for (let y = -r - 1; y <= r + 1; y++) for (let x = -r - 1; x <= r + 1; x++) {
-    const d = Math.hypot(x, y);
-    if (d <= r + 0.5 && d > r - 0.5) px(c, cx + x, cy + y, col);
-  }
-}
+function disc(c, cx, cy, r, col) { cutCircle(c, cx + 0.5, cy + 0.5, r + 0.4); c.fillStyle = col; c.fill(); }
 const lerp = (a, b, t) => a + (b - a) * t;
-// an empty bar: a light dotted fill, so a full light bar and an empty one never look alike
-function emptyBar(c, x, y, w, h) {
-  rect(c, x, y, w, h, BG);
-  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if ((i + j) % 2 === 0) px(c, x + i, y + j, STONE);
-}
+// an empty bar: a flat grey fill, so a full light bar and an empty one never look alike
+function emptyBar(c, x, y, w, h) { rect(c, x, y, w, h, '#A3A5A7'); }
 function mix(h1, h2, t) {
   const a = parseInt(h1.slice(1), 16), b = parseInt(h2.slice(1), 16);
   const r = Math.round(lerp(a >> 16, b >> 16, t)), g = Math.round(lerp((a >> 8) & 255, (b >> 8) & 255, t)), bl = Math.round(lerp(a & 255, b & 255, t));
   return `rgb(${r},${g},${bl})`;
 }
 function sun(c, x, y) {
-  disc(c, x, y, 2, GOLD);
-  for (const [dx, dy] of [[0, -4], [0, 4], [-4, 0], [4, 0], [-3, -3], [3, 3], [-3, 3], [3, -3]]) px(c, x + dx, y + dy, GOLD);
+  for (let k = 0; k < 8; k++) {
+    const a = (k / 8) * 2 * Math.PI, p = (r, d) => [x + 0.5 + Math.cos(a + d) * r, y + 0.5 + Math.sin(a + d) * r];
+    poly(c, [p(3.3, -0.22), p(5, 0), p(3.3, 0.22)], GOLD);
+  }
+  disc(c, x, y, 2.2, GOLD);
 }
 function moon(c, x, y, sky, col = PAPER) {
-  disc(c, x, y, 2, col);
-  disc(c, x + 1, y - 1, 1, sky);
+  disc(c, x, y, 2.5, col);
+  disc(c, x + 1.2, y - 0.9, 1.9, sky);
 }
 
 /* ---------- the taiji (yin yang symbol) ---------- */
-// Region of a point in a unit circle, rotated by `a`. y points down.
-// Returns 'out', 'edge', 'light', 'dark', 'seedL' (light seed in the dark), 'seedD'.
-function taijiAt(px0, py0, a, edge) {
-  const r = Math.hypot(px0, py0);
-  if (r > 1) return 'out';
-  if (r > 1 - edge) return 'edge';
-  const x = px0 * Math.cos(a) + py0 * Math.sin(a), y = -px0 * Math.sin(a) + py0 * Math.cos(a);
-  const dT = Math.hypot(x, y + 0.5), dB = Math.hypot(x, y - 0.5);
-  if (dT < 0.16) return 'seedL';
-  if (dB < 0.16) return 'seedD';
-  if (dT < 0.5) return 'dark';
-  if (dB < 0.5) return 'light';
-  return x < 0 ? 'light' : 'dark';
-}
-function drawTaiji(c, cx, cy, R, a, paint) {
-  const edge = 1.15 / R;
-  for (let j = -R; j < R; j++) for (let i = -R; i < R; i++) {
-    const reg = taijiAt((i + 0.5) / R, (j + 0.5) / R, a, edge);
-    if (reg === 'out') continue;
-    const col = paint ? paint(reg, i, j) : (reg === 'light' || reg === 'seedL' ? PAPER : INK);
-    if (col) px(c, cx + i, cy + j, col);
+// Drawn as cut paper and turned by `a`. The light half is on the left when a is 0.
+// `o` can recolour a part: { edge, light, seeds, curve }.
+function drawTaiji(c, cx, cy, R, a, o = {}) {
+  const edge = 1.15, r = R - edge, light = o.light || PAPER;
+  cutCircle(c, cx, cy, R, a); c.fillStyle = o.edge || INK; c.fill();
+  c.save();
+  cutCircle(c, cx, cy, r, a); c.clip();
+  c.translate(cx, cy); c.rotate(a);
+  rect(c, -R, -R, 2 * R, 2 * R, INK);
+  c.fillStyle = light;
+  c.beginPath(); c.moveTo(0, -R - 1); c.lineTo(-R - 1, -R - 1); c.lineTo(-R - 1, R + 1); c.lineTo(0, R + 1); c.lineTo(0, R);
+  c.arc(0, R / 2, R / 2, Math.PI / 2, -Math.PI / 2, true); // the light half swells at the bottom
+  c.arc(0, -R / 2, R / 2, Math.PI / 2, -Math.PI / 2, false); // and gives way at the top
+  c.closePath(); c.fill();
+  if (o.curve) {
+    c.strokeStyle = o.curve; c.lineWidth = 1.3; c.beginPath();
+    c.arc(0, R / 2, R / 2, Math.PI / 2, -Math.PI / 2, true); c.arc(0, -R / 2, R / 2, Math.PI / 2, -Math.PI / 2, false); c.stroke();
   }
+  cutCircle(c, 0, -R / 2, R * 0.16); c.fillStyle = o.seeds || PAPER; c.fill();
+  cutCircle(c, 0, R / 2, R * 0.16); c.fillStyle = o.seeds || INK; c.fill();
+  c.restore();
 }
 
 /* ---------- 1. hero: a turning taiji with the sun and moon in orbit ---------- */
@@ -101,10 +96,10 @@ function hill(c, f) {
   const day = t < 0.72;
   const s = day ? t / 0.72 : 0; // 0 sunrise -> 1 sunset
   const elev = day ? Math.sin(Math.PI * s) : 0;
-  const sky = day ? mix('#BDB6AB', SAND, Math.min(1, elev * 1.6)) : NIGHT;
+  const sky = day ? mix('#B4B5B4', SAND, Math.min(1, elev * 1.6)) : NIGHT;
   rect(c, 0, 0, W, H, sky);
   if (!day) {
-    for (const [x, y] of [[10, 6], [24, 14], [40, 4], [78, 9], [96, 16], [110, 5], [66, 3], [52, 12]]) px(c, x, y, (x + Math.floor(f / 4)) % 5 ? STONE : GREY);
+    for (const [x, y] of [[10, 6], [24, 14], [40, 4], [78, 9], [96, 16], [110, 5], [66, 3], [52, 12]]) dot(c, x, y, (x + Math.floor(f / 4)) % 5 ? STONE : GREY, 0.45);
     const m = (t - 0.72) / 0.28;
     moon(c, lerp(8, 112, m), 16 - Math.sin(Math.PI * m) * 8, sky);
   } else {
@@ -112,26 +107,18 @@ function hill(c, f) {
   }
   // Which slope faces the sun? Light from the left in the morning, the right in the evening.
   const sx = lerp(6, 114, s);
-  for (let y = TOP; y < BASE; y++) {
-    const half = ((y - TOP) / (BASE - TOP)) * 46 + 1;
-    for (let x = Math.round(PEAK - half); x <= Math.round(PEAK + half); x++) {
-      let col;
-      if (!day) col = DUSK;
-      else {
-        const left = x < PEAK;
-        const sunLeft = sx < PEAK - 10, sunRight = sx > PEAK + 10;
-        const lit = (left && !sunRight) || (!left && !sunLeft);
-        col = lit ? PAPER : DUSK;
-      }
-      px(c, x, y, col);
-    }
-  }
+  const sunLeft = sx < PEAK - 10, sunRight = sx > PEAK + 10;
+  const slope = (dir) => [[PEAK, TOP], [PEAK + dir * 9, TOP + 7], [PEAK + dir * 14, TOP + 9.4], [PEAK + dir * 27, TOP + 19.6], [PEAK + dir * 33, TOP + 22.2], [PEAK + dir * 47, BASE + 0.5], [PEAK, BASE + 0.5]];
+  const whole = [...slope(1), ...slope(-1).reverse()];
+  poly(c, whole, day && !sunRight ? PAPER : DUSK);
+  poly(c, slope(1), day && !sunLeft ? PAPER : DUSK);
   // a little pine on each slope
-  for (const [tx, ty] of [[38, 38], [84, 40]]) {
-    rect(c, tx, ty - 5, 1, 1, GREEN); rect(c, tx - 1, ty - 4, 3, 1, GREEN); rect(c, tx - 2, ty - 2, 5, 1, GREEN); rect(c, tx - 1, ty - 3, 3, 1, GREEN); rect(c, tx, ty - 1, 1, 2, INK);
+  for (const [tx, ty] of [[36, 41], [85, 42]]) {
+    rect(c, tx - 0.5, ty - 2, 1, 4, INK);
+    poly(c, [[tx, ty - 5], [tx + 3.4, ty], [tx - 3.4, ty]], GREEN);
+    poly(c, [[tx, ty - 8], [tx + 2.6, ty - 3.2], [tx - 2.6, ty - 3.2]], GREEN);
   }
-  rect(c, 0, BASE, W, H - BASE, INK);
-  for (let x = 0; x < W; x += 4) px(c, x + ((x / 4) % 2), BASE + 3, DUSK);
+  poly(c, [[0, BASE], [22, BASE - 0.7], [47, BASE + 0.5], [71, BASE - 0.5], [98, BASE + 0.4], [W, BASE - 0.6], [W, H], [0, H]], INK);
 
   // HTML labels over the slopes
   let state;
@@ -154,26 +141,14 @@ function hill(c, f) {
 const parts = [...document.querySelectorAll('[data-yy-part]')];
 let partLast = -1;
 function anatomy(c, f) {
-  const R = 22, cx = 24, cy = 24, edge = 1.15 / R;
   c.clearRect(0, 0, 48, 48);
   const n = reduce ? -1 : Math.floor(f / 36) % 4; // 3 s per part
   const blink = Math.floor(f / 6) % 2 === 0;
-  const regAt = (i, j) => taijiAt((i + 0.5) / R, (j + 0.5) / R, 0, edge);
-  const half = (r) => (r === 'light' || r === 'seedD' ? 'L' : r === 'dark' || r === 'seedL' ? 'D' : r);
-  drawTaiji(c, cx, cy, R, 0, (reg, i, j) => {
-    const base = reg === 'light' || reg === 'seedL' ? PAPER : INK;
-    if (n === 0 && reg === 'edge') return RED;
-    if (n === 1 && blink && (reg === 'light' || reg === 'seedD')) return STONE;
-    if (n === 2 && (reg === 'light' || reg === 'dark')) {
-      // the S curve: a pixel whose neighbour belongs to the other half
-      const me = half(reg);
-      for (const [di, dj] of [[1, 0], [0, 1], [-1, 0], [0, -1]]) {
-        const o = half(regAt(i + di, j + dj));
-        if ((o === 'L' || o === 'D') && o !== me && !String(regAt(i + di, j + dj)).startsWith('seed')) return RED;
-      }
-    }
-    if (n === 3 && (reg === 'seedL' || reg === 'seedD')) return blink ? RED : base;
-    return base;
+  drawTaiji(c, 24, 24, 22, 0, {
+    edge: n === 0 ? RED : null,
+    light: n === 1 && blink ? STONE : null,
+    curve: n === 2 ? RED : null,
+    seeds: n === 3 && blink ? RED : null,
   });
   if (n !== partLast) {
     partLast = n;
@@ -218,7 +193,7 @@ const TERMS = [
 let cycLast = '';
 function cycleScene(c, f) {
   const W = 140, H = 70;
-  if (!cyc.paused && !reduce) cyc.t = (cyc.t + 1 / 288) % 1; // 24 s per cycle
+  if (!cyc.paused && !reduce) cyc.t = (cyc.t + step / 288) % 1; // 24 s per cycle
   const t = cyc.t;
   if (cyc.slider && document.activeElement !== cyc.slider) cyc.slider.value = Math.round(t * 1000);
   const yang = (1 - Math.cos(2 * Math.PI * t)) / 2;
@@ -226,37 +201,37 @@ function cycleScene(c, f) {
   if (cyc.mode === 'day') {
     const sky = mix(NIGHT, SAND, Math.min(1, Math.max(0, (yang - 0.25) * 2)));
     rect(c, 0, 0, S, H, sky);
-    if (yang < 0.4) for (const [x, y] of [[8, 6], [20, 14], [33, 4], [61, 8], [80, 15], [99, 6], [48, 18], [90, 26]]) px(c, x, y, STONE);
+    if (yang < 0.4) for (const [x, y] of [[8, 6], [20, 14], [33, 4], [61, 8], [80, 15], [99, 6], [48, 18], [90, 26]]) dot(c, x, y, STONE);
     const sx = 56 - 40 * Math.sin(2 * Math.PI * t), sy = 50 + 40 * Math.cos(2 * Math.PI * t);
     if (sy < 50) sun(c, sx, sy);
     const mx = 56 + 40 * Math.sin(2 * Math.PI * t), my = 50 - 40 * Math.cos(2 * Math.PI * t);
     if (my < 50) moon(c, mx, my, sky);
     // far hills and a house with a lit window at night
-    for (let x = 0; x < S; x++) { const h = 6 + Math.round(3 * Math.sin(x / 9) + 2 * Math.sin(x / 4)); rect(c, x, 50 - h, 1, h, mix(GREY, DUSK, 1 - yang)); }
+    const far = [[0, 51]]; for (let x = 0; x <= S; x += 2) far.push([x, 44 - 3 * Math.sin(x / 9) - 1.2 * Math.sin(x / 4)]); poly(c, [...far, [S, 51]], mix(GREY, DUSK, 1 - yang));
     rect(c, 0, 50, S, H - 50, INK);
-    rect(c, 76, 40, 14, 10, yang > 0.5 ? PAPER : DUSK); line(c, 74, 40, 83, 33, RED); line(c, 83, 33, 92, 40, RED); rect(c, 75, 40, 17, 1, RED);
+    rect(c, 76, 40, 14, 10, yang > 0.5 ? PAPER : DUSK); poly(c, [[72.5, 41], [76, 38.6], [83, 32.5], [90, 38.6], [93.5, 41]], RED);
     rect(c, 80, 43, 3, 3, yang > 0.5 ? DUSK : GOLD);
   } else {
-    const sky = mix('#BDB6AB', SAND, yang);
+    const sky = mix('#B4B5B4', SAND, yang);
     rect(c, 0, 0, S, H, sky);
     sun(c, 94, 42 - 32 * yang);
     rect(c, 0, 56, S, H - 56, INK);
     const season = Math.floor(((t + 1 / 16) % 1) * 4); // 0 winter, 1 spring, 2 summer, 3 autumn
-    if (season === 0) for (let x = 0; x < S; x++) px(c, x, 56, PAPER);
+    if (season === 0) rect(c, 0, 55.4, S, 1.6, PAPER);
     // trunk and branches
-    rect(c, 47, 34, 3, 22, INK); line(c, 48, 40, 40, 30, INK); line(c, 48, 38, 57, 28, INK); line(c, 48, 34, 48, 24, INK); line(c, 44, 34, 38, 34, INK); line(c, 53, 32, 60, 34, INK);
+    poly(c, [[47.4, 33], [49.6, 33], [51.5, 57], [45.5, 57]], INK); line(c, 48, 40, 40, 30, INK, 1.5); line(c, 48, 38, 57, 28, INK, 1.5); line(c, 48, 34, 48, 24, INK, 1.5); line(c, 44, 34, 38, 34, INK); line(c, 53, 32, 60, 34, INK);
     const leaf = (k) => { const a = k * 2.399, r = Math.sqrt(k / 90) * 15; return [48 + Math.cos(a) * r * 1.15, 29 + Math.sin(a) * r * 0.85]; };
-    if (season === 1) for (let k = 0; k < 90; k += 3) { const [x, y] = leaf(k); px(c, x, y, k % 2 ? PINK : LEAF); }
-    if (season === 2) for (let k = 0; k < 90; k++) { const [x, y] = leaf(k); disc(c, x, y, 1, k % 5 ? GREEN : LEAF); }
+    if (season === 1) for (let k = 0; k < 90; k += 3) { const [x, y] = leaf(k); dot(c, x, y, k % 2 ? PINK : LEAF, 1.1); }
+    if (season === 2) for (let k = 0; k < 90; k++) { const [x, y] = leaf(k); dot(c, x, y, k % 5 ? GREEN : LEAF, 1.7); }
     if (season === 3) {
-      for (let k = 0; k < 90; k += 2) { const [x, y] = leaf(k); px(c, x, y, k % 3 ? GOLD : RED); }
-      for (let k = 0; k < 5; k++) { const y = (f * 0.6 + k * 11) % 26 + 30; px(c, 34 + k * 7 + Math.round(Math.sin((f + k * 9) / 5) * 2), y, k % 2 ? GOLD : RED); }
+      for (let k = 0; k < 90; k += 2) { const [x, y] = leaf(k); dot(c, x, y, k % 3 ? GOLD : RED, 1.2); }
+      for (let k = 0; k < 5; k++) { const y = (f * 0.6 + k * 11) % 26 + 30; dot(c, 34 + k * 7 + Math.sin((f + k * 9) / 5) * 2, y, k % 2 ? GOLD : RED, 1); }
     }
-    if (season === 0) for (let k = 0; k < 9; k++) px(c, (k * 13 + 5) % S, (f * 0.5 + k * 7) % 56, PAPER);
+    if (season === 0) for (let k = 0; k < 9; k++) dot(c, (k * 13 + 5) % S, (f * 0.5 + k * 7) % 56, PAPER);
   }
   // the two bars
   rect(c, S, 0, W - S, H, BG);
-  const top = 6, hgt = 56, yh = Math.round(yang * hgt), ih = hgt - yh;
+  const top = 6, hgt = 56, yh = yang * hgt, ih = hgt - yh;
   rect(c, 116, top, 9, hgt + 2, INK); emptyBar(c, 117, top + 1, 7, hgt); rect(c, 117, top + 1 + hgt - yh, 7, yh, PAPER);
   rect(c, 129, top, 9, hgt + 2, INK); emptyBar(c, 130, top + 1, 7, hgt); rect(c, 130, top + 1 + hgt - ih, 7, ih, DUSK);
   // HTML readout
@@ -282,7 +257,7 @@ if (cyc.slider) {
     draw('cycle');
   }));
 }
-function setPlay() { if (cyc.play) { cyc.play.textContent = cyc.paused ? '▶ PLAY' : '❚❚ PAUSE'; cyc.play.setAttribute('aria-pressed', String(!cyc.paused)); } }
+function setPlay() { if (cyc.play) { cyc.play.textContent = cyc.paused ? 'Play' : 'Pause'; cyc.play.setAttribute('aria-pressed', String(!cyc.paused)); } }
 if (reduce) { cyc.t = 0.3; cyc.paused = true; }
 setPlay();
 
@@ -329,7 +304,7 @@ function scaleDraw(c) {
   const W = 120, H = 64, cx = 60, cy = 14, L = 42;
   const s = scaleState(), yang = s.filter(Boolean).length * 2, yin = 8 - yang;
   const target = ((yang - yin) / 8) * 0.38;
-  scale.angle = reduce ? target : scale.angle + (target - scale.angle) * 0.35;
+  scale.angle = reduce ? target : scale.angle + (target - scale.angle) * (1 - Math.pow(0.65, step));
   if (Math.abs(target - scale.angle) < 0.004) scale.angle = target;
   const a = scale.angle;
   rect(c, 0, 0, W, H, BG);
@@ -337,13 +312,13 @@ function scaleDraw(c) {
   rect(c, cx - 1, cy, 3, 44, INK); rect(c, cx - 12, 58, 25, 3, INK); rect(c, cx - 8, 56, 17, 2, INK);
   disc(c, cx, cy, 2, RED);
   const lx = cx - L * Math.cos(a), ly = cy + L * Math.sin(a), rx = cx + L * Math.cos(a), ry = cy - L * Math.sin(a);
-  line(c, lx, ly, rx, ry, INK); line(c, lx, ly + 1, rx, ry + 1, INK);
+  line(c, lx, ly, rx, ry, INK, 2);
   const pan = (x, y, n, light) => {
     line(c, x, y, x - 9, y + 14, GREY); line(c, x, y, x + 9, y + 14, GREY);
     rect(c, x - 11, y + 15, 23, 2, INK);
     for (let k = 0; k < n; k++) {
       const bx = x - 9 + (k % 4) * 5, by = y + 10 - Math.floor(k / 4) * 5;
-      rect(c, bx, by, 4, 4, INK); if (light) rect(c, bx + 1, by + 1, 2, 2, PAPER);
+      rect(c, bx, by, 4, 4, INK); if (light) rect(c, bx + 0.6, by + 0.6, 2.8, 2.8, PAPER);
     }
   };
   pan(lx, ly, yang, true);
@@ -355,7 +330,7 @@ function scaleDraw(c) {
 function oppose(c, f) {
   const W = 48, H = 36; rect(c, 0, 0, W, H, BG);
   const a = reduce ? 0.6 : f / 14;
-  for (let k = 0; k < 24; k += 2) px(c, 24 + Math.cos(k / 24 * 2 * Math.PI) * 12, 18 + Math.sin(k / 24 * 2 * Math.PI) * 12, GREY);
+  for (let k = 0; k < 24; k += 2) dot(c, 24 + Math.cos(k / 24 * 2 * Math.PI) * 12, 18 + Math.sin(k / 24 * 2 * Math.PI) * 12, GREY);
   line(c, 24 + Math.cos(a) * 12, 18 + Math.sin(a) * 12, 24 - Math.cos(a) * 12, 18 - Math.sin(a) * 12, STONE);
   sun(c, 24 + Math.cos(a) * 12, 18 + Math.sin(a) * 12);
   moon(c, 24 - Math.cos(a) * 12, 18 - Math.sin(a) * 12, BG, GREY);
@@ -368,40 +343,53 @@ function root(c, f) {
   rect(c, 0, 30, W, 6, STONE);
   // shadow falls away from the light, longer when the light is low
   const dir = lx < 24 ? 1 : -1, len = Math.min(20, 2 + Math.abs(lx - 24) * 0.9 + (12 - Math.sin(Math.PI * p) * 8) * 0.4);
-  for (let k = 0; k < len; k++) px(c, 24 + dir * (k + 1), 30, DUSK), px(c, 24 + dir * (k + 1), 31, DUSK);
+  poly(c, [[24.5, 29.8], [24.5 + dir * len, 30.4], [24.5 + dir * len, 31.8], [24.5, 32.2]], DUSK);
   rect(c, 23, 16, 3, 14, INK); rect(c, 22, 15, 5, 1, RED);
 }
 function wax(c, f) {
   const W = 48, H = 36; rect(c, 0, 0, W, H, BG);
-  const t = reduce ? 0.3 : (f % 120) / 120, y = Math.round((1 - Math.cos(2 * Math.PI * t)) / 2 * 24);
+  const t = reduce ? 0.3 : (f % 120) / 120, y = (1 - Math.cos(2 * Math.PI * t)) / 2 * 24;
   rect(c, 12, 5, 9, 26, INK); emptyBar(c, 13, 6, 7, 24); rect(c, 13, 30 - y, 7, y, PAPER);
   rect(c, 27, 5, 9, 26, INK); emptyBar(c, 28, 6, 7, 24); rect(c, 28, 30 - (24 - y), 7, 24 - y, DUSK);
   const up = t < 0.5;
-  px(c, 16, up ? 2 : 33, up ? RED : GREY); px(c, 31, up ? 33 : 2, up ? GREY : RED);
+  dot(c, 16, up ? 2 : 33, up ? RED : GREY); dot(c, 31, up ? 33 : 2, up ? GREY : RED);
 }
 function turn(c, f) {
   const W = 48, H = 36; rect(c, 0, 0, W, H, NIGHT);
   const p = reduce ? 0.4 : (f % 144) / 144, r = 12, k = Math.cos(2 * Math.PI * p);
-  for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) {
-    if (x * x + y * y > r * r + 4) continue;
-    const w = Math.sqrt(Math.max(0, r * r - y * y));
-    const lit = p < 0.5 ? x > k * w : x < -k * w;
-    px(c, 24 + x, 18 + y, lit ? PAPER : DUSK);
-  }
-  for (const [x, y] of [[5, 5], [41, 8], [8, 29], [43, 30], [36, 3]]) px(c, x, y, GREY);
+  disc(c, 24, 18, r, DUSK);
+  c.save(); cutCircle(c, 24.5, 18.5, r + 0.4); c.clip();
+  // the lit side: half the disc, plus or minus the ellipse the terminator traces
+  const side = p < 0.5 ? 1 : -1;
+  c.fillStyle = PAPER; c.beginPath();
+  for (let i = 0; i <= 40; i++) { const y = -r - 1 + (i / 40) * (2 * r + 2); c.lineTo(24.5 + side * (r + 2), 18.5 + y); }
+  for (let i = 40; i >= 0; i--) { const y = -r - 1 + (i / 40) * (2 * r + 2); c.lineTo(24.5 + side * k * Math.sqrt(Math.max(0, (r + 1) * (r + 1) - y * y)), 18.5 + y); }
+  c.closePath(); c.fill(); c.restore();
+  for (const [x, y] of [[5, 5], [41, 8], [8, 29], [43, 30], [36, 3]]) dot(c, x, y, GREY);
 }
 
 /* ---------- runner ---------- */
 const ANIMS = { hero, hill, anatomy, cycle: cycleScene, scale: scaleDraw, oppose, root, wax, turn };
 const canvases = {};
 document.querySelectorAll('canvas[data-yy]').forEach((cv) => {
-  const ctx = cv.getContext('2d');
-  ctx.imageSmoothingEnabled = false;
-  canvases[cv.dataset.yy] = { cv, ctx, on: false };
+  const ctx = cv.getContext('2d'), w = cv.width, h = cv.height;
+  const size = () => {
+    const k = Math.max(2, ((cv.clientWidth || 340) * Math.min(2, window.devicePixelRatio || 1)) / w);
+    cv.width = Math.round(w * k); cv.height = Math.round(h * k);
+    ctx.setTransform(cv.width / w, 0, 0, cv.height / h, 0, 0);
+  };
+  cv.style.aspectRatio = `${w} / ${h}`;
+  size();
+  canvases[cv.dataset.yy] = { cv, ctx, size, on: false };
 });
-let frame = 0;
+let frame = 0, step = 0; // step: how much of a frame went by since the last draw
 function draw(name) { const k = canvases[name]; if (k) ANIMS[name](k.ctx, frame); }
 Object.keys(canvases).forEach(draw);
+let resized;
+window.addEventListener('resize', () => {
+  clearTimeout(resized);
+  resized = setTimeout(() => { step = 0; for (const [name, k] of Object.entries(canvases)) { k.size(); draw(name); } }, 150);
+});
 
 if ('IntersectionObserver' in window) {
   const io = new IntersectionObserver((es) => es.forEach((e) => {
@@ -413,8 +401,8 @@ if ('IntersectionObserver' in window) {
 let last = 0;
 function tick(now) {
   requestAnimationFrame(tick);
-  if (now - last < 1000 / FPS) return;
-  last = now; frame++;
+  if (now - last < 30) return; // about 30 pictures a second is smooth enough for paper
+  step = Math.min(3, ((now - last) / 1000) * FPS); last = now; frame += step;
   for (const [name, k] of Object.entries(canvases)) {
     if (!k.on) continue;
     if (reduce && name !== 'scale') continue;
