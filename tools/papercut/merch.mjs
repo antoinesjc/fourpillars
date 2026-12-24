@@ -10,7 +10,7 @@
 //   Then scripts/shop-scenes/papercut.py for the shop photos.
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
-import { make } from './art.mjs';
+import { INK, PAPER, WHITE, ELEMENT, ANIMALS, roughen, zh, cloud, sun, hills, mark, animalArt } from './merch-art.mjs';
 import { dragonMarkup } from './dragon.mjs';
 import { reverseS } from './merch-dragon.mjs';
 
@@ -19,47 +19,6 @@ const [,, FONTS, ONLY = ''] = process.argv;
 const ROOT = new URL('../../', import.meta.url).pathname;
 const PRINT = `${ROOT}public/merch/print/v1/`;
 
-const INK = '#17191C', PAPER = '#F3F2EE', WHITE = '#FFFFFF', SUN = '#F6BFA6';
-const ELEMENT = { wood: '#2F8F5B', fire: '#DB472E', earth: '#E39A2D', metal: '#8A959E', water: '#2F6FB0' };
-const ANIMALS = { rat: ['鼠', 'water'], ox: ['牛', 'earth'], tiger: ['虎', 'wood'], rabbit: ['兔', 'wood'], dragon: ['龍', 'earth'], snake: ['蛇', 'fire'], horse: ['馬', 'fire'], goat: ['羊', 'earth'], monkey: ['猴', 'metal'], rooster: ['雞', 'metal'], dog: ['狗', 'earth'], pig: ['豬', 'water'] };
-
-const base = { K: INK, C: WHITE };
-const ink = { ...base, R: '#8C8F92', D: '#55595F' };
-const colours = Object.fromEntries(Object.entries(ANIMALS).map(([a, [, el]]) => [a, { ...ink, G: el === 'metal' ? '#F0B53A' : ELEMENT[el] }]));
-Object.assign(colours.rat, { K: '#3A3D42' });
-Object.assign(colours.rabbit, { R: '#A9ACAE' });
-Object.assign(colours.snake, { R: ELEMENT.fire, G: '#8C8F92', C: ELEMENT.fire });
-Object.assign(colours.goat, { R: ELEMENT.earth, G: '#8C8F92' });
-Object.assign(colours.rooster, { R: ELEMENT.fire, G: '#8C8F92' });
-Object.assign(colours.dog, { R: ELEMENT.earth, G: '#A9ACAE' });
-// On black cloth, big ink shapes (manes, ears, a muzzle) would disappear: they turn dark grey.
-// Small ones (stripes, pupils) stay ink, so the cloth shows through them.
-const ON_BLACK = { rat: '#6A6E74', ox: '#4B4F55', dragon: '#4B4F55', horse: '#4B4F55', dog: '#4B4F55' };
-const BIG = { ox: ['M100 128C130'], dragon: ['M58 70C30'], horse: ['M92 14C122', 'M76 42C70'], dog: ['M74 38C44'] };
-
-let n = 0;
-const roughen = (inner, x, y, w, h, amount, freq, seed) => {
-  const id = `f${++n}`;
-  return `<filter id="${id}" filterUnits="userSpaceOnUse" x="${x}" y="${y}" width="${w}" height="${h}"><feTurbulence type="fractalNoise" baseFrequency="${freq}" numOctaves="2" seed="${seed}"/><feDisplacementMap in="SourceGraphic" scale="${amount}" xChannelSelector="R" yChannelSelector="G"/></filter><g filter="url(#${id})">${inner}</g>`;
-};
-// One drawing from art.mjs, centred on cx,cy at width w.
-const art = (name, palette, cx, cy, w, edit = (s) => s) => {
-  const [aw, ah, shapes, rough] = make(palette)[name];
-  return `<g transform="translate(${cx} ${cy}) scale(${w / aw}) translate(${-aw / 2} ${-ah / 2})">${roughen(edit(shapes), -40, -40, aw + 80, ah + 80, rough * 1.6, rough >= 5 ? 0.035 : 0.06, name.length + 3)}</g>`;
-};
-const zh = (c, cx, cy, em, fill) => roughen(`<text x="${cx}" y="${cy + em * 0.36}" font-family="Dela" font-size="${em}" text-anchor="middle" fill="${fill}">${c}</text>`, cx - em, cy - em, em * 2, em * 2, em * 0.015, 8 / em, 5);
-const cloud = (cx, cy, w, G = '#DDDCD8', D = '#B4B5B4') => art('cloud', { ...base, G, D }, cx, cy, w);
-const sun = (cx, cy, w) => art('sun', { ...base, G: SUN }, cx, cy, w);
-const hills = (W, H, h) => {
-  const layer = (name, palette, lh, dy) => `<g transform="translate(${-W * 0.03} ${H - lh + dy}) scale(${(W * 1.06) / 1600} ${(lh * 1.06) / 300})">${make({ ...base, ...palette })[name][2]}</g>`;
-  return roughen(`${layer('hills-back', { D: '#C9C9C6' }, h, -h * 0.22)}<rect x="${-W * 0.03}" y="${H - h * 0.25}" width="${W * 1.06}" height="${h * 0.4}" fill="#C9C9C6"/>${layer('hills-front', { R: '#8C8F92', G: '#D9D8D4' }, h * 0.8, 0)}`, -60, H - h * 1.6, W + 120, h * 1.7 + 60, h * 0.03, 14 / h, 4);
-};
-// The Four Pillars mark, as in the site header.
-const mark = (cx, y, h, fill) => {
-  const k = h / 86, text = h * 6.9, x = cx - (79 * k + h * 0.4 + text) / 2;
-  const bars = [[0, 25, 61, ELEMENT.wood], [22, 1, 85, ELEMENT.fire], [44, 44, 42, ELEMENT.earth], [66, 13, 73, ELEMENT.water]];
-  return `<g transform="translate(${x} ${y}) scale(${k})">${bars.map(([bx, by, bh, c]) => `<rect x="${bx}" y="${by}" width="13" height="${bh}" fill="${c}"/>`).join('')}</g><text x="${x + 79 * k + h * 0.4}" y="${y + h * 0.79}" font-family="Archivo" font-weight="800" font-stretch="125%" font-size="${h * 0.8}" textLength="${text}" fill="${fill}">FOUR PILLARS</text>`;
-};
 let dragonShapes, dragonBox;
 const DRAGON = { b: '#2F8F5B', d: '#1C5E3B', m: '#DB472E', g: '#F0B53A', h: '#F0B53A', k: INK, c: WHITE, r: '#DB472E' };
 const dragon = (cx, cy, w, claw = INK) => {
@@ -73,14 +32,8 @@ const TEE = [3745, 4248], HOODIE = [3531, 2352];
 for (const [a, [char, el]] of Object.entries(ANIMALS)) {
   for (const colour of ['ivory', 'black']) {
     FILES[`paperanimal-${a}/tee-${colour}`] = [TEE, (W, H) => {
-      const palette = { ...colours[a] };
-      let edit;
-      if (colour === 'black') {
-        if (a === 'rat') palette.K = ON_BLACK.rat;
-        edit = (s) => (BIG[a] || []).reduce((t, d) => t.replaceAll(new RegExp(`(d="${d}[^"]*" fill=")${INK}`, 'g'), `$1${ON_BLACK[a]}`), s);
-      }
       const w = W * 0.48;
-      return art(`z-${a}`, palette, W / 2, H * 0.315 - w * 0.29, w, edit) + zh(char, W / 2, H * 0.315 + w * 0.52, w * 0.46, ELEMENT[el]);
+      return animalArt(a, W / 2, H * 0.315 - w * 0.29, w, colour === 'black') + zh(char, W / 2, H * 0.315 + w * 0.52, w * 0.46, ELEMENT[el]);
     }];
   }
 }

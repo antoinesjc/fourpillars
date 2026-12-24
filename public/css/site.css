@@ -141,6 +141,7 @@ details.rd-more summary{cursor:pointer;font-family:Archivo, 'Noto Sans TC', sans
 .zc-gallery-paperline .zc-shot-inner:not(.zc-shot-scene)::after{content:none}
 .zc-gallery-paperline.zc-gallery-ivory .zc-shot-print{mix-blend-mode:normal;opacity:.96}
 .zc-gallery-paperline.zc-gallery-black .zc-shot-print{opacity:.96}
+.zc-shot-mask{position:absolute;inset:0;mix-blend-mode:multiply}
 .zc-still{position:relative;width:100%;aspect-ratio:1;overflow:hidden;background:#FFF;--zc-s:.25}
 .zc-still-scene{background:#F3EDE2}.zc-still-scene img{display:block;width:100%;height:100%;object-fit:cover}
 .fp-cta{font-family:Archivo, 'Noto Sans TC', sans-serif;font-size:15px;background:#17191C;color:#F3F2EE;padding:14px 22px;text-decoration:none;font-weight:800;border-radius:18px}

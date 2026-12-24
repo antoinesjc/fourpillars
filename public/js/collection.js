@@ -6,10 +6,17 @@
 //   renderCollection(collection, chart, { onNotify })   collection as /api/reading returns it
 //
 // On the account page the collection also carries `saying` (the personal Chinese saying on a tee,
-// bar necklace or bracelet): a DESIGN switch then offers both. Returns { show(product, design) }.
+// bar necklace or bracelet): a DESIGN switch then offers both. Every piece also comes in two looks,
+// paper-cut and pixel (the saying: brush); the choice is shared with the share cards and remembered
+// on the device. Returns { show(product, design) }.
 
 import { track } from '/js/hit.js';
 import { pay } from '/js/pay.js';
+import { gallery, wireGallery, SHOTS } from '/js/gallery.js';
+import { savedLook, saveLook } from '/js/share-card.js';
+
+// Same as PAPER_VERSION in src/design/paper.js (a test checks): a new value makes browsers fetch the new drawing.
+export const PAPER_V = 1;
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -43,112 +50,6 @@ const TEE = {
 // Front print area on the drawing: 15 x 17 in on a 22 in wide body, 0.8817 like Printify's.
 const TEE_AREA = { x: 312, y: 196, w: 376, h: 426 };
 const TEE_BODY = 'M392 74 C430 132 570 132 608 74 L742 108 C812 128 860 168 893 236 L962 392 L820 444 L788 400 L796 1052 Q500 1074 204 1052 L212 400 L180 444 L38 392 L107 236 C140 168 188 128 258 108 Z';
-
-// Printify's own photos of each blank product (1200 x 1200 px), flat, worn and in rooms.
-// h maps a point of the print canvas, as fractions (0..1) of its width and height, to the
-// photo: a homography measured from calibration prints with coloured squares in the corners.
-// clip keeps only the part of the print on the side of the object facing the camera.
-const CLIP = { L: 'inset(0 50% 0 0)', R: 'inset(0 0 0 50%)', J: 'inset(6% 4% 6% 50%)' };
-const SHOTS = {
-  tee: { aspect: 1.134312, shots: [
-    { cam: 'front', h: [456.37,6.03661,370.529,0.443796,529.314,336.659,0.000927671,0.00613779,1.0] },
-    { cam: 'person-4-front', h: [412.493,107.828,419.22,28.0999,606.833,453.224,0.0517281,0.183977,1.0] },
-    { cam: 'person-2', h: [340.763,-3.82471,430.336,2.30866,433.701,461.161,-0.0134124,0.0127182,1.0] },
-    { cam: 'person-3-front', h: [255.844,-9.27221,416.206,-89.7603,372.865,484.451,-0.125773,-0.0210146,1.0] },
-    { cam: 'person-1-front', h: [420.521,73.1124,407.754,57.6875,631.923,492.051,0.114904,0.223282,1.0] },
-  ] },
-  print: { aspect: 1.333333, shots: [
-    { cam: 'context-5', h: [369.444,-1.33016,414.692,-0.277618,492.064,264.691,-0.000228849,-0.00213112,1.0] },
-    { cam: 'front', h: [738.118,0.155948,230.396,1.76112e-11,983.93,107.804,1.20671e-13,0.00061156,1.0] },
-    { cam: 'context-3', h: [389.313,-3.29546,437.656,25.1215,507.005,222.877,0.0408418,-0.00545931,1.0] },
-  ] },
-  mug: { aspect: 0.466667, shots: [
-    { cam: 'right', h: [1213.95,28.3236,-482.942,35.1402,700.925,217.888,-0.11236,0.0537397,1.0], clip: CLIP.R },
-    { cam: 'context-4', h: [1114.33,5.26306,-336.481,-3.39841,617.389,350.836,-0.078062,0.0151892,1.0], clip: CLIP.R },
-    { cam: 'context-7', h: [824.57,6.6366,356.964,-40.8444,468.001,303.235,-0.0815453,0.00334621,1.0], clip: CLIP.L },
-  ] },
-  journal: { aspect: 0.701107, shots: [
-    { cam: 'front', h: [1571.35,-1.79372,-545.076,0.792873,1098.93,48.3829,0.000809054,-0.0028316,1.0], clip: CLIP.J },
-    { cam: 'context', h: [860.157,-588.828,154.218,373.238,371.276,-63.6231,-0.183917,-0.182979,1.0], clip: CLIP.J },
-    { cam: 'opened', h: [1676.44,49.4758,-630.454,-8.86707,1125.58,140.374,0.00163567,0.0794737,1.0], clip: CLIP.J },
-    { cam: 'cover', h: [1152.51,-97.5607,16.5625,74.2094,577.219,210.39,0.0329787,-0.162458,1.0], clip: CLIP.J },
-  ] },
-  // Engraved jewellery: one Printify photo each, measured the same way (18 Dec 2026).
-  pendant: { aspect: 1, shots: [
-    { cam: 'front', h: [519.824,2.324,340.528,0.294035,526.558,457.673,0.000733,0.005428,1.0] },
-  ] },
-  dogtag: { aspect: 1.6755, shots: [
-    { cam: 'front', h: [405.255,-1.589,395.603,-1.663,690.024,346.138,-0.002978,-0.002161,1.0] },
-  ] },
-  bar: { aspect: 6.761229, shots: [
-    { cam: 'front', h: [101.265,-2.841,549.199,0.972836,665.019,386.41,0.001191,-0.005157,1.0] },
-  ] },
-  bracelet: { aspect: 0.148252, shots: [
-    { cam: 'front', h: [510.995,0.805617,343.19,-2.956,77.715,900.256,-0.003261,0.001306,1.0] },
-  ] },
-};
-const SHOT_PX = 1200;
-const DESIGN_BASE = 600; // the design is laid out at this width, then warped onto the photo
-
-function shotMatrix(h, w, ht) {
-  const [a, b, c, d, e, f, g, hh, i] = h;
-  return `matrix3d(${a / w},${d / w},0,${g / w},${b / ht},${e / ht},0,${hh / ht},0,0,1,0,${c},${f},0,${i})`;
-}
-
-function gallery(product, colour, href, alt) {
-  const { aspect, shots } = SHOTS[product];
-  const w = DESIGN_BASE;
-  const ht = Math.round(DESIGN_BASE * aspect * 10) / 10;
-  const slides = shots.map((s, n) => `<div class="zc-shot" role="group" aria-roledescription="slide" aria-label="${n + 1} of ${shots.length}">
-<div class="zc-shot-inner">
-<img class="zc-shot-photo" src="/api/mockup/${product}/${colour}/${s.cam}.jpg" alt="" width="${SHOT_PX}" height="${SHOT_PX}"${n ? ' loading="lazy"' : ''}>
-<img class="zc-shot-print" src="${href}" alt="" style="width:${w}px;height:${ht}px;transform:${shotMatrix(s.h, w, ht)}${s.clip ? `;clip-path:${s.clip}` : ''}">
-</div></div>`).join('');
-  return `<div class="zc-gallery zc-gallery-${colour}" role="region" aria-roledescription="carousel" aria-label="${esc(alt)}">
-<div class="zc-track" tabindex="0">${slides}</div>
-<button type="button" class="zc-nav zc-prev" aria-label="Previous photo">‹</button>
-<button type="button" class="zc-nav zc-next" aria-label="Next photo">›</button>
-<div class="zc-dots">${shots.map((_, n) => `<button type="button" class="zc-dot" data-shot="${n}" aria-label="Photo ${n + 1}"${n ? '' : ' aria-current="true"'}></button>`).join('')}</div>
-</div>`;
-}
-
-// Size the 1200 px shots to the stage, and keep the dots in step with swiping.
-function wireGallery(root, onEmpty) {
-  const g = root.querySelector('.zc-gallery');
-  if (!g) return;
-  const track = g.querySelector('.zc-track');
-  const fit = () => g.style.setProperty('--zc-s', String(track.clientWidth / SHOT_PX));
-  fit();
-  if (window.ResizeObserver) new ResizeObserver(fit).observe(track);
-  const at = () => Math.round(track.scrollLeft / Math.max(1, track.clientWidth));
-  const go = (n) => {
-    const count = track.children.length;
-    track.scrollTo({ left: ((n + count) % count) * track.clientWidth, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-  };
-  const sync = () => {
-    const n = at();
-    g.querySelectorAll('.zc-dot').forEach((d, i) => d.toggleAttribute('aria-current', i === n));
-  };
-  track.addEventListener('scroll', () => requestAnimationFrame(sync), { passive: true });
-  g.querySelector('.zc-prev').addEventListener('click', () => go(at() - 1));
-  g.querySelector('.zc-next').addEventListener('click', () => go(at() + 1));
-  g.querySelector('.zc-dots').addEventListener('click', (ev) => { const d = ev.target.closest('[data-shot]'); if (d) go(Number(d.dataset.shot)); });
-  track.addEventListener('keydown', (ev) => {
-    if (ev.key === 'ArrowRight') { ev.preventDefault(); go(at() + 1); }
-    if (ev.key === 'ArrowLeft') { ev.preventDefault(); go(at() - 1); }
-  });
-  // A photo that can't load drops out; with none left, the drawn tee takes over.
-  g.addEventListener('error', (ev) => {
-    if (!ev.target.classList || !ev.target.classList.contains('zc-shot-photo')) return;
-    const slide = ev.target.closest('.zc-shot');
-    const i = [...track.children].indexOf(slide);
-    slide.remove();
-    g.querySelectorAll('.zc-dot')[i]?.remove();
-    g.querySelectorAll('.zc-dot').forEach((d, n) => { d.dataset.shot = String(n); d.setAttribute('aria-label', `Photo ${n + 1}`); });
-    if (!track.children.length) onEmpty();
-    else sync();
-  }, true);
-}
 
 function teeSvg(colour, href, alt) {
   const t = TEE[colour];
@@ -194,7 +95,22 @@ export function renderCollection(base, chart, { onNotify, owner, product, design
   // Prices differ for US and other addresses; guess from the time zone, the buyer can switch.
   const usZone = /^America\/(New_York|Chicago|Denver|Phoenix|Los_Angeles|Anchorage|Detroit|Boise|Indiana|Kentucky|North_Dakota|Juneau|Sitka|Nome|Adak|Yakutat|Metlakatla|Menominee)|^Pacific\/Honolulu/;
   const region = usZone.test(Intl.DateTimeFormat().resolvedOptions().timeZone || '') ? 'us' : 'intl';
-  const state = { product: 'tee', colour: 'ivory', size: 'M', region };
+  const state = { product: 'tee', colour: 'ivory', size: 'M', region, look: savedLook() };
+  const code = () => `${state.look === 'paper' ? 'p' : ''}${col.code}`;
+  // The STYLE switch sits on top of the panel.
+  const style = document.createElement('div');
+  style.className = 'zc-opt';
+  $('zc-tabs').parentElement.querySelector('#zc-style')?.remove();
+  style.id = 'zc-style';
+  $('zc-tabs').before(style);
+  style.addEventListener('click', (ev) => {
+    const b = ev.target.closest('[data-look]');
+    if (!b || b.dataset.look === state.look) return;
+    state.look = b.dataset.look;
+    saveLook(state.look);
+    draw();
+    track('pick', `look-${state.look}`, seg);
+  });
   function setDesign(name) {
     const saying = name === 'saying' && base.saying;
     col = saying ? { ...base, ...base.saying } : base;
@@ -206,12 +122,14 @@ export function renderCollection(base, chart, { onNotify, owner, product, design
     $('zc-designs').innerHTML = [['pillars', 'My four pillars'], ['saying', `My saying <span class="zc-zh" lang="zh-Hant">${esc(base.saying.zh)}</span>`]]
       .map(([id, label]) => `<button type="button" class="zc-choice" data-design="${id}" aria-pressed="${(id === 'saying') === Boolean(saying)}">${label}</button>`).join('');
   }
-  const preview = (over = {}) => `/api/design/preview.svg?${new URLSearchParams({ code: col.code, product: state.product, colour: state.colour, size: state.size, v: col.v, ...over })}`;
+  const preview = (over = {}) => `/api/design/preview.svg?${new URLSearchParams({ code: code(), product: state.product, colour: state.colour, size: state.size, v: state.look === 'paper' ? PAPER_V : col.v, ...over })}`;
 
   function draw() {
     const p = col.products[state.product];
     for (const t of $('zc-tabs').children) t.setAttribute('aria-selected', String(t.dataset.product === state.product));
-    $('zc-desc').textContent = p.description;
+    const paper = state.look === 'paper';
+    style.innerHTML = `<span class="zc-optlabel">STYLE</span><div class="zc-choices">${[['paper', 'Paper-cut'], ['pixel', tag === 'saying' ? 'Brush' : 'Pixel']].map(([id, label]) => `<button type="button" class="zc-choice" data-look="${id}" aria-pressed="${id === state.look}">${label}</button>`).join('')}</div>`;
+    $('zc-desc').textContent = (paper && p.paperDescription) || p.description;
     $('zc-colours').innerHTML = p.colours.map((c) => `<button type="button" class="zc-choice" data-colour="${c.id}" aria-pressed="${c.id === state.colour}"><span class="zc-swatch" style="background: ${c.swatch}"></span>${esc(c.label)}</button>`).join('');
     $('zc-sizes').innerHTML = p.sizes.map((s) => `<button type="button" class="zc-choice" data-size="${s.id}" aria-pressed="${s.id === state.size}">${esc(s.label)}</button>`).join('');
     const size = p.sizes.find((s) => s.id === state.size);
@@ -228,7 +146,7 @@ export function renderCollection(base, chart, { onNotify, owner, product, design
     if (!photos) { $('zc-stage').innerHTML = flat(); return; }
     // The gallery always shows the 12x16 layout of the print: the photos are of that size.
     const art = state.product === 'print' ? preview({ size: '12x16' }) : preview({ paper: '0' });
-    $('zc-stage').innerHTML = gallery(state.product, state.colour, art, `${alt}, ${p.name.toLowerCase()} in ${state.colour}`);
+    $('zc-stage').innerHTML = gallery(state.product, state.colour, art, `${alt}, ${p.name.toLowerCase()} in ${state.colour}`, state.product, null, paper ? 'paper' : '');
     wireGallery($('zc-stage'), () => {
       $('zc-stage').classList.remove('zc-stage-photo');
       $('zc-stage').innerHTML = state.product === 'tee' ? teeSvg(state.colour, preview(), `${alt} on a ${state.colour} tee`)
@@ -273,7 +191,7 @@ export function renderCollection(base, chart, { onNotify, owner, product, design
     btn.textContent = 'ONE MOMENT';
     addEventListener('pageshow', () => { btn.disabled = false; btn.textContent = 'ORDER'; }, { once: true });
     try {
-      await pay('/api/checkout', { code: col.code, product: state.product, colour: state.colour, size: state.size, region: state.region });
+      await pay('/api/checkout', { code: code(), product: state.product, colour: state.colour, size: state.size, region: state.region });
       btn.disabled = false;
       btn.textContent = 'ORDER';
     } catch (err) {

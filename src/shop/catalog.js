@@ -238,14 +238,17 @@ const SAYING_PIECES = {
   tee: {
     description: 'Comfort Colors 1717, 100% ring-spun cotton, garment-dyed. Your saying in brush characters down the chest, read top to bottom and right to left, with a red seal of your Day Master.',
     // Same 15 x 17 in canvas at 250 dpi: characters up to 1.8 in, the whole block up to 9.6 in tall.
+    paperDescription: 'Comfort Colors 1717, 100% ring-spun cotton, garment-dyed. Your saying in heavy cut-paper characters down the chest, read top to bottom and right to left, with the picture of your Day Master under it.',
     canvas: { width: 3745, height: 4248, layout: 'columns', maxEm: 450, maxHeight: 2400, top: 240, dpi: 250 },
   },
   bar: {
     description: 'Slim vertical bar necklace in stainless steel. Your saying engraved top to bottom in brush characters, as Chinese is written. Comes on an 18 in chain.',
+    paperDescription: 'Slim vertical bar necklace in stainless steel. Your saying engraved top to bottom in clean, even strokes, as Chinese is written. Comes on an 18 in chain.',
     canvas: { width: 423, height: 2860, layout: 'column', maxEm: 290, fill: 0.88, dpi: 1900 },
   },
   bracelet: {
     description: 'Flat bar bracelet in stainless steel on an adjustable chain. Your saying engraved in one line of brush characters. Comes in a gift box.',
+    paperDescription: 'Flat bar bracelet in stainless steel on an adjustable chain. Your saying engraved in one line of clean, even strokes. Comes in a gift box.',
     canvas: { width: 2860, height: 424, layout: 'row', maxEm: 290, fill: 0.88, dpi: 1900 },
   },
 };
@@ -266,7 +269,7 @@ export function resolveSayingItem(code, choice) {
 
 export function sayingCatalog() {
   const all = publicCatalog();
-  return Object.fromEntries(Object.entries(SAYING_PIECES).map(([id, p]) => [id, { ...all[id], description: p.description }]));
+  return Object.fromEntries(Object.entries(SAYING_PIECES).map(([id, p]) => [id, { ...all[id], description: p.description, paperDescription: p.paperDescription }]));
 }
 
 // What the reading page needs to draw the picker.

@@ -5,6 +5,7 @@ import { parseCode, placePrint, DESIGN_VERSION } from '../design/layout.js';
 import { renderPng } from '../design/png.js';
 import { renderSvg } from '../design/svg.js';
 import { parseSaying, placeSaying } from '../design/saying.js';
+import { parsePaper, paperScene, PAPER_VERSION } from '../design/paper.js';
 import { resolveItem, resolveSayingItem } from './catalog.js';
 import { resolveFixed } from './fixed.js';
 import { madeMockup } from './made.js';
@@ -26,19 +27,24 @@ const json = (data, status = 200) => new Response(JSON.stringify(data), {
 
 const ANIMAL_ZH = { rat: '鼠', ox: '牛', tiger: '虎', rabbit: '兔', dragon: '龍', snake: '蛇', horse: '馬', goat: '羊', monkey: '猴', rooster: '雞', dog: '狗', pig: '豬' };
 
-// A made-to-order design is either a chart (parseCode) or a personal saying (parseSaying).
-const parseDesign = (code) => parseCode(code) || parseSaying(code);
-const itemFor = (design, choice) => (design?.kind === 'saying' ? resolveSayingItem(design.code, choice) : resolveItem(choice));
+// A made-to-order design is either a chart (parseCode) or a personal saying (parseSaying), in the
+// pixel / brush look or, with a "p" in front of its code, in the paper-cut one (parsePaper).
+const parseDesign = (code) => parseCode(code) || parseSaying(code) || parsePaper(code);
+function itemFor(design, choice) {
+  const item = design?.kind === 'saying' ? resolveSayingItem(design.code.replace(/^p/, ''), choice) : resolveItem(choice);
+  // Paper-cut pieces are drawn on request; the ready-made saying files are the brush look.
+  return item && design?.look === 'paper' ? { ...item, file: null, look: 'paper' } : item;
+}
 const place = (design, canvas) => (design.kind === 'saying' ? placeSaying(design, canvas) : placePrint(design, canvas));
 const chartChars = (design) => design.columns.map((c) => c.stem + c.branch).join(' ');
 const designText = (design) => (design.kind === 'saying'
   ? `${design.lines.join(' ')} · ${design.en}`
   : `${design.animal[0].toUpperCase()}${design.animal.slice(1)} ${ANIMAL_ZH[design.animal] || ''} · ${chartChars(design)}`);
-const lineName = (design) => (design.kind === 'saying' ? 'Your Chinese saying' : 'The Zodiac Collection');
+const lineName = (design) => `${design.kind === 'saying' ? 'Your Chinese saying' : 'The Zodiac Collection'}${design.look === 'paper' ? ', paper-cut' : ''}`;
 
 export function printUrl(env, item, code) {
   if (item.file) return `${env.SITE_URL.replace(/\/$/, '')}${item.file}`;
-  return `${env.SITE_URL}/api/design/print/v${DESIGN_VERSION}/${item.product}/${item.colour}/${item.size}/${code}.png`;
+  return `${env.SITE_URL}/api/design/print/v${item.look === 'paper' ? PAPER_VERSION : DESIGN_VERSION}/${item.product}/${item.colour}/${item.size}/${code}.png`;
 }
 
 // Serve from the edge cache when we can; designs never change for a given URL.
@@ -60,22 +66,29 @@ export async function designPreview(request, url, ctx) {
   const item = itemFor(design, { product: q.get('product'), colour: q.get('colour'), size: q.get('size') });
   if (!design || !item) return json({ error: 'Unknown design.' }, 400);
   return cached(request, ctx, async () => {
-    const placed = place(design, item.canvas);
     // Ink only (paper=0) is laid over product photos, so engraving takes the metal's own look.
     const inkOnly = q.get('paper') === '0';
+    const headers = { 'content-type': 'image/svg+xml; charset=utf-8', 'cache-control': 'public, max-age=31536000, immutable' };
+    if (design.look === 'paper') {
+      const v = paperScene(design, item);
+      if (inkOnly) v.background = null;
+      return new Response(v.svg({ fill: inkOnly ? item.shown : null }), { headers });
+    }
+    const placed = place(design, item.canvas);
     const svg = renderSvg(placed, { ...item.canvas, ink: (inkOnly && item.shown) || item.ink, paper: inkOnly ? null : item.paper, labelAlpha: item.labelAlpha, sealInk: item.sealInk, crop: q.get('crop') === '1' });
-    return new Response(svg, { headers: { 'content-type': 'image/svg+xml; charset=utf-8', 'cache-control': 'public, max-age=31536000, immutable' } });
+    return new Response(svg, { headers });
   });
 }
 
 // GET /api/design/print/v:version/:product/:colour/:size/:code.png  (what Printify downloads)
 export async function designPrint(request, url, ctx) {
-  const m = /^\/api\/design\/print\/v\d+\/(\w+)\/(\w+)\/(\w+)\/([\dx-]+)\.png$/.exec(url.pathname);
-  const design = m && parseCode(m[4]);
-  const item = m && resolveItem({ product: m[1], colour: m[2], size: m[3] });
+  const m = /^\/api\/design\/print\/v\d+\/(\w+)\/(\w+)\/(\w+)\/([\dxpsg-]+)\.png$/.exec(url.pathname);
+  const design = m && (parseCode(m[4]) || parsePaper(m[4]));
+  const item = design && itemFor(design, { product: m[1], colour: m[2], size: m[3] });
   if (!design || !item) return json({ error: 'Unknown design.' }, 404);
   return cached(request, ctx, async () => {
-    const png = await renderPng(placePrint(design, item.canvas), { ...item.canvas, ink: item.ink, paper: item.paper, labelAlpha: item.labelAlpha, dpi: item.canvas.dpi });
+    const scene = design.look === 'paper' ? paperScene(design, item) : null;
+    const png = scene ? scene.png({ dpi: scene.dpi }) : await renderPng(placePrint(design, item.canvas), { ...item.canvas, ink: item.ink, paper: item.paper, labelAlpha: item.labelAlpha, dpi: item.canvas.dpi });
     return new Response(png, { headers: { 'content-type': 'image/png', 'cache-control': 'public, max-age=31536000, immutable' } });
   });
 }
@@ -263,7 +276,7 @@ async function checkoutCardPrint(body, env, accountId = null) {
   const item = resolveCardPrint(body.cardPrint, body.region === 'intl' ? 'intl' : 'us');
   if (!pillars || !item) return json({ error: 'Please pick a print.' }, 400);
   if (!env.STRIPE_SECRET_KEY) return json({ error: 'The shop opens very soon. Please try again in a few days.' }, 503);
-  const code = `card:${body.code}`;
+  const code = `card:${body.look === 'paper' ? 'p' : ''}${String(body.code).replace(/^p/, '')}`;
   const meta = { design: code, product: item.product, colour: item.colour, size: item.size, variant_id: String(item.variantId), region: item.region };
   const { session, reply } = await openCheckout(env, {
     mode: 'payment',
@@ -272,7 +285,7 @@ async function checkoutCardPrint(body, env, accountId = null) {
       price_data: {
         currency: 'usd',
         unit_amount: item.price,
-        product_data: { name: `Day Master card · ${item.title}`, description: `${cardLabel(pillars)} · ${pillarsText(pillars)}` },
+        product_data: { name: `Day Master card${body.look === 'paper' ? ', paper-cut' : ''} · ${item.title}`, description: `${cardLabel(pillars)} · ${pillarsText(pillars)}` },
       },
     }],
     shipping_address_collection: { allowed_countries: item.countries },
@@ -330,7 +343,7 @@ export async function fulfil(env, session) {
   const m = session.metadata || {};
   const fixed = String(m.design || '').startsWith('fixed:');
   const cardCode = String(m.design || '').startsWith('card:') ? m.design.slice(5) : null;
-  const card = cardCode ? codePillars(cardCode) : null;
+  const card = cardCode ? codePillars(cardCode.replace(/^p/, '')) : null;
   const design = fixed || cardCode ? null : parseDesign(m.design);
   const item = cardCode
     ? resolveCardPrint(String(m.product || '').replace(/^tarot-/, ''), m.region)

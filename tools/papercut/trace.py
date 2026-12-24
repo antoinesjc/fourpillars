@@ -1,0 +1,123 @@
+"""Traces the pictures and glyphs chart-assets.mjs asks for into flat-colour polygons.
+
+A picture becomes [[colour, path], ...], drawn in that order: each layer covers its own colour and
+every colour after it, so no gap can show between two neighbours. Paths are 'x y dx dy ...|x y ...',
+one ring after another, filled even-odd, in units of 1/2000 of the picture (glyphs: 1/1000 em).
+"""
+import json
+import sys
+
+import cv2
+import numpy as np
+from fontTools.pens.basePen import BasePen
+from fontTools.ttLib import TTFont
+from fontTools.varLib.instancer import instantiateVariableFont
+
+jobs = json.load(open(sys.argv[1]))
+
+
+def ring(points):
+    points = [(int(round(x)), int(round(y))) for x, y in points]
+    points = [p for i, p in enumerate(points) if p != points[i - 1]]
+    if len(points) < 3:
+        return None
+    out = list(points[0])
+    for (ax, ay), (bx, by) in zip(points, points[1:]):
+        out += [bx - ax, by - ay]
+    return ' '.join(map(str, out))
+
+
+def trace(mask, smallest=60):
+    """Outlines of a mask, holes included. Traced at twice the size, so thin shapes keep their width."""
+    big = cv2.resize(mask, None, fx=2, fy=2, interpolation=cv2.INTER_NEAREST)
+    big = cv2.threshold(cv2.GaussianBlur(big, (0, 0), 2.2), 127, 255, cv2.THRESH_BINARY)[1]
+    rings = []
+    for c in cv2.findContours(big, cv2.RETR_CCOMP, cv2.CHAIN_APPROX_NONE)[0]:
+        if cv2.contourArea(c) < smallest * 4:
+            continue
+        r = ring(cv2.approxPolyDP(c, 1.7, True)[:, 0, :] / 2)
+        if r:
+            rings.append(r)
+    return '|'.join(rings)
+
+
+def picture(job):
+    px = cv2.imread(job['file'], cv2.IMREAD_UNCHANGED)
+    flat = np.array([[int(c[i:i + 2], 16) for i in (5, 3, 1)] for c in job['colours']])
+    solid = px[..., 3] > 127
+    nearest = np.full(px.shape[:2], -1, np.int16)
+    nearest[solid] = np.abs(px[solid][:, None, :3].astype(int) - flat[None]).sum(-1).argmin(1)
+    area = [int((nearest == i).sum()) for i in range(len(flat))]
+    if job['kind'] == 'cut':
+        # One colour, like a red paper cut: every shape cut out, a thin gap between two colours, and
+        # the small ink details (eyes, stripes) left open. Big ink shapes (a mane, ears) stay.
+        n = np.where(solid, nearest + 1, 0).astype(np.uint8)
+        k = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (31, 31))
+        edge = (cv2.dilate(n, k) != cv2.erode(n, k)) & solid
+        inner = cv2.erode(solid.astype(np.uint8), k) > 0
+        keep = solid & ~(edge & inner)
+        dark = job['colours'].index(jobs['ink']) if jobs['ink'] in job['colours'] else None
+        if dark is not None:
+            _, parts, stats, _ = cv2.connectedComponentsWithStats((nearest == dark).astype(np.uint8), connectivity=4)
+            small = np.flatnonzero(stats[:, cv2.CC_STAT_AREA] < 0.045 * solid.sum())
+            keep &= ~(np.isin(parts, small) & (nearest == dark))
+        mask = cv2.morphologyEx(keep.astype(np.uint8) * 255, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9)))
+        return [['#000000', trace(mask, 250)]]
+    order = [i for i in sorted(range(len(flat)), key=lambda i: -area[i]) if area[i] > 60]
+    layers = []
+    for at, i in enumerate(order):
+        # Colours are separate shapes: a later colour is included only where it touches this one.
+        rest = np.isin(nearest, order[at:]).astype(np.uint8)
+        own = (nearest == i).astype(np.uint8)
+        grown = cv2.dilate(own, np.ones((7, 7), np.uint8)) & rest if at + 1 < len(order) else own
+        layers.append([job['colours'][i], trace((own | grown) * 255)])
+    return layers
+
+
+class Flatten(BasePen):
+    """Glyph outlines as straight lines, y down."""
+
+    def __init__(self, glyphs, scale):
+        super().__init__(glyphs)
+        self.k, self.rings = scale, []
+
+    def add(self, p):
+        self.rings[-1].append((p[0] * self.k, -p[1] * self.k))
+
+    def _moveTo(self, p):
+        self.rings.append([])
+        self.add(p)
+
+    def _lineTo(self, p):
+        self.add(p)
+
+    def _curveToOne(self, a, b, c):
+        s = self._getCurrentPoint()
+        for i in range(1, 7):
+            t = i / 6
+            self.add([(1 - t) ** 3 * s[j] + 3 * (1 - t) ** 2 * t * a[j] + 3 * (1 - t) * t * t * b[j] + t ** 3 * c[j] for j in (0, 1)])
+
+
+def face(file, axes, chars):
+    font = TTFont(f"{jobs['fonts']}/{file}")
+    if axes:
+        font = instantiateVariableFont(font, axes)
+    cmap, glyphs, k = font.getBestCmap(), font.getGlyphSet(), 1000 / font['head'].unitsPerEm
+    out = {}
+    for ch in chars:
+        g = glyphs[cmap[ord(ch)]]
+        pen = Flatten(glyphs, k)
+        g.draw(pen)
+        out[ch] = [round(g.width * k), '|'.join(r for r in map(ring, pen.rings) if r)]
+    return out
+
+
+assets = {
+    'art': {j['name']: picture(j) for j in jobs['pictures']},
+    'type': {name: face(*spec) for name, spec in jobs['faces'].items()},
+}
+with open(sys.argv[2], 'w') as f:
+    f.write('// Generated by tools/papercut/chart-assets.mjs. Do not edit.\n'
+            '// Pictures from tools/papercut/art.mjs; type from Dela Gothic One, Archivo and Noto Sans TC (all SIL Open Font License 1.1).\n'
+            f'export const PAPER_SHAPES = {json.dumps(assets, ensure_ascii=False, separators=(",", ":"))};\n')
+print({k: round(len(json.dumps(v)) / 1024) for k, v in {**assets, **assets['type']}.items()}, 'KB')

@@ -106,13 +106,13 @@ export function orderKey(o) {
   if (d.startsWith('fixed:paper')) return d.startsWith('fixed:paper-') ? `paper-dragon-${p}` : `paper-animal-${p}`;
   if (d.startsWith('fixed:')) return `${d.slice(6) === 'twelve' ? 'twelve' : 'zodiac'}-${p}`;
   if (d.startsWith('card:')) return `card-${p.replace(/^tarot-/, '')}`;
-  if (/^s\d[sg]$/.test(d)) return `saying-${p}`;
+  if (/^p?s\d[sg]$/.test(d)) return `saying-${p}`;
   return `chart-${p}`;
 }
 /** Animal and Day Master of the chart an order was made from (none for shop designs). */
 export function orderChart(o) {
   const d = String(o.design_code || '');
-  const parsed = parseCode(d.startsWith('card:') ? d.slice(5) : d);
+  const parsed = parseCode(d.replace(/^card:/, '').replace(/^p/, ''));
   if (!parsed || parsed.columns.length < 3) return {};
   return { animal: parsed.animal, dm: parsed.columns[2].stem };
 }
