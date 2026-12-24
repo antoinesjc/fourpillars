@@ -1,7 +1,7 @@
 import { wirePlaceSearch } from '/js/signup.js';
 import { track, visit } from '/js/hit.js';
 import { pay } from '/js/pay.js';
-import { cardButtons, CARD_V } from '/js/share-card.js';
+import { cardButtons, cardInfo, cardLooks } from '/js/share-card.js';
 import { printOffer } from '/js/card-prints.js';
 import { renderCollection } from '/js/collection.js';
 
@@ -185,33 +185,43 @@ function renderSummary(chart, reading) {
   $('rd-tldr').hidden = false;
 }
 
-// The Day Master story card, in four designs. Anyone sees a preview; downloading and sharing need a free account.
+// The Day Master story card, in four designs and two styles. Anyone sees a preview; downloading and sharing need a free account.
 const STYLES = [['landscape', 'Landscape'], ['chart', 'Chart'], ['tarot', 'Tarot'], ['poster', 'Poster']];
 function renderShare(code, dm) {
   const signedIn = /(?:^|;\s*)fp_in=1/.test(document.cookie);
-  const src = (style) => `/api/card/dm/${code}.png?style=${style}&v=${CARD_V}${signedIn ? '' : '&preview=1'}`;
+  const src = (style, look) => `${cardInfo(code, style, look, dm.name).url}${signedIn ? '' : '&preview=1'}`;
   $('rd-share-title').textContent = `${dm.image}: your card, ready for stories.`;
   const picks = $('rd-share-picks');
-  picks.innerHTML = STYLES.map(([s, t]) => `<button type="button" class="sc-pick" data-style="${s}" aria-pressed="false"><img src="${src(s)}" alt="" width="540" height="960" loading="lazy"><span>${t}</span></button>`).join('');
+  picks.innerHTML = STYLES.map(([s, t]) => `<button type="button" class="sc-pick" data-style="${s}" aria-pressed="false"><img alt="" width="540" height="960" loading="lazy"><span>${t}</span></button>`).join('');
   const box = $('rd-share-actions');
-  const choose = (style) => {
-    const title = STYLES.find(([s]) => s === style)[1];
-    $('rd-share-img').src = src(style);
-    $('rd-share-img').alt = `Day Master card, ${title.toLowerCase()} design: ${dm.name}, ${dm.image.toLowerCase()}`;
-    for (const b of picks.querySelectorAll('.sc-pick')) b.setAttribute('aria-pressed', String(b.dataset.style === style));
-    box.innerHTML = '';
-    if (signedIn) {
-      const url = `/api/card/dm/${code}.png?style=${style}&v=${CARD_V}`;
-      box.append(cardButtons({ url, filename: `four-pillars-${dm.name.toLowerCase().replace(' ', '-')}-${style}.png`, text: `I'm ${dm.name}, ${dm.image.toLowerCase()}. Which Day Master are you? fourpillarsastro.com`, label: `dm-${style}` }));
-    } else {
-      const q = new URLSearchParams();
-      for (const k of ['date', 'time', 'place', 'tz', 'solar']) if (params.get(k)) q.set(k, params.get(k));
-      q.set('then', 'card');
-      box.innerHTML = `<div class="sc-btns"><a class="rd-btn" href="/account?${q}">Create a free account or log in to download</a><p class="rd-small sc-note">Free, no card needed. Your chart is saved and all four cards are waiting on your account page.</p></div>`;
-    }
+  if (!signedIn) {
+    const q = new URLSearchParams();
+    for (const k of ['date', 'time', 'place', 'tz', 'solar']) if (params.get(k)) q.set(k, params.get(k));
+    q.set('then', 'card');
+    box.innerHTML = `<div class="sc-btns"><a class="rd-btn" href="/account?${q}">Create a free account or log in to download</a><p class="rd-small sc-note">Free, no card needed. Your chart is saved and all your cards are waiting on your account page.</p></div>`;
+  }
+  let style = 'tarot';
+  const alt = () => `Day Master card, ${style} design: ${dm.name}, ${dm.image.toLowerCase()}`;
+  const actions = (look) => {
+    if (signedIn) box.replaceChildren(cardButtons({ ...cardInfo(code, style, look, dm.name), text: `I'm ${dm.name}, ${dm.image.toLowerCase()}. Which Day Master are you? fourpillarsastro.com` }));
   };
-  for (const b of picks.querySelectorAll('.sc-pick')) b.addEventListener('click', () => choose(b.dataset.style));
-  choose('tarot');
+  const looks = cardLooks((look) => {
+    for (const b of picks.children) b.firstElementChild.src = src(b.dataset.style, look);
+    actions(look);
+  });
+  const card = looks.card((look) => src(style, look), alt());
+  $('rd-share-img').replaceChildren(card);
+  $('rd-share-looks').replaceChildren(looks.element);
+  const choose = (next) => {
+    if (next !== style) {
+      style = next;
+      card.draw((look) => src(style, look), alt());
+      actions(looks.look);
+    }
+    for (const b of picks.children) b.setAttribute('aria-pressed', String(b.dataset.style === style));
+  };
+  for (const b of picks.children) b.addEventListener('click', () => choose(b.dataset.style));
+  choose(style);
   $('rd-share').hidden = false;
   printOffer({ code, from: 'reading' }).then((el) => $('rd-prints').replaceChildren(el)).catch(() => {});
 }
@@ -229,9 +239,9 @@ function nextWeek(now = new Date()) {
 
 // What a free account adds, shown with this chart's own card and the week ahead.
 function renderMore(chart, code, dm) {
-  const card = (style, alt) => `<img src="/api/card/dm/${code}.png?style=${style}&v=${CARD_V}&preview=1" alt="${esc(alt)}" width="540" height="960" loading="lazy">`;
+  const card = (style, alt) => `<img src="${cardInfo(code, style, 'paper', dm.name).url}&preview=1" alt="${esc(alt)}" width="540" height="960" loading="lazy">`;
   $('fm-cards').innerHTML = card('landscape', '') + card('poster', '') + card('tarot', `Your ${dm.name} Day Master card`);
-  $('fm-card-text').textContent = `${dm.image}, with your ${chart.pillars.hour ? 'eight' : 'six'} characters. Four designs to download and share.`;
+  $('fm-card-text').textContent = `${dm.image}, with your ${chart.pillars.hour ? 'eight' : 'six'} characters. Four designs, paper-cut or pixel, to download and share.`;
   $('fm-week').innerHTML = nextWeek().map((d) => `<div class="ac-day"><b>${d.dow}</b><span class="cjk">${d.stem}<br>${d.branch}</span><i class="fm-px"></i></div>`).join('');
   $('more').hidden = false;
 }
