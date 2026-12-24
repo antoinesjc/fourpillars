@@ -136,6 +136,11 @@ details.rd-more summary{cursor:pointer;font-family:Archivo, 'Noto Sans TC', sans
 .sp-en{font-size:9px;letter-spacing:.03em;text-transform:uppercase;color:#5B5F65}
 .zc-gallery-natural .zc-shot-print,.zc-gallery-white .zc-shot-print,.zc-gallery-paper .zc-shot-print{mix-blend-mode:multiply}
 .zc-gallery-natural .zc-shot-print{opacity:.92}
+/* Paper-cut line: colour art with its own white, studio white turns to the site's grey, no seal */
+.zc-gallery-paperline .zc-shot-inner:not(.zc-shot-scene){background:#EFEEEA}
+.zc-gallery-paperline .zc-shot-inner:not(.zc-shot-scene)::after{content:none}
+.zc-gallery-paperline.zc-gallery-ivory .zc-shot-print{mix-blend-mode:normal;opacity:.96}
+.zc-gallery-paperline.zc-gallery-black .zc-shot-print{opacity:.96}
 .zc-still{position:relative;width:100%;aspect-ratio:1;overflow:hidden;background:#FFF;--zc-s:.25}
 .zc-still-scene{background:#F3EDE2}.zc-still-scene img{display:block;width:100%;height:100%;object-fit:cover}
 .fp-cta{font-family:Archivo, 'Noto Sans TC', sans-serif;font-size:15px;background:#17191C;color:#F3F2EE;padding:14px 22px;text-decoration:none;font-weight:800;border-radius:18px}

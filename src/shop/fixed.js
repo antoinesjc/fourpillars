@@ -2,7 +2,8 @@
 //   twelve         all twelve animals, each with its character
 //   animal-<name>  one animal with its character (under it; beside it on the mug)
 //   motif-<name>   one of Antoine's pixel motifs on its own, no character, on a few pieces
-// Print files are pre-drawn by scripts/build-fixed-merch.py and served from
+//   paper-dragon, paperanimal-<name>   the paper-cut line, in colour (PAPER below)
+// Print files are pre-drawn by scripts/build-fixed-merch.py (paper-cut: tools/papercut/merch.mjs) and served from
 // /merch/print/v1/<design>/<product>-<colour>[-<size>].png, so ordering only needs the
 // Printify blueprint, provider and variant. Tee, print and mug reuse the Zodiac
 // Collection's catalog entries and prices (US / other countries); the tote is only here.
@@ -18,6 +19,13 @@ export const MOTIFS = {
   cloud: { label: 'The Cloud', zh: '祥雲', products: ['tee', 'tote'] },
   gate: { label: 'The Gate', zh: '牌坊', products: ['tee', 'hoodie'] },
   lionhead: { label: 'The Lion Head', zh: '醒獅', products: ['tee', 'hoodie'] },
+};
+
+// The paper-cut line, in the website's own style: the dragon, and each animal in ink greys with
+// its element's colour. Same blanks and prices as the pixel line.
+export const PAPER = {
+  paper: { products: ['tee', 'hoodie', 'print', 'mug'] },
+  paperanimal: { products: ['tee'] },
 };
 
 // Cotton Canvas Tote (Liberty Bags OAD113), Printify Choice. 12 Dec 2026: $9.67 + shipping
@@ -64,21 +72,32 @@ DESC.motif = {
   tote: 'A pixel {m}, no words. Heavy 12 oz cotton canvas, natural, 15 × 16 in.',
   hoodie: 'A pixel {m} on the front, no words. Gildan heavy blend hoodie, cream ink on black, ink on sand.',
 };
+DESC.paper = {
+  tee: 'A paper-cut dragon curled round a pale sun, in full colour on the chest. Comfort Colors 1717, heavyweight garment-dyed cotton.',
+  hoodie: 'A paper-cut dragon curled round a pale sun, in full colour on the front. Gildan heavy blend hoodie.',
+  print: 'A paper-cut dragon over grey hills with a pale sun and 龍, the character for dragon. Thick matte paper, unframed.',
+  mug: 'A paper-cut dragon on both sides, over grey hills that run all the way round. White ceramic, 11 oz.',
+};
+DESC.paperanimal = {
+  tee: 'Your animal in paper-cut greys, with its character in the colour of its element. Comfort Colors 1717, heavyweight garment-dyed cotton.',
+};
 const MOTIF_NAME = { cloud: 'cloud', gate: 'temple gate', lionhead: 'lion-dance head' };
 const describe = (d, product) => (d.kind === 'motif' ? DESC.motif[product].replace('{m}', MOTIF_NAME[d.motif] || d.motif) : DESC[d.kind][product]);
 DESC.twelve.sticker = 'All twelve animals with their characters, as twelve stickers on one sheet.';
 
 const productDef = (id) => (id === 'tote' ? TOTE : MADE[id] ? { ...MADE[id], options: { colour: MADE[id].colour, size: MADE[id].size } } : PRINTED.includes(id) ? PRODUCTS[id] : null);
-const madeFile = (product, d, colour) => `/merch/print/v${PRINT_VERSION}/more/${MADE[product].art(d.animal || d.motif, colour)}`;
+const madeFile = (product, d, colour) => `/merch/print/v${PRINT_VERSION}/more/${MADE[product].art(d.made || d.animal || d.motif, colour)}`;
 
 export function parseFixed(design) {
   if (design === 'twelve') return { id: 'twelve', kind: 'twelve', label: 'The Twelve', zh: '十二' };
   const mo = /^motif-(\w+)$/.exec(String(design || ''));
   if (mo) return Object.hasOwn(MOTIFS, mo[1]) ? { id: design, kind: 'motif', motif: mo[1], label: MOTIFS[mo[1]].label, zh: MOTIFS[mo[1]].zh } : null;
-  const m = /^animal-(\w+)$/.exec(String(design || ''));
-  const i = m ? ANIMALS.indexOf(m[1]) : -1;
+  if (design === 'paper-dragon') return { id: design, kind: 'paper', made: 'paperdragon', label: 'Paper-cut Dragon', zh: '龍' };
+  const m = /^(paper)?animal-(\w+)$/.exec(String(design || ''));
+  const i = m ? ANIMALS.indexOf(m[2]) : -1;
   if (i < 0) return null;
-  return { id: design, kind: 'animal', animal: ANIMALS[i], label: `The ${ANIMALS[i][0].toUpperCase()}${ANIMALS[i].slice(1)}`, zh: ZH[i] };
+  const name = `${ANIMALS[i][0].toUpperCase()}${ANIMALS[i].slice(1)}`;
+  return { id: design, kind: m[1] ? 'paperanimal' : 'animal', animal: ANIMALS[i], label: `${m[1] ? 'Paper-cut' : 'The'} ${name}`, zh: ZH[i] };
 }
 
 export function fixedFile(design, product, colour, size) {
@@ -91,6 +110,7 @@ export function resolveFixed({ design, product, colour, size, region = 'us' }) {
   if (!d || !SHOP.includes(product)) return null;
   if (d.kind === 'twelve' && product === 'mug') return null; // mugs come with one animal only
   if (d.kind === 'motif' && !MOTIFS[d.motif].products.includes(product)) return null;
+  if (PAPER[d.kind] && !PAPER[d.kind].products.includes(product)) return null;
   const intl = region === 'intl';
   let item;
   if (MADE[product]) {
@@ -98,7 +118,7 @@ export function resolveFixed({ design, product, colour, size, region = 'us' }) {
     if (p.designs ? !p.designs.includes(d.id) : d.kind === 'twelve') return null;
     const c = p.colour[colour];
     const variantId = p.variants[colour]?.[size];
-    const productId = PRINTIFY_PRODUCTS[product][d.kind === 'twelve' ? 'twelve' : d.animal || d.motif];
+    const productId = PRINTIFY_PRODUCTS[product][d.kind === 'twelve' ? 'twelve' : d.made || d.animal || d.motif];
     const table = intl ? p.priceIntl : p.price;
     if (!c || !variantId || !productId || !table) return null;
     const label = p.sizeLabels[size] && p.size.length > 1 ? `, ${p.sizeLabels[size]}` : p.size.length > 1 ? `, ${size}` : '';

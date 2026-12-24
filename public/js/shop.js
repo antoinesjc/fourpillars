@@ -12,9 +12,15 @@ const cap = (s) => s[0].toUpperCase() + s.slice(1);
 const US_ZONE = /^America\/(New_York|Chicago|Denver|Phoenix|Los_Angeles|Anchorage|Detroit|Boise|Indiana|Kentucky|North_Dakota|Juneau|Sitka|Nome|Adak|Yakutat|Metlakatla|Menominee)|^Pacific\/Honolulu/;
 const KIND = { tote: 'Totes', tee: 'Tees', hoodie: 'Hoodies', crew: 'Crewnecks', cap: 'Caps', print: 'Prints', mug: 'Mugs', phone: 'Phone cases', socks: 'Socks', sticker: 'Stickers', card: 'Cards' };
 
-// Each listing: a design (all twelve, one animal the buyer picks, or one of the motifs) on a product.
+// Each listing: a design (all twelve, one animal the buyer picks, one of the motifs, or the
+// paper-cut line: 'paper' is the dragon, 'paperanimal' an animal the buyer picks) on a product.
 // demo/colour/cam choose the card photo.
 export const LISTINGS = [
+  { slug: 'paper-dragon-hoodie', design: 'paper', product: 'hoodie', zh: '龍', title: 'Paper-cut dragon hoodie', sub: 'Dragon and pale sun, in full colour', colour: 'black' },
+  { slug: 'paper-animal-tee', design: 'paperanimal', product: 'tee', zh: '生肖', title: 'Paper-cut animal tee', sub: 'Choose your animal', demo: 'goat', colour: 'black' },
+  { slug: 'paper-dragon-tee', design: 'paper', product: 'tee', zh: '龍', title: 'Paper-cut dragon tee', sub: 'Dragon and pale sun, in full colour', colour: 'ivory' },
+  { slug: 'paper-dragon-print', design: 'paper', product: 'print', zh: '龍', title: 'Paper-cut dragon print', sub: 'Dragon over the hills' },
+  { slug: 'paper-dragon-mug', design: 'paper', product: 'mug', zh: '龍', title: 'Paper-cut dragon mug', sub: 'A dragon on both sides' },
   { slug: 'twelve-tote', design: 'twelve', product: 'tote', zh: '十二', title: 'The Twelve tote', sub: 'All twelve animals', cam: 'context-front' },
   { slug: 'zodiac-tote', design: 'animal', product: 'tote', zh: '生肖', title: 'Zodiac animal tote', sub: 'Choose your animal', demo: 'tiger', cam: 'lifestyle-front' },
   { slug: 'twelve-tee', design: 'twelve', product: 'tee', zh: '十二', title: 'The Twelve tee', sub: 'All twelve animals', cam: 'person-4-front' },
@@ -47,10 +53,12 @@ async function catalog() {
   return res.json();
 }
 
-const designId = (l, animal) => (l.design === 'twelve' ? 'twelve' : l.design === 'motif' ? `motif-${l.motif}` : `animal-${l.fixed || animal || l.demo}`);
-const bare = (design) => design.replace(/^(animal|motif)-/, '');
+const isPaper = (l) => l.design === 'paper' || l.design === 'paperanimal';
+const picks = (l) => (l.design === 'animal' || l.design === 'paperanimal') && !l.fixed; // the buyer chooses the animal
+const designId = (l, animal) => (l.design === 'twelve' ? 'twelve' : l.design === 'paper' ? 'paper-dragon' : l.design === 'paperanimal' ? `paperanimal-${animal || l.demo}` : l.design === 'motif' ? `motif-${l.motif}` : `animal-${l.fixed || animal || l.demo}`);
+const bare = (design) => design.replace(/^(animal|motif)-/, '').replace(/^paper-/, 'paper');
 // Made pieces (cap, crewneck, ...) are Printify products of their own, one per animal.
-const photoKey = (cat, product, design) => (cat.products[product].made ? `${product}-${bare(design)}` : product);
+const photoKey = (cat, product, design) => (cat.products[product].made || (design === 'paper-dragon' && product === 'mug') ? `${product}-${bare(design)}` : product);
 const printFile = (cat, design, product, colour, size) => (cat.products[product].made
   ? `/merch/print/v${cat.v}/more/${cat.products[product].art[colour].replace('{a}', bare(design))}`
   : `/merch/print/v${cat.v}/${design}/${product}-${colour}${product === 'print' ? `-${size}` : ''}.png`);
@@ -116,7 +124,7 @@ export async function initProduct() {
   const q = new URLSearchParams(location.search);
   const zh = Object.fromEntries(cat.animals.map((a) => [a.id, a.zh]));
   const state = {
-    animal: l.design === 'animal' ? (zh[q.get('animal')] ? q.get('animal') : l.demo) : null,
+    animal: l.design === 'animal' || l.design === 'paperanimal' ? (zh[q.get('animal')] ? q.get('animal') : l.demo) : null,
     colour: p.colours.some((c) => c.id === q.get('colour')) ? q.get('colour') : (l.colour || p.colours[0].id),
     size: p.defaultSize || p.sizes[l.product === 'tee' ? 1 : 0].id,
   };
@@ -126,19 +134,20 @@ export async function initProduct() {
   $('pd-size-opt').querySelector('.zc-optlabel').textContent = p.sizeName || 'SIZE';
   $('pd-kind').href = `/shop#${l.product}`;
   $('pd-details').innerHTML = DETAILS[l.product].concat([['SHIPPING', 'Free. Printed to order and shipped in 1 to 3 weeks']]).map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('');
-  $('pd-more').innerHTML = LISTINGS.filter((x) => x.design === l.design && x.motif === l.motif && x.slug !== l.slug).map((x) => card(cat, x)).join('');
+  $('pd-more').innerHTML = LISTINGS.filter((x) => (isPaper(l) ? isPaper(x) : x.design === l.design && x.motif === l.motif) && x.slug !== l.slug).map((x) => card(cat, x)).join('');
   fitStills($('pd-more'));
-  if (l.design === 'animal' && !l.fixed) {
+  if (picks(l)) {
+    const icon = (a) => (isPaper(l) ? `<img class="pc" src="/img/papercut/animals/${a}.webp" alt="" width="200" height="200">` : $('animal-svgs').querySelector(`[data-a=${a}]`).innerHTML);
     $('pd-animal-opt').hidden = false;
-    $('pd-animals').innerHTML = cat.animals.map((a) => `<button type="button" class="sp-pick" data-animal="${a.id}" aria-pressed="false">${$('animal-svgs').querySelector(`[data-a=${a.id}]`).innerHTML}<span class="sp-zh">${esc(a.zh)}</span><span class="sp-en">${cap(a.id)}</span></button>`).join('');
+    $('pd-animals').innerHTML = cat.animals.map((a) => `<button type="button" class="sp-pick" data-animal="${a.id}" aria-pressed="false">${icon(a.id)}<span class="sp-zh">${esc(a.zh)}</span><span class="sp-en">${cap(a.id)}</span></button>`).join('');
   }
 
   const design = () => designId(l, state.animal);
   function draw() {
-    const title = state.animal && !l.fixed ? `The ${cap(state.animal)} ${p.tab.toLowerCase()}` : l.title;
-    $('pd-zh').textContent = state.animal && !l.fixed ? zh[state.animal] : l.zh;
+    const title = picks(l) ? `${isPaper(l) ? 'Paper-cut' : 'The'} ${isPaper(l) ? state.animal : cap(state.animal)} ${p.tab.toLowerCase()}` : l.title;
+    $('pd-zh').textContent = picks(l) ? zh[state.animal] : l.zh;
     $('pd-title').textContent = title;
-    $('pd-desc').textContent = cat.descriptions[l.design === 'animal' ? 'animal' : l.design][l.product].replace('{m}', cat.motifNames?.[l.motif] || '');
+    $('pd-desc').textContent = cat.descriptions[l.design][l.product].replace('{m}', cat.motifNames?.[l.motif] || '');
     for (const b of $('pd-animals').children) b.setAttribute('aria-pressed', String(b.dataset.animal === state.animal));
     $('pd-colour-opt').hidden = p.colours.length < 2;
     $('pd-size-opt').hidden = p.sizes.length < 2;
@@ -155,8 +164,9 @@ export async function initProduct() {
     // Keep the photo the buyer was looking at.
     const old = $('pd-media').querySelector('.zc-track');
     const shot = old ? Math.round(old.scrollLeft / Math.max(1, old.clientWidth)) : 0;
-    const art = printFile(cat, design(), l.product, state.colour, l.product === 'print' ? '12x16' : state.size);
-    $('pd-media').innerHTML = gallery(l.product, state.colour, art, title, photoKey(cat, l.product, design()), scenePhoto(design(), l.product, state.colour));
+    // The paper-cut mug has its own Printify photos, so nothing is drawn over them.
+    const art = l.design === 'paper' && l.product === 'mug' ? null : printFile(cat, design(), l.product, state.colour, l.product === 'print' ? '12x16' : state.size);
+    $('pd-media').innerHTML = gallery(l.product, state.colour, art, title, photoKey(cat, l.product, design()), scenePhoto(design(), l.product, state.colour), isPaper(l) ? 'paper' : '');
     $('pd-media').classList.add('zc-stage-photo');
     wireGallery($('pd-media'), () => {
       $('pd-media').classList.remove('zc-stage-photo');

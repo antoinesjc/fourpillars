@@ -119,12 +119,14 @@ def load_art(design, product, colour, aw=1600):
     return np.asarray(art.resize((aw, ah), Image.LANCZOS)).astype(np.float32) / 255
 
 
-def product_layer(design, product, colour, photo):
+def product_layer(design, product, colour, photo, opaque=False, printed=False):
+    """opaque: full-colour art with its own white ink, not a dark ink that soaks in.
+    printed: the photo is Printify's own and already shows the art."""
     ph = np.asarray(Image.open(os.path.join(HERE, 'blanks', photo + '.png')).convert('RGB')).astype(np.float32)
     bgc = np.median(np.concatenate([ph[:20, :20].reshape(-1, 3), ph[:20, -20:].reshape(-1, 3)]), 0)
     diff0 = np.abs(ph - bgc).max(-1)
     # the print, warped onto the photo
-    art = load_art(design, product, colour)
+    art = np.zeros((10, 10, 4), np.float32) if printed else load_art(design, product, colour)
     ah, aw = art.shape[:2]
     if product == 'mug': art[:, :aw // 2, 3] = 0        # this shot shows the right-hand face
     Hm = np.array(H[product], np.float64).reshape(3, 3) @ np.diag([1 / aw, 1 / ah, 1])
@@ -135,6 +137,9 @@ def product_layer(design, product, colour, photo):
         lum = cv2.GaussianBlur(ph.mean(-1), (0, 0), 6)[..., None]
         shade = np.clip(1 + (lum / max(np.median(lum[diff0 > 60]), 1) - 1) * .35, .85, 1.1)
         ph = ph * (1 - a * .9) + ink * shade * a * .9
+    elif opaque:
+        lum = ph.mean(-1, keepdims=True)
+        ph = ph * (1 - a * .97) + ink * np.clip(lum / np.median(lum[540:900, 480:720]), .7, 1.04) * a * .97
     else:                      # dark ink soaks in: multiply
         k = .92 if product in ('tee', 'tote') else 1.0
         ph = ph * (1 - a * k) + ph * (ink / 255.0) * a * k
@@ -154,7 +159,7 @@ def product_layer(design, product, colour, photo):
         cv2.ellipse(m, (533, 247), (298, 60), 0, 0, 360, 1, -1)
         cv2.rectangle(m, (235, 247), (831, 945), 1, -1)
         cv2.ellipse(m, (533, 945), (298, 60), 0, 0, 360, 1, -1)
-        hnd = diff0 > 12; hnd[:, :815] = False; hnd[:300] = False; hnd[920:] = False
+        hnd = cv2.morphologyEx((diff0 > 5).astype(np.uint8), cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (41, 41))).astype(bool); hnd[:, :815] = False; hnd[:300] = False; hnd[920:] = False
         m = m.astype(bool) | ndimage.binary_opening(hnd, iterations=2)
     lab, n = ndimage.label(m)
     if n > 1:
