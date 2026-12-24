@@ -106,7 +106,7 @@ def head(title, description, url, og_title, og_desc, ld, og_type="article"):
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&amp;family=Noto+Sans+TC:wght@400;700;900&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&amp;family=Noto+Sans+TC:wght@400&amp;display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/paper.css">
 <link rel="stylesheet" href="/css/site.css">
 <link rel="stylesheet" href="/css/bazi.css">
