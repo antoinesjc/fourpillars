@@ -13,7 +13,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import data  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-SWAP = set('扭內步你絕')  # missing from Yuji Boku, or drawn the Japanese way
+SWAP = set('扭內步你絕緣海梅每器煉鍊')  # missing from Yuji Boku, or drawn the Japanese way
 chars = set(''.join(''.join(s['zh']) for t in data.TOPICS for s in t['sayings']) + ''.join(t['zh'] for t in data.TOPICS) + '你的一句話成語俗語詩詞經典')
 chars |= set(re.findall(r'[\u4e00-\u9fff]', ''.join(re.findall(r'zh: \[[^\]]*\]', (ROOT / 'src/saying.js').read_text()))))
 UA = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120 Safari/537.36'}
