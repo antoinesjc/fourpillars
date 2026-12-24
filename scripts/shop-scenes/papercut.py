@@ -49,7 +49,7 @@ def scene(design, product, colour):
     else:
         cfg = B.SCENES[(product, colour)]
         real = (design, product) == ('paper-dragon', 'mug')
-        layer = B.product_layer(design, product, colour, 'mug-paperdragon' if real else cfg['photo'], opaque=not real, printed=real)
+        layer = B.product_layer(design, product, colour, 'mug-paperdragon' if real else cfg['photo'], opaque=not real and product != 'tote', printed=real)   # no white ink on the tote
         B.place_product(img, design, product, colour, cfg, layer=layer)
     save(img, design, f'{product}-{colour}.jpg')
 

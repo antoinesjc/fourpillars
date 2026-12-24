@@ -67,9 +67,9 @@ const zhSmall = (c, cx, cy, em, fill) => `<text x="${cx}" y="${cy + em * 0.36}" 
 const tile = (x, y, w, h, fill) => roughen(`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}"/>`, x - 60, y - 60, w + 120, h + 120, w * 0.022, 9 / w, 5);
 const disc = (cx, cy, w, fill) => art('sun', { ...base, G: fill }, cx, cy, w);
 // All twelve in a grid, each over its character; on cloth there are no tiles behind them.
-const grid = (cols, x, y, w, dy, k, black) => NAMES.map((a, i) => {
+const grid = (cols, x, y, w, dy, k, black, recolour = (svg) => svg) => NAMES.map((a, i) => {
   const cx = x + (w / cols) * ((i % cols) + 0.5), cy = y + dy * Math.floor(i / cols), size = (w / cols) * k;
-  return animalArt(a, cx, cy, size, black) + zhSmall(ANIMALS[a][0], cx, cy + size * 0.68, size * 0.24, black ? PAPER : INK);
+  return recolour(animalArt(a, cx, cy, size, black), a) + zhSmall(ANIMALS[a][0], cx, cy + size * 0.68, size * 0.24, black ? PAPER : INK);
 }).join('');
 // Animals on red cloth or card: light greys and gold, so no part sinks into the red.
 const onRed = (a, cx, cy, w) => art(`z-${a}`, { ...base, R: a === 'rabbit' || a === 'goat' ? GOLD : '#C9C9C6', D: '#6A6E74', G: a === 'snake' ? '#E4E3DF' : GOLD }, cx, cy, w);
@@ -89,13 +89,15 @@ const stitched = (a, cx, cy, w, black) => {
     : (t) => t.replaceAll(`fill="${BLACK}" stroke="${BLACK}"`, `fill="${WHITE}" stroke="${BLACK}"`).replaceAll(`rx="12" ry="9" fill="${WHITE}"`, `rx="12" ry="9" fill="${GREY}"`); // white eyes; no white cheeks on the rabbit's edge
   return art(`z-${a}`, palette, cx, cy, w, edit);
 };
+// The natural tote is printed without white ink, so white shows as bare canvas: the white animals turn light grey.
+const onCanvas = (svg, a) => (['rabbit', 'goat', 'rooster'].includes(a) ? svg.replaceAll(WHITE, '#C9C7C2') : svg);
 // On its own element's colour an animal's accents (horns, whiskers, a bridle, a tongue) would vanish, so they turn white.
 const ACCENT = { rat: { G: WHITE }, ox: { G: WHITE }, dragon: { G: WHITE }, horse: { G: WHITE }, snake: { R: WHITE, C: WHITE }, rooster: { G: '#55595F', D: '#8C8F92' } };
 const onElement = (a, cx, cy, w) => (ACCENT[a] ? art(`z-${a}`, { ...colours[a], ...ACCENT[a] }, cx, cy, w) : animalArt(a, cx, cy, w));
 
 for (const [a, [char, el]] of Object.entries(ANIMALS)) {
   const c = ELEMENT[el];
-  FILES[`paperanimal-${a}/tote-natural`] = [[3000, 3600], (W, H) => animalArt(a, W / 2, H * 0.47 - W * 0.18, W * 0.62) + zh(char, W / 2, H * 0.47 + W * 0.322, W * 0.285, c)];
+  FILES[`paperanimal-${a}/tote-natural`] = [[3000, 3600], (W, H) => onCanvas(animalArt(a, W / 2, H * 0.47 - W * 0.18, W * 0.62), a) + zh(char, W / 2, H * 0.47 + W * 0.322, W * 0.285, c)];
   FILES[`paperanimal-${a}/mug-white`] = [[4950, 2310], (W, H) => [0.21, 0.79].map((f) => cloud(W * (f - 0.14), H * 0.18, H * 0.3) + cloud(W * (f + 0.14), H * 0.46, H * 0.26) + sun(W * f, H * 0.35, H * 0.6) + animalArt(a, W * f, H * 0.35, H * 0.5)).join('')
     + hills(W, H, H * 0.34) + [0.21, 0.79].map((f) => zh(char, W * f, H * 0.745, H * 0.2, c)).join('')];
   for (const [size, area] of [['12x16', [4320, 5760]], ['16x20', [4800, 6000]]]) {
@@ -122,8 +124,8 @@ for (const colour of ['black', 'sand']) {
   FILES[`more/hoodie-papergate-${colour}`] = [HOODIE, (W, H) => gate(W / 2, H * 0.5, H * 0.94, colour === 'black')];
   FILES[`more/hoodie-paperlionhead-${colour}`] = [HOODIE, (W, H) => lionHead(W / 2, H * 0.5, H * 0.86, colour === 'black')];
 }
-FILES['paper-twelve/tote-natural'] = [[3000, 3600], (W, H) => grid(3, W * 0.1, H * 0.17, W * 0.8, H * 0.205, 0.62, false)];
-FILES['paper-cloud/tote-natural'] = [[3000, 3600], (W, H) => sun(W * 0.58, H * 0.38, W * 0.44) + cloud(W * 0.27, H * 0.3, W * 0.28, WHITE, '#B4B5B4') + cloud(W * 0.5, H * 0.52, W * 0.72, '#B4B5B4', '#55595F')];
+FILES['paper-twelve/tote-natural'] = [[3000, 3600], (W, H) => grid(3, W * 0.1, H * 0.17, W * 0.8, H * 0.205, 0.62, false, onCanvas)];
+FILES['paper-cloud/tote-natural'] = [[3000, 3600], (W, H) => sun(W * 0.58, H * 0.38, W * 0.44) + cloud(W * 0.27, H * 0.3, W * 0.28, '#CFCDC8', '#8C8F92') + cloud(W * 0.5, H * 0.52, W * 0.72, '#B4B5B4', '#55595F')];
 for (const [size, area] of [['12x16', [4320, 5760]], ['16x20', [4800, 6000]]]) {
   FILES[`paper-twelve/print-paper-${size}`] = [area, (W, H) => {
     const gap = H * 0.0135, m = W * 0.075, w = (W - 2 * m - 2 * gap) / 3, h = (H * 0.86 - 3 * gap) / 4;
