@@ -52,7 +52,7 @@
 .wb-time{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px;position:relative}
 .wb-time li{background:#FFFFFF;padding:20px;display:flex;flex-direction:column;gap:8px;position:relative;border-radius:18px}
 .wb-time .era{font-family:Archivo, 'Noto Sans TC', sans-serif;font-size:13px;color:#CF3F27;font-weight:600;letter-spacing:.03em;text-transform:uppercase}
-.wb-time .big{font-family:'Dela Gothic One', 'Noto Sans TC', sans-serif;font-size:34px;line-height:1.1}
+.wb-time .big{font-family:'Noto Sans TC', sans-serif;font-size:34px;line-height:1.1}
 .wb-time p{font-size:21px;color:#33363B}
 
 /* Pillar cards (dark section) */
@@ -86,7 +86,7 @@
 /* Sixty-pair marquee */
 .wb-marquee{position:relative;overflow:hidden;border-top:1px solid #D9D8D4;border-bottom:1px solid #D9D8D4;background:#17191C;color:#F3F2EE;padding:14px 0}
 .wb-marquee-track{display:flex;width:max-content;animation:wb-marquee 120s linear infinite}
-.wb-marquee span{font-family:'Dela Gothic One', 'Noto Sans TC', sans-serif;font-size:30px;padding:0 18px;white-space:nowrap}
+.wb-marquee span{font-family:'Noto Sans TC', sans-serif;font-size:30px;padding:0 18px;white-space:nowrap}
 .wb-marquee span b{font-family:Archivo, 'Noto Sans TC', sans-serif;font-weight:400;font-size:12px;color:#85888C;margin-right:8px;vertical-align:4px;letter-spacing:.03em;text-transform:uppercase}
 .wb-marquee span.now{color:#F07A5E}
 @keyframes wb-marquee{to{transform:translateX(-50%)}}
@@ -97,7 +97,7 @@
 .wb-candle{display:flex;justify-content:center}
 .wb-candle :is(svg,.pc,.an){width:min(240px,60vw)}
 .wb-dm{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:6px 24px;margin:0;padding:0;list-style:none;font-size:21px}
-.wb-dm .cjk{font-size:22px;margin-right:6px;font-family:'Dela Gothic One', 'Noto Sans TC', sans-serif}
+.wb-dm .cjk{font-size:22px;margin-right:6px;font-family:'Noto Sans TC', sans-serif}
 
 /* Five-phase wheel */
 .wb-wheel{position:relative;width:min(460px,86vw);aspect-ratio:1;margin:0 auto}
@@ -116,7 +116,7 @@
 /* Luck pillars */
 .wb-decades{display:grid;grid-template-columns:repeat(8,1fr);gap:8px;position:relative}
 .wb-decade{border:2px solid #F3F2EE;padding:10px 4px;text-align:center;display:flex;flex-direction:column;gap:2px;animation:wb-decade 16s ease-in-out infinite;border-radius:12px}
-.wb-decade .cjk{font-size:30px;line-height:1.1;font-family:'Dela Gothic One', 'Noto Sans TC', sans-serif}
+.wb-decade .cjk{font-size:30px;line-height:1.1;font-family:'Noto Sans TC', sans-serif}
 .wb-decade small{font-family:Archivo, 'Noto Sans TC', sans-serif;font-size:12px;color:#B4B5B4;font-weight:600;letter-spacing:.03em;text-transform:uppercase}
 .wb-decade:nth-child(2){animation-delay:2s}.wb-decade:nth-child(3){animation-delay:4s}.wb-decade:nth-child(4){animation-delay:6s}.wb-decade:nth-child(5){animation-delay:8s}.wb-decade:nth-child(6){animation-delay:10s}.wb-decade:nth-child(7){animation-delay:12s}.wb-decade:nth-child(8){animation-delay:14s}
 @keyframes wb-decade{0%{background:#F3F2EE;color:#17191C;border-radius:12px}12.5%,100%{background:transparent;color:#F3F2EE;box-shadow:none}}
@@ -137,7 +137,7 @@
 /* Hours clock */
 .wb-hours{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
 .wb-hour{padding:8px;display:flex;gap:10px;align-items:center;font-size:19px;background:#FFFFFF;border-radius:12px}
-.wb-hour .cjk{font-size:28px;font-family:'Dela Gothic One', 'Noto Sans TC', sans-serif}
+.wb-hour .cjk{font-size:28px;font-family:'Noto Sans TC', sans-serif}
 .wb-hour.is-now{background:#17191C;color:#F3F2EE}
 
 /* FAQ */
@@ -169,7 +169,7 @@
   .wb-sec{padding-block:72px}
   .wb-cols{gap:10px;height:340px}
   .wb-col{width:64px}
-  .wb-col-chars{font-size:34px}
+  .wb-col-chars{font-size:34px;font-family:'Noto Sans TC',sans-serif}
   .wb-col-bar{width:34px}
   .wb-hero-art{min-height:380px}
   .wb-node{width:76px;margin:-38px 0 0 -38px}
@@ -208,7 +208,7 @@
 .fg-sign-top{display:flex;gap:14px;align-items:center}
 .fg-sign-top :is(svg,.pc,.an){width:56px;height:56px;flex:none}
 .fg-sign h3{margin:0 0 6px;font-family:Archivo, 'Noto Sans TC', sans-serif;font-size:21px;font-weight:800}
-.fg-sign h3 .cjk{font-size:22px;font-family:'Dela Gothic One', 'Noto Sans TC', sans-serif}
+.fg-sign h3 .cjk{font-size:22px;font-family:'Noto Sans TC', sans-serif}
 .fg-tag{display:inline-block;font-family:Archivo, 'Noto Sans TC', sans-serif;font-size:12px;color:#F3F2EE;padding:3px 8px;font-weight:600;letter-spacing:.03em;text-transform:uppercase}
 .fg-tag .cjk{font-size:13px;font-family:'Noto Sans TC', sans-serif}
 .fg-tag-plain{background:none;color:#4A4E54;border:2px solid #B4B5B4;border-radius:12px}
@@ -229,7 +229,7 @@
 .wb :is(h1,h2){font-family:Archivo,'Noto Sans TC',sans-serif;font-weight:900;font-stretch:125%;text-transform:uppercase;letter-spacing:-.01em;text-wrap:balance;overflow-wrap:break-word}
 .wb h1{font-size:clamp(27px,3.7vw,50px);line-height:1.06}
 .wb h2{font-size:clamp(24px,2.9vw,38px);line-height:1.1}
-.wb :is(h1,h2) .cjk{font-family:'Dela Gothic One','Noto Sans TC',sans-serif;font-weight:400;font-stretch:100%}
+.wb :is(h1,h2) .cjk{font-family:'Noto Sans TC', sans-serif;font-weight:400;font-stretch:100%}
 .wb h3{font-size:20px;line-height:1.25}
 .wb-kicker{background:none;color:var(--ash);padding:0;font-weight:700;font-size:15px;letter-spacing:.02em}
 .wb-hero{padding-top:36px}

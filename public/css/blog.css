@@ -103,7 +103,7 @@
 .cn-date{flex:none;width:58px;display:flex;flex-direction:column;align-items:center;background:#F3F2EE;color:#17191C;padding:6px 0 4px;border-radius:12px}
 .cn-date span{font-family:Archivo, 'Noto Sans TC', sans-serif;font-size:11px;font-weight:600;letter-spacing:.03em}
 .cn-date b{font-family:Archivo, 'Noto Sans TC', sans-serif;font-weight:800;font-size:27px;line-height:1}
-.cn-zh{font-family:'Dela Gothic One', 'Noto Sans TC', sans-serif;font-size:18px;color:#F07A5E}
+.cn-zh{font-family:'Noto Sans TC', sans-serif;font-size:18px;color:#F07A5E}
 .cn-day h3{margin:2px 0 4px;font-family:Archivo, 'Noto Sans TC', sans-serif;font-weight:800;font-size:18px;color:#F3F2EE}
 .cn-day p{margin:0;font-size:18px;line-height:1.2;color:#C9C9C6}
 .cn-day.is-red{background:#CF3F27;border-color:#CF3F27}
@@ -125,9 +125,9 @@
 .is-do li::before{content:'✓';color:#257A4C}.is-avoid li::before{content:'✕';color:#CF3F27}
 .cn-env-wrap{display:grid;grid-template-columns:240px 1fr;gap:48px;align-items:center}
 .cn-env{position:relative;width:200px;height:300px;margin:0 auto;background:#CF3F27;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:22px 0 26px;box-sizing:border-box;animation:bl-bob 2.4s ease-in-out infinite;border-radius:18px}
-.cn-env span{font-family:'Dela Gothic One', 'Noto Sans TC', sans-serif;font-size:20px;color:#E0A52E;letter-spacing:.03em}
+.cn-env span{font-family:'Noto Sans TC', sans-serif;font-size:20px;color:#E0A52E;letter-spacing:.03em}
 .cn-env-goat{width:96px;height:96px}
-.cn-env b{font-family:'Dela Gothic One', 'Noto Sans TC', sans-serif;font-weight:400;font-size:34px;line-height:1.15;color:#F3F2EE;text-align:center}
+.cn-env b{font-family:'Noto Sans TC', sans-serif;font-weight:400;font-size:34px;line-height:1.15;color:#F3F2EE;text-align:center}
 .cn-ts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
 .cn-ts a{display:flex;flex-direction:column;align-items:center;gap:6px;background:#F3F2EE;color:#17191C;padding:18px 10px;text-decoration:none;height:100%;box-sizing:border-box;border-radius:18px}
 .cn-ts a:hover{transform:translateY(-4px);}
@@ -139,7 +139,7 @@
 .cn-line-bar{margin:0 12%;background:#CF3F27;color:#F3F2EE;text-align:center;padding:14px 10px;font-family:Archivo, 'Noto Sans TC', sans-serif;font-size:13px;font-weight:600;letter-spacing:.03em;border-radius:18px}
 .cn-line-pin{position:absolute;top:0;width:11%;display:flex;flex-direction:column;align-items:center;gap:2px;border-left:1px solid #D9D8D4;padding-left:6px;height:100%;box-sizing:border-box}
 .cn-line-pin[style*="right"]{border-left:0;border-right:1px solid #D9D8D4;padding:0 6px 0 0}
-.cn-line-pin b{font-family:'Dela Gothic One', 'Noto Sans TC', sans-serif;font-weight:400;font-size:26px;color:#257A4C}
+.cn-line-pin b{font-family:'Noto Sans TC', sans-serif;font-weight:400;font-size:26px;color:#257A4C}
 .cn-line-pin span{font-family:Archivo, 'Noto Sans TC', sans-serif;font-size:11px;font-weight:600;letter-spacing:.03em}
 @media (max-width:900px){.cn-cal{grid-template-columns:repeat(2,minmax(0,1fr))}.cn-ts{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:620px){.cn-cal,.cn-dd,.cn-env-wrap{grid-template-columns:1fr}.cn-art{min-height:300px;gap:14px}.cn-lion{--s:4!important}.cn-fu{width:64px;height:64px;margin-left:-32px;top:20px}.cn-fu span{font-size:40px}.cn-env{width:160px;height:240px}.cn-line-bar{margin:0 22%;font-size:11px}.cn-line-pin{width:21%}}
@@ -154,7 +154,7 @@
 .dm-ten{display:grid!important;grid-template-columns:repeat(10,minmax(0,1fr));gap:8px;margin-top:28px}
 .dm-ten a{display:flex;flex-direction:column;align-items:center;gap:2px;background:#FFFFFF;padding:8px 2px;text-decoration:none;color:#17191C;border-radius:12px}
 .dm-ten a:hover{transform:translateY(-4px);}
-.dm-ten b{font-family:'Dela Gothic One', 'Noto Sans TC', sans-serif;font-weight:400;font-size:30px;line-height:1.1}
+.dm-ten b{font-family:'Noto Sans TC', sans-serif;font-weight:400;font-size:30px;line-height:1.1}
 .dm-ten span{font-family:Archivo, 'Noto Sans TC', sans-serif;font-size:9px;font-weight:600;letter-spacing:.03em;white-space:nowrap}
 .dm-ten .is-wood b{color:#257A4C}.dm-ten .is-fire b{color:#CF3F27}.dm-ten .is-earth b{color:#A8650A}.dm-ten .is-water b{color:#2F6FB0}
 .dm-ten a.is-on{background:#17191C;color:#F3F2EE}.dm-ten a.is-on b{color:#F3F2EE}
@@ -172,7 +172,7 @@
 .dm-els{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .dm-els li{display:flex;gap:14px;align-items:flex-start;background:#FFFFFF;padding:14px 16px;border-radius:18px}
 .dm-els li:last-child{grid-column:1/-1}
-.dm-el-zh{flex:none;width:52px;height:52px;display:flex;align-items:center;justify-content:center;background:var(--c);color:#F3F2EE;font-family:'Dela Gothic One', 'Noto Sans TC', sans-serif;font-size:34px}
+.dm-el-zh{flex:none;width:52px;height:52px;display:flex;align-items:center;justify-content:center;background:var(--c);color:#F3F2EE;font-family:'Noto Sans TC', sans-serif;font-size:34px}
 .dm-els h3{margin:4px 0;font-family:Archivo, 'Noto Sans TC', sans-serif;font-weight:800;font-size:19px}
 .dm-els p{margin:0;font-size:19px;line-height:1.2;color:#33363B}
 .dm-seasons{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
@@ -198,7 +198,7 @@
 
 .bl-tiles-10{grid-template-columns:repeat(5,minmax(0,1fr))}
 .bl-tiles-10 .bl-tile .pc{width:104px;height:104px}
-.bl-tile .bl-dm{font-family:'Dela Gothic One', 'Noto Sans TC', sans-serif;font-size:30px;line-height:1.1;color:#17191C;letter-spacing:0}
+.bl-tile .bl-dm{font-family:'Noto Sans TC', sans-serif;font-size:30px;line-height:1.1;color:#17191C;letter-spacing:0}
 .bl-tiles-10 .bl-tile b{font-size:20px}
 @media (max-width:620px){.bl-tiles-10{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* Tai Sui 2027 (.ts-*) */

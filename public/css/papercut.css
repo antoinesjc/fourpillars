@@ -14,6 +14,8 @@ a{color:inherit}
 .c-wood{color:var(--c-wood)}.c-fire{color:var(--c-fire)}.c-earth{color:var(--c-earth)}.c-metal{color:var(--c-metal)}.c-water{color:var(--c-water)}
 .zh i{font-style:normal}
 .zh{font-family:'Dela Gothic One','Noto Sans TC',sans-serif;font-weight:400;font-stretch:100%}
+/* small Chinese is never heavy: under about 40px the thick strokes run together */
+:is(h2,h3) .zh{font-family:'Noto Sans TC',sans-serif}
 h1,h2{margin:0;font-weight:900;font-stretch:125%;text-transform:uppercase;letter-spacing:-.01em;line-height:1.04;text-wrap:balance}
 h1{font-size:clamp(33px,3.75vw,54px)}
 h2{font-size:clamp(29px,3.7vw,50px)}
@@ -79,7 +81,7 @@ h3{margin:0;font-weight:800;font-size:23px;line-height:1.2}
 .tiles{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:10px}
 .tile{border-radius:18px;padding:14px 12px 16px;text-align:center;text-decoration:none}
 .tile:hover{transform:translateY(-6px) rotate(-1.5deg)}
-.tile .zi{font:900 26px/1.2 'Noto Sans TC',sans-serif}
+.tile .zi{font:400 26px/1.2 'Noto Sans TC',sans-serif}
 
 .how-h{max-width:900px;margin-bottom:48px}
 .how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:44px}
@@ -135,7 +137,7 @@ h3{margin:0;font-weight:800;font-size:23px;line-height:1.2}
 .note{margin-bottom:32px}#bazi{padding-top:18px}
 .cards{grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:26px}
 .card{display:flex}.card-pic{flex:none;width:112px;padding:0;display:flex;align-items:center}.card-pic .an{width:100%}
-.card-txt{padding:14px 16px}.card-txt .zh{font-size:34px}
+.card-txt{padding:14px 16px}.card-txt .zh{font-size:34px}.card-txt .zh,.pillar .zh{font-family:'Noto Sans TC',sans-serif}
 .yy{flex-direction:column;gap:28px}.yy-pic{width:210px}.yy>div{flex:none;width:100%}
 .shelf{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px}.prod{font-size:15px}.tiles{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.tile{border-radius:14px;padding:8px 6px 10px}.tile .zi{font-size:21px}
 .how-h{margin-bottom:30px}
