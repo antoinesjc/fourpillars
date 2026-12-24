@@ -1,4 +1,6 @@
 // Draws the paper-cut art (art.mjs) in the five element colours and saves WebP files to public/img/papercut/.
+// Drawings with moving parts become one wide sheet, a picture per layer side by side. The homepage stacks the
+// layers and css/papercut.css moves them. This script also rewrites each <span class="an" data-art="..."> there.
 // Run: node tools/papercut/build.mjs   (needs Playwright's Chromium; the site itself does not)
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
@@ -20,7 +22,9 @@ const gold = { ...EL.earth, R: '#F0B53A', D: '#B87A1B', G: '#D98E2B' };
 // file name: [drawing, colours, width in px (about twice the size it shows at)]
 const FILES = {
   tiger: ['tiger', EL.wood, 1240],
-  hills: ['hills', EL.water, 2400],
+  'hills-back': ['hills-back', EL.water, 2400],
+  'hills-front': ['hills-front', EL.water, 2400],
+  sun: ['sun', { ...gold, G: '#F0B53A' }, 270],
   'pillar-earth': ['pillar', gold, 280],
   'pillar-fire': ['pillar', EL.fire, 280],
   'pillar-water': ['pillar', EL.water, 280],
@@ -28,6 +32,7 @@ const FILES = {
   coin: ['coin', EL.fire, 200],
   mandarin: ['mandarin', EL.fire, 200],
   cloud: ['cloud', EL.water, 540],
+  'cloud-pale': ['cloud', { ...EL.water, G: '#C3DAEE', D: '#8DB4D8' }, 540],
   carp: ['carp', { ...EL.water, R: '#DB472E' }, 760],
   wood: ['wood', EL.wood, 340],
   fire: ['fire', EL.fire, 340],
@@ -48,30 +53,68 @@ const FILES = {
   pig: ['z-pig', EL.water, 400],
 };
 
+// Cuts a drawing at its <!--part name x y--> marks: [{ name, x, y, shapes }], bottom layer first.
+const layers = (shapes) => {
+  const out = [];
+  const re = /<!--part (\S+) (\S+) (\S+)-->([\s\S]*?)<!--\/-->/g;
+  let at = 0;
+  const still = (to) => { if (to > at) out.push({ name: 'still', shapes: shapes.slice(at, to) }); };
+  for (const m of shapes.matchAll(re)) {
+    still(m.index);
+    out.push({ name: m[1], x: +m[2], y: +m[3], shapes: m[4] });
+    at = m.index + m[0].length;
+  }
+  still(shapes.length);
+  return out;
+};
+
 const browser = await chromium.launch();
 const page = await browser.newPage();
 fs.mkdirSync(OUT, { recursive: true });
+const markup = {};
 for (const [file, [drawing, colours, width]] of Object.entries(FILES)) {
   const [w, h, shapes, rough] = make(colours)[drawing];
-  const wide = drawing === 'hills';
+  const wide = drawing.startsWith('hills');
   const m = wide ? 0 : 12; // room for the rough edges
   const W = w + 2 * m, H = h + 2 * m, height = Math.round((width * H) / W);
-  // The hills run past the picture on every side, so their own edges never show.
-  const body = wide ? `<g transform="translate(-40,0) scale(1.05,1.06)">${shapes}</g>` : shapes;
+  const parts = layers(shapes);
   await page.setViewportSize({ width, height });
-  await page.setContent(`<body style="margin:0"><svg xmlns="http://www.w3.org/2000/svg" style="display:block" width="${width}" height="${height}" viewBox="${-m} ${-m} ${W} ${H}">
-<filter id="cut" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="${rough >= 5 ? 0.035 : 0.06}" numOctaves="2" seed="${drawing.length + 3}"/><feDisplacementMap in="SourceGraphic" scale="${rough * 1.6}" xChannelSelector="R" yChannelSelector="G"/></filter>
+  const shots = [];
+  for (const part of parts) {
+    // The hills run past the picture on every side, so their own edges never show.
+    const body = wide ? `<g transform="translate(-40,0) scale(1.05,1.06)">${part.shapes}</g>` : part.shapes;
+    await page.setContent(`<body style="margin:0"><svg xmlns="http://www.w3.org/2000/svg" style="display:block" width="${width}" height="${height}" viewBox="${-m} ${-m} ${W} ${H}">
+<filter id="cut" filterUnits="userSpaceOnUse" x="${-m - 40}" y="${-m - 40}" width="${W + 80}" height="${H + 80}"><feTurbulence type="fractalNoise" baseFrequency="${rough >= 5 ? 0.035 : 0.06}" numOctaves="2" seed="${drawing.length + 3}"/><feDisplacementMap in="SourceGraphic" scale="${rough * 1.6}" xChannelSelector="R" yChannelSelector="G"/></filter>
 <g filter="url(#cut)">${body}</g></svg>`);
-  const png = (await page.screenshot({ omitBackground: true })).toString('base64');
-  const webp = await page.evaluate(async (src) => {
-    const img = new Image();
-    img.src = `data:image/png;base64,${src}`;
-    await img.decode();
-    const c = Object.assign(document.createElement('canvas'), { width: img.width, height: img.height });
-    c.getContext('2d').drawImage(img, 0, 0);
+    shots.push((await page.screenshot({ omitBackground: true })).toString('base64'));
+  }
+  const webp = await page.evaluate(async ({ shots, width, height }) => {
+    const c = Object.assign(document.createElement('canvas'), { width: width * shots.length, height });
+    for (const [i, src] of shots.entries()) {
+      const img = new Image();
+      img.src = `data:image/png;base64,${src}`;
+      await img.decode();
+      c.getContext('2d').drawImage(img, i * width, 0);
+    }
     return c.toDataURL('image/webp', 0.88).split(',')[1];
-  }, png);
+  }, { shots, width, height });
   fs.writeFileSync(`${OUT}${file}.webp`, Buffer.from(webp, 'base64'));
-  console.log(file, width, height);
+  console.log(file, width * shots.length, height);
+
+  if (parts.length < 2) continue;
+  const pct = (v, size) => `${+(((v + m) / size) * 100).toFixed(1)}%`;
+  const lazy = file === 'tiger' ? '' : ' loading="lazy"';
+  const imgs = parts.map((part, i) => {
+    const turn = part.x === undefined ? '' : `;transform-origin:${pct(part.x, W)} ${pct(part.y, H)}`;
+    return [part, `<img class="${part.name}" src="/img/papercut/${file}.webp" width="${width}" height="${height}" alt=""${lazy} style="object-position:${+((i / (parts.length - 1)) * 100).toFixed(3)}% 0${turn}">`];
+  });
+  // The walking tiger's eyes sit inside its head, so they turn with it.
+  const head = imgs.findIndex(([part]) => part.name === 'head');
+  markup[file] = head < 0 ? imgs.map((x) => x[1]).join('')
+    : `${imgs.slice(0, head).map((x) => x[1]).join('')}<span class="head" style="transform-origin:${pct(imgs[head][0].x, W)} ${pct(imgs[head][0].y, H)}">${imgs.slice(head).map((x) => x[1].replace('class="head"', 'class="still"')).join('')}</span>`;
 }
 await browser.close();
+
+const HOME = new URL('../../public/index.html', import.meta.url).pathname;
+fs.writeFileSync(HOME, fs.readFileSync(HOME, 'utf8').replace(/(<span class="an[^"]*" data-art="([^"]+)"[^>]*>).*?<\/span><!--an-->/g,
+  (_, open, file) => `${open}${markup[file]}</span><!--an-->`));
