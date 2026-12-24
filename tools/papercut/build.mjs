@@ -1,10 +1,11 @@
-// Draws the paper-cut art (art.mjs) in the five element colours and saves WebP files to public/img/papercut/.
+// Draws the paper-cut art (art.mjs) in ink greys and the five element colours and saves WebP files to public/img/papercut/.
 // Drawings with moving parts become one wide sheet, a picture per layer side by side. The homepage stacks the
 // layers and css/papercut.css moves them. This script also rewrites each <span class="an" data-art="..."> there.
 // Run: node tools/papercut/build.mjs   (needs Playwright's Chromium; the site itself does not)
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
 import { make } from './art.mjs';
+import { dragonMarkup } from './dragon.mjs';
 
 const { chromium } = createRequire('/')('playwright');
 const OUT = new URL('../../public/img/papercut/', import.meta.url).pathname;
@@ -19,21 +20,21 @@ const EL = {
 };
 const gold = { ...EL.earth, R: '#F0B53A', D: '#B87A1B', G: '#D98E2B' };
 
+const grey = { ...base, R: '#8C8F92', D: '#5B5F65', G: '#D9D8D4' };
+
+// The animals and elements are saved in colour; css/papercut.css shows the animals grey until they are lit.
 // file name: [drawing, colours, width in px (about twice the size it shows at)]
 const FILES = {
-  tiger: ['tiger', EL.wood, 1240],
-  'hills-back': ['hills-back', EL.water, 2400],
-  'hills-front': ['hills-front', EL.water, 2400],
-  sun: ['sun', { ...gold, G: '#F0B53A' }, 270],
-  'pillar-earth': ['pillar', gold, 280],
-  'pillar-fire': ['pillar', EL.fire, 280],
-  'pillar-water': ['pillar', EL.water, 280],
+  'hills-back': ['hills-back', { ...grey, D: '#C9C9C6' }, 2400],
+  'hills-front': ['hills-front', { ...grey, R: '#8C8F92', G: '#D9D8D4' }, 2400],
+  sun: ['sun', { ...grey, G: '#CF3F27' }, 270],
+  pillar: ['pillar', { ...grey, R: '#FFFFFF', G: '#2A2C30', D: '#B9BABA' }, 280],
   lantern: ['lantern', EL.fire, 200],
   coin: ['coin', EL.fire, 200],
   mandarin: ['mandarin', EL.fire, 200],
-  cloud: ['cloud', EL.water, 540],
-  'cloud-pale': ['cloud', { ...EL.water, G: '#C3DAEE', D: '#8DB4D8' }, 540],
-  carp: ['carp', { ...EL.water, R: '#DB472E' }, 760],
+  cloud: ['cloud', { ...grey, G: '#5B5F65', D: '#A5A8AB' }, 540],
+  'cloud-pale': ['cloud', { ...grey, G: '#DDDCD8', D: '#B4B5B4' }, 540],
+  carp: ['carp', { ...grey, G: '#FFFFFF', R: '#8C8F92', C: '#FFFFFF' }, 760],
   wood: ['wood', EL.wood, 340],
   fire: ['fire', EL.fire, 340],
   earth: ['earth', EL.earth, 340],
@@ -103,18 +104,30 @@ for (const [file, [drawing, colours, width]] of Object.entries(FILES)) {
 
   if (parts.length < 2) continue;
   const pct = (v, size) => `${+(((v + m) / size) * 100).toFixed(1)}%`;
-  const lazy = file === 'tiger' ? '' : ' loading="lazy"';
   const imgs = parts.map((part, i) => {
     const turn = part.x === undefined ? '' : `;transform-origin:${pct(part.x, W)} ${pct(part.y, H)}`;
-    return [part, `<img class="${part.name}" src="/img/papercut/${file}.webp" width="${width}" height="${height}" alt=""${lazy} style="object-position:${+((i / (parts.length - 1)) * 100).toFixed(3)}% 0${turn}">`];
+    return `<img class="${part.name}" src="/img/papercut/${file}.webp" width="${width}" height="${height}" alt="" loading="lazy" style="object-position:${+((i / (parts.length - 1)) * 100).toFixed(3)}% 0${turn}">`;
   });
-  // The walking tiger's eyes sit inside its head, so they turn with it.
-  const head = imgs.findIndex(([part]) => part.name === 'head');
-  markup[file] = head < 0 ? imgs.map((x) => x[1]).join('')
-    : `${imgs.slice(0, head).map((x) => x[1]).join('')}<span class="head" style="transform-origin:${pct(imgs[head][0].x, W)} ${pct(imgs[head][0].y, H)}">${imgs.slice(head).map((x) => x[1].replace('class="head"', 'class="still"')).join('')}</span>`;
+  markup[file] = imgs.join('');
+}
+
+// Hand-cut outline for the dragon: points along each smooth path, nudged off the line.
+await page.setContent('<svg xmlns="http://www.w3.org/2000/svg"><path/></svg>');
+const curves = new Map();
+dragonMarkup((d) => { curves.set(d, ''); return d; });
+for (const d of curves.keys()) {
+  curves.set(d, await page.evaluate((d) => {
+    const path = document.querySelector('path');
+    path.setAttribute('d', d);
+    const total = path.getTotalLength(), n = Math.max(12, Math.round(total / 7));
+    let seed = d.length;
+    const nudge = () => { seed = (seed * 16807) % 2147483647; return (seed / 2147483647 - 0.5) * 2.4; };
+    return `M${Array.from({ length: n }, (_, i) => { const p = path.getPointAtLength((total * i) / n); return `${(p.x + nudge()).toFixed(1)} ${(p.y + nudge()).toFixed(1)}`; }).join('L')}Z`;
+  }, d));
 }
 await browser.close();
 
 const HOME = new URL('../../public/index.html', import.meta.url).pathname;
 fs.writeFileSync(HOME, fs.readFileSync(HOME, 'utf8').replace(/(<span class="an[^"]*" data-art="([^"]+)"[^>]*>).*?<\/span><!--an-->/g,
-  (_, open, file) => `${open}${markup[file]}</span><!--an-->`));
+  (_, open, file) => `${open}${markup[file]}</span><!--an-->`)
+  .replace(/(<svg class="dragon"[^>]*>).*?<\/svg>/, (_, open) => `${open}${dragonMarkup((d) => curves.get(d))}</svg>`));
