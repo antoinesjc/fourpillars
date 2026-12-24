@@ -98,3 +98,45 @@ test('card email picks subscribed people without an account, joined before the c
   assert.ok(CARDS.perRun <= 20);
   assert.ok(readFileSync('wrangler.jsonc', 'utf8').includes(`"${CARDS_CRON}"`));
 });
+
+test('Christmas email: right chart, links and image, and it only goes out in its window, once each', async (t) => {
+  const { DatabaseSync } = await import('node:sqlite');
+  const { readFileSync, readdirSync, existsSync } = await import('node:fs');
+  const { runChristmas, CHRISTMAS } = await import('../src/series.js');
+  const site = 'https://fourpillarsastro.com';
+  const e = buildEmail('christmas', { site, unsub: `${site}/api/unsubscribe?token=t` });
+  for (const s of [`${site}/2027-fire-goat`, `${site}/shop/twelve-tote`, `${site}/api/unsubscribe?token=t`]) assert.ok(e.html.includes(s) && e.text.includes(s), s);
+  assert.ok(e.html.includes(`${site}/email/christmas-scene.gif`) && existsSync('public/email/christmas-scene.gif'));
+  const { default: lunar } = await import('lunar-javascript');
+  const day = lunar.Solar.fromYmdHms(2026, 12, 25, 12, 0, 0).getLunar().getEightChar();
+  assert.ok(e.text.includes(`Year ${day.getYear()} Fire Horse, month ${day.getMonth()} Metal Rat, day ${day.getDay()} Water Rooster`));
+  assert.equal(new Date(CHRISTMAS.from).toLocaleString('en-US', { timeZone: 'America/New_York' }), '12/25/2026, 8:00:00 AM');
+
+  const db = new DatabaseSync(':memory:');
+  for (const f of readdirSync('migrations').sort()) db.exec(readFileSync(`migrations/${f}`, 'utf8'));
+  const add = db.prepare(`INSERT INTO subscribers (email, source, consent_at, unsubscribe_token, unsubscribed_at) VALUES (?, 'import', datetime('now'), ?, ?)`);
+  add.run('a@x.com', 't1', null);
+  add.run('b@x.com', 't2', null);
+  add.run('gone@x.com', 't3', '2026-12-13 00:00:00');
+  add.run('f@resend.dev', 't4', null);
+  const bound = (sql, args) => ({
+    all: async () => ({ results: db.prepare(sql).all(...args) }),
+    run: async () => ({ meta: { changes: Number(db.prepare(sql).run(...args).changes) } }),
+  });
+  const env = {
+    SITE_URL: site, RESEND_API_KEY: 'k', EMAIL_FROM: 'Four Pillars <x@y.z>',
+    DB: { prepare: (sql) => ({ ...bound(sql, []), bind: (...args) => bound(sql, args) }) },
+  };
+  const to = [];
+  t.mock.method(globalThis, 'fetch', async (_url, init) => {
+    const { to: [email] } = JSON.parse(init.body);
+    to.push(email);
+    return new Response(JSON.stringify({ id: email }));
+  });
+  assert.equal(await runChristmas(env, CHRISTMAS.from - 1), 0);
+  assert.equal(await runChristmas(env, CHRISTMAS.until), 0);
+  assert.equal(await runChristmas(env, CHRISTMAS.from), 2);
+  assert.equal(await runChristmas(env, CHRISTMAS.from + 600000), 0);
+  assert.deepEqual(to, ['a@x.com', 'b@x.com']);
+  assert.equal(db.prepare(`SELECT COUNT(*) AS n FROM email_log WHERE kind = 'christmas'`).get().n, 2);
+});

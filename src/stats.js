@@ -87,10 +87,10 @@ const MAIL_COUNTS = `COUNT(*) AS sent, SUM(delivered_at IS NOT NULL) AS delivere
   SUM(opened_at IS NOT NULL OR clicked_at IS NOT NULL) AS opened, SUM(clicked_at IS NOT NULL) AS clicked,
   SUM(bounced_at IS NOT NULL) AS bounced, SUM(complained_at IS NOT NULL) AS complained`;
 // Emails to the list (not sign-in codes or receipts).
-export const MAILING_KINDS = ['welcome', 'fireGoat', 'collection', 'launch', 'cards', 'account-welcome', 'forecast'];
+export const MAILING_KINDS = ['welcome', 'fireGoat', 'collection', 'launch', 'cards', 'christmas', 'account-welcome', 'forecast'];
 const MAIL_NAMES = {
   welcome: 'Welcome (old newsletter)', 'account-welcome': 'Welcome (new account)', fireGoat: 'Day 7: Fire Goat guide', collection: 'Day 14: Zodiac Collection',
-  launch: 'Launch (waiting list)', cards: 'Which card are you?', forecast: 'Sunday forecast',
+  launch: 'Launch (waiting list)', cards: 'Which card are you?', christmas: 'Merry Christmas', forecast: 'Sunday forecast',
   signin: 'Sign-in codes', membership: 'Membership confirmation (old)', order: 'Order confirmation',
 };
 const MAIL_TRANSACTIONAL = ['signin', 'membership', 'order'];

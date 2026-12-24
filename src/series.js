@@ -52,6 +52,18 @@ export function cardsQuery(limit) {
     ORDER BY s.id LIMIT ${limit}`;
 }
 
+// One-off Merry Christmas email (2026) to everyone subscribed, with or without an account.
+// Starts at 8:00 New York time on 25 December, on the 10-minute cron: about 50 minutes for
+// the whole list. Nothing goes out after the window closes, so nobody gets it late.
+export const CHRISTMAS = { perRun: 40, from: Date.UTC(2026, 11, 25, 13), until: Date.UTC(2026, 11, 26, 0) };
+export function christmasQuery(limit) {
+  return `SELECT id, email, unsubscribe_token FROM subscribers
+    WHERE christmas_sent_at IS NULL
+      AND unsubscribed_at IS NULL
+      AND email NOT LIKE '%@resend.dev'
+    ORDER BY id LIMIT ${limit}`;
+}
+
 async function sendStep(env, kind, column, rows) {
   let sent = 0;
   for (const row of rows) {
@@ -82,6 +94,13 @@ export async function runCards(env) {
   if (!env.RESEND_API_KEY || !env.EMAIL_FROM) return 0;
   const { results } = await env.DB.prepare(cardsQuery(CARDS.perRun)).all();
   return sendStep(env, 'cards', 'card_email_sent_at', results);
+}
+
+export async function runChristmas(env, now = Date.now()) {
+  if (now < CHRISTMAS.from || now >= CHRISTMAS.until) return 0;
+  if (!env.RESEND_API_KEY || !env.EMAIL_FROM) return 0;
+  const { results } = await env.DB.prepare(christmasQuery(CHRISTMAS.perRun)).all();
+  return sendStep(env, 'christmas', 'christmas_sent_at', results);
 }
 
 export async function runSeries(env) {
