@@ -4,6 +4,15 @@
 
 import { RunDeflate, chunk } from '../design/png.js';
 import { CARD_ASSETS } from './assets.js';
+import { PAPER_ASSETS } from './paper-assets.js';
+
+const FONTS = { ...CARD_ASSETS.fonts, ...PAPER_ASSETS.fonts };
+
+async function inflate(b64) {
+  const raw = Uint8Array.from(atob(b64), (ch) => ch.charCodeAt(0));
+  const stream = new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate'));
+  return new Uint8Array(await new Response(stream).arrayBuffer());
+}
 
 const rgb = (hex) => {
   const n = parseInt(hex.replace('#', ''), 16);
@@ -12,11 +21,7 @@ const rgb = (hex) => {
 
 const fontBytes = {};
 async function fontData(key) {
-  if (!fontBytes[key]) {
-    const raw = Uint8Array.from(atob(CARD_ASSETS.fonts[key].data), (ch) => ch.charCodeAt(0));
-    const stream = new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate'));
-    fontBytes[key] = new Uint8Array(await new Response(stream).arrayBuffer());
-  }
+  fontBytes[key] ||= await inflate(FONTS[key].data);
   return fontBytes[key];
 }
 
@@ -128,10 +133,44 @@ export class Raster {
     }
   }
 
+  /** A rectangle with round corners and smooth edges (r = half its size makes a pill or a dot). */
+  roundRect(x, y, w, h, r, colour) {
+    this.rect(x, y + r, w, h - 2 * r, colour);
+    for (let j = 0; j < r; j++) {
+      const dy = r - j - 0.5;
+      const inset = r - Math.sqrt(r * r - dy * dy);
+      const n = Math.ceil(inset);
+      for (const yy of [y + j, y + h - 1 - j]) {
+        this.rect(x + n, yy, w - 2 * n, 1, colour);
+        for (let i = Math.max(0, Math.floor(inset) - 2); i < n; i++) {
+          const a = Math.max(0, Math.min(1, r + 0.5 - Math.hypot(r - i - 0.5, dy)));
+          this.rect(x + i, yy, 1, 1, colour, a);
+          this.rect(x + w - 1 - i, yy, 1, 1, colour, a);
+        }
+      }
+    }
+  }
+
+  /** A picture from paper-assets.js, top left at x, y (layout units = pixels). colour: draw it all in one colour. */
+  async sprite(s, x, y, { colour = null, alpha = 1 } = {}) {
+    const data = await inflate(s.data);
+    const [cx0, cy0, cx1, cy1] = this.clipBox;
+    const ink = s.colours.map(([r, g, b, a]) => (a ? [this.colour(colour || [r, g, b]), (a / 8) * alpha] : null));
+    const x0 = Math.round(x); const y0 = Math.round(y);
+    for (let j = Math.max(0, cy0 - y0); j < Math.min(s.h, cy1 - y0); j++) {
+      for (let i = Math.max(0, cx0 - x0); i < Math.min(s.w, cx1 - x0); i++) {
+        const c = ink[data[j * s.w + i]];
+        if (!c) continue;
+        const p = (y0 + j) * this.w + x0 + i;
+        this.px[p] = c[1] >= 1 ? c[0] : this.blend(this.px[p], c[0], c[1]);
+      }
+    }
+  }
+
   measure(font, text, spacing = 0, scale = 1) {
-    const g = CARD_ASSETS.fonts[font].glyphs;
-    let w = 0;
-    for (const ch of text) w += (g[ch] || g['?'])[0] * scale + spacing;
+    const { glyphs: g, kern } = FONTS[font];
+    let w = 0; let prev = '';
+    for (const ch of text) { w += ((g[ch] || g['?'])[0] + (kern?.[prev + ch] || 0)) * scale + spacing; prev = ch; }
     return Math.max(0, w - spacing);
   }
 
@@ -140,9 +179,9 @@ export class Raster {
     const width = this.measure(font, text, spacing, scale);
     const { k, ox, oy } = this;
     // Sharp bitmap for this zoom when there is one, else the base bitmap in k-pixel blocks.
-    const hires = k > 1 && scale === 1 && CARD_ASSETS.fonts[`${font}@${k}`] ? `${font}@${k}` : null;
+    const hires = k > 1 && scale === 1 && FONTS[`${font}@${k}`] ? `${font}@${k}` : null;
     const key = hires || font;
-    const f = CARD_ASSETS.fonts[key];
+    const f = FONTS[key];
     const data = await fontData(key);
     const z = hires ? 1 : scale * k; // device pixels per bitmap pixel
     const adv = hires ? 1 : scale * k; // device pixels per glyph advance unit
@@ -150,7 +189,10 @@ export class Raster {
     const base = (y + oy) * k;
     const [cx0, cy0, cx1, cy1] = this.clipBox;
     const fg = this.colour(colour);
+    let prev = '';
     for (const ch of text) {
+      pen += (f.kern?.[prev + ch] || 0) * adv;
+      prev = ch;
       const [a0, bx, by, gw, gh, off] = f.glyphs[ch] || f.glyphs['?'];
       const gx = Math.round(pen + bx * z); const gy = Math.round(base + by * z);
       for (let j = 0; j < gh; j++) {

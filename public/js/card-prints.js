@@ -4,7 +4,7 @@
 //   import { printOffer } from '/js/card-prints.js';
 //   el.append(await printOffer({ code, from: 'reading' | 'account' }));
 //
-// The offer comes folded inside a closed <details> toggle ("+ Order this card as a print")
+// The offer comes folded inside a closed <details> toggle ("+ Order your pixel tarot card as a print")
 // so it never pulls attention from the reading or the cards around it.
 
 import { pay } from '/js/pay.js';
@@ -28,7 +28,7 @@ export async function printOffer(opts) {
   const fold = document.createElement('details');
   fold.className = 'cp-fold';
   const sum = document.createElement('summary');
-  sum.textContent = 'Order this card as a print';
+  sum.textContent = 'Order your pixel tarot card as a print';
   const box = await printBox(opts);
   if (!box.childElementCount) return box; // no prints on sale: no toggle either
   fold.append(sum, box);

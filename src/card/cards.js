@@ -4,12 +4,15 @@
 
 import { CARD_ASSETS } from './assets.js';
 import { Raster } from './render.js';
+import { paperCard } from './paper.js';
 import { STEM_INFO, BRANCH_INFO } from '../bazi.js';
 import { DAY_MASTERS } from '../content.js';
 
 export const CARD_VERSION = 3;
 // The four designs shown on Dec 18 (A-D); tarot is the default.
 export const CARD_STYLES = ['landscape', 'chart', 'tarot', 'poster'];
+// Every design comes in two looks: the pixel one (this file) and the paper-cut one (paper.js).
+export const CARD_LOOKS = ['paper', 'pixel'];
 export const W = 1080;
 export const H = 1920;
 
@@ -35,7 +38,7 @@ const CARD = { x: 150, y: 190, w: 780, h: 1360 };
 const WIN_X = CARD.x + 70; const WIN_W = 640;
 
 // Line breaks for the quote, by measured width.
-function wrap(r, font, text, width) {
+export function wrap(r, font, text, width) {
   const lines = [];
   let line = '';
   for (const word of text.split(' ')) {
@@ -47,7 +50,7 @@ function wrap(r, font, text, width) {
 }
 
 // The largest of the fonts that fits the width.
-const fit = (r, fonts, text, width, spacing = 0) => fonts.find((f) => r.measure(f, text, spacing) <= width) || fonts.at(-1);
+export const fit = (r, fonts, text, width, spacing = 0) => fonts.find((f) => r.measure(f, text, spacing) <= width) || fonts.at(-1);
 
 async function frame(r, stem, label) {
   // Dotted background, then the card, with the label above it.
@@ -114,8 +117,9 @@ async function footer(r, line) {
   await r.text('url', 'fourpillarsastro.com', W / 2, 1722, CREAM, { align: 'center' });
 }
 
-/** pillars: [year, month, day, hour], each { stem, branch } or null; style: one of CARD_STYLES. */
-export async function dayMasterCard({ pillars, style = 'tarot' }) {
+/** pillars: [year, month, day, hour], each { stem, branch } or null; style: one of CARD_STYLES; look: one of CARD_LOOKS. */
+export async function dayMasterCard({ pillars, style = 'tarot', look = 'pixel' }) {
+  if (look === 'paper') return paperCard(pillars, style);
   if (style === 'landscape') return landscapeCard(pillars);
   if (style === 'chart') return chartCard(pillars);
   if (style === 'poster') return posterCard(pillars);
@@ -222,10 +226,10 @@ export async function weekCard({ stem, forecast: f }) {
 // ---- The other three designs ------------------------------------------------------------
 
 const cap = (w) => w[0].toUpperCase() + w.slice(1);
-const dmName = (stem) => DAY_MASTERS[stem].name;
-const dmImage = (stem) => DAY_MASTERS[stem].image.toLowerCase(); // "the sun"
-const sign = (pillars) => `${cap(STEM_INFO[pillars[0].stem].element)} ${cap(BRANCH_INFO[pillars[0].branch].animal)}`;
-const plainPin = (stem) => CARD_TEXT[stem].pin.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+export const dmName = (stem) => DAY_MASTERS[stem].name;
+export const dmImage = (stem) => DAY_MASTERS[stem].image.toLowerCase(); // "the sun"
+export const sign = (pillars) => `${cap(STEM_INFO[pillars[0].stem].element)} ${cap(BRANCH_INFO[pillars[0].branch].animal)}`;
+export const plainPin = (stem) => CARD_TEXT[stem].pin.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 
 // The four-bar mark and the wordmark.
 async function logo(r, x, y, colour) {
@@ -244,7 +248,7 @@ function drawArt(r, stem, cx, bottom, maxW, maxH, recolour = null) {
 }
 
 // Element tally of the visible characters.
-function elementCounts(pillars) {
+export function elementCounts(pillars) {
   const c = { wood: 0, fire: 0, earth: 0, metal: 0, water: 0 };
   for (const p of pillars) if (p) { c[STEM_INFO[p.stem].element]++; c[BRANCH_INFO[p.branch].element]++; }
   return c;

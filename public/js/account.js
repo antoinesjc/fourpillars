@@ -4,7 +4,7 @@
 // Talks to /api/account/* (src/account.js).
 import { wirePlaceSearch } from '/js/signup.js';
 import { visit } from '/js/hit.js';
-import { cardButtons, CARD_V } from '/js/share-card.js';
+import { cardButtons, cardInfo, cardLooks } from '/js/share-card.js';
 import { printOffer } from '/js/card-prints.js';
 import { renderCollection, collectionMarkup } from '/js/collection.js';
 import { renderLucky, renderPeople, renderInvites } from '/js/people.js';
@@ -205,21 +205,28 @@ ${d.collection?.saying ? '<p><button type="button" class="rd-btn" id="sg-wear">W
   });
 }
 
-// Story cards: the four designs of the Day Master card.
+// Story cards: the four designs of the Day Master card, each in the paper-cut and the pixel style.
 const STYLES = [['landscape', 'Landscape'], ['chart', 'Chart'], ['tarot', 'Tarot'], ['poster', 'Poster']];
 function renderCards(d) {
   const box = $('ac-cards');
   if (!d.chart || !d.designCode) { box.hidden = true; return; }
   const dm = d.chart.dayMaster;
   const name = `${cap(dm.polarity)} ${cap(dm.element)}`;
-  box.innerHTML = '<div class="ac-head"><h2>My cards</h2><span class="rd-small">Four designs, sized for Instagram and TikTok stories</span></div><div class="sc-grid"></div>';
+  box.innerHTML = '<div class="ac-head"><h2>My cards</h2><span class="rd-small">Four designs in two styles, sized for Instagram and TikTok stories. Swipe a card to change the style.</span></div><div class="sc-grid"></div>';
   const grid = box.querySelector('.sc-grid');
-  for (const [style, title] of STYLES) {
-    const url = `/api/card/dm/${d.designCode}.png?style=${style}&v=${CARD_V}`;
+  const buttons = STYLES.map(() => document.createElement('div'));
+  const looks = cardLooks((look) => {
+    for (const [i, [style]] of STYLES.entries()) {
+      buttons[i].replaceChildren(cardButtons({ ...cardInfo(d.designCode, style, look, name), text: `I'm ${name} (${dm.stem}). Which Day Master are you? fourpillarsastro.com` }));
+    }
+  });
+  grid.before(looks.element);
+  for (const [i, [style, title]] of STYLES.entries()) {
     const fig = document.createElement('figure');
     fig.className = 'sc-fig';
-    fig.innerHTML = `<img class="sc-img" src="${url}" alt="${esc(name)} Day Master card, ${title.toLowerCase()} design" width="540" height="960" loading="lazy"><figcaption class="rd-label">${title}</figcaption>`;
-    fig.append(cardButtons({ url, filename: `four-pillars-${name.toLowerCase().replace(' ', '-')}-${style}.png`, text: `I'm ${name} (${dm.stem}). Which Day Master are you? fourpillarsastro.com`, label: `dm-${style}` }));
+    fig.innerHTML = `<figcaption class="rd-label">${title}</figcaption>`;
+    fig.prepend(looks.card((look) => cardInfo(d.designCode, style, look, name).url, `${name} Day Master card, ${title.toLowerCase()} design`));
+    fig.append(buttons[i]);
     grid.append(fig);
   }
   box.hidden = false;
