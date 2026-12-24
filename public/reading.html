@@ -74,7 +74,7 @@
 </div>
 </section>
 
-<section class="rd-wrap" id="more" style="padding-top: 88px">
+<section class="rd-wrap" id="more" hidden style="padding-top: 88px">
 <div class="fm">
 <div class="fm-head">
 <div class="fm-headline"><span class="rd-label" style="color: #A33A2C">FREE WITH AN ACCOUNT · 免費</span>
@@ -82,9 +82,9 @@
 <p>Create a free account and you also get all of this, made from the birth details you just entered. It costs nothing.</p>
 </div>
 <div class="fm-main">
-<article class="fm-tile"><div class="fm-art is-card"><img src="/api/card/dm/12-29-47-29.png?style=landscape&amp;v=3&amp;preview=1" alt=""><img src="/api/card/dm/12-29-47-29.png?style=poster&amp;v=3&amp;preview=1" alt=""><img src="/api/card/dm/12-29-47-29.png?style=tarot&amp;v=3&amp;preview=1" alt="Your Yin Metal Day Master card"></div>
-<h3>Your Day Master card</h3><p>The jewel, with your eight characters. Four designs to download and share.</p></article>
-<article class="fm-tile"><div class="fm-art is-week"><span class="rd-label">YOUR WEEK AHEAD</span><div class="ac-days"><div class="ac-day"><b>MON</b><span class="cjk">丙<br>子</span><i class="fm-px" aria-hidden="true"></i></div><div class="ac-day"><b>TUE</b><span class="cjk">丁<br>丑</span><i class="fm-px" aria-hidden="true"></i></div><div class="ac-day"><b>WED</b><span class="cjk">戊<br>寅</span><i class="fm-px" aria-hidden="true"></i></div><div class="ac-day"><b>THU</b><span class="cjk">己<br>卯</span><i class="fm-px" aria-hidden="true"></i></div><div class="ac-day"><b>FRI</b><span class="cjk">庚<br>辰</span><i class="fm-px" aria-hidden="true"></i></div><div class="ac-day"><b>SAT</b><span class="cjk">辛<br>巳</span><i class="fm-px" aria-hidden="true"></i></div><div class="ac-day"><b>SUN</b><span class="cjk">壬<br>午</span><i class="fm-px" aria-hidden="true"></i></div></div><p class="fm-line"><b>Best day</b><i class="fm-px"></i></p><p class="fm-line"><b>Go easy on</b><i class="fm-px"></i></p></div>
+<article class="fm-tile"><div class="fm-art is-card" id="fm-cards"></div>
+<h3>Your Day Master card</h3><p id="fm-card-text"></p></article>
+<article class="fm-tile"><div class="fm-art is-week"><span class="rd-label">YOUR WEEK AHEAD</span><div class="ac-days" id="fm-week" aria-hidden="true"></div><p class="fm-line"><b>Best day</b><i class="fm-px" role="img" aria-label="hidden until you create an account"></i></p><p class="fm-line"><b>Go easy on</b><i class="fm-px" role="img" aria-label="hidden until you create an account"></i></p></div>
 <h3>Your weekly reading</h3><p>Every Sunday by email: your best day, the day to go easy, and why.</p></article>
 <article class="fm-tile"><div class="fm-art is-saying"><div class="sg-scroll" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>
 <h3>Your Chinese saying</h3><p>One old saying that represents you, with its meaning and its story.</p></article>
@@ -94,7 +94,7 @@
 <li><span class="la-icon" aria-hidden="true" style="background: #5E8A5C">吉</span><div><b>Your lucky things</b><span>Colours, numbers and directions</span></div></li>
 <li><span class="la-icon" aria-hidden="true" style="background: #A33A2C">合</span><div><b>Your people</b><span>Compare charts with family and friends</span></div></li>
 </ul>
-<div class="fm-cta"><a class="rd-btn" href="/account">+ CREATE MY FREE ACCOUNT</a><p class="rd-small">No payment details, no password. Your chart is saved at the same time. Already have an account? <a href="/account">Log in</a></p></div>
+<div class="fm-cta"><a class="rd-btn" id="fm-link" href="/account">+ CREATE MY FREE ACCOUNT</a><p class="rd-small">No payment details, no password. Your chart is saved at the same time. Already have an account? <a href="/account">Log in</a></p></div>
 </div>
 </section>
 
@@ -132,8 +132,8 @@
 <p class="rd-label">YOUR CHINESE SAYING</p>
 <h2>One old Chinese saying represents you.</h2>
 <p>It’s matched to your Day Master and to how strong it is in your chart. It comes with its meaning, its story, and the moment to say it to yourself.</p>
-<p style="margin-top: 6px"><a class="rd-btn" id="rd-saying-link" href="/account?then=saying">+ CREATE A FREE ACCOUNT TO SEE IT</a></p>
-<p class="rd-small" id="rd-saying-note">Free, no card needed. Your chart is saved at the same time.</p>
+<p style="margin-top: 6px"><a class="rd-btn" id="rd-saying-link" href="/account#ac-saying">SEE MY SAYING →</a></p>
+<p class="rd-small" id="rd-saying-note">It’s on your account page, for the chart you saved there.</p>
 </div>
 </div>
 </section>

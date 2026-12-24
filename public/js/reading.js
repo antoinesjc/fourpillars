@@ -157,7 +157,7 @@ function render({ chart, reading, collection, place }) {
 
   $('rd-result').hidden = false;
   $('rd-spacer').hidden = true;
-  showSavePrompt();
+  showSavePrompt(chart, collection.code, dm);
 }
 
 // One card per life area: plain verdict first, the reason and the BaZi term last.
@@ -216,20 +216,40 @@ function renderShare(code, dm) {
   printOffer({ code, from: 'reading' }).then((el) => $('rd-prints').replaceChildren(el)).catch(() => {});
 }
 
-// Not signed in (no fp_in cookie): a banner on top offers a free account that saves this chart.
-// The link carries the birth details, so /account opens with them filled in.
-function showSavePrompt() {
+// The day pillars (干支) of next Monday to Sunday, the week the first Sunday email covers.
+// Same cycle as dayPillar() in src/forecast.js: 1970-01-01 was 辛巳, number 17 of 60 counting from 0.
+function nextWeek(now = new Date()) {
+  const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000;
+  const monday = today + 7 - ((now.getDay() + 6) % 7);
+  return ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'].map((dow, i) => {
+    const n = (monday + i + 17) % 60;
+    return { dow, stem: '甲乙丙丁戊己庚辛壬癸'[n % 10], branch: '子丑寅卯辰巳午未申酉戌亥'[n % 12] };
+  });
+}
+
+// What a free account adds, shown with this chart's own card and the week ahead.
+function renderMore(chart, code, dm) {
+  const card = (style, alt) => `<img src="/api/card/dm/${code}.png?style=${style}&v=${CARD_V}&preview=1" alt="${esc(alt)}" width="540" height="960" loading="lazy">`;
+  $('fm-cards').innerHTML = card('landscape', '') + card('poster', '') + card('tarot', `Your ${dm.name} Day Master card`);
+  $('fm-card-text').textContent = `${dm.image}, with your ${chart.pillars.hour ? 'eight' : 'six'} characters. Four designs to download and share.`;
+  $('fm-week').innerHTML = nextWeek().map((d) => `<div class="ac-day"><b>${d.dow}</b><span class="cjk">${d.stem}<br>${d.branch}</span><i class="fm-px"></i></div>`).join('');
+  $('more').hidden = false;
+}
+
+// Not signed in (no fp_in cookie): a banner on top and a section after the pillars offer a free
+// account. The links carry the birth details, so /account opens with them filled in.
+function showSavePrompt(chart, code, dm) {
   if (/(?:^|;\s*)fp_in=1/.test(document.cookie)) {
     $('rd-acc-link').textContent = 'OPEN MY ACCOUNT →';
-    $('rd-saying-link').textContent = 'SEE MY SAYING →';
-    $('rd-saying-note').textContent = 'It’s on your account page, for the chart you saved there.';
+    $('rd-saying').hidden = false;
     return;
   }
   const q = new URLSearchParams();
   for (const k of ['date', 'time', 'place', 'tz', 'solar']) if (params.get(k)) q.set(k, params.get(k));
   $('rd-save-link').href = `/account?${q}`;
   $('rd-acc-link').href = `/account?${q}`;
-  $('rd-saying-link').href = `/account?${q}&then=saying`;
+  $('fm-link').href = `/account?${q}`;
+  renderMore(chart, code, dm);
   $('rd-save').hidden = false;
 }
 
