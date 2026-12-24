@@ -53,5 +53,5 @@ send({ kind: 'view', entry: entry ? 1 : 0, ref: entry ? ref.replace(/^(www|m|l|l
 
 // Signed in (fp_in cookie, set with the account session): the menu says "my account".
 if (/(?:^|;\s*)fp_in=1/.test(document.cookie)) {
-  for (const a of document.querySelectorAll('a[data-account-link]')) a.textContent = '> my account';
+  for (const a of document.querySelectorAll('a[data-account-link]')) a.textContent = a.dataset.signedIn || '> my account';
 }

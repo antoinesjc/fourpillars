@@ -25,7 +25,7 @@ The day changes at midnight (the 23:00 Rat hour keeps the same day pillar).
 
 | Path | What it is |
 | --- | --- |
-| `public/` | Static site: homepage (ported from the pixel design), `reading.html`, privacy, 404 |
+| `public/` | Static site: homepage (paper-cut design: `css/papercut.css`, art from `tools/papercut/`), `reading.html`, privacy, 404 |
 | `public/data/places.tsv` | 133k birthplaces (GeoNames, CC BY 4.0) with time zone and longitude; rebuild with `node scripts/build-places.mjs` |
 | `src/places.js` | Birthplace search (`/api/places`) and lookup |
 | `src/index.js` | Worker: `/api/reading`, `/api/subscribe`, `/api/interest`, `/api/unsubscribe`, `/api/design/*`, `/api/checkout`, `/api/stripe/webhook` |
