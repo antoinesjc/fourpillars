@@ -14,7 +14,7 @@
 //   Then scripts/shop-scenes/papercut.py for the shop photos.
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
-import { INK, PAPER, WHITE, ELEMENT, ANIMALS, base, colours, roughen, art, zh, cloud, sun, hills, mark, animalArt } from './merch-art.mjs';
+import { INK, PAPER, WHITE, ELEMENT, ANIMALS, BIG, base, colours, roughen, art, zh, cloud, sun, hills, mark, animalArt } from './merch-art.mjs';
 import { gate, lionHead } from './merch-motifs.mjs';
 import { dragonMarkup } from './dragon.mjs';
 import { reverseS } from './merch-dragon.mjs';
@@ -74,6 +74,21 @@ const grid = (cols, x, y, w, dy, k, black) => NAMES.map((a, i) => {
 // Animals on red cloth or card: light greys and gold, so no part sinks into the red.
 const onRed = (a, cx, cy, w) => art(`z-${a}`, { ...base, R: a === 'rabbit' || a === 'goat' ? GOLD : '#C9C9C6', D: '#6A6E74', G: a === 'snake' ? '#E4E3DF' : GOLD }, cx, cy, w);
 
+// Embroidery has a short list of thread colours and Printify swaps in the nearest (dark grey comes
+// out purple), so these use only black, white, thread grey and flat accents. White animals turn grey for
+// white cloth ('ink' files: stone, sand and white), and big black shapes turn white on black cloth.
+const THREAD = { wood: '#01784E', fire: '#CC3333', earth: '#A67843', metal: '#FFCC00', water: '#005397' }, GREY = '#96A1A8', BLACK = '#000000';
+const LIGHT_CLOTH = { rabbit: { C: GREY, R: WHITE }, goat: { C: GREY, G: BLACK, D: GREY }, rooster: { C: GREY, G: BLACK, D: GREY }, horse: { D: GREY } };
+const BLACK_CLOTH = { rat: { K: GREY, R: WHITE }, horse: { D: WHITE }, goat: { D: BLACK }, rooster: { D: BLACK }, rabbit: { R: GREY } };
+const stitched = (a, cx, cy, w, black) => {
+  const el = THREAD[ANIMALS[a][1]];
+  const accents = { snake: { R: el, G: GREY, C: el }, goat: { R: el, G: GREY }, rooster: { R: THREAD.fire, G: GREY }, dog: { R: el, G: GREY } };
+  const palette = { K: BLACK, C: WHITE, R: GREY, D: black ? GREY : BLACK, G: el, ...accents[a], ...(black ? BLACK_CLOTH : LIGHT_CLOTH)[a] };
+  const edit = black
+    ? (t) => (BIG[a] || []).reduce((u, d) => u.replaceAll(new RegExp(`(d="${d}[^"]*" fill=")${BLACK}`, 'g'), `$1${WHITE}`), t)
+    : (t) => t.replaceAll(`fill="${BLACK}" stroke="${BLACK}"`, `fill="${WHITE}" stroke="${BLACK}"`).replaceAll(`rx="12" ry="9" fill="${WHITE}"`, `rx="12" ry="9" fill="${GREY}"`); // white eyes; no white cheeks on the rabbit's edge
+  return art(`z-${a}`, palette, cx, cy, w, edit);
+};
 // On its own element's colour an animal's accents (horns, whiskers, a bridle, a tongue) would vanish, so they turn white.
 const ACCENT = { rat: { G: WHITE }, ox: { G: WHITE }, dragon: { G: WHITE }, horse: { G: WHITE }, snake: { R: WHITE, C: WHITE }, rooster: { G: '#55595F', D: '#8C8F92' } };
 const onElement = (a, cx, cy, w) => (ACCENT[a] ? art(`z-${a}`, { ...colours[a], ...ACCENT[a] }, cx, cy, w) : animalArt(a, cx, cy, w));
@@ -89,7 +104,7 @@ for (const [a, [char, el]] of Object.entries(ANIMALS)) {
       return `<rect width="${W}" height="${H}" fill="${PAPER}"/>${tile(W * 0.1, H * 0.075, W * 0.8, H * 0.79, c)}${zh(char, W / 2, H * 0.735, u * 0.27, WHITE)}${onElement(a, W / 2, H * 0.375, u * 0.64)}${mark(W / 2, H * 0.915, H * 0.016, INK)}`;
     }];
   }
-  for (const [name, black] of [['ink', false], ['cream', true]]) FILES[`more/emb-paper${a}-${name}`] = [[1200, 675], (W, H) => animalArt(a, W / 2, H / 2, H * 0.92, black)];
+  for (const name of ['ink', 'cream']) FILES[`more/emb-paper${a}-${name}`] = [[1200, 675], (W, H) => stitched(a, W / 2, H / 2, H * 0.92, name === 'cream')];
   FILES[`more/phone-paper${a}`] = [[1201, 2080], (W, H) => `<rect width="${W}" height="${H}" fill="${PAPER}"/>${disc(W / 2, H * 0.5, W * 0.84, c)}${hills(W, H, H * 0.13)}`
     + `${roughen(`<rect x="-60" y="${H * 0.955}" width="${W + 120}" height="${H * 0.1}" fill="${INK}"/>`, -60, H * 0.9, W + 120, H * 0.15, 8, 0.01, 4)}${onElement(a, W / 2, H * 0.49, W * 0.54)}${zh(char, W / 2, H * 0.775, W * 0.17, INK)}`];
   FILES[`more/sock-paper${a}`] = [[670, 2851], (W, H) => `<rect width="${W}" height="${H}" fill="${RED}"/>${cloud(W * 0.14, H * 0.09, W * 0.42, DEEP_RED, '#B9473D')}${cloud(W * 0.88, H * 0.3, W * 0.42, DEEP_RED, '#B9473D')}`
