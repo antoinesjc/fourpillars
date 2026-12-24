@@ -127,6 +127,10 @@ test('orders map to the same product keys as clicks, and to their chart', () => 
   assert.equal(orderKey({ design_code: 'fixed:animal-tiger', product: 'tee' }), 'zodiac-tee');
   assert.equal(orderKey({ design_code: 'fixed:paper-dragon', product: 'hoodie' }), 'paper-dragon-hoodie');
   assert.equal(orderKey({ design_code: 'fixed:paperanimal-goat', product: 'tee' }), 'paper-animal-tee');
+  assert.equal(orderKey({ design_code: 'fixed:paper-lionhead', product: 'hoodie' }), 'paper-lion-head-hoodie');
+  assert.equal(orderKey({ design_code: 'fixed:paperanimal-ox', product: 'crew' }), 'paper-animal-crewneck');
+  assert.equal(orderKey({ design_code: 'p4-56-33-43', product: 'mug' }), 'chart-mug');
+  assert.equal(orderKey({ design_code: 'ps1s', product: 'tee' }), 'saying-tee');
   assert.equal(orderKey({ design_code: 'card:4-56-33-43', product: 'tarot-poster' }), 'card-poster');
   assert.deepEqual(orderChart({ design_code: '4-56-33-43' }), { animal: 'dragon', dm: '丁' });
   assert.deepEqual(orderChart({ design_code: 'fixed:twelve' }), {});

@@ -103,7 +103,10 @@ const between = (col, r) => `date(${col}, '${TZ}') BETWEEN '${r.from}' AND '${r.
 export function orderKey(o) {
   const d = String(o.design_code || '');
   const p = String(o.product || '');
-  if (d.startsWith('fixed:paper')) return d.startsWith('fixed:paper-') ? `paper-dragon-${p}` : `paper-animal-${p}`;
+  if (d.startsWith('fixed:paper')) { // the slug of its page in the shop (public/js/shop.js)
+    const what = d.startsWith('fixed:paper-') ? d.slice(12).replace('lionhead', 'lion-head') : p === 'card' ? 'goat' : 'animal';
+    return `paper-${what}-${{ crew: 'crewneck', phone: 'phone-case', sticker: 'stickers', card: 'new-year-cards' }[p] || p}`;
+  }
   if (d.startsWith('fixed:')) return `${d.slice(6) === 'twelve' ? 'twelve' : 'zodiac'}-${p}`;
   if (d.startsWith('card:')) return `card-${p.replace(/^tarot-/, '')}`;
   if (/^p?s\d[sg]$/.test(d)) return `saying-${p}`;

@@ -1,7 +1,8 @@
 // Shop pieces that exist as real products in the Printify API shop (30106505), one per
 // animal, titled "Four Pillars: <Animal> <product> (site product, do not delete)". The art
 // and thread colours are set inside each Printify product, so an order only names the
-// product and a variant. Print files: scripts/build-more-merch.py -> public/merch/print/v1/more/.
+// product and a variant. Print files: scripts/build-more-merch.py (paper-cut pieces:
+// tools/papercut/merch.mjs) -> public/merch/print/v1/more/.
 //
 // Prices are US cents with free shipping: `price` for US addresses, `priceIntl` for the rest
 // (null: US only). Costs on 12 Dec 2026 (product + worst standard shipping, US / abroad):
@@ -36,20 +37,20 @@ const CREW = { sand: [25394, 25425, 25456, 25487, 25518, 25549], white: [25396, 
 
 export const MADE = {
   sticker: {
-    name: 'Sticker sheet', tab: 'Stickers', kind: 'Stickers', designs: ['twelve'],
+    name: 'Sticker sheet', tab: 'Stickers', kind: 'Stickers', designs: ['twelve', 'paper-twelve'],
     colour: { white: { label: 'White', swatch: '#FFFFFF' } }, ...one('12 stickers on one sheet'),
     variants: { white: { one: 244806 } },
     price: { default: 1900 }, priceIntl: { default: 2600 },
     photos: { white: 244806 }, cams: { front: 153196 },
-    art: () => 'sticker-sheet.png',
+    art: (a) => (a.startsWith('paper') ? 'sticker-sheet-paper.png' : 'sticker-sheet.png'),
   },
   card: {
-    name: 'New Year cards', tab: 'Cards', kind: 'Cards', designs: ['animal-goat'],
+    name: 'New Year cards', tab: 'Cards', kind: 'Cards', designs: ['animal-goat', 'paperanimal-goat'],
     colour: { red: { label: 'Red', swatch: '#A8322A' } }, ...one('10 cards with envelopes'),
     variants: { red: { one: 81859 } },
     price: { default: 3200 }, priceIntl: null, // Printify ships these to the US and Canada only, and Canada costs $33.69
     photos: { red: 81859 }, cams: { front: 66200, 'open-cover': 66261, 'inside-open': 66269, set: 57263, back: 66223, envelopes: 69612 },
-    art: () => 'card-outside.png',
+    art: (a) => (a.startsWith('paper') ? 'card-papergoat-outside.png' : 'card-outside.png'),
   },
   cap: {
     name: 'Embroidered cap', tab: 'Cap', kind: 'Caps',
@@ -72,7 +73,7 @@ export const MADE = {
     art: (a, c) => `emb-${a}-${c === 'black' ? 'cream' : 'ink'}.png`,
   },
   hoodie: {
-    name: 'Hoodie', tab: 'Hoodie', kind: 'Hoodies', designs: ['motif-gate', 'motif-lionhead', 'paper-dragon'],
+    name: 'Hoodie', tab: 'Hoodie', kind: 'Hoodies', designs: ['motif-gate', 'motif-lionhead', 'paper-dragon', 'paper-gate', 'paper-lionhead'],
     colour: { black: { label: 'Black', swatch: '#1E1E1E' }, sand: { label: 'Sand', swatch: '#DCD2BE' } },
     size: CREW_SIZES, sizeLabels: {},
     variants: Object.fromEntries(Object.entries(HOODIE).map(([c, ids]) => [c, Object.fromEntries(CREW_SIZES.map((s, i) => [s, ids[i]]))])),
@@ -102,37 +103,51 @@ export const MADE = {
 };
 
 // Printify product id for each piece and animal ('twelve' for the sticker sheet, motif names
-// such as 'cloud' for the motif designs in fixed.js).
+// such as 'cloud' for the motif designs in fixed.js). 'paper' in front: the paper-cut line, whose
+// products are titled "Four Pillars: Paper <Animal> <product> (site product, do not delete)".
 export const PRINTIFY_PRODUCTS = {
-  sticker: { twelve: '6b1ccc5ccf8c3ed42d00ee66' },
-  card: { goat: '6b1ccc5d7771576db509b2b9' },
+  sticker: { twelve: '6b1ccc5ccf8c3ed42d00ee66', papertwelve: '6b2d4ca2dee4526b870e14e5' },
+  card: { goat: '6b1ccc5d7771576db509b2b9', papergoat: '6b2d4ca3dee4526b870e14e6' },
   cap: {
     rat: '6b1cce1e106e39543402d49c', ox: '6b1cce3432f8c4fad2023213', tiger: '6b1cce36f675756e7d07de3e', rabbit: '6b1cce377771576db509b4f8',
     dragon: '6b1cce388827d9c11300aeda', snake: '6b1cce39f675756e7d07de42', horse: '6b1cce3a8827d9c11300aedc', goat: '6b1cce4e9b4f81664e0cebc7',
     monkey: '6b1cce4f7ee43857f0013709', rooster: '6b1cce50f675756e7d07de6e', dog: '6b1cce519b4f81664e0cebcb', pig: '6b1cce5232f8c4fad2023242',
+    paperrat: '6b2d4d6e168cb4c2df0834dd', paperox: '6b2d4dc13f838ad544090522', papertiger: '6b2d4dc276c910e07b019f8e', paperrabbit: '6b2d4d6f9cc42d2764006e4e',
+    paperdragon: '6b2d4d6d9cc42d2764006e4c', papersnake: '6b2d4dc3100185e3a109d46f', paperhorse: '6b2d4dc4168cb4c2df08351f', papergoat: '6b2d4dc5168cb4c2df083520',
+    papermonkey: '6b2d4d7073217c979708284c', paperrooster: '6b2d4dc6100185e3a109d475', paperdog: '6b2d4dc7956bac66e505aa12', paperpig: '6b2d4dc93f838ad544090529',
   },
   crew: {
     rat: '6b1cce60e340341f46062887', ox: '6b1cce7bed8d7d245209d34e', tiger: '6b1cce7ec4eb5e354901f28d', rabbit: '6b1cce7fe5091360bb0d52fb',
     dragon: '6b1cce81106e39543402d512', snake: '6b1cced08827d9c11300afbf', horse: '6b1ccef7f675756e7d07df6e', goat: '6b1ccefa8827d9c11300b007',
     monkey: '6b1ccefb8827d9c11300b00a', rooster: '6b1ccefd7af0efc5df022000', dog: '6b1cceff7ee43857f00137db', pig: '6b1ccf007af0efc5df022010',
+    paperrat: '6b2d4e1d9cc42d2764006ed5', paperox: '6b2d4e1e100185e3a109d4a8', papertiger: '6b2d4e2073217c97970828ff', paperrabbit: '6b2d4e225a1b2f2c32088914',
+    paperdragon: '6b2d4e2443e6cb4e530029c6', papersnake: '6b2d4e259cc42d2764006ee3', paperhorse: '6b2d4e2743e6cb4e530029cf', papergoat: '6b2d4e2943e6cb4e530029d1',
+    papermonkey: '6b2d4e2b43e6cb4e530029d5', paperrooster: '6b2d4e2d43e6cb4e530029d8', paperdog: '6b2d4e2f43e6cb4e530029db', paperpig: '6b2d4e30168cb4c2df083575',
   },
-  hoodie: { gate: '6b20a031a9fae8508c0e85da', lionhead: '6b20a033f78814ddfa0d3e95', paperdragon: '6b2d41563f838ad54408fccc' },
+  hoodie: { gate: '6b20a031a9fae8508c0e85da', lionhead: '6b20a033f78814ddfa0d3e95', paperdragon: '6b2d41563f838ad54408fccc',
+    papergate: '6b2d4ca4956bac66e505a905', paperlionhead: '6b2d4ca6956bac66e505a907' },
   phone: {
     rat: '6b1ccf0e7771576db509b618', ox: '6b1ccf42106e39543402d658', tiger: '6b1ccf448827d9c11300b093', rabbit: '6b1ccf457af0efc5df02206c',
     dragon: '6b1ccf47106e39543402d65f', snake: '6b1ccf49106e39543402d661', horse: '6b1ccf4b106e39543402d665', goat: '6b1ccf77b0f79b8c1a0a4182',
     monkey: '6b1ccf79106e39543402d69f', rooster: '6b1ccf7b106e39543402d6a7', dog: '6b1ccf7d106e39543402d6ac', pig: '6b1ccf7f8827d9c11300b0e5',
+    paperrat: '6b2d4eb59cc42d2764006f46', paperox: '6b2d4eb73f838ad5440905d7', papertiger: '6b2d4ca0100185e3a109d3a0', paperrabbit: '6b2d4eb9d4de587385002a58',
+    paperdragon: '6b2d4ebadee4526b870e1650', papersnake: '6b2d4ebc100185e3a109d4fa', paperhorse: '6b2d4ebe73217c97970829c1', papergoat: '6b2d4ebf168cb4c2df0835b9',
+    papermonkey: '6b2d4ec1d4de587385002a62', paperrooster: '6b2d4ec2956bac66e505aa98', paperdog: '6b2d4ec45a1b2f2c32088976', paperpig: '6b2d4ec65a1b2f2c32088977',
   },
   socks: {
     rat: '6b1ccf868827d9c11300b100', ox: '6b1ccf9e9b4f81664e0cedd4', tiger: '6b1ccfa0106e39543402d70a', rabbit: '6b1ccfa18827d9c11300b129',
     dragon: '6b1ccfa2b0f79b8c1a0a41e6', snake: '6b1ccfa39b4f81664e0cedd8', horse: '6b1ccfa5b0f79b8c1a0a41ea', goat: '6b1ccfbbfe65ec61e60fc2a2',
     monkey: '6b1ccfbcb0f79b8c1a0a4217', rooster: '6b1ccfbe8827d9c11300b15e', dog: '6b1ccfbffe65ec61e60fc2a7', pig: '6b1ccfc0fe65ec61e60fc2ab',
+    paperrat: '6b2d4dca3f838ad54409052b', paperox: '6b2d4dcb5a1b2f2c320888c8', papertiger: '6b2d4dcc100185e3a109d479', paperrabbit: '6b2d4dce3f838ad54409052e',
+    paperdragon: '6b2d4dcfd4de5873850029c4', papersnake: '6b2d4dd0075c93d28b10094e', paperhorse: '6b2d4dd1100185e3a109d47d', papergoat: '6b2d4c9edee4526b870e14e3',
+    papermonkey: '6b2d4dd23f838ad544090532', paperrooster: '6b2d4dd3956bac66e505aa1d', paperdog: '6b2d4dd5956bac66e505aa1f', paperpig: '6b2d4dd6d4de5873850029ca',
   },
 };
 
 export const MADE_COUNTRIES = TEE_COUNTRIES;
 
 // The key a piece's photos and Printify product go by: 'cap-dragon', 'sticker-twelve', 'cap-cloud'.
-export const madeKey = (product, design) => `${product}-${design === 'twelve' ? 'twelve' : design.replace(/^(animal|motif)-/, '').replace(/^paper-/, 'paper')}`;
+export const madeKey = (product, design) => `${product}-${design === 'twelve' ? 'twelve' : design.replace(/^(animal|motif)-/, '').replace(/^paper(animal)?-/, 'paper')}`;
 
 // Photos of one made piece for the mockup proxy: { colours: { colour: [productId, variantId] }, cameras }.
 export function madeMockup(key) {

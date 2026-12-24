@@ -13,14 +13,33 @@ const US_ZONE = /^America\/(New_York|Chicago|Denver|Phoenix|Los_Angeles|Anchorag
 const KIND = { tote: 'Totes', tee: 'Tees', hoodie: 'Hoodies', crew: 'Crewnecks', cap: 'Caps', print: 'Prints', mug: 'Mugs', phone: 'Phone cases', socks: 'Socks', sticker: 'Stickers', card: 'Cards' };
 
 // Each listing: a design (all twelve, one animal the buyer picks, one of the motifs, or the
-// paper-cut line: 'paper' is the dragon, 'paperanimal' an animal the buyer picks) on a product.
+// paper-cut line: 'paper' is one of its pieces, named in art, and 'paperanimal' an animal the buyer
+// picks) on a product.
 // demo/colour/cam choose the card photo.
 export const LISTINGS = [
-  { slug: 'paper-dragon-hoodie', design: 'paper', product: 'hoodie', zh: '龍', title: 'Paper-cut dragon hoodie', sub: 'Dragon and pale sun, in full colour', colour: 'black' },
+  { slug: 'paper-dragon-hoodie', design: 'paper', art: 'dragon', product: 'hoodie', zh: '龍', title: 'Paper-cut dragon hoodie', sub: 'Dragon and pale sun, in full colour', colour: 'black' },
   { slug: 'paper-animal-tee', design: 'paperanimal', product: 'tee', zh: '生肖', title: 'Paper-cut animal tee', sub: 'Choose your animal', demo: 'goat', colour: 'black' },
-  { slug: 'paper-dragon-tee', design: 'paper', product: 'tee', zh: '龍', title: 'Paper-cut dragon tee', sub: 'Dragon and pale sun, in full colour', colour: 'ivory' },
-  { slug: 'paper-dragon-print', design: 'paper', product: 'print', zh: '龍', title: 'Paper-cut dragon print', sub: 'Dragon over the hills' },
-  { slug: 'paper-dragon-mug', design: 'paper', product: 'mug', zh: '龍', title: 'Paper-cut dragon mug', sub: 'A dragon on both sides' },
+  { slug: 'paper-dragon-tee', design: 'paper', art: 'dragon', product: 'tee', zh: '龍', title: 'Paper-cut dragon tee', sub: 'Dragon and pale sun, in full colour', colour: 'ivory' },
+  { slug: 'paper-dragon-print', design: 'paper', art: 'dragon', product: 'print', zh: '龍', title: 'Paper-cut dragon print', sub: 'Dragon over the hills' },
+  { slug: 'paper-dragon-mug', design: 'paper', art: 'dragon', product: 'mug', zh: '龍', title: 'Paper-cut dragon mug', sub: 'A dragon on both sides' },
+  { slug: 'paper-animal-tote', design: 'paperanimal', product: 'tote', zh: '生肖', title: 'Paper-cut animal tote', sub: 'Choose your animal', demo: 'tiger' },
+  { slug: 'paper-animal-print', design: 'paperanimal', product: 'print', zh: '生肖', title: 'Paper-cut animal print', sub: 'Choose your animal', demo: 'horse' },
+  { slug: 'paper-animal-mug', design: 'paperanimal', product: 'mug', zh: '生肖', title: 'Paper-cut animal mug', sub: 'Choose your animal', demo: 'rabbit' },
+  { slug: 'paper-animal-crewneck', design: 'paperanimal', product: 'crew', zh: '生肖', title: 'Paper-cut animal crewneck', sub: 'Embroidered, choose your animal', demo: 'monkey', colour: 'sand' },
+  { slug: 'paper-animal-cap', design: 'paperanimal', product: 'cap', zh: '生肖', title: 'Paper-cut animal cap', sub: 'Embroidered, choose your animal', demo: 'dragon', colour: 'black' },
+  { slug: 'paper-animal-phone-case', design: 'paperanimal', product: 'phone', zh: '生肖', title: 'Paper-cut phone case', sub: 'Choose your animal', demo: 'tiger' },
+  { slug: 'paper-animal-socks', design: 'paperanimal', product: 'socks', zh: '生肖', title: 'Paper-cut red socks', sub: 'Choose your animal', demo: 'goat' },
+  { slug: 'paper-twelve-tee', design: 'paper', art: 'twelve', product: 'tee', zh: '十二', title: 'Paper-cut Twelve tee', sub: 'All twelve animals', colour: 'black' },
+  { slug: 'paper-twelve-tote', design: 'paper', art: 'twelve', product: 'tote', zh: '十二', title: 'Paper-cut Twelve tote', sub: 'All twelve animals' },
+  { slug: 'paper-twelve-print', design: 'paper', art: 'twelve', product: 'print', zh: '十二', title: 'Paper-cut Twelve print', sub: 'All twelve animals' },
+  { slug: 'paper-twelve-stickers', design: 'paper', art: 'twelve', product: 'sticker', zh: '十二', title: 'Paper-cut sticker sheet', sub: 'All twelve animals' },
+  { slug: 'paper-cloud-tee', design: 'paper', art: 'cloud', product: 'tee', zh: '祥雲', title: 'Paper-cut cloud tee', sub: 'Cloud and pale sun, no words', colour: 'black' },
+  { slug: 'paper-cloud-tote', design: 'paper', art: 'cloud', product: 'tote', zh: '祥雲', title: 'Paper-cut cloud tote', sub: 'Cloud and pale sun, no words' },
+  { slug: 'paper-gate-tee', design: 'paper', art: 'gate', product: 'tee', zh: '牌坊', title: 'Paper-cut gate tee', sub: 'Red temple gate, no words', colour: 'ivory' },
+  { slug: 'paper-gate-hoodie', design: 'paper', art: 'gate', product: 'hoodie', zh: '牌坊', title: 'Paper-cut gate hoodie', sub: 'Red temple gate, no words', colour: 'black' },
+  { slug: 'paper-lion-head-tee', design: 'paper', art: 'lionhead', product: 'tee', zh: '醒獅', title: 'Paper-cut lion head tee', sub: 'Lion-dance head, no words', colour: 'black' },
+  { slug: 'paper-lion-head-hoodie', design: 'paper', art: 'lionhead', product: 'hoodie', zh: '醒獅', title: 'Paper-cut lion head hoodie', sub: 'Lion-dance head, no words', colour: 'sand' },
+  { slug: 'paper-goat-new-year-cards', design: 'paperanimal', fixed: 'goat', product: 'card', zh: '丁未', title: 'Paper-cut Year of the Goat cards', sub: 'Ten cards for Lunar New Year 2027' },
   { slug: 'twelve-tote', design: 'twelve', product: 'tote', zh: '十二', title: 'The Twelve tote', sub: 'All twelve animals', cam: 'context-front' },
   { slug: 'zodiac-tote', design: 'animal', product: 'tote', zh: '生肖', title: 'Zodiac animal tote', sub: 'Choose your animal', demo: 'tiger', cam: 'lifestyle-front' },
   { slug: 'twelve-tee', design: 'twelve', product: 'tee', zh: '十二', title: 'The Twelve tee', sub: 'All twelve animals', cam: 'person-4-front' },
@@ -54,13 +73,16 @@ async function catalog() {
 }
 
 const isPaper = (l) => l.design === 'paper' || l.design === 'paperanimal';
+// The same piece in the other style: the paper-cut Twelve tote for the pixel one, and back.
+const piece = (l) => `${l.design === 'paper' ? l.art : l.design === 'paperanimal' ? 'animal' : l.motif || l.design} ${l.product}`;
+const otherStyle = (l) => LISTINGS.find((x) => isPaper(x) !== isPaper(l) && piece(x) === piece(l));
 const picks = (l) => (l.design === 'animal' || l.design === 'paperanimal') && !l.fixed; // the buyer chooses the animal
-const designId = (l, animal) => (l.design === 'twelve' ? 'twelve' : l.design === 'paper' ? 'paper-dragon' : l.design === 'paperanimal' ? `paperanimal-${animal || l.demo}` : l.design === 'motif' ? `motif-${l.motif}` : `animal-${l.fixed || animal || l.demo}`);
-const bare = (design) => design.replace(/^(animal|motif)-/, '').replace(/^paper-/, 'paper');
+const designId = (l, animal) => (l.design === 'twelve' ? 'twelve' : l.design === 'paper' ? `paper-${l.art}` : l.design === 'paperanimal' ? `paperanimal-${l.fixed || animal || l.demo}` : l.design === 'motif' ? `motif-${l.motif}` : `animal-${l.fixed || animal || l.demo}`);
+const bare = (design) => design.replace(/^(animal|motif)-/, '').replace(/^paper(animal)?-/, 'paper');
 // Made pieces (cap, crewneck, ...) are Printify products of their own, one per animal.
 const photoKey = (cat, product, design) => (cat.products[product].made || (design === 'paper-dragon' && product === 'mug') ? `${product}-${bare(design)}` : product);
 const printFile = (cat, design, product, colour, size) => (cat.products[product].made
-  ? `/merch/print/v${cat.v}/more/${cat.products[product].art[colour].replace('{a}', bare(design))}`
+  ? `/merch/print/v${cat.v}/more/${design.startsWith('paper') ? cat.products[product].artPaper[colour].replace('{a}', bare(design).slice(5)) : cat.products[product].art[colour].replace('{a}', bare(design))}`
   : `/merch/print/v${cat.v}/${design}/${product}-${colour}${product === 'print' ? `-${size}` : ''}.png`);
 // Branded rice-paper photo of each piece in each colour (scripts/shop-scenes/build.py).
 const SCENE_VERSION = 1;
@@ -87,14 +109,18 @@ const regionSwitch = () => `<span>SHIP TO</span>${[['us', 'United States'], ['in
 export async function initShopGrid() {
   const cat = await catalog();
   let kind = KIND[location.hash.slice(1)] ? location.hash.slice(1) : 'all';
+  let style = 'all';
+  const inStyle = (l) => style === 'all' || isPaper(l) === (style === 'paper');
   const draw = () => {
+    $('shop-style').innerHTML = `<span>STYLE</span>${[['all', 'All'], ['paper', 'Paper-cut'], ['pixel', 'Pixel']].map(([id, label]) => `<button type="button" class="zc-choice" data-style="${id}" aria-pressed="${id === style}">${label}</button>`).join('')}`;
     $('shop-filters').innerHTML = [['all', 'All'], ...Object.entries(KIND)].map(([id, label]) => `<button type="button" class="shop-filter" data-kind="${id}" aria-pressed="${id === kind}">${label}</button>`).join('');
     $('shop-region').innerHTML = regionSwitch();
     const own = `<a class="shop-card shop-card-own" href="/#chart" data-kind="tee"><span class="shop-card-zh" style="font-size: 30px">年 月 日 時</span><span style="font-size: 18px; letter-spacing: .03em">Your own four pillars</span><span style="font-size: 14px; color: #CFCFCB">Enter your birth date for a free reading, then put your animal and your eight characters on a tee, print, mug or journal.</span><span style="font-size: 12px; letter-spacing: .03em">GET MY READING ›</span></a>`;
-    $('shop-grid').innerHTML = LISTINGS.filter((l) => kind === 'all' || l.product === kind).map((l) => card(cat, l)).join('') + (kind === 'all' ? own : '');
+    $('shop-grid').innerHTML = LISTINGS.filter((l) => (kind === 'all' || l.product === kind) && inStyle(l)).map((l) => card(cat, l)).join('') + (kind === 'all' ? own : '');
     fitStills($('shop-grid'));
   };
   $('shop-filters').addEventListener('click', (ev) => { const b = ev.target.closest('[data-kind]'); if (b) { kind = b.dataset.kind; history.replaceState(null, '', kind === 'all' ? '/shop' : `/shop#${kind}`); draw(); } });
+  $('shop-style').addEventListener('click', (ev) => { const b = ev.target.closest('[data-style]'); if (b) { style = b.dataset.style; draw(); } });
   $('shop-region').addEventListener('click', (ev) => { const b = ev.target.closest('[data-region]'); if (b) { setRegion(b.dataset.region); draw(); } });
   draw();
 }
@@ -126,7 +152,7 @@ export async function initProduct() {
   const state = {
     animal: l.design === 'animal' || l.design === 'paperanimal' ? (zh[q.get('animal')] ? q.get('animal') : l.demo) : null,
     colour: p.colours.some((c) => c.id === q.get('colour')) ? q.get('colour') : (l.colour || p.colours[0].id),
-    size: p.defaultSize || p.sizes[l.product === 'tee' ? 1 : 0].id,
+    size: p.sizes.some((s) => s.id === q.get('size')) ? q.get('size') : p.defaultSize || p.sizes[l.product === 'tee' ? 1 : 0].id,
   };
   const reg = () => (usOnly(p) ? 'us' : region);
   document.title = `${l.title} · Four Pillars`;
@@ -134,8 +160,20 @@ export async function initProduct() {
   $('pd-size-opt').querySelector('.zc-optlabel').textContent = p.sizeName || 'SIZE';
   $('pd-kind').href = `/shop#${l.product}`;
   $('pd-details').innerHTML = DETAILS[l.product].concat([['SHIPPING', 'Free. Printed to order and shipped in 1 to 3 weeks']]).map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('');
-  $('pd-more').innerHTML = LISTINGS.filter((x) => (isPaper(l) ? isPaper(x) : x.design === l.design && x.motif === l.motif) && x.slug !== l.slug).map((x) => card(cat, x)).join('');
+  $('pd-more').innerHTML = LISTINGS.filter((x) => x.design === l.design && x.motif === l.motif && x.art === l.art && x.slug !== l.slug).map((x) => card(cat, x)).join('');
   fitStills($('pd-more'));
+  const other = otherStyle(l);
+  $('pd-style-opt').hidden = !other;
+  if (other) {
+    $('pd-styles').innerHTML = [['Paper-cut', true], ['Pixel', false]].map(([label, paper]) => (paper === isPaper(l)
+      ? `<button type="button" class="zc-choice" aria-pressed="true">${label}</button>`
+      : `<a class="zc-choice" href="/shop/${other.slug}">${label}</a>`)).join('');
+    // Keep the animal, colour and size when changing style.
+    $('pd-styles').addEventListener('click', (ev) => {
+      const a = ev.target.closest('a');
+      if (a) a.search = new URLSearchParams({ ...(picks(l) && { animal: state.animal }), colour: state.colour, size: state.size }).toString();
+    });
+  }
   if (picks(l)) {
     const icon = (a) => (isPaper(l) ? `<img class="pc" src="/img/papercut/animals/${a}.webp" alt="" width="200" height="200">` : $('animal-svgs').querySelector(`[data-a=${a}]`).innerHTML);
     $('pd-animal-opt').hidden = false;
@@ -147,7 +185,7 @@ export async function initProduct() {
     const title = picks(l) ? `${isPaper(l) ? 'Paper-cut' : 'The'} ${isPaper(l) ? state.animal : cap(state.animal)} ${p.tab.toLowerCase()}` : l.title;
     $('pd-zh').textContent = picks(l) ? zh[state.animal] : l.zh;
     $('pd-title').textContent = title;
-    $('pd-desc').textContent = cat.descriptions[l.design][l.product].replace('{m}', cat.motifNames?.[l.motif] || '');
+    $('pd-desc').textContent = (cat.descriptions[design()] || cat.descriptions[l.design])[l.product].replace('{m}', cat.motifNames?.[l.motif] || '');
     for (const b of $('pd-animals').children) b.setAttribute('aria-pressed', String(b.dataset.animal === state.animal));
     $('pd-colour-opt').hidden = p.colours.length < 2;
     $('pd-size-opt').hidden = p.sizes.length < 2;
@@ -165,7 +203,7 @@ export async function initProduct() {
     const old = $('pd-media').querySelector('.zc-track');
     const shot = old ? Math.round(old.scrollLeft / Math.max(1, old.clientWidth)) : 0;
     // The paper-cut mug has its own Printify photos, so nothing is drawn over them.
-    const art = l.design === 'paper' && l.product === 'mug' ? null : printFile(cat, design(), l.product, state.colour, l.product === 'print' ? '12x16' : state.size);
+    const art = design() === 'paper-dragon' && l.product === 'mug' ? null : printFile(cat, design(), l.product, state.colour, l.product === 'print' ? '12x16' : state.size);
     $('pd-media').innerHTML = gallery(l.product, state.colour, art, title, photoKey(cat, l.product, design()), scenePhoto(design(), l.product, state.colour), isPaper(l) ? 'paper' : '');
     $('pd-media').classList.add('zc-stage-photo');
     wireGallery($('pd-media'), () => {
