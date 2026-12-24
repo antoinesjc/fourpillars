@@ -1,5 +1,5 @@
 /* Paper-cut style (homepage). Art: tools/papercut/. Ink, white and greys; colour is kept for the five elements
-   (wood green, fire red, earth gold, metal grey, water blue), the main button and whatever is hovered. */
+   (wood green, fire red, earth gold, metal grey, water blue), the main button, the hero dragon and whatever is hovered. */
 :root{--ink:#17191C;--paper:#FFF;--sand:#F3F2EE;--stone:#DDDCD8;--ash:#5B5F65;--fire:#CF3F27;--fire-d:#9C2818;
 --c-wood:#257A4C;--c-fire:#CF3F27;--c-earth:#C27A12;--c-metal:#7C8790;--c-water:#2F6FB0;
 --t-wood:#CBE3CC;--t-fire:#F7CDBD;--t-earth:#F7E3AE;--t-metal:#D9DEE2;--t-water:#C3DAEE}
@@ -67,9 +67,7 @@ h3{margin:0;font-weight:800;font-size:23px;line-height:1.2}
 .pillar .zh{top:14.5%;font-size:13.2cqw;line-height:1.13}
 .pillar b{color:#fff}
 .dragon{position:absolute;left:-8%;bottom:-1%;width:117%;z-index:4;overflow:visible}
-.dragon path{transition:fill .35s}
-.dragon .b{fill:#3A3D42}.dragon .d{fill:#232529}.dragon .m{fill:#A3A6A9}.dragon .g{fill:#D9D8D4}.dragon .h{fill:#85888C}.dragon .k{fill:var(--ink)}.dragon .c{fill:#fff}.dragon .r{fill:var(--fire)}.dragon .line{fill:none;stroke:var(--ink);stroke-width:4}
-.dragon:is(:hover,.lit) .b{fill:#2F8F5B}.dragon:is(:hover,.lit) .d{fill:#1C5E3B}.dragon:is(:hover,.lit) .m{fill:#DB472E}.dragon:is(:hover,.lit) :is(.g,.h){fill:#F0B53A}
+.dragon .b{fill:#2F8F5B}.dragon .d{fill:#1C5E3B}.dragon .m{fill:#DB472E}.dragon :is(.g,.h){fill:#F0B53A}.dragon .k{fill:var(--ink)}.dragon .c{fill:#fff}.dragon .r{fill:var(--fire)}.dragon .line{fill:none;stroke:var(--ink);stroke-width:4}
 .drift{position:absolute;top:33%;left:1%;width:30%}.drift.two{top:50%;left:74%;width:26%}
 .hills{--w:max(104vw,840px);height:clamp(110px,13.2vw,250px);margin-top:clamp(-150px,-7.8vw,-76px);position:relative;overflow:hidden}
 .hills i{position:absolute;top:0;bottom:-1px;left:calc(50% - var(--w)/2);width:var(--w);background:url(/img/papercut/hills-back.webp) 0 0/100% 100% no-repeat}

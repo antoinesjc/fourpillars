@@ -12,5 +12,5 @@ if (matchMedia('(hover: none)').matches) {
   const io = new IntersectionObserver((entries) => {
     for (const e of entries) e.target.classList.toggle('lit', e.isIntersecting);
   }, { rootMargin: '-38% 0px -38% 0px' });
-  for (const el of document.querySelectorAll('.dragon,.card,.tile,.lights')) io.observe(el);
+  for (const el of document.querySelectorAll('.card,.tile,.lights')) io.observe(el);
 }
