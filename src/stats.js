@@ -103,16 +103,19 @@ const between = (col, r) => `date(${col}, '${TZ}') BETWEEN '${r.from}' AND '${r.
 export function orderKey(o) {
   const d = String(o.design_code || '');
   const p = String(o.product || '');
-  if (d.startsWith('fixed:paper')) return d.startsWith('fixed:paper-') ? `paper-dragon-${p}` : `paper-animal-${p}`;
+  if (d.startsWith('fixed:paper')) { // the slug of its page in the shop (public/js/shop.js)
+    const what = d.startsWith('fixed:paper-') ? d.slice(12).replace('lionhead', 'lion-head') : p === 'card' ? 'goat' : 'animal';
+    return `paper-${what}-${{ crew: 'crewneck', phone: 'phone-case', sticker: 'stickers', card: 'new-year-cards' }[p] || p}`;
+  }
   if (d.startsWith('fixed:')) return `${d.slice(6) === 'twelve' ? 'twelve' : 'zodiac'}-${p}`;
   if (d.startsWith('card:')) return `card-${p.replace(/^tarot-/, '')}`;
-  if (/^s\d[sg]$/.test(d)) return `saying-${p}`;
+  if (/^p?s\d[sg]$/.test(d)) return `saying-${p}`;
   return `chart-${p}`;
 }
 /** Animal and Day Master of the chart an order was made from (none for shop designs). */
 export function orderChart(o) {
   const d = String(o.design_code || '');
-  const parsed = parseCode(d.startsWith('card:') ? d.slice(5) : d);
+  const parsed = parseCode(d.replace(/^card:/, '').replace(/^p/, ''));
   if (!parsed || parsed.columns.length < 3) return {};
   return { animal: parsed.animal, dm: parsed.columns[2].stem };
 }

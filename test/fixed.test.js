@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import { resolveFixed, fixedCatalog, parseFixed, ANIMALS, MOTIFS, PAPER, TOTE } from '../src/shop/fixed.js';
+import { resolveFixed, fixedCatalog, parseFixed, ANIMALS, MOTIFS, PAPER, PAPER_ANIMAL, TOTE } from '../src/shop/fixed.js';
 import { MADE, PRINTIFY_PRODUCTS, madeMockup } from '../src/shop/made.js';
+import { orderKey } from '../src/stats.js';
 import { fulfil } from '../src/shop/routes.js';
 
 const STRIPE = (p) => p * 0.029 + 30;
@@ -14,11 +15,11 @@ const COST = {
 };
 const BASE = { hoodie: (s) => ({ '2XL': 231, '3XL': 376 })[s] ?? 0, tee: (s) => ({ '2XL': 1389, '3XL': 1603 })[s] ?? 1265, crew: (s) => ({ '2XL': 2895, '3XL': 3119 })[s] ?? 2674, phone: (s) => (s === 'galaxy-s26' ? 161 : 0) };
 // Which designs each product is sold in.
-const sold = (design, product) => (design.startsWith('paper') ? PAPER[design.split('-')[0]].products.includes(product) : design.startsWith('motif-') ? MOTIFS[design.slice(6)].products.includes(product) : MADE[product]?.designs ? MADE[product].designs.includes(design) : MADE[product] || product === 'mug' ? design !== 'twelve' : true);
+const sold = (design, product) => (design.startsWith('paper-') ? PAPER[design.slice(6)].products.includes(product) : design.startsWith('paper') ? PAPER_ANIMAL.includes(product) && (product !== 'card' || design === 'paperanimal-goat') : design.startsWith('motif-') ? MOTIFS[design.slice(6)].products.includes(product) : MADE[product]?.designs ? MADE[product].designs.includes(design) : MADE[product] || product === 'mug' ? design !== 'twelve' : true);
 
 test('every fixed design has a print file for every product, colour and size', () => {
   const cat = fixedCatalog();
-  for (const design of ['twelve', ...ANIMALS.map((a) => `animal-${a}`), ...Object.keys(MOTIFS).map((m) => `motif-${m}`), 'paper-dragon', ...ANIMALS.map((a) => `paperanimal-${a}`)]) {
+  for (const design of ['twelve', ...ANIMALS.map((a) => `animal-${a}`), ...Object.keys(MOTIFS).map((m) => `motif-${m}`), ...Object.keys(PAPER).map((x) => `paper-${x}`), ...ANIMALS.map((a) => `paperanimal-${a}`)]) {
     for (const [product, p] of Object.entries(cat.products)) {
       for (const c of p.colours) {
         for (const s of p.sizes) {
@@ -29,6 +30,8 @@ test('every fixed design has a print file for every product, colour and size', (
           assert.ok(existsSync(path), item.file);
           const png = readFileSync(path);
           assert.equal(png.subarray(1, 4).toString(), 'PNG');
+          assert.ok(item.description, `${design} ${product} description`);
+          assert.ok(existsSync(new URL(`../public/merch/scene/v1/${design}/${product}-${c.id}.jpg`, import.meta.url)), `${design} ${product} ${c.id} photo`);
         }
       }
     }
@@ -37,6 +40,10 @@ test('every fixed design has a print file for every product, colour and size', (
   assert.equal(parseFixed('paperanimal-cat'), null);
   assert.equal(resolveFixed({ design: 'paper-dragon', product: 'hoodie', colour: 'black', size: 'L' }).productId, PRINTIFY_PRODUCTS.hoodie.paperdragon);
   assert.equal(parseFixed('motif-toString'), null);
+  assert.equal(parseFixed('paper-toString'), null);
+  // Paper-cut and pixel animals are different Printify products.
+  assert.equal(resolveFixed({ design: 'paperanimal-ox', product: 'cap', colour: 'black', size: 'one' }).productId, PRINTIFY_PRODUCTS.cap.paperox);
+  assert.equal(resolveFixed({ design: 'animal-ox', product: 'cap', colour: 'black', size: 'one' }).productId, PRINTIFY_PRODUCTS.cap.ox);
   assert.equal(resolveFixed({ design: 'twelve', product: 'journal', colour: 'cream', size: 'A5' }), null);
 });
 
@@ -87,7 +94,7 @@ test('a paid fixed order goes to Printify with the static print file', async () 
 test('every made piece has a Printify product for each animal it is sold in', () => {
   for (const [product, p] of Object.entries(MADE)) {
     const motifs = Object.keys(MOTIFS).filter((m) => MOTIFS[m].products.includes(product));
-    const keys = p.designs ? p.designs.map((d) => (d === 'twelve' ? 'twelve' : d.replace(/^(animal|motif)-/, '').replace(/^paper-/, 'paper'))) : [...ANIMALS, ...motifs];
+    const keys = p.designs ? p.designs.map((d) => (d === 'twelve' ? 'twelve' : d.replace(/^(animal|motif)-/, '').replace(/^paper(animal)?-/, 'paper'))) : [...ANIMALS, ...motifs, ...ANIMALS.map((a) => `paper${a}`)];
     assert.deepEqual(Object.keys(PRINTIFY_PRODUCTS[product]).sort(), [...keys].sort(), product);
     for (const k of keys) {
       const m = madeMockup(`${product}-${k}`);
@@ -125,4 +132,20 @@ test('a paid made piece is ordered from its own Printify product', async () => {
     assert.deepEqual(calls[0].body.line_items, [{ product_id: '6b1cce81106e39543402d512', variant_id: 25459, quantity: 1 }]);
     assert.equal(rows.get('cs_made').status, 'on_hold');
   } finally { globalThis.fetch = realFetch; }
+});
+
+test('every pixel piece in the shop has a paper-cut version, and every page can be ordered', () => {
+  const src = readFileSync(new URL('../public/js/shop.js', import.meta.url), 'utf8');
+  const LISTINGS = new Function(`return ${/export const LISTINGS = (\[[\s\S]*?\n\]);/.exec(src)[1]}`)();
+  const cat = fixedCatalog();
+  const paper = (l) => l.design.startsWith('paper');
+  const piece = (l) => `${l.art || l.motif || l.design.replace('paperanimal', 'animal')} ${l.product}`;
+  assert.equal(new Set(LISTINGS.map((l) => l.slug)).size, LISTINGS.length);
+  for (const l of LISTINGS) {
+    if (!paper(l)) assert.ok(LISTINGS.some((x) => paper(x) && piece(x) === piece(l)), `${l.slug} in paper-cut`);
+    const design = l.design === 'twelve' ? 'twelve' : `${l.design}-${l.art || l.motif || l.fixed || l.demo}`;
+    const p = cat.products[l.product];
+    assert.ok(resolveFixed({ design, product: l.product, colour: l.colour || p.colours[0].id, size: p.sizes[0].id }), l.slug);
+    if (paper(l)) assert.equal(orderKey({ design_code: `fixed:${design}`, product: l.product }), l.slug); // clicks and orders share a name in /stats
+  }
 });

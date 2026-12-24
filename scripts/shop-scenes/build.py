@@ -40,6 +40,10 @@ H = {
     'mug': [1213.95, 28.3236, -482.942, 35.1402, 700.925, 217.888, -0.11236, 0.0537397, 1.0],
 }
 
+# Outline of the mug on its photo, below the rim (the 'right' mask in public/js/gallery.js).
+MUG_BODY = [(246, 0), (784, 0), (784, 907), (749, 972), (716, 983), (682, 992), (649, 998), (615, 1002), (582, 1005), (548, 1006),
+            (515, 1006), (481, 1005), (448, 1002), (414, 997), (381, 991), (347, 982), (314, 970), (280, 952), (246, 920)]
+
 # Each scene: product photo, how big and where, shadows, and where the motifs sit.
 SCENES = {
     ('tee', 'ivory'): dict(photo='tee-ivory', cx=1000, bottom=1770, height=1480),
@@ -132,6 +136,10 @@ def product_layer(design, product, colour, photo, opaque=False, printed=False):
     Hm = np.array(H[product], np.float64).reshape(3, 3) @ np.diag([1 / aw, 1 / ah, 1])
     warped = cv2.warpPerspective(art, Hm, (1200, 1200), flags=cv2.INTER_LINEAR)
     a = warped[..., 3:4]
+    if product == 'mug' and opaque:                     # art that runs over the whole print area: keep it on the mug
+        body = np.zeros((1200, 1200), np.uint8)
+        cv2.fillPoly(body, [np.int32(MUG_BODY)], 255, cv2.LINE_AA)
+        a = a * (body / np.float32(255))[..., None]
     ink = warped[..., :3] * 255
     if colour == 'black':      # light ink sits on top; keep the cloth's folds in it
         lum = cv2.GaussianBlur(ph.mean(-1), (0, 0), 6)[..., None]

@@ -62,7 +62,8 @@ export function cardButtons({ url, filename, text, label }) {
 
 // Every design comes in two looks. The chosen one is remembered on this device.
 const LOOKS = [['paper', 'Paper-cut'], ['pixel', 'Pixel']];
-const saved = () => { try { return localStorage.getItem('fp_look') === 'pixel' ? 'pixel' : 'paper'; } catch { return 'paper'; } };
+export const savedLook = () => { try { return localStorage.getItem('fp_look') === 'pixel' ? 'pixel' : 'paper'; } catch { return 'paper'; } };
+export const saveLook = (look) => { try { localStorage.setItem('fp_look', look); } catch { /* private window */ } };
 
 /** The address, file name and click label of one card. */
 export function cardInfo(code, style, look, dmName) {
@@ -82,7 +83,7 @@ export function cardInfo(code, style, look, dmName) {
  *   looks.card((look) => src, alt)            one swipeable card
  */
 export function cardLooks(onChange) {
-  let current = saved();
+  let current = savedLook();
   const cards = new Set();
   const element = document.createElement('div');
   element.className = 'zc-choices sc-looks';
@@ -98,7 +99,7 @@ export function cardLooks(onChange) {
   const set = (look, from) => {
     if (look === current) return;
     current = look;
-    try { localStorage.setItem('fp_look', look); } catch { /* private window */ }
+    saveLook(look);
     const behavior = matchMedia('(prefers-reduced-motion:reduce)').matches ? 'instant' : 'smooth';
     for (const c of cards) if (c !== from) align(c, behavior);
     mark();

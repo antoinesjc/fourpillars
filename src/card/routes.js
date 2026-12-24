@@ -6,11 +6,13 @@
 //                                        the Sunday email, where no cookie is sent)
 // Add &download=1 to get it as a file download.
 // GET /api/card/print/v<CARD_VERSION>/<print>/<design code>.png   the print file Printify downloads
-//                                        (public; ?preview=1 gives a small version for the page)
+//                                        (public; ?preview=1 gives a small version for the page;
+//                                        a code that starts with p is the paper-cut card)
 // GET /api/card/prints                   the prints on offer, with prices
 
 import { dayMasterCard, weekCard, tarotPrint, CARD_VERSION, CARD_STYLES, CARD_LOOKS } from './cards.js';
 import { CARD_PRINTS, publicCardPrints } from './print.js';
+import { paperTarotPrint } from './paper-print.js';
 import { currentAccount, chartOf, currentWeek } from '../account.js';
 import { weekForecast, mondayOf } from '../forecast.js';
 import { STEMS, BRANCHES } from '../bazi.js';
@@ -78,14 +80,15 @@ export async function cardRoutes(request, url, env, ctx) {
     return new Response(JSON.stringify({ prints: publicCardPrints() }), { headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=300' } });
   }
 
-  const pr = /^\/api\/card\/print\/v(\d+)\/(\w+)\/([\dx-]+)\.png$/.exec(url.pathname);
+  const pr = /^\/api\/card\/print\/v(\d+)\/(\w+)\/(p?[\dx-]+)\.png$/.exec(url.pathname);
   if (pr) {
-    const pillars = codePillars(pr[3]);
+    const paper = pr[3][0] === 'p'; // the paper-cut card
+    const pillars = codePillars(pr[3].replace(/^p/, ''));
     const p = CARD_PRINTS[pr[2]];
     if (!pillars || !p) return json({ error: 'Unknown print.' }, 404);
     const preview = url.searchParams.get('preview') === '1';
     // Older version numbers still resolve (an order placed just before a redesign), drawn as now.
-    return serve(ctx, `print/v${CARD_VERSION}/${pr[2]}/${pr[3]}${preview ? '/preview' : ''}`, async () => (preview ? (await tarotPrint(pillars, { w: p.page.w, h: p.page.h, k: 1 })).half() : tarotPrint(pillars, p.page)), {
+    return serve(ctx, `print/v${CARD_VERSION}/${pr[2]}/${pr[3]}${preview ? '/preview' : ''}`, async () => (paper ? paperTarotPrint(pillars, p.page, preview) : preview ? (await tarotPrint(pillars, { w: p.page.w, h: p.page.h, k: 1 })).half() : tarotPrint(pillars, p.page)), {
       download, filename: `four-pillars-${slug(pillars[2].stem)}-${pr[2]}.png`, shared: preview ? true : 'immutable',
     });
   }
