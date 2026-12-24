@@ -354,7 +354,52 @@ Also in your account: your saved chart, your orders, and a short weekly note on 
   };
 }
 
-const BUILDERS = { welcome, fireGoat, collection, launch, cards };
+// --- one-off: Merry Christmas 2026 ------------------------------------------------------------
+
+function christmas(site) {
+  const WATER = '#3B5B7A', METAL = '#6E6A64';
+  const guide = `${site}/2027-fire-goat`;
+  const tote = `${site}/shop/twelve-tote`;
+  const pillar = (t, [top, topCol], [bottom, bottomCol], name) => `<td width="33%" valign="top" style="padding:0 4px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="background:${CARD};border:3px solid ${INK};padding:12px 4px">${label(t)}<div style="margin-top:4px;font-family:${CJK_PX};font-size:40px;line-height:1.1;color:${topCol}">${top}</div><div style="font-family:${CJK_PX};font-size:40px;line-height:1.1;color:${bottomCol}">${bottom}</div><div style="margin-top:6px;font-family:${MONO};font-size:14px;line-height:1.25;color:${INK}">${name}</div></td></tr></table></td>`;
+  const rows = `<tr><td style="border-bottom:3px solid ${INK};font-size:0;line-height:0;background:${INK}"><img src="${site}/email/christmas-scene.gif" width="594" alt="A pixel goat in a Santa hat, standing in the snow between a pagoda and a bridge" style="display:block;width:100%;height:auto;border:0"></td></tr>`
+    + section(`${kicker(`25 DECEMBER · ${cjk('聖誕快樂')}`)}
+${h1('Merry Christmas!')}
+${p('Thank you for being here. Some of you signed up long before there was anything to see, and you stayed. That means a lot to us.')}
+${p('Wherever you are today, we hope it is warm, the food is good, and someone you love is close by. And if Christmas isn’t your holiday, have a lovely, slow Friday.')}`)
+    + section(`${label('A LITTLE SOMETHING FOR TODAY')}
+${h2('Christmas Day has a birth chart too.')}
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:16px"><tr>${pillar('YEAR', ['丙', RED], ['午', RED], 'Fire<br>Horse')}${pillar('MONTH', ['庚', METAL], ['子', WATER], 'Metal<br>Rat')}${pillar('DAY', ['癸', WATER], ['酉', METAL], 'Water<br>Rooster')}</tr></table>
+${p(`The day is ${cjk('癸')}, soft rain, resting on ${cjk('酉')}, the Rooster, which is metal. In BaZi, metal feeds water, so this is a gentle day with quiet support underneath it. A good one for long talks, second helpings and an early night.`)}
+${p(`The Fire Horse year still has a few weeks to run. The softer Fire Goat arrives on 4 February, and there is no rush to be ready. When you feel like it, <a href="${guide}" style="color:${RED}">here is what 2027 may bring for your sign</a>.`)}
+${p(`Rest well, and happy holidays.<br><b style="color:${INK}">Four Pillars</b>`, 'margin-top:18px')}`, `border-top:3px solid ${INK}`)
+    + `<tr><td class="fp-pad" style="padding:0 28px 28px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FFFFFF;border:3px solid ${INK};box-shadow:4px 4px 0 ${RED}"><tr>
+<td class="fp-col" width="180" valign="top"><a href="${tote}"><img src="${site}/email/twelve-tote.jpg" width="180" height="180" alt="Canvas tote with twelve pixel zodiac animals" style="display:block;width:100%;height:auto;border:0"></a></td>
+<td class="fp-col" valign="middle" style="padding:16px 18px">${label('A TREAT FOR THE NEW YEAR', RED)}<p style="margin:6px 0 0;font-family:${PIXEL};font-weight:500;font-size:23px;line-height:1.1;color:${INK}">The Twelve tote</p>${p('All twelve animals on one canvas bag, so the whole family is on it.', `font-size:15px;color:${MUTED};margin-top:8px`)}<p style="margin:10px 0 0;font-family:${MONO};font-size:15px"><a href="${tote}" style="color:${RED};font-weight:700">See the tote →</a></p></td>
+</tr></table></td></tr>`;
+  return {
+    subject: 'Merry Christmas from Four Pillars',
+    preheader: 'A thank you, and a small birth chart for Christmas Day.',
+    rows,
+    text: `Merry Christmas! 聖誕快樂
+
+Thank you for being here. Some of you signed up long before there was anything to see, and you stayed. That means a lot to us.
+
+Wherever you are today, we hope it is warm, the food is good, and someone you love is close by. And if Christmas isn't your holiday, have a lovely, slow Friday.
+
+CHRISTMAS DAY HAS A BIRTH CHART TOO
+Year 丙午 Fire Horse, month 庚子 Metal Rat, day 癸酉 Water Rooster.
+The day is 癸, soft rain, resting on 酉, the Rooster, which is metal. In BaZi, metal feeds water, so this is a gentle day with quiet support underneath it. A good one for long talks, second helpings and an early night.
+
+The Fire Horse year still has a few weeks to run. The softer Fire Goat arrives on 4 February, and there is no rush to be ready. What 2027 may bring for your sign: ${guide}
+
+Rest well, and happy holidays.
+Four Pillars
+
+A treat for the new year: The Twelve tote, all twelve animals on one canvas bag. ${tote}`,
+  };
+}
+
+const BUILDERS = { welcome, fireGoat, collection, launch, cards, christmas };
 export const SERIES = ['welcome', 'fireGoat', 'collection'];
 
 // Returns { subject, html, text } for one email of the series. `now` (ms) picks date-dependent copy.
