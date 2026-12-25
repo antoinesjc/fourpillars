@@ -1,12 +1,17 @@
 // Account emails: the sign-in code, the welcome email when an account is created, and the
-// Sunday weekly forecast. Same table-based, inline-styled look as email.js. The welcome and
+// Sunday weekly forecast. The forecast has the site's paper-cut look (email-paper.js); the other two still
+// have the older pixel look of email.js. The welcome and
 // weekly emails end with a merch box (src/merch-promo.js), a different piece each time.
 
 import { shell, kicker, h1, h2, p, label, cjk, button, section, esc, INK, PAPER, CARD, RED, MUTED, BODY, PIXEL, MONO, SMALL, CJK, CJK_PX } from './email.js';
+import * as paper from './email-paper.js';
+import { BRANCH_INFO } from './bazi.js';
+import { DAY_NAMES } from './card/cards.js';
 import { fmtDay } from './forecast.js';
 import { promoBlock } from './merch-promo.js';
 
 const dots = (n) => '●'.repeat(n) + '○'.repeat(4 - n);
+const TINT = { wood: '#CBE3CC', fire: '#F7CDBD', earth: '#F7E3AE', metal: '#D9DEE2', water: '#C3DAEE' };
 const cap = (s) => s[0].toUpperCase() + s.slice(1);
 
 export function signInEmail({ site, code, isNew }) {
@@ -25,57 +30,65 @@ ${p('It works once, for 10 minutes. If you did not ask for it, ignore this email
   };
 }
 
-function dayRow(d, bestDate) {
-  const best = d.date === bestDate;
-  const low = d.rating === 1;
-  const bg = best ? INK : CARD;
-  const fg = best ? PAPER : INK;
-  const sub = best ? '#D6D0C6' : BODY;
-  const border = low ? `3px dashed ${RED}` : `3px solid ${INK}`;
-  const titleCol = best ? PAPER : (low ? RED : INK);
-  const notes = d.notes.length ? d.notes.join(' ') : d.text;
-  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:10px;background:${bg};border:${border}"><tr>
-<td width="74" align="center" valign="top" style="padding:12px 4px 12px 10px;color:${fg}"><div style="font-family:${SMALL};font-size:11px">${d.dow} ${Number(d.date.slice(8))}</div><div style="font-family:${CJK_PX};font-size:30px;line-height:1.05">${d.stem}<br>${d.branch}</div></td>
-<td valign="top" style="padding:12px 14px 12px 8px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
-<td style="font-family:${PIXEL};font-weight:500;font-size:21px;color:${titleCol}">${esc(d.title)} <span style="font-family:${CJK};font-size:15px;font-weight:400">${d.tenGod}</span></td>
-<td align="right" style="font-family:${MONO};font-size:15px;color:${fg};white-space:nowrap">${dots(d.rating)}</td></tr></table>
-<p style="margin:4px 0 0;font-family:${MONO};font-size:15px;line-height:1.45;color:${sub}">${esc(d.text)}${d.notes.length ? ` ${esc(notes)}` : ''}</p></td>
+const dayName = (dow) => `${dow[0]}${dow.slice(1).toLowerCase()}`;
+const gap = (h) => `<div style="font-size:0;line-height:0;height:${h}px">&nbsp;</div>`;
+
+// One day: the day's animal (grey; in colour on the best day), the date and its pillar, then the reading.
+function dayRow(site, d, { best, easy }) {
+  const isBest = d.date === best; const isEasy = d.date === easy;
+  const { animal, element } = BRANCH_INFO[d.branch];
+  const fg = isBest ? '#FFFFFF' : paper.INK;
+  const soft = isBest ? '#C9C9C6' : paper.ASH;
+  const tag = isBest ? paper.label('Best day', '#F0B53A') : isEasy ? paper.label('Go easy', paper.FIRE) : '';
+  const marks = `<span style="color:${isBest ? '#F0B53A' : isEasy ? paper.FIRE : paper.INK}">${'●'.repeat(d.rating)}</span><span style="color:${isBest ? '#5B5F65' : '#C9C9C6'}">${'●'.repeat(4 - d.rating)}</span>`;
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:10px"><tr>
+<td width="84" align="center" valign="top" style="background:${isBest ? paper.INK : '#FFFFFF'};border-radius:18px 0 0 18px;padding:16px 0 16px 14px"><table role="presentation" cellpadding="0" cellspacing="0"><tr><td align="center" style="background:${isBest ? TINT[element] : paper.SAND};border-radius:14px;padding:6px"><img src="${site}/email/paper/${animal}${isBest ? '' : '-grey'}.png" width="56" height="56" alt="${cap(animal)}" style="display:block;border:0;width:56px;height:56px"></td></tr></table>
+<div style="margin-top:8px;font-family:${paper.TC};font-size:22px;line-height:1.2;color:${fg}">${d.pillar}</div></td>
+<td valign="top" style="background:${isBest ? paper.INK : '#FFFFFF'};border-radius:0 18px 18px 0;padding:16px 18px 18px 16px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
+<td>${paper.label(`${dayName(d.dow)} ${fmtDay(d.date)}`, soft)}</td>
+<td align="right" style="font-family:Arial,sans-serif;font-size:14px;letter-spacing:2px;white-space:nowrap">${marks}</td></tr></table>${tag ? `<div style="margin-top:6px">${tag}</div>` : ''}
+<p style="margin:4px 0 0;font-family:${paper.TEXT};font-weight:800;font-size:20px;line-height:1.25;color:${fg}">${esc(d.title)} ${paper.tc(d.tenGod, `font-size:16px;color:${soft}`)}</p>
+<p style="margin:6px 0 0;font-family:${paper.TEXT};font-size:15px;line-height:1.5;color:${isBest ? '#E4E3DF' : '#3C4045'}">${esc(d.text)}${d.notes.length ? ` ${esc(d.notes.join(' '))}` : ''}</p></td>
 </tr></table>`;
 }
 
 // This week's story card (src/card): the image, a download link and a link to the account page,
 // where the phone's share sheet can post it to Instagram stories.
 function cardSection({ cardUrl, shareUrl }) {
-  return section(`<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
-<td width="150" valign="top" style="padding-right:18px"><a href="${cardUrl}"><img src="${cardUrl}" width="150" height="267" alt="My week card" style="display:block;width:150px;height:auto;border:3px solid ${INK}"></a></td>
-<td valign="top">${label('YOUR WEEK CARD · FOR STORIES')}
-${p('Your week as a story-sized card: best day, go-easy day and colour. Save it and post it to Instagram or TikTok stories.', 'margin-top:6px')}
-${button(`${cardUrl}&download=1`, 'SAVE MY CARD ↓')}
-<p style="margin:14px 0 0;font-family:${MONO};font-size:14px"><a href="${shareUrl}" style="color:${INK}">Share to stories from your phone →</a></p></td>
-</tr></table>`, 'padding-top:0');
+  return paper.block(`<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
+<td width="150" valign="top" style="padding-right:20px"><a href="${cardUrl}"><img src="${cardUrl}" width="150" height="267" alt="My week card" style="display:block;width:150px;height:auto;border:0;border-radius:14px"></a></td>
+<td valign="middle">${paper.label('Your week card')}
+${paper.h2('Share it to your stories')}
+${paper.p('Your best day, your go-easy day and your colour, sized for Instagram and TikTok.', 'margin-top:10px;font-size:15px;line-height:1.5')}
+${paper.button(`${cardUrl}&download=1`, 'Save my card', paper.INK).replace('margin-top:22px', 'margin-top:16px')}
+<p style="margin:14px 0 0;font-family:${paper.TEXT};font-size:14px"><a href="${shareUrl}" style="color:${paper.INK}">Share from my phone</a></p></td>
+</tr></table>`);
 }
 
 export function forecastEmail({ site, name, forecast: f, accountUrl, stopUrl, first, cardUrl = null, shareUrl = null, chart = null, promo = null, token = null }) {
   const hi = name ? `Hi ${esc(name)}, ` : '';
-  const box = (bg, border, lab, labCol, val, valCol) => `<td class="fp-col" width="33%" valign="top" style="padding:0 4px 8px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td style="background:${bg};border:${border};padding:10px 12px">${label(lab, labCol)}<p style="margin:2px 0 0;font-family:${PIXEL};font-size:21px;line-height:1.1;color:${valCol}">${val}</p></td></tr></table></td>`;
-  const best = f.best ? box(INK, `3px solid ${INK}`, 'BEST DAY', '#D6D0C6', `${f.best.dow} ${Number(f.best.date.slice(8))} · ${cjk(f.best.pillar)}`, PAPER) : '';
-  const easy = f.easy ? box(CARD, `3px dashed ${RED}`, 'GO EASY', RED, `${f.easy.dow} ${Number(f.easy.date.slice(8))} · ${cjk(f.easy.pillar)}`, INK) : '';
-  const colour = box(CARD, `3px solid ${INK}`, 'COLOUR', MUTED, cap(f.colour.name), RED);
-  const headline = f.best && f.easy ? `${f.best.dow[0]}${f.best.dow.slice(1).toLowerCase()} is yours, ${f.easy.dow[0]}${f.easy.dow.slice(1).toLowerCase()} needs care.` : 'Your week ahead.';
-  const rows = section(`${kicker(`YOUR WEEK · ${f.label.toUpperCase()}`)}
-${h1(`${hi}${headline}`, 32)}
-${p(esc(f.intro))}
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:16px"><tr>${best}${easy}${colour}</tr></table>`)
-    + (cardUrl ? cardSection({ cardUrl, shareUrl: shareUrl || accountUrl }) : '')
-    + section(`${label("DAY BY DAY · THE DAY'S PILLAR AGAINST YOURS")}
-${f.days.map((d) => dayRow(d, f.best?.date)).join('\n')}
-${p('●●●● a day that works with your chart · ●○○○ a day that pushes against it.', `font-size:14px;color:${MUTED}`)}
-${button(accountUrl, 'OPEN MY CHART →')}`, 'padding-top:0');
-  const merch = promo ? promoBlock({ site, id: promo, kind: 'forecast', token, chart, kicker: 'THIS WEEK · MADE FROM YOUR CHART' }) : null;
+  const headline = f.best && f.easy ? `${DAY_NAMES[f.best.dow]} is yours, ${DAY_NAMES[f.easy.dow]} needs care.` : 'Your week ahead.';
+  const tile = (bg, lab, labCol, val, valCol, more, moreCol) => `<td class="fp-col fp-tile3" width="33%" valign="top" style="background:${bg};border-radius:16px;padding:14px 16px 16px">${paper.label(lab, labCol)}<p style="margin:4px 0 0;font-family:${paper.TEXT};font-weight:800;font-size:19px;line-height:1.25;color:${valCol}">${val}</p><p style="margin:3px 0 0;font-family:${paper.TEXT};font-size:14px;line-height:1.4;color:${moreCol}">${more}</p></td>`;
+  const day = (d) => `${dayName(d.dow)} ${fmtDay(d.date)}`;
+  const best = f.best ? tile(paper.INK, 'Best day', '#F0B53A', day(f.best), '#FFFFFF', `${paper.tc(f.best.pillar)} · ${esc(f.best.title)}`, '#C9C9C6') : '';
+  const easy = f.easy ? tile('#FFFFFF', 'Go easy', paper.FIRE, day(f.easy), paper.INK, `${paper.tc(f.easy.pillar)} · ${esc(f.easy.title)}`, paper.ASH) : '';
+  const colour = tile(TINT[f.colour.element], 'Your colour', paper.INK, cap(f.colour.name), paper.INK, `The colour of ${f.colour.element}`, '#3C4045');
+  const dm = chart?.dayMaster;
+  const rows = (dm ? paper.hero(`${site}/email/paper/day-${dm.polarity}-${dm.element}.gif`, `Your Day Master, ${dm.polarity} ${dm.element}, over paper hills`, 260) : '')
+    + paper.section(`${paper.label(`Your week · ${f.label}`)}
+${gap(10)}${paper.h1(`${hi}${headline}`, 32)}
+${paper.p(esc(f.intro), 'margin-top:16px')}`)
+    + `<tr><td style="padding:22px 0 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>${[best, easy, colour].filter(Boolean).join('<td class="fp-gap" width="8" style="font-size:0">&nbsp;</td>')}</tr></table></td></tr>`
+    + `<tr><td style="padding:28px 0 0"><div class="fp-pad" style="padding:0 12px">${paper.label("The day's pillar against yours")}${paper.h2('Day by day')}</div>${gap(6)}
+${f.days.map((d) => dayRow(site, d, { best: f.best?.date, easy: f.easy?.date })).join('\n')}
+<div class="fp-pad" style="padding:0 12px">${paper.p('Four dots: a day that works with your chart. One dot: a day that pushes against it.', `font-size:14px;color:${paper.ASH}`)}
+${paper.button(accountUrl, 'Open my chart')}</div></td></tr>`
+    + (cardUrl ? cardSection({ cardUrl, shareUrl: shareUrl || accountUrl }) : '');
+  const merch = promo ? promoBlock({ site, id: promo, kind: 'forecast', token, chart, kicker: 'This week, made from your chart', look: 'paper' }) : null;
   const allRows = rows + (merch ? merch.html : '');
   const subject = `Your week, ${f.label}${f.best ? `: ${f.best.dow[0]}${f.best.dow.slice(1).toLowerCase()} is your day` : ''}`;
   const footer = `${first ? 'Your weekly forecast is now part of your free Four Pillars account. It arrives every Sunday morning.' : 'You get this because you have a free Four Pillars account with weekly forecasts on.'} Reply any time: it goes to a real person.<br>
-For reflection, not prediction. · <a href="${accountUrl}" style="color:${MUTED}">My account</a> · <a href="${accountUrl}#ac-settings" style="color:${MUTED}">Email settings</a> · <a href="${stopUrl}" style="color:${MUTED}">Stop weekly emails</a>`;
+For reflection, not prediction. · <a href="${accountUrl}">My account</a> · <a href="${accountUrl}#ac-settings">Email settings</a> · <a href="${stopUrl}">Stop weekly emails</a>`;
   const text = `${hi}${headline}
 ${f.label}
 
@@ -89,7 +102,7 @@ Stop weekly emails: ${stopUrl}
 For reflection, not prediction.`;
   return {
     subject,
-    html: shell({ site, unsub: stopUrl, preheader: f.intro, title: subject, rows: allRows, footer }),
+    html: paper.paperShell({ site, unsub: stopUrl, preheader: f.intro, title: subject, rows: allRows, footer }),
     text,
   };
 }

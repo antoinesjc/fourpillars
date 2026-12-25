@@ -3,7 +3,7 @@
 //                                        ?style=landscape|chart|tarot|poster, tarot by default;
 //                                        ?look=paper|pixel, pixel by default)
 // GET /api/card/week.png?w=YYYY-MM-DD    an account's weekly card (session, or ?t=<email token> from
-//                                        the Sunday email, where no cookie is sent)
+//                                        the Sunday email, where no cookie is sent; ?look= as above)
 // Add &download=1 to get it as a file download.
 // GET /api/card/print/v<CARD_VERSION>/<print>/<design code>.png   the print file Printify downloads
 //                                        (public; ?preview=1 gives a small version for the page;
@@ -103,8 +103,9 @@ export async function cardRoutes(request, url, env, ctx) {
     if (!chart) return json({ error: 'Add your birth details first.' }, 400);
     const w = url.searchParams.get('w');
     const monday = w && /^\d{4}-\d{2}-\d{2}$/.test(w) && mondayOf(w) === w ? w : currentWeek(acc);
-    return serve(ctx, `week/v${CARD_VERSION}/${acc.id}/${acc.design_code || 'x'}/${monday}`, () => weekCard({
-      stem: chart.dayMaster.stem, forecast: weekForecast(chart, monday),
+    const look = url.searchParams.get('look') === 'paper' ? 'paper' : 'pixel';
+    return serve(ctx, `week/v${CARD_VERSION}/${look}/${acc.id}/${acc.design_code || 'x'}/${monday}`, () => weekCard({
+      stem: chart.dayMaster.stem, forecast: weekForecast(chart, monday), look,
     }), { download, filename: `four-pillars-week-${monday}.png`, shared: false });
   }
   return json({ error: 'Not found' }, 404);
