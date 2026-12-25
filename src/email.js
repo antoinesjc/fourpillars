@@ -1,4 +1,5 @@
 import { logSent, kindTag } from './email-log.js';
+import * as paper from './email-paper.js';
 
 // The old newsletter emails (welcome series, launch, cards), sent through Resend. Since Dec 19
 // 2026 the site is account-only: new accounts get the account welcome email (account-email.js)
@@ -357,25 +358,22 @@ Also in your account: your saved chart, your orders, and a short weekly note on 
 // --- one-off: Merry Christmas 2026 ------------------------------------------------------------
 
 function christmas(site) {
-  const WATER = '#3B5B7A', METAL = '#6E6A64';
   const guide = `${site}/2027-fire-goat`;
-  const tote = `${site}/shop/twelve-tote`;
-  const pillar = (t, [top, topCol], [bottom, bottomCol], name) => `<td width="33%" valign="top" style="padding:0 4px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="background:${CARD};border:3px solid ${INK};padding:12px 4px">${label(t)}<div style="margin-top:4px;font-family:${CJK_PX};font-size:40px;line-height:1.1;color:${topCol}">${top}</div><div style="font-family:${CJK_PX};font-size:40px;line-height:1.1;color:${bottomCol}">${bottom}</div><div style="margin-top:6px;font-family:${MONO};font-size:14px;line-height:1.25;color:${INK}">${name}</div></td></tr></table></td>`;
-  const rows = `<tr><td style="border-bottom:3px solid ${INK};font-size:0;line-height:0;background:${INK}"><img src="${site}/email/christmas-scene.gif" width="594" alt="A pixel goat in a Santa hat, standing in the snow between a pagoda and a bridge" style="display:block;width:100%;height:auto;border:0"></td></tr>`
-    + section(`${kicker(`25 DECEMBER · ${cjk('聖誕快樂')}`)}
-${h1('Merry Christmas!')}
-${p('Thank you for being here. Some of you signed up long before there was anything to see, and you stayed. That means a lot to us.')}
-${p('Wherever you are today, we hope it is warm, the food is good, and someone you love is close by. And if Christmas isn’t your holiday, have a lovely, slow Friday.')}`)
-    + section(`${label('A LITTLE SOMETHING FOR TODAY')}
-${h2('Christmas Day has a birth chart too.')}
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:16px"><tr>${pillar('YEAR', ['丙', RED], ['午', RED], 'Fire<br>Horse')}${pillar('MONTH', ['庚', METAL], ['子', WATER], 'Metal<br>Rat')}${pillar('DAY', ['癸', WATER], ['酉', METAL], 'Water<br>Rooster')}</tr></table>
-${p(`The day is ${cjk('癸')}, soft rain, resting on ${cjk('酉')}, the Rooster, which is metal. In BaZi, metal feeds water, so this is a gentle day with quiet support underneath it. A good one for long talks, second helpings and an early night.`)}
-${p(`The Fire Horse year still has a few weeks to run. The softer Fire Goat arrives on 4 February, and there is no rush to be ready. When you feel like it, <a href="${guide}" style="color:${RED}">here is what 2027 may bring for your sign</a>.`)}
-${p(`Rest well, and happy holidays.<br><b style="color:${INK}">Four Pillars</b>`, 'margin-top:18px')}`, `border-top:3px solid ${INK}`)
-    + `<tr><td class="fp-pad" style="padding:0 28px 28px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FFFFFF;border:3px solid ${INK};box-shadow:4px 4px 0 ${RED}"><tr>
-<td class="fp-col" width="180" valign="top"><a href="${tote}"><img src="${site}/email/twelve-tote.jpg" width="180" height="180" alt="Canvas tote with twelve pixel zodiac animals" style="display:block;width:100%;height:auto;border:0"></a></td>
-<td class="fp-col" valign="middle" style="padding:16px 18px">${label('A TREAT FOR THE NEW YEAR', RED)}<p style="margin:6px 0 0;font-family:${PIXEL};font-weight:500;font-size:23px;line-height:1.1;color:${INK}">The Twelve tote</p>${p('All twelve animals on one canvas bag, so the whole family is on it.', `font-size:15px;color:${MUTED};margin-top:8px`)}<p style="margin:10px 0 0;font-family:${MONO};font-size:15px"><a href="${tote}" style="color:${RED};font-weight:700">See the tote →</a></p></td>
-</tr></table></td></tr>`;
+  const tote = `${site}/shop/paper-twelve-tote`;
+  const pillar = (t, top, bottom, name) => `<td width="33%" valign="top" style="padding:0 4px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="background:#FFFFFF;border-radius:14px;padding:16px 4px 14px">${paper.label(t)}<div style="font-size:0;line-height:0;height:8px">&nbsp;</div>${paper.bigTc(...top)}${paper.bigTc(...bottom)}<div style="margin-top:8px;font-family:${paper.TEXT};font-weight:700;font-size:15px;line-height:1.3;color:${paper.INK}">${name}</div></td></tr></table></td>`;
+  const { fire, metal, water } = paper.EL;
+  const rows = paper.hero(`${site}/email/christmas-papercut.gif`, 'A paper-cut goat in a Santa hat, out in the snow at night between two red lanterns', 300)
+    + paper.section(`${paper.label(`25 December · ${paper.tc('聖誕快樂')}`)}
+<div style="font-size:0;line-height:0;height:10px">&nbsp;</div>${paper.h1('Merry Christmas!')}
+${paper.p('Thank you for being here. Some of you signed up long before there was anything to see, and you stayed. That means a lot to us.', 'margin-top:18px')}
+${paper.p('Wherever you are today, we hope it is warm, the food is good, and someone you love is close by. And if Christmas isn’t your holiday, have a lovely, slow Friday.')}`)
+    + paper.block(`${paper.label('A little something for today', '#C9C9C6')}
+${paper.h2('Christmas Day has a birth chart too.', '#FFFFFF')}
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:18px"><tr>${pillar('Year', ['丙', fire], ['午', fire], 'Fire<br>Horse')}${pillar('Month', ['庚', metal], ['子', water], 'Metal<br>Rat')}${pillar('Day', ['癸', water], ['酉', metal], 'Water<br>Rooster')}</tr></table>`, paper.INK)
+    + paper.section(`${paper.p(`The day is ${paper.tc('癸')}, soft rain, resting on ${paper.tc('酉')}, the Rooster, which is metal. In BaZi, metal feeds water, so this is a gentle day with quiet support underneath it. A good one for long talks, second helpings and an early night.`, 'margin-top:0')}
+${paper.p(`The Fire Horse year still has a few weeks to run. The softer Fire Goat arrives on 4 February, and there is no rush to be ready. When you feel like it, <a href="${guide}" style="color:${paper.FIRE};font-weight:700">here is what 2027 may bring for your sign</a>.`)}
+${paper.p('Rest well, and happy holidays.<br><b>Four Pillars</b>', 'margin-top:20px')}`, 'padding-top:26px')
+    + paper.merchCard({ href: tote, img: `${site}/email/twelve-tote-paper.jpg`, alt: 'Canvas tote with twelve paper-cut zodiac animals', kicker: 'A treat for the new year', title: 'The Twelve tote', text: 'All twelve animals on one canvas bag, so the whole family is on it.', cta: 'See the tote' });
   return {
     subject: 'Merry Christmas from Four Pillars',
     preheader: 'A thank you, and a small birth chart for Christmas Day.',
@@ -405,7 +403,8 @@ export const SERIES = ['welcome', 'fireGoat', 'collection'];
 // Returns { subject, html, text } for one email of the series. `now` (ms) picks date-dependent copy.
 export function buildEmail(kind, { site, unsub, now = Date.now() }) {
   const e = BUILDERS[kind](site, now);
-  const html = shell({ site, unsub, preheader: e.preheader, title: e.subject, rows: e.rows });
+  const wrap = kind === 'christmas' ? paper.paperShell : shell;
+  const html = wrap({ site, unsub, preheader: e.preheader, title: e.subject, rows: e.rows });
   const text = `${e.text}\n\nReply to this email any time. It goes to a real person.\nFor reflection, not prediction.\nUnsubscribe: ${unsub}`;
   return { subject: e.subject, html, text };
 }

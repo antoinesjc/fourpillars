@@ -105,8 +105,9 @@ test('Christmas email: right chart, links and image, and it only goes out in its
   const { runChristmas, CHRISTMAS } = await import('../src/series.js');
   const site = 'https://fourpillarsastro.com';
   const e = buildEmail('christmas', { site, unsub: `${site}/api/unsubscribe?token=t` });
-  for (const s of [`${site}/2027-fire-goat`, `${site}/shop/twelve-tote`, `${site}/api/unsubscribe?token=t`]) assert.ok(e.html.includes(s) && e.text.includes(s), s);
-  assert.ok(e.html.includes(`${site}/email/christmas-scene.gif`) && existsSync('public/email/christmas-scene.gif'));
+  for (const s of [`${site}/2027-fire-goat`, `${site}/shop/paper-twelve-tote`, `${site}/api/unsubscribe?token=t`]) assert.ok(e.html.includes(s) && e.text.includes(s), s);
+  assert.ok(existsSync('public/email/logo-paper.png') && existsSync('public/email/twelve-tote-paper.jpg'));
+  assert.ok(e.html.includes(`${site}/email/christmas-papercut.gif`) && existsSync('public/email/christmas-papercut.gif'));
   const { default: lunar } = await import('lunar-javascript');
   const day = lunar.Solar.fromYmdHms(2026, 12, 25, 12, 0, 0).getLunar().getEightChar();
   assert.ok(e.text.includes(`Year ${day.getYear()} Fire Horse, month ${day.getMonth()} Metal Rat, day ${day.getDay()} Water Rooster`));
