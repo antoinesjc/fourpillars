@@ -6,7 +6,7 @@
 import { Raster } from './render.js';
 import { PAPER_ASSETS as A } from './paper-assets.js';
 import { STEM_INFO, BRANCH_INFO } from '../bazi.js';
-import { CARD_TEXT, W, H, wrap, fit, elementCounts, dmName, dmImage, sign, plainPin } from './cards.js';
+import { CARD_TEXT, W, H, wrap, fit, elementCounts, dmName, dmImage, sign, plainPin, DAY_NAMES } from './cards.js';
 
 const INK = '#17191C'; const SAND = '#F3F2EE'; const WHITE = '#FFFFFF'; const ASH = '#5B5F65'; const STONE = '#DDDCD8'; const PALE = '#B4B5B4';
 // Element colours as in public/css/paper.css: full, light (behind pictures), and bright (on black).
@@ -156,6 +156,52 @@ async function poster(pillars) {
   for (const line of wrap(r, 'p-line', `${CARD_TEXT[stem].line} ${dmName(stem)} Day Master, ${sign(pillars)}.`, 900)) { await r.text('p-line', line, 90, y, WHITE); y += 56; }
   let x = 90;
   for (const p of pillars) if (p) x += await r.text('p-zh48', p.stem + p.branch, x, 1642, WHITE, { spacing: 4 }) + 40;
+  await urlPill(r, 990, 1712, WHITE, INK);
+  return r;
+}
+
+// The weekly card in the Sunday email and on the account page: the Day Master over the hills, then the
+// seven days with a bar for how well each one works with the chart.
+export async function paperWeekCard({ stem, forecast: f }) {
+  const el = elOf(stem); const LIFT = 250;
+  const r = new Raster(W, H, SAND);
+  const best = f.days.find((d) => d.date === f.best.date);
+  const day = (dow) => DAY_NAMES[dow];
+  await logo(r, 90, 88, INK);
+  await caps(r, `My week · ${f.label}`, 990, 114, ASH, 'right');
+  const head = `${day(f.best.dow)} is my day.`;
+  await r.text(fit(r, ['p-huge', 'p-name', 'p-sub'], head, 900), head, 90, 262, INK);
+  await r.text('p-mid', `Best day: ${best.title}`, 90, 338, EL[el]);
+
+  await centred(r, A.disc, W / 2, 1010 - LIFT, { colour: TINT[el] });
+  const back = A.hills['hills-back']; const front = A.hills['hills-front']; const a = A.art[stem];
+  await r.sprite(back, 0, 1330 - LIFT - back.h);
+  await r.sprite(a, (W - a.w) / 2, (['丙', '辛', '癸'].includes(stem) ? 1190 : 1262) - LIFT - a.h);
+  await r.sprite(front, 0, 1340 - LIFT - front.h);
+  r.rect(0, 1338 - LIFT, W, H - 1338 + LIFT, INK);
+
+  const top = 1130; const ch = 372; const cw = 900 / 7;
+  r.roundRect(90, top, 900, ch, 40, WHITE);
+  for (const [i, d] of f.days.entries()) {
+    const cx = 90 + cw * (i + 0.5); const isBest = d.date === f.best.date;
+    const isEasy = f.easy && d.date === f.easy.date;
+    if (isBest) r.roundRect(cx - 56, top + 16, 112, ch - 32, 28, EL[el]);
+    await caps(r, d.dow, cx, top + 58, isBest ? WHITE : isEasy ? EL.fire : ASH, 'center');
+    await r.text('p-zh68', d.stem, cx, top + 136, isBest ? WHITE : INK, { align: 'center' });
+    await r.text('p-zh68', d.branch, cx, top + 212, isBest ? WHITE : INK, { align: 'center' });
+    for (let k = 0; k < 4; k++) {
+      const on = k < d.rating;
+      r.roundRect(cx - 32, top + ch - 44 - k * 24, 64, 14, 7, on ? (isBest ? WHITE : isEasy ? EL.fire : INK) : (isBest ? DEEP[el] : STONE));
+    }
+  }
+  let y = top + ch + 74;
+  if (f.easy) {
+    const easy = f.days.find((d) => d.date === f.easy.date);
+    await r.text('p-body', `Go easy: ${day(f.easy.dow)}, ${easy.title.toLowerCase()}`, 90, y, WHITE);
+    y += 54;
+  }
+  await r.text('p-body', `Colour of the week: ${f.colour.name}`, 90, y, WHITE);
+  await r.text('p-body', 'Your week, every Sunday', 90, 1761, PALE);
   await urlPill(r, 990, 1712, WHITE, INK);
   return r;
 }

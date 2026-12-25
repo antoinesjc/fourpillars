@@ -4,7 +4,7 @@
 
 import { CARD_ASSETS } from './assets.js';
 import { Raster } from './render.js';
-import { paperCard } from './paper.js';
+import { paperCard, paperWeekCard } from './paper.js';
 import { STEM_INFO, BRANCH_INFO } from '../bazi.js';
 import { DAY_MASTERS } from '../content.js';
 
@@ -33,7 +33,7 @@ export const CARD_TEXT = {
   癸: { n: 'X', pin: 'Guǐ', line: 'You change things slowly, from the inside.', kw: ['intuitive', 'gentle', 'persuasive'] },
 };
 
-const DAY_NAMES = { MON: 'Monday', TUE: 'Tuesday', WED: 'Wednesday', THU: 'Thursday', FRI: 'Friday', SAT: 'Saturday', SUN: 'Sunday' };
+export const DAY_NAMES = { MON: 'Monday', TUE: 'Tuesday', WED: 'Wednesday', THU: 'Thursday', FRI: 'Friday', SAT: 'Saturday', SUN: 'Sunday' };
 const CARD = { x: 150, y: 190, w: 780, h: 1360 };
 const WIN_X = CARD.x + 70; const WIN_W = 640;
 
@@ -180,7 +180,8 @@ export async function tarotPrint(pillars, { w, h, k = 3, smooth = false }) {
 }
 
 /** forecast: weekForecast() output; stem: the Day Master. */
-export async function weekCard({ stem, forecast: f }) {
+export async function weekCard({ stem, forecast: f, look = 'pixel' }) {
+  if (look === 'paper') return paperWeekCard({ stem, forecast: f });
   const el = STEM_INFO[stem].element;
   const accent = EL_HEX[el] === INK ? RED : EL_HEX[el];
   const r = new Raster(W, H, EL_HEX[el]);

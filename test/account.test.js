@@ -46,9 +46,24 @@ test('emails render', () => {
   assert.match(e.text, /WED 16 Dec 甲子/);
 });
 
+test('the Sunday email: every picture it can point to exists, for every Day Master and merch piece', () => {
+  const site = 'https://fourpillarsastro.com';
+  const seen = new Set();
+  for (let i = 0; i < 20; i++) {
+    const chart = computeChart({ date: `1994-06-${String(i + 1).padStart(2, '0')}`, time: '08:30', timeZone: 'Asia/Taipei' });
+    for (const promo of PROMO_IDS) {
+      const e = forecastEmail({ site, forecast: weekForecast(chart, '2026-12-28'), accountUrl: `${site}/account`, stopUrl: `${site}/stop`, chart, promo });
+      for (const m of e.html.matchAll(/src="https:\/\/fourpillarsastro\.com(\/email\/[^"]+)"/g)) seen.add(m[1]);
+    }
+  }
+  assert.equal([...seen].filter((x) => x.includes('/day-')).length, 10);
+  for (const x of seen) assert.ok(existsSync(`public${x}`), x);
+});
+
 // D1 stand-in over node:sqlite with the real migrations (first/all/run/bind).
 import { DatabaseSync } from 'node:sqlite';
-import { readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { PROMO_IDS } from '../src/merch-promo.js';
 import { runForecasts } from '../src/account.js';
 function fakeDb() {
   const db = new DatabaseSync(':memory:');

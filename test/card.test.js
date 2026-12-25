@@ -35,8 +35,11 @@ test('every Day Master has card text, and a 1080 x 1920 PNG card in each design 
 
 test('the weekly card renders from a forecast', async () => {
   const chart = computeChart({ date: '1993-06-04', time: '09:15', timeZone: 'Asia/Taipei' });
-  const r = await weekCard({ stem: chart.dayMaster.stem, forecast: weekForecast(chart, '2026-12-21') });
-  assert.deepEqual(size(r.png()), [1080, 1920]);
+  for (const look of CARD_LOOKS) {
+    const r = await weekCard({ stem: chart.dayMaster.stem, forecast: weekForecast(chart, '2026-12-21'), look });
+    assert.ok(r.pal.length <= 256);
+    assert.deepEqual(size(r.png()), [1080, 1920]);
+  }
 });
 
 test('the page script asks for the current card version', async () => {

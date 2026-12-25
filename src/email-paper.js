@@ -45,7 +45,7 @@ export function paperShell({ site, unsub, preheader, title, rows, footer }) {
 <meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light only">
 <title>${esc(title)}</title>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&amp;family=Dela+Gothic+One&amp;family=Noto+Sans+TC:wght@400&amp;display=swap" rel="stylesheet">
-<style>body{font-synthesis-weight:none}@media (max-width:620px){.fp-wrap{width:100%!important}.fp-col{display:block!important;width:100%!important;box-sizing:border-box}.fp-pad{padding-left:6px!important;padding-right:6px!important}.fp-block{padding:22px 16px 24px!important}.fp-h1{font-size:33px!important}.fp-h2{font-size:21px!important}.fp-merch{border-radius:20px 20px 0 0!important}}</style>
+<style>body{font-synthesis-weight:none}@media (max-width:620px){.fp-wrap{width:100%!important}.fp-col{display:block!important;width:100%!important;box-sizing:border-box}.fp-pad{padding-left:6px!important;padding-right:6px!important}.fp-block{padding:22px 16px 24px!important}.fp-h1{font-size:33px!important}.fp-h2{font-size:21px!important}.fp-tile3{margin-bottom:8px}.fp-gap{display:none!important}.fp-merch{border-radius:20px 20px 0 0!important}}</style>
 </head>
 <body style="margin:0;padding:0;background:${SAND}">
 <div style="display:none;max-height:0;overflow:hidden;opacity:0">${esc(preheader)}</div>
