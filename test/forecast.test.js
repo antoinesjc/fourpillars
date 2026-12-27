@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { computeChart } from '../src/bazi.js';
-import { dayPillar, mondayOf, nextMonday, fmtWeek, readDay, weekForecast, teaser } from '../src/forecast.js';
+import { dayPillar, mondayOf, nextMonday, fmtWeek, readDay, weekForecast, teaser, previewWeek } from '../src/forecast.js';
 
 const chart = computeChart({ date: '1994-06-21', time: '08:30', timeZone: 'Asia/Taipei' }); // 丙辰 戊寅 庚午 甲戌
 
@@ -45,4 +45,17 @@ test('works without a birth time', () => {
   const f = weekForecast(c, '2026-12-14');
   assert.equal(f.days.length, 7);
   for (const d of f.days) assert.ok(d.rating >= 1 && d.rating <= 4);
+});
+
+test('the preview on a free reading shows one day and never gives away the best or go-easy day', () => {
+  const chart = computeChart({ date: '1994-06-21', time: '08:30', timeZone: 'Asia/Taipei' });
+  const week = weekForecast(chart, '2026-12-28');
+  const p = previewWeek(week, '2026-12-30');
+  assert.equal(p.open.date, '2026-12-30');
+  assert.equal(p.open.today, true);
+  assert.deepEqual(Object.keys(p).sort(), ['days', 'intro', 'label', 'open']);
+  for (const d of p.days) assert.deepEqual(Object.keys(d).sort(), ['date', 'dow', 'pillar']);
+  const next = previewWeek(week, '2026-12-27'); // Sunday: the week shown is the next one
+  assert.equal(next.open.date, '2026-12-28');
+  assert.equal(next.open.today, false);
 });

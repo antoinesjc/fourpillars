@@ -64,7 +64,7 @@ test('the Sunday email: every picture it can point to exists, for every Day Mast
 import { DatabaseSync } from 'node:sqlite';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { PROMO_IDS } from '../src/merch-promo.js';
-import { runForecasts } from '../src/account.js';
+import { runForecasts, accountRoutes } from '../src/account.js';
 function fakeDb() {
   const db = new DatabaseSync(':memory:');
   for (const f of readdirSync('migrations').sort()) db.exec(readFileSync(`migrations/${f}`, 'utf8'));
@@ -265,4 +265,33 @@ test('merch box: a different piece each week, tracked clicks land on the piece',
   assert.equal(r.headers.get('location'), 'https://fourpillarsastro.com/account#merch');
   const rows = DB.raw.prepare('SELECT kind, product, account_id FROM email_merch_clicks ORDER BY id').all();
   assert.deepEqual(rows.map((x) => [x.kind, x.product, x.account_id]), [['forecast', 'pendant', 1], ['account-welcome', 'cardprint', null]]);
+});
+
+test('the email box on a reading: code in place, chart saved, and an account that has a chart keeps it', async () => {
+  const DB = fakeDb();
+  const env = { DB, RESEND_API_KEY: 'k', EMAIL_FROM: 'Four Pillars <hello@x.co>', SITE_URL: 'https://fourpillarsastro.com' };
+  const sent = [];
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async (url, init) => { sent.push(JSON.parse(init.body)); return new Response('{}'); };
+  const post = (path, body) => {
+    const url = new URL(`https://fourpillarsastro.com/api/account/${path}`);
+    return accountRoutes(new Request(url, { method: 'POST', body: JSON.stringify(body) }), env, null, url);
+  };
+  const signUp = async (date, extra) => {
+    sent.length = 0;
+    assert.equal((await post('start', { email: 'mei@x.co', birth: { date, tz: 'Asia/Taipei' }, visit: { from: '/reading/popup' }, ...extra })).status, 200);
+    const code = sent[0].subject.slice(0, 6);
+    const res = await post('code', { email: 'mei@x.co', code });
+    assert.equal(res.status, 200);
+    assert.match(res.headers.get('set-cookie'), /fp_session=/);
+  };
+  const saved = () => DB.raw.prepare('SELECT birth_date, signup_from FROM accounts').all().map((r) => ({ ...r }));
+  try {
+    await signUp('1994-06-21', { keep: true });
+    assert.deepEqual(saved(), [{ birth_date: '1994-06-21', signup_from: '/reading/popup' }]);
+    await signUp('1988-01-05', { keep: true }); // a friend's reading, then logging in
+    assert.equal(saved()[0].birth_date, '1994-06-21');
+    await signUp('1988-01-05'); // the form on /account still updates the chart
+    assert.equal(saved()[0].birth_date, '1988-01-05');
+  } finally { globalThis.fetch = realFetch; }
 });

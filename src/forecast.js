@@ -189,3 +189,18 @@ export function teaser(forecast) {
     days: forecast.days.map((d) => ({ date: d.date, dow: d.dow, pillar: d.pillar })),
   };
 }
+
+/**
+ * What a signed-out visitor sees of their week on the free reading: the opening lines and one day
+ * in full (today, or Monday when the week shown is the next one). The other days carry only their
+ * pillar, and nothing here says which day is the best or the go-easy one: that comes with the account.
+ */
+export function previewWeek(forecast, today) {
+  const open = forecast.days.find((d) => d.date === today) || forecast.days[0];
+  return {
+    label: forecast.label,
+    intro: forecast.intro,
+    open: { date: open.date, dow: open.dow, day: fmtDay(open.date), pillar: open.pillar, title: open.title, text: open.text, note: open.notes[0] || null, today: open.date === today },
+    days: forecast.days.map((d) => ({ date: d.date, dow: d.dow, pillar: d.pillar })),
+  };
+}
