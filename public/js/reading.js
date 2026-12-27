@@ -1,4 +1,5 @@
 import { wirePlaceSearch } from '/js/signup.js';
+import { signupBox, signupPopup } from '/js/signup-box.js';
 import { track, visit } from '/js/hit.js';
 import { pay } from '/js/pay.js';
 import { cardButtons, cardInfo, cardLooks } from '/js/share-card.js';
@@ -62,6 +63,7 @@ async function load() {
   // A place chosen from the list wins over a manual time zone.
   if (q.get('place')) q.delete('tz');
   if (again) q.set('again', '1');
+  try { q.set('viewer', Intl.DateTimeFormat().resolvedOptions().timeZone); } catch {}
   q.set('tab', visit().tab); // links this reading to merch picked in the same tab (/stats)
   try { if (localStorage.getItem('fp-owner')) q.set('owner', '1'); } catch {}
   try {
@@ -76,7 +78,7 @@ async function load() {
   }
 }
 
-function render({ chart, reading, collection, place }) {
+function render({ chart, reading, collection, week, place }) {
   const dm = reading.dayMaster;
   document.title = `${chart.dayMaster.stem} ${dm.name}, ${cap(chart.yearElement)} ${cap(chart.animal)} · Four Pillars`;
   $('rd-title').textContent = `You are ${dm.name}: ${dm.image}.`;
@@ -157,7 +159,7 @@ function render({ chart, reading, collection, place }) {
 
   $('rd-result').hidden = false;
   $('rd-spacer').hidden = true;
-  showSavePrompt(chart, collection.code, dm);
+  showSavePrompt(collection.code, dm, week);
 }
 
 // One card per life area: plain verdict first, the reason and the BaZi term last.
@@ -226,41 +228,47 @@ function renderShare(code, dm) {
   printOffer({ code, from: 'reading' }).then((el) => $('rd-prints').replaceChildren(el)).catch(() => {});
 }
 
-// The day pillars (干支) of next Monday to Sunday, the week the first Sunday email covers.
-// Same cycle as dayPillar() in src/forecast.js: 1970-01-01 was 辛巳, number 17 of 60 counting from 0.
-function nextWeek(now = new Date()) {
-  const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000;
-  const monday = today + 7 - ((now.getDay() + 6) % 7);
-  return ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'].map((dow, i) => {
-    const n = (monday + i + 17) % 60;
-    return { dow, stem: '甲乙丙丁戊己庚辛壬癸'[n % 10], branch: '子丑寅卯辰巳午未申酉戌亥'[n % 12] };
-  });
-}
+const birthDetails = () => ({
+  date: params.get('date'), time: params.get('time') || null, place: params.get('place') || null,
+  tz: params.get('tz') || null, solar: params.get('solar') === '1',
+});
 
-// What a free account adds, shown with this chart's own card and the week ahead.
-function renderMore(chart, code, dm) {
-  const card = (style, alt) => `<img src="${cardInfo(code, style, 'paper', dm.name).url}&preview=1" alt="${esc(alt)}" width="540" height="960" loading="lazy">`;
-  $('fm-cards').innerHTML = card('landscape', '') + card('poster', '') + card('tarot', `Your ${dm.name} Day Master card`);
-  $('fm-card-text').textContent = `${dm.image}, with your ${chart.pillars.hour ? 'eight' : 'six'} characters. Four designs, paper-cut or pixel, to download and share.`;
-  $('fm-week').innerHTML = nextWeek().map((d) => `<div class="ac-day"><b>${d.dow}</b><span class="cjk">${d.stem}<br>${d.branch}</span><i class="fm-px"></i></div>`).join('');
+// The start of what an account adds: this chart's card, and the first lines of its week.
+function renderMore(code, dm, week) {
+  $('fm-title').textContent = week.open.today ? 'Your week has already started' : 'Your next week is ready';
+  $('fm-card').innerHTML = `<img src="${cardInfo(code, 'tarot', 'paper', dm.name).url}&preview=1" alt="Your ${esc(dm.name)} Day Master card" width="540" height="960" loading="lazy"><figcaption><b>Your Day Master card</b> Four designs to download and share.</figcaption>`;
+  const o = week.open;
+  const hidden = '<i class="fm-px" role="img" aria-label="hidden until you save your chart"></i>';
+  $('fm-week').innerHTML = `<p class="rd-label">YOUR WEEK · ${esc(week.label)}</p>
+<p class="fm-intro">${esc(week.intro)}</p>
+<div class="ac-days" aria-hidden="true">${week.days.map((d) => `<div class="ac-day${d.date === o.date ? ' is-open' : ''}"><b>${d.dow}</b><span class="cjk">${esc(d.pillar[0])}<br>${esc(d.pillar[1])}</span></div>`).join('')}</div>
+<div class="fm-day"><span class="rd-label">${o.today ? 'TODAY' : o.dow} · ${esc(o.day)}</span><b>${esc(o.title)}</b><p>${esc(o.text)}${o.note ? ` ${esc(o.note)}` : ''}</p></div>
+<p class="fm-line"><b>Your best day</b>${hidden}</p>
+<p class="fm-line"><b>The day to go easy</b>${hidden}</p>
+<p class="fm-line"><b>The other six days</b>${hidden}</p>`;
   $('more').hidden = false;
 }
 
-// Not signed in (no fp_in cookie): a banner on top and a section after the pillars offer a free
-// account. The links carry the birth details, so /account opens with them filled in.
-function showSavePrompt(chart, code, dm) {
+// Not signed in (no fp_in cookie): a banner on top, the preview with an email box after the pillars,
+// the same box at the end, and a small window after 30 seconds. The code is typed right there.
+function showSavePrompt(code, dm, week) {
   if (/(?:^|;\s*)fp_in=1/.test(document.cookie)) {
-    $('rd-acc-link').textContent = 'OPEN MY ACCOUNT →';
+    $('rd-acc-link').hidden = false;
     $('rd-saying').hidden = false;
     return;
   }
-  const q = new URLSearchParams();
-  for (const k of ['date', 'time', 'place', 'tz', 'solar']) if (params.get(k)) q.set(k, params.get(k));
-  $('rd-save-link').href = `/account?${q}`;
-  $('rd-acc-link').href = `/account?${q}`;
-  $('fm-link').href = `/account?${q}`;
-  renderMore(chart, code, dm);
+  renderMore(code, dm, week);
+  const birth = birthDetails();
+  const box = signupBox({ where: 'chart', birth, title: 'Save my chart and open the rest' });
+  $('fm-join').replaceChildren(box);
+  $('rd-acc-join').replaceChildren(signupBox({ where: 'bottom', birth }));
+  $('rd-save-link').addEventListener('click', (ev) => {
+    ev.preventDefault();
+    box.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
+    box.focusEmail();
+  });
   $('rd-save').hidden = false;
+  signupPopup({ birth, name: dm.name, card: `${cardInfo(code, 'tarot', 'paper', dm.name).url}&preview=1` });
 }
 
 function fmtOffset(min) {

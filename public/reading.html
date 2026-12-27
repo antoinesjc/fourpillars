@@ -24,8 +24,8 @@
 <main>
 <section class="rd-wrap" style="padding-top: 40px; display: flex; flex-direction: column; gap: 22px">
 <div class="rd-save" id="rd-save" hidden>
-<p class="rd-save-text"><b>There’s more to your chart, all free.</b> Your Day Master card, a reading every week, your own Chinese saying and more. <a href="#more">See what you get</a></p>
-<a class="rd-btn" id="rd-save-link" href="/account">Get it all free</a>
+<p class="rd-save-text"><b>There’s more to your chart, all free.</b> Your Day Master card, a reading every week, your own Chinese saying and more.</p>
+<a class="rd-btn" id="rd-save-link" href="#more">Get it all free</a>
 </div>
 <p class="ac-kicker" style="margin: 0"><span style="font-family: 'Noto Sans TC', sans-serif; font-size: 16px; font-weight: 500">八字</span> YOUR FREE READING</p>
 <h1 class="rd-h1" id="rd-title">Reading your four pillars</h1>
@@ -72,23 +72,20 @@
 <div class="fm">
 <div class="fm-head">
 <div class="fm-headline"><span class="rd-label" style="color: #CF3F27">FREE WITH AN ACCOUNT · 免費</span>
-<h2 class="rd-h2">This is only the start of your chart</h2></div>
-<p>Create a free account and you also get all of this, made from the birth details you just entered. It costs nothing.</p>
+<h2 class="rd-h2" id="fm-title">Your week has already started</h2></div>
+<p>This is the start of your own weekly reading, made from the birth details you just entered. Save your chart to open the rest. It costs nothing.</p>
 </div>
 <div class="fm-main">
-<article class="fm-tile"><div class="fm-art is-card" id="fm-cards"></div>
-<h3>Your Day Master card</h3><p id="fm-card-text"></p></article>
-<article class="fm-tile"><div class="fm-art is-week"><span class="rd-label">YOUR WEEK AHEAD</span><div class="ac-days" id="fm-week" aria-hidden="true"></div><p class="fm-line"><b>Best day</b><i class="fm-px" role="img" aria-label="hidden until you create an account"></i></p><p class="fm-line"><b>Go easy on</b><i class="fm-px" role="img" aria-label="hidden until you create an account"></i></p></div>
-<h3>Your weekly reading</h3><p>Every Sunday by email: your best day, the day to go easy, and why.</p></article>
-<article class="fm-tile"><div class="fm-art is-saying"><div class="sg-scroll" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>
-<h3>Your Chinese saying</h3><p>One old saying that represents you, with its meaning and its story.</p></article>
+<figure class="fm-card" id="fm-card"></figure>
+<div class="fm-week" id="fm-week"></div>
+<div class="fm-join" id="fm-join"></div>
 </div>
 <ul class="fm-more">
+<li><span class="la-icon" aria-hidden="true" style="background: #17191C">言</span><div><b>Your Chinese saying</b><span>The old saying that represents you</span></div></li>
 <li><span class="la-icon" aria-hidden="true" style="background: #2F6FB0">運</span><div><b>Your luck pillars</b><span>Your life in ten-year chapters</span></div></li>
 <li><span class="la-icon" aria-hidden="true" style="background: #257A4C">吉</span><div><b>Your lucky things</b><span>Colours, numbers and directions</span></div></li>
 <li><span class="la-icon" aria-hidden="true" style="background: #CF3F27">合</span><div><b>Your people</b><span>Compare charts with family and friends</span></div></li>
 </ul>
-<div class="fm-cta"><a class="rd-btn" id="fm-link" href="/account">Create my free account</a><p class="rd-small">No payment details, no password. Your chart is saved at the same time. Already have an account? <a href="/account">Log in</a></p></div>
 </div>
 </section>
 
@@ -213,7 +210,8 @@
 <div style="flex: 1 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 16px; background: #FFFFFF;   padding: 28px; border-radius: 18px">
 <p class="px-label" style="margin: 0">WHAT YOU GET, FREE</p>
 <ul class="rd-list" style="margin: 0"><li>Your full forecast by email, every Sunday 8am</li><li>Your luck pillars: your life in ten-year eras</li><li>My people: save charts for family and friends, compare, and get the relationship deep dive</li><li>Your lucky colours, numbers and directions</li><li>The merch made from your chart, in one place</li></ul>
-<a href="/account" id="rd-acc-link" style="display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; text-decoration: none; font-family: Archivo, 'Noto Sans TC', sans-serif; font-size: 16px; background: #CF3F27; color: #FFFFFF;   padding: 12px 22px; min-height: 52px; font-weight: 800; border-radius: 12px">Save my chart: free account</a>
+<div id="rd-acc-join"></div>
+<a href="/account" id="rd-acc-link" class="rd-btn" hidden>Open my account</a>
 </div>
 </section>
 </div>

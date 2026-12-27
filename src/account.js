@@ -145,7 +145,9 @@ export async function accountRoutes(request, env, ctx, url) {
   return json({ error: 'Not found' }, 404);
 }
 
-// POST /api/account/start { email, name?, birth?: { date, time, place, tz, solar } }
+// POST /api/account/start { email, name?, birth?: { date, time, place, tz, solar }, keep? }
+// keep: from the email box on a reading, which may be a friend's chart. Logging in there never
+// replaces a chart the account already has.
 async function start(request, env, ctx) {
   const body = await request.json().catch(() => ({}));
   if (body.website) return json({ ok: true }); // honeypot
@@ -163,6 +165,7 @@ async function start(request, env, ctx) {
   // Where the sign-up started (for /stats): last page before the form and the visit's source.
   const v = cleanVisit(body.visit);
   payload.visit = { from: v.from, ref: v.ref, src: v.src };
+  if (body.keep === true) payload.keep = true;
   if (body.birth?.date) {
     try { payload.birth = await birthFields(env, body.birth); } catch (err) {
       if (err instanceof ChartInputError) return json({ error: err.message }, 400);
@@ -247,7 +250,7 @@ async function signIn(env, row, ctx) {
     acc = await env.DB.prepare('INSERT INTO accounts (email, email_token, signup_from, signup_ref, signup_src) VALUES (?, ?, ?, ?, ?) RETURNING *')
       .bind(row.email, randomHex(16), v.from ?? null, v.ref ?? null, v.src ?? null).first();
   }
-  const b = payload.birth;
+  const b = payload.keep && acc.birth_date ? null : payload.birth;
   const sets = ["last_login_at = datetime('now')", "updated_at = datetime('now')"];
   const vals = [];
   if (payload.name) { sets.push('name = ?'); vals.push(payload.name); }

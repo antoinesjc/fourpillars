@@ -11,7 +11,8 @@ import { stats } from './stats.js';
 import { cleanVisit } from './visit.js';
 import { resendWebhook } from './email-log.js';
 import { cardRoutes } from './card/routes.js';
-import { accountRoutes, accountsExport, subscribersExport, runForecasts } from './account.js';
+import { accountRoutes, accountsExport, subscribersExport, runForecasts, currentWeek, localNow } from './account.js';
+import { weekForecast, previewWeek } from './forecast.js';
 
 const json = (data, status = 200) => new Response(JSON.stringify(data), {
   status,
@@ -106,7 +107,10 @@ async function reading(url, env, ctx) {
       .run().catch((e) => console.error(e)));
   }
   const collection = { code: designCode(chart.pillars), v: DESIGN_VERSION, animal: chart.animal, products: publicCatalog(), open: Boolean(env.STRIPE_SECRET_KEY) };
-  return json({ chart, reading: buildReading(chart), collection, place: place || null });
+  // The start of their week, in the visitor's own time zone: the same week /account will show them.
+  const viewer = (q.get('viewer') || timeZone || 'UTC').slice(0, 60);
+  const week = previewWeek(weekForecast(chart, currentWeek({ forecast_tz: viewer })), localNow(viewer).date);
+  return json({ chart, reading: buildReading(chart), collection, week, place: place || null });
 }
 
 async function readBody(request) {
@@ -127,7 +131,8 @@ async function interest(request, env) {
 }
 
 // Anonymous page view or merch click from public/js/hit.js, for /stats.
-const HIT_KINDS = ['view', 'open', 'pick', 'buy', 'card'];
+// signup: the email boxes on /reading (label: where and which step, e.g. popup-shown, chart-code).
+const HIT_KINDS = ['view', 'open', 'pick', 'buy', 'card', 'signup'];
 async function hit(request, env, ctx) {
   const body = await request.json().catch(() => ({}));
   const kind = HIT_KINDS.includes(body.kind) ? body.kind : null;
