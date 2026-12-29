@@ -9,7 +9,7 @@
 // Collection's catalog entries and prices (US / other countries); the tote is only here.
 
 import { PRODUCTS, resolveItem, TEE_COUNTRIES } from './catalog.js';
-import { MADE, PRINTIFY_PRODUCTS, MADE_COUNTRIES, madeKey } from './made.js';
+import { MADE, PRINTIFY_PRODUCTS, MADE_COUNTRIES, madeKey, coloursOf } from './made.js';
 
 export const ANIMALS = ['rat', 'ox', 'tiger', 'rabbit', 'dragon', 'snake', 'horse', 'goat', 'monkey', 'rooster', 'dog', 'pig'];
 const ZH = '鼠牛虎兔龍蛇馬羊猴雞狗豬';
@@ -29,6 +29,7 @@ export const PAPER = {
   cloud: { label: 'Paper-cut Cloud', zh: '祥雲', products: ['tee', 'tote'] },
   gate: { label: 'Paper-cut Gate', zh: '牌坊', products: ['tee', 'hoodie'] },
   lionhead: { label: 'Paper-cut Lion Head', zh: '醒獅', products: ['tee', 'hoodie'] },
+  newyear: { label: 'Lunar New Year', zh: '丁未', products: ['tee', 'hoodie', 'mug', 'sticker', 'door', 'deck', 'runner', 'wrap'] },
 };
 export const PAPER_ANIMAL = ['tee', 'tote', 'print', 'mug', 'cap', 'crew', 'phone', 'socks', 'card']; // cards: the goat only (made.js)
 
@@ -104,6 +105,17 @@ DESC['paper-lionhead'] = {
   tee: `A paper-cut lion-dance head in full colour, no words. ${CC}`,
   hoodie: `A paper-cut lion-dance head in full colour, no words. ${FLEECE}`,
 };
+// The Lunar New Year 2027 collection: three goats (三羊開泰), 福, mandarins and lanterns on red.
+DESC['paper-newyear'] = {
+  tee: `Three paper-cut goats circling a golden sun: 三羊開泰, the old wish for a lucky new year. ${CC}`,
+  hoodie: `A paper-cut goat with a mane of fire, for 丁未, the Fire Goat year. ${FLEECE}`,
+  mug: 'Three paper-cut goats and a golden sun on both sides, on red all the way round. White ceramic, 11 oz.',
+  sticker: 'Goats, 福, a mandarin, a lantern, a coin, a flame and a plum blossom, as twelve stickers on one sheet.',
+  door: '福, good fortune, with two goats on red. Hang it on a door or wall indoors as a diamond, upright or upside down: 福 turned over (倒) sounds like 福 has arrived (到). Satin paper, unframed.',
+  deck: 'A full deck for the New Year table: two leaping goats, mandarins and a lucky coin on the back, classic faces with jokers.',
+  runner: 'Three goats under a golden sun at each end, with lanterns, mandarins and blossoms between them. 16 × 72 in polyester.',
+  wrap: 'Leaping goats, mandarins, coins and blossoms on red. One matte sheet, 29 × 20 in.',
+};
 DESC.paperanimal = {
   tee: `Your animal in paper-cut greys, with its character in the colour of its element. ${CC}`,
   tote: `Your animal in paper-cut greys, with its character in the colour of its element. ${CANVAS}`,
@@ -152,16 +164,17 @@ export function resolveFixed({ design, product, colour, size, region = 'us' }) {
   if (MADE[product]) {
     const p = MADE[product];
     if (p.designs ? !p.designs.includes(d.id) : d.kind === 'twelve') return null;
-    const c = p.colour[colour];
+    const name = d.kind === 'twelve' ? 'twelve' : d.made || d.animal || d.motif;
+    const c = coloursOf(p, name).includes(colour) ? p.colour[colour] : null;
     const variantId = p.variants[colour]?.[size];
-    const productId = PRINTIFY_PRODUCTS[product][d.kind === 'twelve' ? 'twelve' : d.made || d.animal || d.motif];
+    const productId = PRINTIFY_PRODUCTS[product][name];
     const table = intl ? p.priceIntl : p.price;
     if (!c || !variantId || !productId || !table) return null;
     const label = p.sizeLabels[size] && p.size.length > 1 ? `, ${p.sizeLabels[size]}` : p.size.length > 1 ? `, ${size}` : '';
     item = {
       product, colour, size, variantId, productId,
       price: table[size] ?? table.default,
-      title: `${p.name}${Object.keys(p.colour).length > 1 ? `, ${c.label.toLowerCase()}` : ''}${label}`,
+      title: `${p.name}${coloursOf(p, name).length > 1 ? `, ${c.label.toLowerCase()}` : ''}${label}`,
       countries: intl ? MADE_COUNTRIES.filter((x) => x !== 'US') : ['US'],
       region: intl ? 'intl' : 'us',
     };
@@ -202,6 +215,7 @@ export function fixedCatalog() {
       artPaper: MADE[id] ? Object.fromEntries(Object.keys(p.colour).map((c) => [c, p.art('paper{a}', c)])) : null, // the same in paper-cut
       colours: Object.entries(p.options.colour).map(([k, c]) => ({ id: k, label: c.label, swatch: c.swatch })),
       sizes: p.options.size.map((s) => ({ id: s, label: p.sizeLabels?.[s] || s, price: priceOf(s, false), priceIntl: priceOf(s, true) })),
+      coloursBy: MADE[id]?.coloursBy || null, // colours by design, where they differ
       designs: MADE[id]?.designs || null,
     }];
   }));
