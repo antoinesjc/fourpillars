@@ -104,8 +104,8 @@ export function orderKey(o) {
   const d = String(o.design_code || '');
   const p = String(o.product || '');
   if (d.startsWith('fixed:paper')) { // the slug of its page in the shop (public/js/shop.js)
-    const what = d.startsWith('fixed:paper-') ? d.slice(12).replace('lionhead', 'lion-head') : p === 'card' ? 'goat' : 'animal';
-    return `paper-${what}-${{ crew: 'crewneck', phone: 'phone-case', sticker: 'stickers', card: 'new-year-cards' }[p] || p}`;
+    const what = d.startsWith('fixed:paper-') ? d.slice(12).replace('lionhead', 'lion-head').replace('newyear', 'new-year') : p === 'card' ? 'goat' : 'animal';
+    return `paper-${what}-${{ crew: 'crewneck', phone: 'phone-case', sticker: 'stickers', card: 'new-year-cards', door: 'door-print', deck: 'playing-cards', runner: 'table-runner', wrap: 'wrapping-paper' }[p] || p}`;
   }
   if (d.startsWith('fixed:')) return `${d.slice(6) === 'twelve' ? 'twelve' : 'zodiac'}-${p}`;
   if (d.startsWith('card:')) return `card-${p.replace(/^tarot-/, '')}`;

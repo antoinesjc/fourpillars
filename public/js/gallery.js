@@ -86,6 +86,10 @@ const PHOTOS = {
   hoodie: ['front', 'person-1', 'person-2', 'folded', 'lifestyle'],
   phone: ['front', 'close-up', 'close-up-2', 'context-1', 'layers'],
   socks: ['front', 'woman-right', 'man-left', 'context-1', 'context-2', 'back'],
+  door: ['front'],
+  deck: ['front-2', 'front', 'context-1', 'context-2', 'context-3'],
+  runner: ['context-2', 'context-1', 'front', 'closeup', 'rolled'],
+  wrap: ['front', 'context-1', 'context-2'],
 };
 for (const [k, cams] of Object.entries(PHOTOS)) SHOTS[k] = { aspect: 1, shots: cams.map((cam) => ({ cam })) };
 const SHOT_PX = 1200;

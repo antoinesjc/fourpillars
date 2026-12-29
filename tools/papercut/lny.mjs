@@ -1,6 +1,7 @@
 // Print files for the Lunar New Year 2027 collection (Year of the Fire Goat, 丁未), and the red envelope artwork.
 // Drawings in lny-art.mjs. Writes <out>/<name>.png at the size of each product's print area.
 // Run: node tools/papercut/lny.mjs <fonts folder, see merch.mjs> <out folder> [name filter]
+// The site keeps them as public/merch/print/v1/paper-newyear/{tee-*,mug-white}.png and v1/more/*-papernewyear*.png.
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
 import { INK, WHITE, zh, mark, roughen, animalArt } from './merch-art.mjs';

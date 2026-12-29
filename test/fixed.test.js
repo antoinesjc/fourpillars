@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { resolveFixed, fixedCatalog, parseFixed, ANIMALS, MOTIFS, PAPER, PAPER_ANIMAL, TOTE } from '../src/shop/fixed.js';
-import { MADE, PRINTIFY_PRODUCTS, madeMockup } from '../src/shop/made.js';
+import { MADE, PRINTIFY_PRODUCTS, madeMockup, coloursOf } from '../src/shop/made.js';
 import { orderKey } from '../src/stats.js';
 import { fulfil } from '../src/shop/routes.js';
 
@@ -10,8 +10,9 @@ const STRIPE = (p) => p * 0.029 + 30;
 // Worst-case Printify cost (product + standard shipping) in cents, US and abroad.
 const COST = {
   tee: [535, 1299], print: [1077 + 739, 1077 + 1219], mug: [503 + 769, 503 + 2209], tote: [967 + 495, 967 + 1299],
-  sticker: [514 + 459, 514 + 1099], card: [1532 + 699, null], cap: [2136 + 509, 2136 + 1299],
+  sticker: [514 + 499, 514 + 1099], card: [1532 + 699, null], cap: [2136 + 509, 2136 + 1299],
   crew: [879, 2279], hoodie: [2158 + 919, 2158 + 2279], phone: [1122 + 499, 1122 + 1599], socks: [744 + 529, 744 + 1449],
+  door: [1264 + 739, 1264 + 1219], deck: [1393 + 749, 1393 + 1249], runner: [2102 + 899, 2102 + 2219], wrap: [547 + 1389, 547 + 1979],
 };
 const BASE = { hoodie: (s) => ({ '2XL': 231, '3XL': 376 })[s] ?? 0, tee: (s) => ({ '2XL': 1389, '3XL': 1603 })[s] ?? 1265, crew: (s) => ({ '2XL': 2895, '3XL': 3119 })[s] ?? 2674, phone: (s) => (s === 'galaxy-s26' ? 161 : 0) };
 // Which designs each product is sold in.
@@ -25,6 +26,7 @@ test('every fixed design has a print file for every product, colour and size', (
         for (const s of p.sizes) {
           const item = resolveFixed({ design, product, colour: c.id, size: s.id });
           if (!sold(design, product)) { assert.equal(item, null, `${design} ${product}`); continue; }
+          if (MADE[product] && !coloursOf(MADE[product], parseFixed(design).made || parseFixed(design).motif || design).includes(c.id)) { assert.equal(item, null, `${design} ${product} ${c.id}`); continue; }
           assert.ok(item, `${design} ${product} ${c.id} ${s.id}`);
           const path = new URL(`../public${item.file}`, import.meta.url);
           assert.ok(existsSync(path), item.file);
@@ -39,6 +41,10 @@ test('every fixed design has a print file for every product, colour and size', (
   assert.equal(parseFixed('animal-cat'), null);
   assert.equal(parseFixed('paperanimal-cat'), null);
   assert.equal(resolveFixed({ design: 'paper-dragon', product: 'hoodie', colour: 'black', size: 'L' }).productId, PRINTIFY_PRODUCTS.hoodie.paperdragon);
+  // The New Year hoodie is red or black; the others stay black or sand.
+  assert.equal(resolveFixed({ design: 'paper-newyear', product: 'hoodie', colour: 'red', size: '2XL' }).variantId, 33389);
+  assert.equal(resolveFixed({ design: 'paper-newyear', product: 'hoodie', colour: 'sand', size: 'L' }), null);
+  assert.equal(resolveFixed({ design: 'paper-gate', product: 'hoodie', colour: 'red', size: 'L' }), null);
   assert.equal(parseFixed('motif-toString'), null);
   assert.equal(parseFixed('paper-toString'), null);
   // Paper-cut and pixel animals are different Printify products.
@@ -99,7 +105,7 @@ test('every made piece has a Printify product for each animal it is sold in', ()
     for (const k of keys) {
       const m = madeMockup(`${product}-${k}`);
       assert.ok(m && Object.keys(m.cameras).length, `${product}-${k}`);
-      assert.deepEqual(Object.keys(m.colours).sort(), Object.keys(p.colour).sort());
+      assert.deepEqual(Object.keys(m.colours).sort(), [...coloursOf(p, k)].sort());
     }
   }
   assert.equal(madeMockup('cap-cat'), null);

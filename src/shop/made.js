@@ -9,6 +9,8 @@
 //   sticker sheet $5.14 + $4.59 / $10.99      10 cards $15.32 + $6.99 (US and Canada only)
 //   cap $21.36 + $5.09 / $12.99               crewneck $26.74-31.19 + $8.79 / $22.79
 //   hoodie $21.58-25.34 + $9.19 / $22.79
+//   Lunar New Year pieces (29 Dec 2026, US from live quotes): door print $12.64 + $7.39 / $12.19, playing cards
+//   $13.93 + $7.49 / $12.49, table runner $21.02 + $8.99 / $22.19, wrapping paper $5.47 + $13.89 / $19.79
 //   phone case $11.22 ($12.83 Galaxy S26) + $4.99 / $15.99      socks $7.44 + $5.29 / $14.49
 // Each keeps at least about $8 after Printify and Stripe (see test/fixed.test.js).
 
@@ -32,17 +34,17 @@ const PHONES = [
 const CREW_SIZES = ['S', 'M', 'L', 'XL', '2XL', '3XL'];
 // Gildan 18500 hoodie, Printify Choice (bp 77). 15 Dec 2026: $21.58 S-XL, $23.89 2XL, $25.34 3XL
 // + standard shipping up to $9.19 US / $22.79 abroad.
-const HOODIE = { black: [32918, 32919, 32920, 32921, 32922, 32923], sand: [42164, 42165, 42166, 42167, 42168, 42169] };
+const HOODIE = { red: [33385, 33386, 33387, 33388, 33389, 33390], black: [32918, 32919, 32920, 32921, 32922, 32923], sand: [42164, 42165, 42166, 42167, 42168, 42169] };
 const CREW = { sand: [25394, 25425, 25456, 25487, 25518, 25549], white: [25396, 25427, 25458, 25489, 25520, 25551], black: [25397, 25428, 25459, 25490, 25521, 25552] };
 
 export const MADE = {
   sticker: {
-    name: 'Sticker sheet', tab: 'Stickers', kind: 'Stickers', designs: ['twelve', 'paper-twelve'],
+    name: 'Sticker sheet', tab: 'Stickers', kind: 'Stickers', designs: ['twelve', 'paper-twelve', 'paper-newyear'],
     colour: { white: { label: 'White', swatch: '#FFFFFF' } }, ...one('12 stickers on one sheet'),
     variants: { white: { one: 244806 } },
     price: { default: 1900 }, priceIntl: { default: 2600 },
     photos: { white: 244806 }, cams: { front: 153196 },
-    art: (a) => (a.startsWith('paper') ? 'sticker-sheet-paper.png' : 'sticker-sheet.png'),
+    art: (a) => (a === 'papernewyear' ? 'sticker-sheet-papernewyear.png' : a.startsWith('paper') ? 'sticker-sheet-paper.png' : 'sticker-sheet.png'),
   },
   card: {
     name: 'New Year cards', tab: 'Cards', kind: 'Cards', designs: ['animal-goat', 'paperanimal-goat'],
@@ -73,12 +75,13 @@ export const MADE = {
     art: (a, c) => `emb-${a}-${c === 'black' ? 'cream' : 'ink'}.png`,
   },
   hoodie: {
-    name: 'Hoodie', tab: 'Hoodie', kind: 'Hoodies', designs: ['motif-gate', 'motif-lionhead', 'paper-dragon', 'paper-gate', 'paper-lionhead'],
-    colour: { black: { label: 'Black', swatch: '#1E1E1E' }, sand: { label: 'Sand', swatch: '#DCD2BE' } },
+    name: 'Hoodie', tab: 'Hoodie', kind: 'Hoodies', designs: ['motif-gate', 'motif-lionhead', 'paper-dragon', 'paper-gate', 'paper-lionhead', 'paper-newyear'],
+    colour: { black: { label: 'Black', swatch: '#1E1E1E' }, sand: { label: 'Sand', swatch: '#DCD2BE' }, red: { label: 'Red', swatch: '#C62A32' } },
+    coloursBy: { default: ['black', 'sand'], papernewyear: ['red', 'black'] },
     size: CREW_SIZES, sizeLabels: {},
     variants: Object.fromEntries(Object.entries(HOODIE).map(([c, ids]) => [c, Object.fromEntries(CREW_SIZES.map((s, i) => [s, ids[i]]))])),
     price: { default: 5800, '2XL': 6100, '3XL': 6200 }, priceIntl: { default: 7200, '2XL': 7500, '3XL': 7600 }, // about $25 margin (Antoine, 15 Dec)
-    photos: { black: 32920, sand: 42166 },
+    photos: { black: 32920, sand: 42166, red: 33387 },
     cams: { front: 98424, 'person-1': 98427, 'person-2': 98428, folded: 98432, lifestyle: 102766 },
     art: (a, c) => `hoodie-${a}-${c}.png`,
   },
@@ -100,13 +103,46 @@ export const MADE = {
     photos: { red: 104469 }, cams: { front: 101489, 'woman-right': 102244, 'man-left': 102246, 'context-1': 101981, 'context-2': 102248, back: 101490 },
     art: (a) => `sock-${a}.png`,
   },
+  // The Lunar New Year collection (tools/papercut/lny.mjs).
+  door: {
+    name: 'Door print', tab: 'Door print', kind: 'Lunar New Year', designs: ['paper-newyear'],
+    colour: { red: { label: 'Red', swatch: '#C9321F' } }, ...one('14 × 14 in'),
+    variants: { red: { one: 113155 } },
+    price: { default: 3000 }, priceIntl: { default: 3500 },
+    photos: { red: 113155 }, cams: { front: 106846 },
+    art: (a) => `door-${a}.png`,
+  },
+  deck: {
+    name: 'Playing cards', tab: 'Playing cards', kind: 'Lunar New Year', designs: ['paper-newyear'],
+    colour: { red: { label: 'Red', swatch: '#C9321F' } }, ...one('One deck'),
+    variants: { red: { one: 72763 } },
+    price: { default: 3200 }, priceIntl: { default: 3700 },
+    photos: { red: 72763 }, cams: { front: 16404, 'front-2': 16651, 'context-1': 16653, 'context-2': 16751, 'context-3': 16828 },
+    art: (a) => `deck-${a}.png`,
+  },
+  runner: {
+    name: 'Table runner', tab: 'Table runner', kind: 'Lunar New Year', designs: ['paper-newyear'],
+    colour: { red: { label: 'Red', swatch: '#C9321F' } }, ...one('16 × 72 in'),
+    variants: { red: { one: 79531 } }, // polyester: the cotton twill washes the red out
+    price: { default: 4000 }, priceIntl: { default: 5400 },
+    photos: { red: 79531 }, cams: { front: 45139, rolled: 45144, closeup: 45148, 'context-1': 45152, 'context-2': 45167 },
+    art: (a) => `runner-${a}.png`,
+  },
+  wrap: {
+    name: 'Wrapping paper', tab: 'Wrapping paper', kind: 'Lunar New Year', designs: ['paper-newyear'],
+    colour: { red: { label: 'Red', swatch: '#C9321F' } }, ...one('29 × 20 in sheet'),
+    variants: { red: { one: 147685 } },
+    price: { default: 2900 }, priceIntl: { default: 3500 },
+    photos: { red: 147685 }, cams: { front: 111686, 'context-1': 111693, 'context-2': 111699 },
+    art: (a) => `wrap-${a}.png`,
+  },
 };
 
 // Printify product id for each piece and animal ('twelve' for the sticker sheet, motif names
 // such as 'cloud' for the motif designs in fixed.js). 'paper' in front: the paper-cut line, whose
 // products are titled "Four Pillars: Paper <Animal> <product> (site product, do not delete)".
 export const PRINTIFY_PRODUCTS = {
-  sticker: { twelve: '6b1ccc5ccf8c3ed42d00ee66', papertwelve: '6b2d4ca2dee4526b870e14e5' },
+  sticker: { twelve: '6b1ccc5ccf8c3ed42d00ee66', papertwelve: '6b2d4ca2dee4526b870e14e5', papernewyear: '6b33c46444f0c6eeb602b30c' },
   card: { goat: '6b1ccc5d7771576db509b2b9', papergoat: '6b2d4ca3dee4526b870e14e6' },
   cap: {
     rat: '6b1cce1e106e39543402d49c', ox: '6b1cce3432f8c4fad2023213', tiger: '6b1cce36f675756e7d07de3e', rabbit: '6b1cce377771576db509b4f8',
@@ -125,7 +161,7 @@ export const PRINTIFY_PRODUCTS = {
     papermonkey: '6b2d4e2b43e6cb4e530029d5', paperrooster: '6b2d4e2d43e6cb4e530029d8', paperdog: '6b2d4e2f43e6cb4e530029db', paperpig: '6b2d4e30168cb4c2df083575',
   },
   hoodie: { gate: '6b20a031a9fae8508c0e85da', lionhead: '6b20a033f78814ddfa0d3e95', paperdragon: '6b2d41563f838ad54408fccc',
-    papergate: '6b2d4ca4956bac66e505a905', paperlionhead: '6b2d4ca6956bac66e505a907' },
+    papergate: '6b2d4ca4956bac66e505a905', paperlionhead: '6b2d4ca6956bac66e505a907', papernewyear: '6b33c461847914cdff072db0' },
   phone: {
     rat: '6b1ccf0e7771576db509b618', ox: '6b1ccf42106e39543402d658', tiger: '6b1ccf448827d9c11300b093', rabbit: '6b1ccf457af0efc5df02206c',
     dragon: '6b1ccf47106e39543402d65f', snake: '6b1ccf49106e39543402d661', horse: '6b1ccf4b106e39543402d665', goat: '6b1ccf77b0f79b8c1a0a4182',
@@ -142,6 +178,10 @@ export const PRINTIFY_PRODUCTS = {
     paperdragon: '6b2d4dcfd4de5873850029c4', papersnake: '6b2d4dd0075c93d28b10094e', paperhorse: '6b2d4dd1100185e3a109d47d', papergoat: '6b2d4c9edee4526b870e14e3',
     papermonkey: '6b2d4dd23f838ad544090532', paperrooster: '6b2d4dd3956bac66e505aa1d', paperdog: '6b2d4dd5956bac66e505aa1f', paperpig: '6b2d4dd6d4de5873850029ca',
   },
+  door: { papernewyear: '6b33c469847914cdff072dc1' },
+  deck: { papernewyear: '6b33c4635ff52eabb10ce16a' },
+  runner: { papernewyear: '6b33c4677dfe5e70100bfad0' },
+  wrap: { papernewyear: '6b33c465847914cdff072dba' },
 };
 
 export const MADE_COUNTRIES = TEE_COUNTRIES;
@@ -149,11 +189,14 @@ export const MADE_COUNTRIES = TEE_COUNTRIES;
 // The key a piece's photos and Printify product go by: 'cap-dragon', 'sticker-twelve', 'cap-cloud'.
 export const madeKey = (product, design) => `${product}-${design === 'twelve' ? 'twelve' : design.replace(/^(animal|motif)-/, '').replace(/^paper(animal)?-/, 'paper')}`;
 
+// The colours a piece comes in; a few designs have their own (the New Year hoodie is red or black).
+export const coloursOf = (p, name) => p.coloursBy?.[name] || p.coloursBy?.default || Object.keys(p.colour);
+
 // Photos of one made piece for the mockup proxy: { colours: { colour: [productId, variantId] }, cameras }.
 export function madeMockup(key) {
   const m = /^(\w+)-(\w+)$/.exec(key);
   const p = m && MADE[m[1]];
   const productId = p && PRINTIFY_PRODUCTS[m[1]][m[2]];
   if (!productId) return null;
-  return { colours: Object.fromEntries(Object.entries(p.photos).map(([c, v]) => [c, [productId, v]])), cameras: p.cams };
+  return { colours: Object.fromEntries(coloursOf(p, m[2]).map((c) => [c, [productId, p.photos[c]]])), cameras: p.cams };
 }
