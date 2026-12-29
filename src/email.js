@@ -410,7 +410,7 @@ function newyear(site) {
   const start = (date, zh, color, name, note) => `<td width="33%" valign="top" style="padding:0 4px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="background:#FFFFFF;border-radius:14px;padding:16px 6px 16px">${paper.label(date, paper.INK)}<div style="font-size:0;line-height:0;height:8px">&nbsp;</div>${paper.bigTc(zh, color, 40)}<div style="margin-top:10px;font-family:${paper.TEXT};font-weight:700;font-size:15px;line-height:1.3;color:${paper.INK}">${name}</div><div style="margin-top:4px;font-family:${paper.TEXT};font-size:14px;line-height:1.35;color:${paper.ASH}">${note}</div></td></tr></table></td>`;
   const animal = (s) => `<td width="25%" align="center" valign="top" style="padding:14px 2px 0"><a href="${sign(s)}" style="font-family:${paper.TEXT};font-weight:700;font-size:15px;line-height:1.3;color:${paper.INK};text-decoration:none"><img src="${site}/email/paper/${s.toLowerCase()}${s === 'Goat' ? '' : '-grey'}.png" width="64" height="64" alt="" style="display:block;margin:0 auto 6px;border:0;width:64px;height:64px">${s}</a></td>`;
   const grid = [0, 4, 8].map((i) => `<tr>${SIGNS.slice(i, i + 4).map(animal).join('')}</tr>`).join('');
-  const rows = paper.hero(`${site}/email/newyear-papercut.gif`, 'A paper-cut dragon flying over the number 2027, with fireworks in the night sky', 320)
+  const rows = paper.hero(`${site}/email/newyear-papercut.gif`, 'Paper-cut fireworks in the night sky over the number 2027', 320)
     + paper.section(`${paper.label(`31 December · ${paper.tc('新年快樂')}`)}
 ${gap}${paper.h1('Happy New Year!')}
 ${paper.p('2026 was a Fire Horse year: fast, bright, and a bit much at times. If you’re ending it a little tired, that makes sense. Thank you for spending some of it with us.', 'margin-top:18px')}
@@ -427,7 +427,7 @@ ${paper.p('The Goat brings a softer, warmer year than the Horse. Tap your animal
 ${paper.p('Born in January or early February? Your animal is usually the one from the year before.', `font-size:14px;color:${paper.ASH};margin-top:18px`)}
 ${paper.button(hub, 'See everything for 2027')}`)
     + paper.section(paper.p('See you in the new year.<br><b>Four Pillars</b>', 'margin-top:0'), 'padding-top:26px')
-    + paper.merchCard({ href: tee, img: `${site}/email/dragon-tee-paper.jpg`, alt: 'Black T-shirt with a green paper-cut dragon curled round a pale sun', kicker: 'For a Dragon day', title: 'The Dragon tee', text: 'The dragon from the top of this email, on heavyweight cotton.', cta: 'See the tee' });
+    + paper.merchCard({ href: tee, img: `${site}/email/dragon-tee-paper.jpg`, alt: 'Black T-shirt with a green paper-cut dragon curled round a pale sun', kicker: 'For a Dragon day', title: 'The Dragon tee', text: 'A paper-cut dragon curled round a pale sun, on heavyweight cotton.', cta: 'See the tee' });
   return {
     subject: 'Happy New Year from Four Pillars',
     preheader: 'You get three fresh starts in 2027. The first one is a Dragon day.',
