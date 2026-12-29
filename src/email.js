@@ -397,13 +397,76 @@ A treat for the new year: The Twelve tote, all twelve animals on one canvas bag.
   };
 }
 
-const BUILDERS = { welcome, fireGoat, collection, launch, cards, christmas };
+// --- one-off: Happy New Year 2027 -------------------------------------------------------------
+
+const SIGNS = ['Rat', 'Ox', 'Tiger', 'Rabbit', 'Dragon', 'Snake', 'Horse', 'Goat', 'Monkey', 'Rooster', 'Dog', 'Pig'];
+
+function newyear(site) {
+  const hub = `${site}/2027`;
+  const tee = `${site}/shop/paper-dragon-tee`;
+  const sign = (s) => `${site}/blog/${s.toLowerCase()}-2027-horoscope`;
+  const { fire, wood } = paper.EL;
+  const gap = '<div style="font-size:0;line-height:0;height:10px">&nbsp;</div>';
+  const start = (date, zh, color, name, note) => `<td width="33%" valign="top" style="padding:0 4px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="background:#FFFFFF;border-radius:14px;padding:16px 6px 16px">${paper.label(date, paper.INK)}<div style="font-size:0;line-height:0;height:8px">&nbsp;</div>${paper.bigTc(zh, color, 40)}<div style="margin-top:10px;font-family:${paper.TEXT};font-weight:700;font-size:15px;line-height:1.3;color:${paper.INK}">${name}</div><div style="margin-top:4px;font-family:${paper.TEXT};font-size:14px;line-height:1.35;color:${paper.ASH}">${note}</div></td></tr></table></td>`;
+  const animal = (s) => `<td width="25%" align="center" valign="top" style="padding:14px 2px 0"><a href="${sign(s)}" style="font-family:${paper.TEXT};font-weight:700;font-size:15px;line-height:1.3;color:${paper.INK};text-decoration:none"><img src="${site}/email/paper/${s.toLowerCase()}${s === 'Goat' ? '' : '-grey'}.png" width="64" height="64" alt="" style="display:block;margin:0 auto 6px;border:0;width:64px;height:64px">${s}</a></td>`;
+  const grid = [0, 4, 8].map((i) => `<tr>${SIGNS.slice(i, i + 4).map(animal).join('')}</tr>`).join('');
+  const rows = paper.hero(`${site}/email/newyear-papercut.gif`, 'A paper-cut dragon flying over the number 2027, with fireworks in the night sky', 320)
+    + paper.section(`${paper.label(`31 December · ${paper.tc('新年快樂')}`)}
+${gap}${paper.h1('Happy New Year!')}
+${paper.p('2026 was a Fire Horse year: fast, bright, and a bit much at times. If you’re ending it a little tired, that makes sense. Thank you for spending some of it with us.', 'margin-top:18px')}
+${paper.p('Whether tonight is a big party or the sofa and an early night, we hope it’s a good one.')}`)
+    + paper.block(`${paper.label('No pressure on 1 January', '#C9C9C6')}
+${paper.h2('You get three fresh starts.', '#FFFFFF')}
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:18px"><tr>${start('1 Jan', '元旦', paper.INK, 'New Year’s Day', 'The calendar turns')}${start('4 Feb', '立春', wood, 'Start of spring', 'The BaZi year turns')}${start('6 Feb', '春節', fire, 'Chinese New Year', 'The lunar year turns')}</tr></table>`, paper.INK)
+    + paper.section(`${paper.p('So if a resolution slips by the second week of January, you have two more chances to begin again.', 'margin-top:0')}
+${paper.p(`The first one starts well, too. 1 January is ${paper.tc('庚辰')}, a Metal Dragon day. The Dragon is earth, and earth feeds metal, so there is solid ground under whatever you begin. Pick one thing, keep it small, and start.`)}`, 'padding-top:26px')
+    + paper.block(`${paper.label(`2027 · ${paper.tc('丁未')} Fire Goat`, paper.FIRE)}
+${paper.h2('What will your 2027 look like?')}
+${paper.p('The Goat brings a softer, warmer year than the Horse. Tap your animal to read yours.', 'margin-top:10px')}
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:6px">${grid}</table>
+${paper.p('Born in January or early February? Your animal is usually the one from the year before.', `font-size:14px;color:${paper.ASH};margin-top:18px`)}
+${paper.button(hub, 'See everything for 2027')}`)
+    + paper.section(paper.p('See you in the new year.<br><b>Four Pillars</b>', 'margin-top:0'), 'padding-top:26px')
+    + paper.merchCard({ href: tee, img: `${site}/email/dragon-tee-paper.jpg`, alt: 'Black T-shirt with a green paper-cut dragon curled round a pale sun', kicker: 'For a Dragon day', title: 'The Dragon tee', text: 'The dragon from the top of this email, on heavyweight cotton.', cta: 'See the tee' });
+  return {
+    subject: 'Happy New Year from Four Pillars',
+    preheader: 'You get three fresh starts in 2027. The first one is a Dragon day.',
+    rows,
+    text: `Happy New Year! 新年快樂
+
+2026 was a Fire Horse year: fast, bright, and a bit much at times. If you're ending it a little tired, that makes sense. Thank you for spending some of it with us.
+
+Whether tonight is a big party or the sofa and an early night, we hope it's a good one.
+
+YOU GET THREE FRESH STARTS
+1 January 元旦: New Year's Day, the calendar turns.
+4 February 立春: the start of spring, the BaZi year turns.
+6 February 春節: Chinese New Year, the lunar year turns.
+
+So if a resolution slips by the second week of January, you have two more chances to begin again.
+
+The first one starts well, too. 1 January is 庚辰, a Metal Dragon day. The Dragon is earth, and earth feeds metal, so there is solid ground under whatever you begin. Pick one thing, keep it small, and start.
+
+WHAT WILL YOUR 2027 LOOK LIKE?
+The Goat brings a softer, warmer year than the Horse. Find your animal:
+${SIGNS.map((s) => `${s}: ${sign(s)}`).join('\n')}
+Born in January or early February? Your animal is usually the one from the year before.
+Everything for 2027: ${hub}
+
+See you in the new year.
+Four Pillars
+
+For a Dragon day: the paper-cut Dragon tee. ${tee}`,
+  };
+}
+
+const BUILDERS = { welcome, fireGoat, collection, launch, cards, christmas, newyear };
 export const SERIES = ['welcome', 'fireGoat', 'collection'];
 
 // Returns { subject, html, text } for one email of the series. `now` (ms) picks date-dependent copy.
 export function buildEmail(kind, { site, unsub, now = Date.now() }) {
   const e = BUILDERS[kind](site, now);
-  const wrap = kind === 'christmas' ? paper.paperShell : shell;
+  const wrap = ['christmas', 'newyear'].includes(kind) ? paper.paperShell : shell;
   const html = wrap({ site, unsub, preheader: e.preheader, title: e.subject, rows: e.rows });
   const text = `${e.text}\n\nReply to this email any time. It goes to a real person.\nFor reflection, not prediction.\nUnsubscribe: ${unsub}`;
   return { subject: e.subject, html, text };
