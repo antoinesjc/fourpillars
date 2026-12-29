@@ -403,7 +403,7 @@ const SIGNS = ['Rat', 'Ox', 'Tiger', 'Rabbit', 'Dragon', 'Snake', 'Horse', 'Goat
 
 function newyear(site) {
   const hub = `${site}/2027`;
-  const tee = `${site}/shop/paper-dragon-tee`;
+  const shop = `${site}/shop#newyear`;
   const sign = (s) => `${site}/blog/${s.toLowerCase()}-2027-horoscope`;
   const { fire, wood } = paper.EL;
   const gap = '<div style="font-size:0;line-height:0;height:10px">&nbsp;</div>';
@@ -427,7 +427,7 @@ ${paper.p('The Goat brings a softer, warmer year than the Horse. Tap your animal
 ${paper.p('Born in January or early February? Your animal is usually the one from the year before.', `font-size:14px;color:${paper.ASH};margin-top:18px`)}
 ${paper.button(hub, 'See everything for 2027')}`)
     + paper.section(paper.p('See you in the new year.<br><b>Four Pillars</b>', 'margin-top:0'), 'padding-top:26px')
-    + paper.merchCard({ href: tee, img: `${site}/email/dragon-tee-paper.jpg`, alt: 'Black T-shirt with a green paper-cut dragon curled round a pale sun', kicker: 'For a Dragon day', title: 'The Dragon tee', text: 'A paper-cut dragon curled round a pale sun, on heavyweight cotton.', cta: 'See the tee' });
+    + `<tr><td style="padding:28px 0 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FFFFFF;border-radius:20px"><tr><td style="font-size:0;line-height:0"><a href="${shop}"><img src="${site}/email/lunar-new-year.jpg" width="600" height="300" alt="The Lunar New Year collection: a red mug with three goats, a door print, a hoodie, greeting cards and pillows" style="display:block;width:100%;height:auto;border:0;border-radius:20px 20px 0 0"></a></td></tr><tr><td class="fp-block" style="padding:24px 24px 26px">${paper.label(`New in the shop · ${paper.tc('三羊開泰')}`, paper.FIRE)}${paper.h2('The Lunar New Year collection')}${paper.p('Three goats, mandarins and good fortune in red and gold: cards to send, a print for the door, mugs, hoodies and little ones’ tees for the Year of the Goat.', 'margin-top:10px')}${paper.p('In the United States, order by 20 January to have it for 6 February. Elsewhere, it may arrive after the holiday.', `font-size:14px;color:${paper.ASH};margin-top:12px`)}${paper.button(shop, 'See the collection', paper.INK)}</td></tr></table></td></tr>`;
   return {
     subject: 'Happy New Year from Four Pillars',
     preheader: 'You get three fresh starts in 2027. The first one is a Dragon day.',
@@ -456,7 +456,9 @@ Everything for 2027: ${hub}
 See you in the new year.
 Four Pillars
 
-For a Dragon day: the paper-cut Dragon tee. ${tee}`,
+NEW IN THE SHOP: THE LUNAR NEW YEAR COLLECTION
+Three goats, mandarins and good fortune in red and gold: cards to send, a print for the door, mugs, hoodies and little ones' tees for the Year of the Goat. ${shop}
+In the United States, order by 20 January to have it for 6 February. Elsewhere, it may arrive after the holiday.`,
   };
 }
 

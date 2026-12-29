@@ -141,3 +141,52 @@ test('Christmas email: right chart, links and image, and it only goes out in its
   assert.deepEqual(to, ['a@x.com', 'b@x.com']);
   assert.equal(db.prepare(`SELECT COUNT(*) AS n FROM email_log WHERE kind = 'christmas'`).get().n, 2);
 });
+
+test('New Year email: right days, links and images, and it only goes out in its window, once each', async (t) => {
+  const { DatabaseSync } = await import('node:sqlite');
+  const { readFileSync, readdirSync, existsSync } = await import('node:fs');
+  const { runNewYear, NEWYEAR } = await import('../src/series.js');
+  const { default: lunar } = await import('lunar-javascript');
+  const site = 'https://fourpillarsastro.com';
+  const e = buildEmail('newyear', { site, unsub: `${site}/api/unsubscribe?token=t` });
+  for (const s of [`${site}/2027`, `${site}/shop#newyear`, `${site}/api/unsubscribe?token=t`]) assert.ok(e.html.includes(`"${s}"`) && e.text.includes(s), s);
+  const horoscopes = [...new Set(e.html.match(/\/blog\/[a-z]+-2027-horoscope/g))];
+  assert.equal(horoscopes.length, 12);
+  for (const h of horoscopes) assert.ok(existsSync(`public${h}.html`), h);
+  for (const [, img] of e.html.matchAll(/<img[^>]* src="https:\/\/fourpillarsastro\.com(\/[^"]+)"/g)) assert.ok(existsSync(`public${img}`), img);
+  assert.ok(!/undefined|\$\{/.test(e.html + e.text));
+  const on = (y, m, d) => lunar.Solar.fromYmdHms(y, m, d, 12, 0, 0).getLunar();
+  assert.equal(on(2027, 1, 1).getEightChar().getDay(), '庚辰');
+  assert.equal(on(2027, 2, 4).getEightChar().getYear(), '丁未');
+  assert.deepEqual([on(2027, 2, 6).getMonth(), on(2027, 2, 6).getDay()], [1, 1]);
+  assert.equal(new Date(NEWYEAR.from).toLocaleString('en-US', { timeZone: 'America/New_York' }), '12/31/2026, 8:00:00 AM');
+  assert.equal(new Date(NEWYEAR.from).toLocaleString('en-US', { timeZone: 'Asia/Taipei' }), '12/31/2026, 9:00:00 PM');
+
+  const db = new DatabaseSync(':memory:');
+  for (const f of readdirSync('migrations').sort()) db.exec(readFileSync(`migrations/${f}`, 'utf8'));
+  const add = db.prepare(`INSERT INTO subscribers (email, source, consent_at, unsubscribe_token, unsubscribed_at) VALUES (?, 'import', datetime('now'), ?, ?)`);
+  add.run('a@x.com', 't1', null);
+  add.run('b@x.com', 't2', null);
+  add.run('gone@x.com', 't3', '2026-12-13 00:00:00');
+  add.run('f@resend.dev', 't4', null);
+  const bound = (sql, args) => ({
+    all: async () => ({ results: db.prepare(sql).all(...args) }),
+    run: async () => ({ meta: { changes: Number(db.prepare(sql).run(...args).changes) } }),
+  });
+  const env = {
+    SITE_URL: site, RESEND_API_KEY: 'k', EMAIL_FROM: 'Four Pillars <x@y.z>',
+    DB: { prepare: (sql) => ({ ...bound(sql, []), bind: (...args) => bound(sql, args) }) },
+  };
+  const to = [];
+  t.mock.method(globalThis, 'fetch', async (_url, init) => {
+    const { to: [email] } = JSON.parse(init.body);
+    to.push(email);
+    return new Response(JSON.stringify({ id: email }));
+  });
+  assert.equal(await runNewYear(env, NEWYEAR.from - 1), 0);
+  assert.equal(await runNewYear(env, NEWYEAR.until), 0);
+  assert.equal(await runNewYear(env, NEWYEAR.from), 2);
+  assert.equal(await runNewYear(env, NEWYEAR.from + 600000), 0);
+  assert.deepEqual(to, ['a@x.com', 'b@x.com']);
+  assert.equal(db.prepare(`SELECT COUNT(*) AS n FROM email_log WHERE kind = 'newyear'`).get().n, 2);
+});
