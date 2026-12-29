@@ -5,7 +5,7 @@ import { publicCatalog } from './shop/catalog.js';
 import { fixedCatalog } from './shop/fixed.js';
 import { designPreview, designPrint, productMockup, checkout, stripeWebhook } from './shop/routes.js';
 import { search, resolvePlace } from './places.js';
-import { runCards, runChristmas, CARDS_CRON } from './series.js';
+import { runCards, runChristmas, runNewYear, CARDS_CRON } from './series.js';
 import { merchClick } from './merch-promo.js';
 import { stats } from './stats.js';
 import { cleanVisit } from './visit.js';
@@ -57,10 +57,11 @@ export default {
   // Hourly cron (wrangler.jsonc): the Sunday forecast. (The old newsletter welcome series stopped on
   // Dec 19 2026: the site is account-only, and new accounts get the account welcome email.)
   async scheduled(event, env, ctx) {
-    // Every 10 minutes: the one-off mailing list emails ("Which card are you?", Christmas), nothing else.
+    // Every 10 minutes: the one-off mailing list emails ("Which card are you?", Christmas, New Year), nothing else.
     if (event.cron === CARDS_CRON) {
       ctx.waitUntil(runCards(env).then((n) => console.log('cards', n)).catch((e) => console.error('cards run failed', e)));
       ctx.waitUntil(runChristmas(env).then((n) => console.log('christmas', n)).catch((e) => console.error('christmas run failed', e)));
+      ctx.waitUntil(runNewYear(env).then((n) => console.log('newyear', n)).catch((e) => console.error('newyear run failed', e)));
       return;
     }
     // Weekly forecast, Sunday 08:00 in each account's time zone (src/account.js).

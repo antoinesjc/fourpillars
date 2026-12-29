@@ -64,6 +64,16 @@ export function christmasQuery(limit) {
     ORDER BY id LIMIT ${limit}`;
 }
 
+// One-off Happy New Year email (31 Dec 2026), the same way: 8:00 New York time, 21:00 in Taipei.
+export const NEWYEAR = { perRun: 40, from: Date.UTC(2026, 11, 31, 13), until: Date.UTC(2027, 0, 1, 0) };
+export function newYearQuery(limit) {
+  return `SELECT id, email, unsubscribe_token FROM subscribers
+    WHERE newyear_sent_at IS NULL
+      AND unsubscribed_at IS NULL
+      AND email NOT LIKE '%@resend.dev'
+    ORDER BY id LIMIT ${limit}`;
+}
+
 async function sendStep(env, kind, column, rows) {
   let sent = 0;
   for (const row of rows) {
@@ -101,6 +111,13 @@ export async function runChristmas(env, now = Date.now()) {
   if (!env.RESEND_API_KEY || !env.EMAIL_FROM) return 0;
   const { results } = await env.DB.prepare(christmasQuery(CHRISTMAS.perRun)).all();
   return sendStep(env, 'christmas', 'christmas_sent_at', results);
+}
+
+export async function runNewYear(env, now = Date.now()) {
+  if (now < NEWYEAR.from || now >= NEWYEAR.until) return 0;
+  if (!env.RESEND_API_KEY || !env.EMAIL_FROM) return 0;
+  const { results } = await env.DB.prepare(newYearQuery(NEWYEAR.perRun)).all();
+  return sendStep(env, 'newyear', 'newyear_sent_at', results);
 }
 
 export async function runSeries(env) {
