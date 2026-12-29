@@ -90,6 +90,11 @@ const PHOTOS = {
   deck: ['front-2', 'front', 'context-1', 'context-2', 'context-3'],
   runner: ['context-2', 'context-1', 'front', 'closeup', 'rolled'],
   wrap: ['front', 'context-1', 'context-2'],
+  fivecards: ['context-2', 'context-1', 'front', 'cover', 'inside'],
+  kids: ['front'],
+  baby: ['front'],
+  pillow: ['front', 'back'],
+  candle: ['front', 'open', 'context-1', 'context-2'],
 };
 for (const [k, cams] of Object.entries(PHOTOS)) SHOTS[k] = { aspect: 1, shots: cams.map((cam) => ({ cam })) };
 const SHOT_PX = 1200;

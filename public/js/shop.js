@@ -25,6 +25,11 @@ export const LISTINGS = [
   { slug: 'paper-new-year-tee', design: 'paper', art: 'newyear', product: 'tee', zh: '三羊', title: 'Three Goats tee', sub: 'Lunar New Year 2027, 三羊開泰', colour: 'ivory' },
   { slug: 'paper-new-year-door-print', design: 'paper', art: 'newyear', product: 'door', zh: '福', title: 'Good Fortune door print', sub: '福, to hang either way up' },
   { slug: 'paper-new-year-mug', design: 'paper', art: 'newyear', product: 'mug', zh: '三羊', title: 'Three Goats mug', sub: 'Goats on both sides, on red' },
+  { slug: 'paper-new-year-greeting-cards', design: 'paper', art: 'newyear', product: 'fivecards', zh: '賀年', title: 'New Year greeting cards', sub: 'Five designs, with envelopes' },
+  { slug: 'paper-new-year-kids-tee', design: 'paper', art: 'newyear', product: 'kids', zh: '三羊', title: "Kids' Three Goats tee", sub: '三羊開泰, in red or white' },
+  { slug: 'paper-new-year-baby-bodysuit', design: 'paper', art: 'newyear', product: 'baby', zh: '小羊', title: 'Little Goat baby bodysuit', sub: 'For babies of the Goat year' },
+  { slug: 'paper-new-year-pillow', design: 'paper', art: 'newyear', product: 'pillow', zh: '福', title: 'Good Fortune pillow', sub: '福 in front, three goats behind' },
+  { slug: 'paper-new-year-candle', design: 'paper', art: 'newyear', product: 'candle', zh: '大吉', title: 'Great Luck candle', sub: 'Cinnamon chai and orange peel' },
   { slug: 'paper-new-year-playing-cards', design: 'paper', art: 'newyear', product: 'deck', zh: '大吉', title: 'New Year playing cards', sub: 'A full deck, goats on the back' },
   { slug: 'paper-new-year-table-runner', design: 'paper', art: 'newyear', product: 'runner', zh: '三羊', title: 'New Year table runner', sub: 'Goats, lanterns and mandarins' },
   { slug: 'paper-new-year-stickers', design: 'paper', art: 'newyear', product: 'sticker', zh: '福', title: 'New Year sticker sheet', sub: 'Goats, 福, mandarins and lanterns' },
@@ -101,6 +106,7 @@ const printFile = (cat, design, product, colour, size) => (cat.products[product]
 const SCENE_VERSION = 1;
 const scenePhoto = (design, product, colour) => `/merch/scene/v${SCENE_VERSION}/${design}/${product}-${colour}.jpg`;
 const coloursOf = (p, design) => { const only = p.coloursBy?.[bare(design)] || p.coloursBy?.default; return only ? only.map((id) => p.colours.find((c) => c.id === id)) : p.colours; };
+const sizesOf = (p, colour) => { const only = p.sizesBy?.[colour]; return only ? p.sizes.filter((s) => only.includes(s.id)) : p.sizes; };
 const usOnly = (p) => p.sizes.every((s) => s.priceIntl == null);
 const fromPrice = (p) => Math.min(...p.sizes.map((s) => (region === 'intl' && !usOnly(p) ? s.priceIntl : s.price)));
 
@@ -156,6 +162,11 @@ const DETAILS = {
   deck: [['FORMAT', '52 cards and 2 jokers, 2.5 × 3.5 in'], ['PRINT', 'Our art on the backs, classic faces'], ['BOX', 'Clear acrylic box']],
   runner: [['MATERIAL', '100% polyester'], ['SIZE', '16 × 72 in'], ['PRINT', 'One side, hemmed edges'], ['CARE', 'Machine wash cold, line dry']],
   wrap: [['PAPER', 'Matte wrapping paper'], ['SIZE', 'One sheet, 29 × 20 in']],
+  fivecards: [['FORMAT', 'Folded cards, 4.25 × 5.5 in'], ['PACK', 'Five cards, five designs, white envelopes'], ['INSIDE', '新年快樂, Happy Lunar New Year, with room to write']],
+  kids: [['MATERIAL', '100% cotton, medium weight'], ['SIZES', 'US kids: XS 4, S 6-8, M 10-12, L 14-16, XL 18-20'], ['CHEST', 'Laid flat: XS 16 in, S 17, M 18, L 19, XL 20'], ['CARE', 'Machine wash warm, tumble dry medium']],
+  baby: [['MATERIAL', '100% cotton, light and soft'], ['SIZES', 'White from newborn, red from 12 months'], ['CARE', 'Machine wash cold, tumble dry low, do not iron']],
+  pillow: [['SIZE', '18 × 18 in, insert included'], ['MATERIAL', 'Polyester cover with a hidden zip'], ['PRINT', 'Both sides'], ['CARE', 'Machine wash the cover, tumble dry low']],
+  candle: [['SCENT', 'Cinnamon Chai: orange peel, black tea, vanilla'], ['WAX', 'Coconut apricot wax, cotton wick'], ['SIZE', '9 oz, burns up to 50 hours']],
   card: [['FORMAT', '5 × 7 in cards, printed on both sides'], ['PACK', 'Ten cards with envelopes'], ['INSIDE', '新年快樂, Happy New Year']],
 };
 
@@ -211,11 +222,13 @@ export async function initProduct() {
     $('pd-desc').textContent = (cat.descriptions[design()] || cat.descriptions[l.design])[l.product].replace('{m}', cat.motifNames?.[l.motif] || '');
     for (const b of $('pd-animals').children) b.setAttribute('aria-pressed', String(b.dataset.animal === state.animal));
     $('pd-colour-opt').hidden = colours.length < 2;
+    const sizes = sizesOf(p, state.colour);
+    if (!sizes.some((s) => s.id === state.size)) state.size = sizes[0].id;
     $('pd-size-opt').hidden = p.sizes.length < 2;
     $('pd-colours').innerHTML = colours.map((c) => `<button type="button" class="zc-choice" data-colour="${c.id}" aria-pressed="${c.id === state.colour}"><span class="zc-swatch" style="background: ${c.swatch}"></span>${esc(c.label)}</button>`).join('');
     $('pd-sizes').innerHTML = p.sizes.length > 8
       ? `<select class="pd-select" data-select="size" aria-label="${esc(p.sizeName || 'Size')}">${p.sizes.map((s) => `<option value="${s.id}"${s.id === state.size ? ' selected' : ''}>${esc(s.label)}</option>`).join('')}</select>`
-      : p.sizes.map((s) => `<button type="button" class="zc-choice" data-size="${s.id}" aria-pressed="${s.id === state.size}">${esc(s.label)}</button>`).join('');
+      : sizes.map((s) => `<button type="button" class="zc-choice" data-size="${s.id}" aria-pressed="${s.id === state.size}">${esc(s.label)}</button>`).join('');
     $('pd-ship').innerHTML = usOnly(p)
       ? '<button type="button" class="zc-choice" aria-pressed="true">United States only</button>'
       : [['us', 'United States'], ['intl', 'Other countries']].map(([id, label]) => `<button type="button" class="zc-choice" data-region="${id}" aria-pressed="${id === region}">${label}</button>`).join('');
