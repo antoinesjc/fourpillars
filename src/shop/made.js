@@ -11,6 +11,8 @@
 //   hoodie $21.58-25.34 + $9.19 / $22.79
 //   Lunar New Year pieces (29 Dec 2026, US from live quotes): door print $12.64 + $7.39 / $12.19, playing cards
 //   $13.93 + $7.49 / $12.49, table runner $21.02 + $8.99 / $22.19, wrapping paper $5.47 + $13.89 / $19.79
+//   Greeting cards $15.98 + $9.39 / $15.19, kids' tee $7.13 + $5.35 / $12.99, bodysuit $10.77 + $5.35 / $12.99,
+//   18 in pillow $20.35 + $12.49 / $17.39, 9 oz candle $14.58 + $9.59 / $21.39 (all live quotes)
 //   phone case $11.22 ($12.83 Galaxy S26) + $4.99 / $15.99      socks $7.44 + $5.29 / $14.49
 // Each keeps at least about $8 after Printify and Stripe (see test/fixed.test.js).
 
@@ -31,6 +33,9 @@ const PHONES = [
   ['galaxy-s23', 'Galaxy S23', 105528], ['galaxy-s22', 'Galaxy S22', 105529], ['galaxy-s21', 'Galaxy S21', 105530],
 ];
 
+const KIDS_SIZES = ['XS', 'S', 'M', 'L', 'XL'];
+const BABY_SIZES = ['NB', '6M', '12M', '18M', '24M'];
+const sizes = (names, ids) => Object.fromEntries(names.map((s, i) => [s, ids[i]]));
 const CREW_SIZES = ['S', 'M', 'L', 'XL', '2XL', '3XL'];
 // Gildan 18500 hoodie, Printify Choice (bp 77). 15 Dec 2026: $21.58 S-XL, $23.89 2XL, $25.34 3XL
 // + standard shipping up to $9.19 US / $22.79 abroad.
@@ -136,6 +141,48 @@ export const MADE = {
     photos: { red: 147685 }, cams: { front: 111686, 'context-1': 111693, 'context-2': 111699 },
     art: (a) => `wrap-${a}.png`,
   },
+  fivecards: {
+    name: 'Greeting cards', tab: 'Greeting cards', kind: 'Lunar New Year', designs: ['paper-newyear'],
+    colour: { red: { label: 'Red', swatch: '#C9321F' } }, ...one('Five cards'),
+    variants: { red: { one: 93763 } },
+    price: { default: 3500 }, priceIntl: { default: 4100 },
+    photos: { red: 93763 }, cams: { front: 74727, 'context-2': 74730, 'context-1': 74729, cover: 74732, inside: 74735 },
+    art: (a) => `fivecards-${a}-goats.png`,
+  },
+  kids: {
+    name: "Kids' tee", tab: "Kids' tee", kind: 'Lunar New Year', designs: ['paper-newyear'],
+    colour: { red: { label: 'Red', swatch: '#C62A32' }, white: { label: 'White', swatch: '#FFFFFF' } },
+    size: KIDS_SIZES, sizeLabels: {},
+    variants: { red: sizes(KIDS_SIZES, [38505, 38506, 38507, 38508, 38509]), white: sizes(KIDS_SIZES, [42516, 42517, 42518, 42519, 42520]) },
+    price: { default: 2400 }, priceIntl: { default: 3000 },
+    photos: { red: 38508, white: 42519 }, cams: { front: 105377 },
+    art: (a, c) => `kids-${a}-${c}.png`,
+  },
+  baby: {
+    name: 'Baby bodysuit', tab: 'Baby bodysuit', kind: 'Lunar New Year', designs: ['paper-newyear'],
+    colour: { red: { label: 'Red', swatch: '#D2272B' }, white: { label: 'White', swatch: '#FFFFFF' } },
+    size: BABY_SIZES, sizeLabels: { NB: '0-3 months', '6M': '6 months', '12M': '12 months', '18M': '18 months', '24M': '24 months' }, defaultSize: '12M',
+    variants: { red: sizes(BABY_SIZES.slice(2), [31432, 31504, 31540]), white: sizes(BABY_SIZES, [62371, 31472, 31436, 31508, 31544]) }, // Printify has no red below 12 months
+    price: { default: 2600 }, priceIntl: { default: 3300 },
+    photos: { red: 31432, white: 31436 }, cams: { front: 67 },
+    art: (a, c) => `baby-${a}-${c}.png`,
+  },
+  pillow: {
+    name: 'Pillow', tab: 'Pillow', kind: 'Lunar New Year', designs: ['paper-newyear'],
+    colour: { red: { label: 'Red', swatch: '#C9321F' } }, ...one('18 × 18 in'),
+    variants: { red: { one: 41527 } },
+    price: { default: 4300 }, priceIntl: { default: 4800 },
+    photos: { red: 41527 }, cams: { front: 47615, back: 47619 },
+    art: (a) => `pillow-${a}.png`,
+  },
+  candle: {
+    name: 'Scented candle', tab: 'Candle', kind: 'Lunar New Year', designs: ['paper-newyear'],
+    colour: { red: { label: 'Red', swatch: '#C9321F' } }, ...one('9 oz'),
+    variants: { red: { one: 107598 } }, // clear jar, Cinnamon Chai
+    price: { default: 3400 }, priceIntl: { default: 4600 },
+    photos: { red: 107598 }, cams: { front: 104340, open: 104381, 'context-1': 104417, 'context-2': 104452 },
+    art: (a) => `candle-${a}.png`,
+  },
 };
 
 // Printify product id for each piece and animal ('twelve' for the sticker sheet, motif names
@@ -182,6 +229,11 @@ export const PRINTIFY_PRODUCTS = {
   deck: { papernewyear: '6b33c4635ff52eabb10ce16a' },
   runner: { papernewyear: '6b33c4677dfe5e70100bfad0' },
   wrap: { papernewyear: '6b33c465847914cdff072dba' },
+  fivecards: { papernewyear: '6b33d0a093b54782fa04230e' },
+  kids: { papernewyear: '6b33d0a1ba36db27b209ec66' },
+  baby: { papernewyear: '6b33d0a393b54782fa042310' },
+  pillow: { papernewyear: '6b33d0a493b54782fa042314' },
+  candle: { papernewyear: '6b33d0a6bceb356227086db5' },
 };
 
 export const MADE_COUNTRIES = TEE_COUNTRIES;

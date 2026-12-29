@@ -13,6 +13,7 @@ const COST = {
   sticker: [514 + 499, 514 + 1099], card: [1532 + 699, null], cap: [2136 + 509, 2136 + 1299],
   crew: [879, 2279], hoodie: [2158 + 919, 2158 + 2279], phone: [1122 + 499, 1122 + 1599], socks: [744 + 529, 744 + 1449],
   door: [1264 + 739, 1264 + 1219], deck: [1393 + 749, 1393 + 1249], runner: [2102 + 899, 2102 + 2219], wrap: [547 + 1389, 547 + 1979],
+  fivecards: [1598 + 939, 1598 + 1519], kids: [713 + 535, 713 + 1299], baby: [1077 + 535, 1077 + 1299], pillow: [2035 + 1249, 2035 + 1739], candle: [1458 + 959, 1458 + 2139],
 };
 const BASE = { hoodie: (s) => ({ '2XL': 231, '3XL': 376 })[s] ?? 0, tee: (s) => ({ '2XL': 1389, '3XL': 1603 })[s] ?? 1265, crew: (s) => ({ '2XL': 2895, '3XL': 3119 })[s] ?? 2674, phone: (s) => (s === 'galaxy-s26' ? 161 : 0) };
 // Which designs each product is sold in.
@@ -27,6 +28,7 @@ test('every fixed design has a print file for every product, colour and size', (
           const item = resolveFixed({ design, product, colour: c.id, size: s.id });
           if (!sold(design, product)) { assert.equal(item, null, `${design} ${product}`); continue; }
           if (MADE[product] && !coloursOf(MADE[product], parseFixed(design).made || parseFixed(design).motif || design).includes(c.id)) { assert.equal(item, null, `${design} ${product} ${c.id}`); continue; }
+          if (p.sizesBy?.[c.id] && !p.sizesBy[c.id].includes(s.id)) { assert.equal(item, null, `${design} ${product} ${c.id} ${s.id}`); continue; }
           assert.ok(item, `${design} ${product} ${c.id} ${s.id}`);
           const path = new URL(`../public${item.file}`, import.meta.url);
           assert.ok(existsSync(path), item.file);
@@ -45,6 +47,9 @@ test('every fixed design has a print file for every product, colour and size', (
   assert.equal(resolveFixed({ design: 'paper-newyear', product: 'hoodie', colour: 'red', size: '2XL' }).variantId, 33389);
   assert.equal(resolveFixed({ design: 'paper-newyear', product: 'hoodie', colour: 'sand', size: 'L' }), null);
   assert.equal(resolveFixed({ design: 'paper-gate', product: 'hoodie', colour: 'red', size: 'L' }), null);
+  // Red bodysuits start at 12 months.
+  assert.equal(resolveFixed({ design: 'paper-newyear', product: 'baby', colour: 'red', size: 'NB' }), null);
+  assert.equal(resolveFixed({ design: 'paper-newyear', product: 'baby', colour: 'white', size: 'NB' }).variantId, 62371);
   assert.equal(parseFixed('motif-toString'), null);
   assert.equal(parseFixed('paper-toString'), null);
   // Paper-cut and pixel animals are different Printify products.
@@ -151,7 +156,7 @@ test('every pixel piece in the shop has a paper-cut version, and every page can 
     if (!paper(l)) assert.ok(LISTINGS.some((x) => paper(x) && piece(x) === piece(l)), `${l.slug} in paper-cut`);
     const design = l.design === 'twelve' ? 'twelve' : `${l.design}-${l.art || l.motif || l.fixed || l.demo}`;
     const p = cat.products[l.product];
-    assert.ok(resolveFixed({ design, product: l.product, colour: l.colour || p.colours[0].id, size: p.sizes[0].id }), l.slug);
+    assert.ok(resolveFixed({ design, product: l.product, colour: l.colour || p.colours[0].id, size: p.defaultSize || p.sizes[0].id }), l.slug);
     if (paper(l)) assert.equal(orderKey({ design_code: `fixed:${design}`, product: l.product }), l.slug); // clicks and orders share a name in /stats
   }
 });

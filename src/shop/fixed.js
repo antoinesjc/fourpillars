@@ -29,7 +29,7 @@ export const PAPER = {
   cloud: { label: 'Paper-cut Cloud', zh: '祥雲', products: ['tee', 'tote'] },
   gate: { label: 'Paper-cut Gate', zh: '牌坊', products: ['tee', 'hoodie'] },
   lionhead: { label: 'Paper-cut Lion Head', zh: '醒獅', products: ['tee', 'hoodie'] },
-  newyear: { label: 'Lunar New Year', zh: '丁未', products: ['tee', 'hoodie', 'mug', 'sticker', 'door', 'deck', 'runner', 'wrap'] },
+  newyear: { label: 'Lunar New Year', zh: '丁未', products: ['tee', 'hoodie', 'mug', 'sticker', 'door', 'deck', 'runner', 'wrap', 'fivecards', 'kids', 'baby', 'pillow', 'candle'] },
 };
 export const PAPER_ANIMAL = ['tee', 'tote', 'print', 'mug', 'cap', 'crew', 'phone', 'socks', 'card']; // cards: the goat only (made.js)
 
@@ -114,6 +114,11 @@ DESC['paper-newyear'] = {
   door: '福, good fortune, with two goats on red. Hang it on a door or wall indoors as a diamond, upright or upside down: 福 turned over (倒) sounds like 福 has arrived (到). Satin paper, unframed.',
   deck: 'A full deck for the New Year table: two leaping goats, mandarins and a lucky coin on the back, classic faces with jokers.',
   runner: 'Three goats under a golden sun at each end, with lanterns, mandarins and blossoms between them. 16 × 72 in polyester.',
+  fivecards: 'Five folded cards, each with its own design: three goats, 福, mandarins with 大吉 (great luck), the Fire Goat and the goat ring. 新年快樂, Happy Lunar New Year, inside. White envelopes included.',
+  kids: 'Three paper-cut goats in a ring, 三羊開泰: the old wish for a lucky new year. A 100% cotton tee for kids.',
+  baby: 'A little goat balancing on a mandarin, with 小羊, little goat, underneath. Soft 100% cotton with snaps, for babies of the Goat year.',
+  pillow: '福, good fortune, on the front and three leaping goats on the back. 18 × 18 in, with the insert.',
+  candle: '大吉, great luck, on a red label. Cinnamon Chai scent, with orange peel, black tea and vanilla. 9 oz in clear glass with a gold lid.',
   wrap: 'Leaping goats, mandarins, coins and blossoms on red. One matte sheet, 29 × 20 in.',
 };
 DESC.paperanimal = {
@@ -216,6 +221,7 @@ export function fixedCatalog() {
       colours: Object.entries(p.options.colour).map(([k, c]) => ({ id: k, label: c.label, swatch: c.swatch })),
       sizes: p.options.size.map((s) => ({ id: s, label: p.sizeLabels?.[s] || s, price: priceOf(s, false), priceIntl: priceOf(s, true) })),
       coloursBy: MADE[id]?.coloursBy || null, // colours by design, where they differ
+      sizesBy: MADE[id] ? Object.fromEntries(Object.entries(p.variants).filter(([, v]) => Object.keys(v).length < p.options.size.length).map(([c, v]) => [c, Object.keys(v)])) : null, // sizes by colour, where a colour lacks some
       designs: MADE[id]?.designs || null,
     }];
   }));
