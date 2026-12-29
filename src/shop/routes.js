@@ -114,6 +114,11 @@ const MOCKUPS = {
     colours: { white: ['6b2d4157d4de58738500212e', 65216] },
     cameras: { right: 6311, 'context-4': 71723, 'context-7': 71754 },
   },
+  // "Four Pillars: Paper New Year mug (site photos, do not delete)"
+  'mug-papernewyear': {
+    colours: { white: ['6b33c468e9b7c305f50aecbf', 65216] },
+    cameras: { right: 6311, 'context-4': 71723, 'context-7': 71754 },
+  },
   journal: {
     colours: { cream: ['6b1cba1ccf8c3ed42d00d7b1', 65223], black: ['6b1cba1d9b4f81664e0cd1ad', 65223] },
     cameras: { front: 7338, opened: 7340, cover: 7342, context: 7343 },
@@ -196,14 +201,7 @@ export async function checkout(request, env) {
       },
     }],
     shipping_address_collection: { allowed_countries: item.countries },
-    shipping_options: [{
-      shipping_rate_data: {
-        type: 'fixed_amount',
-        display_name: 'Free shipping',
-        fixed_amount: { amount: 0, currency: 'usd' },
-        delivery_estimate: { minimum: { unit: 'business_day', value: 5 }, maximum: { unit: 'business_day', value: 15 } },
-      },
-    }],
+    shipping_options: freeShipping(item.region),
     phone_number_collection: { enabled: true },
     metadata: meta,
     payment_intent_data: { metadata: meta, description: `${saying ? 'Chinese saying' : 'Zodiac Collection'} ${item.title} ${chars}` },
@@ -220,12 +218,15 @@ export async function checkout(request, env) {
   return json(reply);
 }
 
-const FREE_SHIPPING = [{
+// Making it (2-7 business days) plus Printify's standard delivery: 2-5 in the US, 10-30 abroad.
+const freeShipping = (region) => [{
   shipping_rate_data: {
     type: 'fixed_amount',
     display_name: 'Free shipping',
     fixed_amount: { amount: 0, currency: 'usd' },
-    delivery_estimate: { minimum: { unit: 'business_day', value: 5 }, maximum: { unit: 'business_day', value: 15 } },
+    delivery_estimate: region === 'intl'
+      ? { minimum: { unit: 'business_day', value: 12 }, maximum: { unit: 'business_day', value: 37 } }
+      : { minimum: { unit: 'business_day', value: 5 }, maximum: { unit: 'business_day', value: 15 } },
   },
 }];
 
@@ -247,7 +248,7 @@ async function checkoutFixed(body, env, accountId = null) {
       },
     }],
     shipping_address_collection: { allowed_countries: item.countries },
-    shipping_options: FREE_SHIPPING,
+    shipping_options: freeShipping(item.region),
     phone_number_collection: { enabled: true },
     metadata: meta,
     payment_intent_data: { metadata: meta, description: `Four Pillars ${item.designLabel} ${item.title}` },
@@ -289,7 +290,7 @@ async function checkoutCardPrint(body, env, accountId = null) {
       },
     }],
     shipping_address_collection: { allowed_countries: item.countries },
-    shipping_options: FREE_SHIPPING,
+    shipping_options: freeShipping(item.region),
     phone_number_collection: { enabled: true },
     metadata: meta,
     payment_intent_data: { metadata: meta, description: `Day Master card ${item.title} ${pillarsText(pillars)}` },
