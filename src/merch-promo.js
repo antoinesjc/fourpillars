@@ -80,5 +80,8 @@ export async function merchClick(url, env) {
       await env.DB.prepare('INSERT INTO email_merch_clicks (kind, product, account_id) VALUES (?, ?, ?)').bind(kind, promo, acc?.id ?? null).run();
     } catch (e) { console.error('merch click', e); }
   }
-  return Response.redirect(new URL(promo ? promoTarget(promo) : '/account#merch', env.SITE_URL).toString(), 302);
+  const to = new URL(promo ? promoTarget(promo) : '/account#merch', env.SITE_URL);
+  // Keep the campaign tags, so the visit still counts as coming from that email.
+  for (const k of ['utm_source', 'utm_medium', 'utm_campaign']) if (url.searchParams.get(k)) to.searchParams.set(k, url.searchParams.get(k));
+  return Response.redirect(to.toString(), 302);
 }

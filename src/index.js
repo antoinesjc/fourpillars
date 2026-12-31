@@ -153,9 +153,10 @@ async function hit(request, env, ctx) {
 
 async function unsubscribe(url, env) {
   const token = url.searchParams.get('token') || '';
+  const from = /^[a-z0-9-]{1,60}$/.test(url.searchParams.get('e') || '') ? url.searchParams.get('e') : null; // which email
   if (/^[a-f0-9]{32}$/.test(token)) {
-    await env.DB.prepare("UPDATE subscribers SET unsubscribed_at = datetime('now') WHERE unsubscribe_token = ? AND unsubscribed_at IS NULL")
-      .bind(token).run();
+    await env.DB.prepare("UPDATE subscribers SET unsubscribed_at = datetime('now'), unsubscribed_from = ? WHERE unsubscribe_token = ? AND unsubscribed_at IS NULL")
+      .bind(from, token).run();
   }
   return Response.redirect(new URL('/unsubscribed', url).toString(), 303);
 }

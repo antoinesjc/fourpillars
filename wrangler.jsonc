@@ -4,13 +4,14 @@
   "main": "src/index.js",
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat"],
-  // Static site in public/. The Worker runs first for /api/*, the /shop/<slug> product pages and the private /stats page.
+  // Static site in public/. The Worker runs first for /api/*, the /shop/<slug> product pages, the private /stats page
+  // and /go/* (counted email links; without it the 404 page answers).
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",
     "html_handling": "drop-trailing-slash",
     "not_found_handling": "404-page",
-    "run_worker_first": ["/api/*", "/shop/*", "/stats"]
+    "run_worker_first": ["/api/*", "/shop/*", "/stats", "/go/*"]
   },
   "d1_databases": [
     {

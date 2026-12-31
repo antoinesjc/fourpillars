@@ -3,6 +3,8 @@
 // Needs open and click tracking switched on for the domain in Resend, and a webhook
 // pointing at /api/resend/webhook whose signing secret is the RESEND_WEBHOOK_SECRET Worker Secret.
 
+import { campaignKey, linkName } from './campaign.js';
+
 const json = (data, status = 200) => new Response(JSON.stringify(data), {
   status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' },
 });
@@ -53,7 +55,20 @@ export async function resendWebhook(request, env) {
         kind = COALESCE(kind, ?2)`)
     .bind(d.email_id, kind, String(d.subject || '').slice(0, 200), toSqlTime(d.created_at) || at)
     .run();
+  if (event.type === 'email.clicked') await logLink(env, d);
   return json({ ok: true });
+}
+
+// Which page of the email was clicked, per campaign (counts only). Never fails the webhook.
+async function logLink(env, d) {
+  try {
+    const link = linkName(d.click?.link, env.SITE_URL || undefined);
+    if (!link) return;
+    const row = await env.DB.prepare('SELECT kind, subject FROM email_log WHERE id = ?').bind(d.email_id).first();
+    if (!row?.kind) return;
+    await env.DB.prepare('INSERT INTO email_link_clicks (campaign, link, clicks) VALUES (?, ?, 1) ON CONFLICT(campaign, link) DO UPDATE SET clicks = clicks + 1')
+      .bind(campaignKey(row.kind, row.subject), link).run();
+  } catch (e) { console.error('email link', e); }
 }
 
 function toSqlTime(iso) {

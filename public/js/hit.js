@@ -35,7 +35,7 @@ if (location.pathname !== '/account') put('fp-from', location.pathname);
 export function visit() {
   let v = {};
   try { v = JSON.parse(get('fp-visit') || '{}'); } catch {}
-  return { tab, ref: v.ref || '', src: v.src || '', medium: v.medium || '', campaign: v.campaign || '', from: get('fp-from'), page: location.pathname };
+  return { tab, ref: v.ref || '', src: v.src || '', medium: v.medium || '', campaign: v.campaign || '', from: get('fp-from'), page: location.pathname, ...(skip ? { owner: 1 } : {}) };
 }
 
 function send(data) {
