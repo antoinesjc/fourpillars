@@ -35,7 +35,8 @@ The day changes at midnight (the 23:00 Rat hour keeps the same day pillar).
 | `src/design/` | Zodiac Collection design: pixel animals, layout, print PNG and preview SVG |
 | `src/shop/` | Products and prices (`catalog.js`), Stripe Checkout and webhook, Printify orders |
 | `scripts/build-design-glyphs.py` | Rebuilds `src/design/glyphs.js` from the subset Noto Serif TC fonts |
-| `src/stats.js`, `public/js/hit.js` | Private stats page `/stats?key=<STATS_KEY>`: visitors, free charts, merch clicks and the email list. `hit.js` (on every page) sends anonymous page views and product clicks to `/api/hit` |
+| `src/stats.js`, `stats-data.js`, `stats-view.js`, `public/js/hit.js` | Private dashboard `/stats?key=<STATS_KEY>`, in tabs: Overview, Sales, Website, Emails (per campaign), Data. `hit.js` (on every page) sends anonymous page views and product clicks to `/api/hit` |
+| `src/campaign.js` | Names each email campaign and tags its links, so visits and orders can be traced to it |
 | `src/email.js` | Welcome email through Resend |
 | `migrations/` | D1 schema |
 

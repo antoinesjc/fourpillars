@@ -16,6 +16,7 @@ export function cleanVisit(v) {
     medium: pick(o.medium, TAG),
     campaign: pick(o.campaign, TAG),
     from: typeof o.from === 'string' && PATH.test(o.from) ? o.from : null,
+    owner: o.owner === 1 ? 1 : 0, // our own browser: left out of the sales funnel unless paid
     page: typeof o.page === 'string' && PATH.test(o.page) ? o.page : null,
   };
 }

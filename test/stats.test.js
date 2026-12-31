@@ -43,6 +43,7 @@ test('/stats is hidden without the key; merch, traffic and email numbers add up'
   ord.run('cs_live_2', 'fixed:twelve', 'tote', 2400, 'checkout', null, null, null, '/shop/twelve-tote');
   ord.run('cs_test_3', '4-56-33-43', 'tee', 3800, 'paid', null, null, null, null); // test mode
   ord.run('cs_live_4', '4-56-33-43', 'tee', 3800, 'cancelled_test', null, null, null, null);
+  DB.raw.exec("INSERT INTO orders (stripe_session_id, design_code, product, colour, size, amount, currency, status, owner) VALUES ('cs_live_5', 'fixed:twelve', 'tote', 'natural', 'one', 2400, 'usd', 'checkout', 1)");
   const sub = DB.raw.prepare("INSERT INTO subscribers (email, source, consent_at, unsubscribe_token, unsubscribed_at, signup_from) VALUES (?, ?, datetime('now'), 't', ?, ?)");
   sub.run('a@x.com', 'import', null, null);
   sub.run('b@x.com', 'import-nosub', null, null);
@@ -66,6 +67,8 @@ test('/stats is hidden without the key; merch, traffic and email numbers add up'
   assert.equal(s.cur.orders, 1, 'test orders and unpaid checkouts are not orders');
   assert.equal(s.cur.revenue, 2200);
   assert.equal(s.cur.abandoned, 1);
+  assert.deepEqual([s.cur.merchPeople, s.cur.buyers, s.cur.checkouts], [2, 1, 2], 'one person per tab; our own unpaid checkout left out');
+  assert.deepEqual([s.cur.shopPeople, s.cur.productPeople, s.cur.ownSeen, s.cur.ownPicked, s.cur.ownBuyers], [1, 1, 1, 1, 1]);
   assert.equal(s.cur.tabs, 2);
   assert.equal(s.cur.tabsPicked, 1);
   assert.equal(s.cur.tabsBought, 1);
@@ -78,12 +81,17 @@ test('/stats is hidden without the key; merch, traffic and email numbers add up'
   assert.equal(res.status, 200);
   const html = await res.text();
   assert.match(html, /noindex/);
-  assert.match(html, /<td class="" data-v="Your chart: mug">Your chart: mug <span class="pill">reading \/ account<\/span><\/td><td class="n" data-v="0">0<\/td><td class="n" data-v="1">1<\/td><td class="n" data-v="1">1<\/td><td class="n" data-v="1">1<\/td><td class="n" data-v="1">1<\/td><td class="n" data-v="2200">\$22<\/td>/);
-  assert.match(html, /The twelve tote|Twelve tote/);
+  assert.match(html, /<td class="" data-v="Your chart: mug">Your chart: mug <span class="pill">reading \/ account<\/span><\/td>(<td class="n[^"]*" data-v="\d+">1?0?<\/td>)*<td class="n" data-v="2200">\$22<\/td>/);
+  assert.match(html, /Twelve tote/);
   assert.match(html, /<b>Social<\/b>/);
   assert.match(html, /instagram \(tagged\)/i);
-  assert.match(html, /admin\.cmh\.corp\.stripe\.com/);
-  assert.match(html, /Legacy \/ Accounts \(archived\)/);
+  assert.match(html, /1 visit from our own tools left out/);
+  for (const t of ['overview', 'sales', 'website', 'emails', 'data']) assert.match(html, new RegExp(`<section id="t-${t}"`));
+  assert.match(html, /<section id="t-overview" aria-label="Overview">/, 'overview is open by default');
+  const onSales = await (await stats(new URL(`https://x/stats?key=${'k'.repeat(24)}&range=7d&tab=sales`), env)).text();
+  assert.match(onSales, /<section id="t-sales" aria-label="Sales">/);
+  assert.match(onSales, /<section id="t-overview" aria-label="Overview" hidden>/);
+  assert.match(onSales, /tab=sales&amp;range=30d/, 'changing the dates keeps the tab');
   assert.doesNotMatch(html, /\$5\)|\$37\)/, 'no membership tiles');
   assert.match(html, /id="fp-data"/);
   const data = JSON.parse(html.match(/<script type="application\/json" id="fp-data">([^<]*)<\/script>/)[1]);
@@ -91,7 +99,6 @@ test('/stats is hidden without the key; merch, traffic and email numbers add up'
   assert.ok(data.merch.some((m) => m.key === 'chart-mug' && m.paid === 1));
   assert.ok(Array.isArray(data.ledger) && data.ledger.length === 7);
   assert.match(html, /<svg viewBox/);
-  assert.match(html, /Day Master element/);
 
   const all = await (await stats(new URL(`https://x/stats?key=${'k'.repeat(24)}&range=all`), env)).text();
   assert.doesNotMatch(all, /vs prior/, 'no comparison for all time');

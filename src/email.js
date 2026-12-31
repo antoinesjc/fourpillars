@@ -1,4 +1,5 @@
 import { logSent, kindTag } from './email-log.js';
+import { campaignKey, tagLinks } from './campaign.js';
 import * as paper from './email-paper.js';
 
 // The old newsletter emails (welcome series, launch, cards), sent through Resend. Since Dec 19
@@ -476,10 +477,10 @@ export function buildEmail(kind, { site, unsub, now = Date.now() }) {
 
 export async function sendSeriesEmail(env, kind, { email, token }) {
   const site = env.SITE_URL.replace(/\/$/, '');
-  const unsub = `${site}/api/unsubscribe?token=${token}`;
+  const unsub = `${site}/api/unsubscribe?token=${token}&e=${campaignKey(kind)}`;
   const { subject, html, text } = buildEmail(kind, { site, unsub });
   const body = {
-    from: env.EMAIL_FROM, to: [email], subject, html, text,
+    from: env.EMAIL_FROM, to: [email], subject, html: tagLinks(html, site, campaignKey(kind, subject)), text,
     headers: { 'List-Unsubscribe': `<${unsub}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' },
     tags: kindTag(kind),
   };
@@ -497,7 +498,8 @@ export const sendWelcome = (env, { email, token }) => sendSeriesEmail(env, 'welc
 
 // Send one email through Resend. Throws on failure. `kind` names it on /stats (open and click rates).
 export async function sendEmail(env, { to, subject, html, text, headers, kind, merch }) {
-  const body = { from: env.EMAIL_FROM, to: [to], subject, html, text };
+  const site = String(env.SITE_URL || '').replace(/\/$/, '');
+  const body = { from: env.EMAIL_FROM, to: [to], subject, html: kind ? tagLinks(html, site, campaignKey(kind, subject)) : html, text };
   if (kind) body.tags = kindTag(kind);
   if (headers) body.headers = headers;
   if (env.EMAIL_REPLY_TO) body.reply_to = env.EMAIL_REPLY_TO;

@@ -211,8 +211,8 @@ export async function checkout(request, env) {
 
   if (env.DB) {
     await env.DB.prepare(
-      `INSERT INTO orders (stripe_session_id, design_code, product, colour, size, variant_id, amount, currency, status, account_id, tab, ref, src, medium, campaign, placement)
-       VALUES (?, ?, ?, ?, ?, ?, ?, 'usd', 'checkout', ?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO orders (stripe_session_id, design_code, product, colour, size, variant_id, amount, currency, status, account_id, tab, ref, src, medium, campaign, placement, owner)
+       VALUES (?, ?, ?, ?, ?, ?, ?, 'usd', 'checkout', ?, ?, ?, ?, ?, ?, ?, ?)`,
     ).bind(session.id, design.code, item.product, item.colour, item.size, item.variantId, item.price, accountId, ...attribution(body)).run();
   }
   return json(reply);
@@ -257,8 +257,8 @@ async function checkoutFixed(body, env, accountId = null) {
   }, { embedded: body.embedded === true });
   if (env.DB) {
     await env.DB.prepare(
-      `INSERT INTO orders (stripe_session_id, design_code, product, colour, size, variant_id, amount, currency, status, account_id, tab, ref, src, medium, campaign, placement)
-       VALUES (?, ?, ?, ?, ?, ?, ?, 'usd', 'checkout', ?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO orders (stripe_session_id, design_code, product, colour, size, variant_id, amount, currency, status, account_id, tab, ref, src, medium, campaign, placement, owner)
+       VALUES (?, ?, ?, ?, ?, ?, ?, 'usd', 'checkout', ?, ?, ?, ?, ?, ?, ?, ?)`,
     ).bind(session.id, code, item.product, item.colour, item.size, item.variantId, item.price, accountId, ...attribution(body)).run();
   }
   return json(reply);
@@ -299,8 +299,8 @@ async function checkoutCardPrint(body, env, accountId = null) {
   }, { embedded: body.embedded === true });
   if (env.DB) {
     await env.DB.prepare(
-      `INSERT INTO orders (stripe_session_id, design_code, product, colour, size, variant_id, amount, currency, status, account_id, tab, ref, src, medium, campaign, placement)
-       VALUES (?, ?, ?, ?, ?, ?, ?, 'usd', 'checkout', ?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO orders (stripe_session_id, design_code, product, colour, size, variant_id, amount, currency, status, account_id, tab, ref, src, medium, campaign, placement, owner)
+       VALUES (?, ?, ?, ?, ?, ?, ?, 'usd', 'checkout', ?, ?, ?, ?, ?, ?, ?, ?)`,
     ).bind(session.id, code, item.product, item.colour, item.size, item.variantId, item.price, accountId, ...attribution(body)).run();
   }
   return json(reply);
@@ -336,7 +336,7 @@ async function refunded(env, charge) {
 // Order attribution from public/js/hit.js visit(): tab, referrer, utm tags, page with the button.
 function attribution(body) {
   const v = cleanVisit(body?.visit);
-  return [v.tab, v.ref, v.src, v.medium, v.campaign, v.page];
+  return [v.tab, v.ref, v.src, v.medium, v.campaign, v.page, v.owner];
 }
 
 // Create the Printify order for a paid session. Safe to call more than once.
