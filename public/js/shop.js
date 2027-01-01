@@ -4,6 +4,7 @@
 import { gallery, wireGallery, sceneStill, fitStills } from '/js/gallery.js';
 import { track } from '/js/hit.js';
 import { pay } from '/js/pay.js';
+import { LISTINGS, pageTitle, picks, designId, scenePhoto } from '/js/listings.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -16,67 +17,6 @@ const NEW_YEAR = 'newyear';
 const FILTERS = [['all', 'All'], [NEW_YEAR, 'Lunar New Year'], ...Object.entries(KIND)];
 const inKind = (l, kind) => kind === 'all' || l.product === kind || (kind === NEW_YEAR && (l.art === 'newyear' || l.product === 'card'));
 
-// Each listing: a design (all twelve, one animal the buyer picks, one of the motifs, or the
-// paper-cut line: 'paper' is one of its pieces, named in art, and 'paperanimal' an animal the buyer
-// picks) on a product.
-// demo/colour/cam choose the card photo.
-export const LISTINGS = [
-  { slug: 'paper-new-year-hoodie', design: 'paper', art: 'newyear', product: 'hoodie', zh: '丁未', title: 'Fire Goat hoodie', sub: 'Lunar New Year 2027, a goat of fire', colour: 'red' },
-  { slug: 'paper-new-year-tee', design: 'paper', art: 'newyear', product: 'tee', zh: '三羊', title: 'Three Goats tee', sub: 'Lunar New Year 2027, 三羊開泰', colour: 'ivory' },
-  { slug: 'paper-new-year-door-print', design: 'paper', art: 'newyear', product: 'door', zh: '福', title: 'Good Fortune door print', sub: '福, to hang either way up' },
-  { slug: 'paper-new-year-mug', design: 'paper', art: 'newyear', product: 'mug', zh: '三羊', title: 'Three Goats mug', sub: 'Goats on both sides, on red' },
-  { slug: 'paper-new-year-greeting-cards', design: 'paper', art: 'newyear', product: 'fivecards', zh: '賀年', title: 'New Year greeting cards', sub: 'Five designs, with envelopes' },
-  { slug: 'paper-new-year-kids-tee', design: 'paper', art: 'newyear', product: 'kids', zh: '三羊', title: "Kids' Three Goats tee", sub: '三羊開泰, in red or white' },
-  { slug: 'paper-new-year-baby-bodysuit', design: 'paper', art: 'newyear', product: 'baby', zh: '小羊', title: 'Little Goat baby bodysuit', sub: 'For babies of the Goat year' },
-  { slug: 'paper-new-year-pillow', design: 'paper', art: 'newyear', product: 'pillow', zh: '福', title: 'Good Fortune pillow', sub: '福 in front, three goats behind' },
-  { slug: 'paper-new-year-candle', design: 'paper', art: 'newyear', product: 'candle', zh: '大吉', title: 'Great Luck candle', sub: 'Cinnamon chai and orange peel' },
-  { slug: 'paper-new-year-playing-cards', design: 'paper', art: 'newyear', product: 'deck', zh: '大吉', title: 'New Year playing cards', sub: 'A full deck, goats on the back' },
-  { slug: 'paper-new-year-table-runner', design: 'paper', art: 'newyear', product: 'runner', zh: '三羊', title: 'New Year table runner', sub: 'Goats, lanterns and mandarins' },
-  { slug: 'paper-new-year-stickers', design: 'paper', art: 'newyear', product: 'sticker', zh: '福', title: 'New Year sticker sheet', sub: 'Goats, 福, mandarins and lanterns' },
-  { slug: 'paper-new-year-wrapping-paper', design: 'paper', art: 'newyear', product: 'wrap', zh: '大吉', title: 'New Year wrapping paper', sub: 'Leaping goats and mandarins' },
-  { slug: 'paper-dragon-hoodie', design: 'paper', art: 'dragon', product: 'hoodie', zh: '龍', title: 'Paper-cut dragon hoodie', sub: 'Dragon and pale sun, in full colour', colour: 'black' },
-  { slug: 'paper-animal-tee', design: 'paperanimal', product: 'tee', zh: '生肖', title: 'Paper-cut animal tee', sub: 'Choose your animal', demo: 'goat', colour: 'black' },
-  { slug: 'paper-dragon-tee', design: 'paper', art: 'dragon', product: 'tee', zh: '龍', title: 'Paper-cut dragon tee', sub: 'Dragon and pale sun, in full colour', colour: 'ivory' },
-  { slug: 'paper-dragon-print', design: 'paper', art: 'dragon', product: 'print', zh: '龍', title: 'Paper-cut dragon print', sub: 'Dragon over the hills' },
-  { slug: 'paper-dragon-mug', design: 'paper', art: 'dragon', product: 'mug', zh: '龍', title: 'Paper-cut dragon mug', sub: 'A dragon on both sides' },
-  { slug: 'paper-animal-tote', design: 'paperanimal', product: 'tote', zh: '生肖', title: 'Paper-cut animal tote', sub: 'Choose your animal', demo: 'tiger' },
-  { slug: 'paper-animal-print', design: 'paperanimal', product: 'print', zh: '生肖', title: 'Paper-cut animal print', sub: 'Choose your animal', demo: 'horse' },
-  { slug: 'paper-animal-mug', design: 'paperanimal', product: 'mug', zh: '生肖', title: 'Paper-cut animal mug', sub: 'Choose your animal', demo: 'rabbit' },
-  { slug: 'paper-animal-crewneck', design: 'paperanimal', product: 'crew', zh: '生肖', title: 'Paper-cut animal crewneck', sub: 'Embroidered, choose your animal', demo: 'monkey', colour: 'sand' },
-  { slug: 'paper-animal-cap', design: 'paperanimal', product: 'cap', zh: '生肖', title: 'Paper-cut animal cap', sub: 'Embroidered, choose your animal', demo: 'dragon', colour: 'black' },
-  { slug: 'paper-animal-phone-case', design: 'paperanimal', product: 'phone', zh: '生肖', title: 'Paper-cut phone case', sub: 'Choose your animal', demo: 'tiger' },
-  { slug: 'paper-animal-socks', design: 'paperanimal', product: 'socks', zh: '生肖', title: 'Paper-cut red socks', sub: 'Choose your animal', demo: 'goat' },
-  { slug: 'paper-twelve-tee', design: 'paper', art: 'twelve', product: 'tee', zh: '十二', title: 'Paper-cut Twelve tee', sub: 'All twelve animals', colour: 'black' },
-  { slug: 'paper-twelve-tote', design: 'paper', art: 'twelve', product: 'tote', zh: '十二', title: 'Paper-cut Twelve tote', sub: 'All twelve animals' },
-  { slug: 'paper-twelve-print', design: 'paper', art: 'twelve', product: 'print', zh: '十二', title: 'Paper-cut Twelve print', sub: 'All twelve animals' },
-  { slug: 'paper-twelve-stickers', design: 'paper', art: 'twelve', product: 'sticker', zh: '十二', title: 'Paper-cut sticker sheet', sub: 'All twelve animals' },
-  { slug: 'paper-cloud-tee', design: 'paper', art: 'cloud', product: 'tee', zh: '祥雲', title: 'Paper-cut cloud tee', sub: 'Cloud and pale sun, no words', colour: 'black' },
-  { slug: 'paper-cloud-tote', design: 'paper', art: 'cloud', product: 'tote', zh: '祥雲', title: 'Paper-cut cloud tote', sub: 'Cloud and pale sun, no words' },
-  { slug: 'paper-gate-tee', design: 'paper', art: 'gate', product: 'tee', zh: '牌坊', title: 'Paper-cut gate tee', sub: 'Red temple gate, no words', colour: 'ivory' },
-  { slug: 'paper-gate-hoodie', design: 'paper', art: 'gate', product: 'hoodie', zh: '牌坊', title: 'Paper-cut gate hoodie', sub: 'Red temple gate, no words', colour: 'black' },
-  { slug: 'paper-lion-head-tee', design: 'paper', art: 'lionhead', product: 'tee', zh: '醒獅', title: 'Paper-cut lion head tee', sub: 'Lion-dance head, no words', colour: 'black' },
-  { slug: 'paper-lion-head-hoodie', design: 'paper', art: 'lionhead', product: 'hoodie', zh: '醒獅', title: 'Paper-cut lion head hoodie', sub: 'Lion-dance head, no words', colour: 'sand' },
-  { slug: 'paper-goat-new-year-cards', design: 'paperanimal', fixed: 'goat', product: 'card', zh: '丁未', title: 'Paper-cut Year of the Goat cards', sub: 'Ten cards for Lunar New Year 2027' },
-  { slug: 'twelve-tote', design: 'twelve', product: 'tote', zh: '十二', title: 'The Twelve tote', sub: 'All twelve animals', cam: 'context-front' },
-  { slug: 'zodiac-tote', design: 'animal', product: 'tote', zh: '生肖', title: 'Zodiac animal tote', sub: 'Choose your animal', demo: 'tiger', cam: 'lifestyle-front' },
-  { slug: 'twelve-tee', design: 'twelve', product: 'tee', zh: '十二', title: 'The Twelve tee', sub: 'All twelve animals', cam: 'person-4-front' },
-  { slug: 'zodiac-tee', design: 'animal', product: 'tee', zh: '生肖', title: 'Zodiac animal tee', sub: 'Choose your animal', demo: 'goat', colour: 'black', cam: 'front' },
-  { slug: 'twelve-print', design: 'twelve', product: 'print', zh: '十二', title: 'The Twelve print', sub: 'All twelve animals', cam: 'context-5' },
-  { slug: 'zodiac-print', design: 'animal', product: 'print', zh: '生肖', title: 'Zodiac animal print', sub: 'Choose your animal', demo: 'horse', cam: 'context-5' },
-  { slug: 'zodiac-mug', design: 'animal', product: 'mug', zh: '生肖', title: 'Zodiac animal mug', sub: 'Choose your animal', demo: 'dragon', cam: 'right' },
-  { slug: 'zodiac-crewneck', design: 'animal', product: 'crew', zh: '生肖', title: 'Embroidered crewneck', sub: 'Choose your animal', demo: 'rabbit', colour: 'sand', cam: 'person-1' },
-  { slug: 'zodiac-cap', design: 'animal', product: 'cap', zh: '生肖', title: 'Embroidered cap', sub: 'Choose your animal', demo: 'dragon', colour: 'black', cam: 'person-1-front' },
-  { slug: 'zodiac-phone-case', design: 'animal', product: 'phone', zh: '生肖', title: 'Zodiac phone case', sub: 'Choose your animal', demo: 'tiger', cam: 'context-1' },
-  { slug: 'zodiac-socks', design: 'animal', product: 'socks', zh: '生肖', title: 'Red zodiac socks', sub: 'Choose your animal', demo: 'goat', cam: 'woman-right' },
-  { slug: 'twelve-stickers', design: 'twelve', product: 'sticker', zh: '十二', title: 'The Twelve sticker sheet', sub: 'All twelve animals', cam: 'front' },
-  { slug: 'cloud-tee', design: 'motif', motif: 'cloud', product: 'tee', zh: '祥雲', title: 'Pixel cloud tee', sub: 'Auspicious cloud, no words', colour: 'black' },
-  { slug: 'cloud-tote', design: 'motif', motif: 'cloud', product: 'tote', zh: '祥雲', title: 'Pixel cloud tote', sub: 'Auspicious cloud, no words' },
-  { slug: 'gate-tee', design: 'motif', motif: 'gate', product: 'tee', zh: '牌坊', title: 'Temple gate tee', sub: 'Pixel temple gate, no words', colour: 'black' },
-  { slug: 'gate-hoodie', design: 'motif', motif: 'gate', product: 'hoodie', zh: '牌坊', title: 'Temple gate hoodie', sub: 'Pixel temple gate, no words', colour: 'black' },
-  { slug: 'lion-head-tee', design: 'motif', motif: 'lionhead', product: 'tee', zh: '醒獅', title: 'Lion head tee', sub: 'Pixel lion-dance head, no words', colour: 'black' },
-  { slug: 'lion-head-hoodie', design: 'motif', motif: 'lionhead', product: 'hoodie', zh: '醒獅', title: 'Lion head hoodie', sub: 'Pixel lion-dance head, no words', colour: 'black' },
-  { slug: 'goat-new-year-cards', design: 'animal', fixed: 'goat', product: 'card', zh: '丁未', title: 'Year of the Goat cards', sub: 'Ten cards for Lunar New Year 2027', cam: 'set' },
-];
 
 let region = null;
 try { region = localStorage.getItem('fp-region'); } catch { /* private mode */ }
@@ -93,8 +33,6 @@ const isPaper = (l) => l.design === 'paper' || l.design === 'paperanimal';
 // The same piece in the other style: the paper-cut Twelve tote for the pixel one, and back.
 const piece = (l) => `${l.design === 'paper' ? l.art : l.design === 'paperanimal' ? 'animal' : l.motif || l.design} ${l.product}`;
 const otherStyle = (l) => LISTINGS.find((x) => isPaper(x) !== isPaper(l) && piece(x) === piece(l));
-const picks = (l) => (l.design === 'animal' || l.design === 'paperanimal') && !l.fixed; // the buyer chooses the animal
-const designId = (l, animal) => (l.design === 'twelve' ? 'twelve' : l.design === 'paper' ? `paper-${l.art}` : l.design === 'paperanimal' ? `paperanimal-${l.fixed || animal || l.demo}` : l.design === 'motif' ? `motif-${l.motif}` : `animal-${l.fixed || animal || l.demo}`);
 const bare = (design) => design.replace(/^(animal|motif)-/, '').replace(/^paper(animal)?-/, 'paper');
 const OWN_MUGS = ['paper-dragon', 'paper-newyear']; // full-wrap mugs, with Printify photos of their own
 // Made pieces (cap, crewneck, ...) are Printify products of their own, one per animal.
@@ -102,9 +40,6 @@ const photoKey = (cat, product, design) => (cat.products[product].made || OWN_MU
 const printFile = (cat, design, product, colour, size) => (cat.products[product].made
   ? `/merch/print/v${cat.v}/more/${design.startsWith('paper') ? cat.products[product].artPaper[colour].replace('{a}', bare(design).slice(5)) : cat.products[product].art[colour].replace('{a}', bare(design))}`
   : `/merch/print/v${cat.v}/${design}/${product}-${colour}${product === 'print' ? `-${size}` : ''}.png`);
-// Branded rice-paper photo of each piece in each colour (scripts/shop-scenes/build.py).
-const SCENE_VERSION = 1;
-const scenePhoto = (design, product, colour) => `/merch/scene/v${SCENE_VERSION}/${design}/${product}-${colour}.jpg`;
 const coloursOf = (p, design) => { const only = p.coloursBy?.[bare(design)] || p.coloursBy?.default; return only ? only.map((id) => p.colours.find((c) => c.id === id)) : p.colours; };
 const sizesOf = (p, colour) => { const only = p.sizesBy?.[colour]; return only ? p.sizes.filter((s) => only.includes(s.id)) : p.sizes; };
 const usOnly = (p) => p.sizes.every((s) => s.priceIntl == null);
@@ -189,7 +124,7 @@ export async function initProduct() {
     size: p.sizes.some((s) => s.id === q.get('size')) ? q.get('size') : p.defaultSize || p.sizes[l.product === 'tee' ? 1 : 0].id,
   };
   const reg = () => (usOnly(p) ? 'us' : region);
-  document.title = `${l.title} · Four Pillars`;
+  document.title = pageTitle(l);
   $('pd-kind').textContent = KIND[l.product] || 'Lunar New Year';
   $('pd-size-opt').querySelector('.zc-optlabel').textContent = p.sizeName || 'SIZE';
   $('pd-kind').href = `/shop#${KIND[l.product] ? l.product : NEW_YEAR}`;

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { resolveFixed, fixedCatalog, parseFixed, ANIMALS, MOTIFS, PAPER, PAPER_ANIMAL, TOTE } from '../src/shop/fixed.js';
 import { MADE, PRINTIFY_PRODUCTS, madeMockup, coloursOf } from '../src/shop/made.js';
+import { LISTINGS } from '../public/js/listings.js';
 import { orderKey } from '../src/stats.js';
 import { fulfil } from '../src/shop/routes.js';
 
@@ -146,8 +147,6 @@ test('a paid made piece is ordered from its own Printify product', async () => {
 });
 
 test('every pixel piece in the shop has a paper-cut version, and every page can be ordered', () => {
-  const src = readFileSync(new URL('../public/js/shop.js', import.meta.url), 'utf8');
-  const LISTINGS = new Function(`return ${/export const LISTINGS = (\[[\s\S]*?\n\]);/.exec(src)[1]}`)();
   const cat = fixedCatalog();
   const paper = (l) => l.design.startsWith('paper');
   const piece = (l) => `${l.art || l.motif || l.design.replace('paperanimal', 'animal')} ${l.product}`;

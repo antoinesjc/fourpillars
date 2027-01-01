@@ -49,6 +49,12 @@ function send(data) {
 /** track('pick', 'chart-mug', { animal: 'goat', dm: '丁' }) */
 export function track(kind, label, chart = {}) { send({ kind, label, animal: chart.animal, dm: chart.dm }); }
 
+// Taps on a banner that leads to the shop (data-banner names it).
+addEventListener('click', (ev) => {
+  const b = ev.target.closest?.('[data-banner]');
+  if (b) track('banner', b.dataset.banner);
+});
+
 // A visit starts on a page reached from another site, a link in an app, or typed in.
 send({ kind: 'view', entry: entry ? 1 : 0, ref: entry ? ref.replace(/^(www|m|l|lm)\./, '') : '', ...(entry ? utm : {}) });
 

@@ -86,6 +86,7 @@ def jsonld(a):
 
 
 def head(title, description, url, og_title, og_desc, ld, og_type="article"):
+    banner = '<script src="/js/lny-banner.js"></script>\n' if '2027' in url else ''  # Lunar New Year shop link
     e = html.escape
     return f'''<!doctype html>
 <html lang="en">
@@ -116,7 +117,7 @@ def head(title, description, url, og_title, og_desc, ld, og_type="article"):
 </script>
 </head>
 <body>
-<div class="wb">
+{banner}<div class="wb">
 {HEADER}
 '''
 

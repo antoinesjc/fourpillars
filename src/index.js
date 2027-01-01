@@ -3,6 +3,7 @@ import { buildReading } from './reading.js';
 import { designCode, DESIGN_VERSION } from './design/layout.js';
 import { publicCatalog } from './shop/catalog.js';
 import { fixedCatalog } from './shop/fixed.js';
+import { productPage } from './shop/page.js';
 import { designPreview, designPrint, productMockup, checkout, stripeWebhook } from './shop/routes.js';
 import { search, resolvePlace } from './places.js';
 import { runCards, runChristmas, runNewYear, CARDS_CRON } from './series.js';
@@ -49,8 +50,7 @@ export default {
       console.error(err);
       return json({ error: 'Something went wrong. Please try again.' }, 500);
     }
-    // Product pages share one HTML file; the script reads the slug from the path.
-    if (url.pathname.startsWith('/shop/')) return env.ASSETS.fetch(new Request(new URL('/product', url), request));
+    if (url.pathname.startsWith('/shop/')) return await productPage(request, url, env);
     return env.ASSETS.fetch(request);
   },
 
@@ -133,7 +133,7 @@ async function interest(request, env) {
 
 // Anonymous page view or merch click from public/js/hit.js, for /stats.
 // signup: the email boxes on /reading (label: where and which step, e.g. popup-shown, chart-code).
-const HIT_KINDS = ['view', 'open', 'pick', 'buy', 'card', 'signup'];
+const HIT_KINDS = ['view', 'open', 'pick', 'buy', 'card', 'signup', 'banner'];
 async function hit(request, env, ctx) {
   const body = await request.json().catch(() => ({}));
   const kind = HIT_KINDS.includes(body.kind) ? body.kind : null;

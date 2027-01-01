@@ -4,7 +4,7 @@ import { track, visit } from '/js/hit.js';
 import { pay } from '/js/pay.js';
 import { cardButtons, cardInfo, cardLooks } from '/js/share-card.js';
 import { printOffer } from '/js/card-prints.js';
-import { renderCollection } from '/js/collection.js';
+import { renderCollection, PAPER_V } from '/js/collection.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -154,6 +154,8 @@ function render({ chart, reading, collection, week, place }) {
   renderCollection(collection, chart, {
     onNotify: () => $('waitlist').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }),
   });
+
+  $('rd-keep-img').src = `/api/design/preview.svg?code=p${collection.code}&product=print&colour=paper&size=16x20&v=${PAPER_V}`;
 
   renderShare(collection.code, dm);
 
