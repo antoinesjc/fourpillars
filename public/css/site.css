@@ -614,3 +614,9 @@ button[type=submit]:active{transform:none}
 @media (max-width:1080px){.fm-main{grid-template-columns:200px minmax(0,1fr)}.fm-join{grid-column:1/-1}.fm-more{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:640px){.fm{padding:22px 18px}.fm-main{grid-template-columns:minmax(0,1fr);gap:24px}.fm-card{flex-direction:row;align-items:center}.fm-card img{width:112px}.fm-more{grid-template-columns:minmax(0,1fr)}.fm-join{padding:18px}
 .sp-pop{left:0;right:0;bottom:0;width:auto;max-width:none;max-height:85dvh;border-radius:20px 20px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom))}.sp-head{margin-bottom:12px}.sp-head img{width:54px}.sp-pop .sb form{gap:10px}}
+
+/* /reading: a quiet line under the eight characters, pointing to the pieces made from them */
+.rd-keep{display:flex;align-items:center;gap:18px;box-sizing:border-box;width:100%;max-width:640px;margin:0 auto;padding:12px 20px 12px 12px;border:1px solid #4A4D52;border-radius:16px;color:#F3F2EE;text-decoration:none;font-size:20px;line-height:1.35;transition:border-color .15s}
+.rd-keep:hover{border-color:#F3F2EE}.rd-keep:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.rd-keep img{flex:none;width:64px;height:80px;object-fit:cover;border-radius:8px;background:#F3F2EE}
+.rd-keep u{text-underline-offset:4px;white-space:nowrap}

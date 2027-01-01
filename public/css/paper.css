@@ -46,6 +46,13 @@ body{font-synthesis-weight:none}
 .pc.is-el,:is(a,li,tr,.lit):is(:hover,:focus-visible,.lit) .pc,:is(.is-me,.is-cur,.is-a,.is-b,.is-goat,.is-on) .pc{filter:none}
 .taiji{display:block;width:min(260px,70vw);height:auto;border-radius:50%}
 
+/* Lunar New Year bar on top of the homepage and the 2027 pages (js/lny-banner.js) */
+.lny{display:flex;align-items:center;justify-content:center;gap:6px 16px;box-sizing:border-box;padding:9px 24px;background:var(--ink);color:#fff;font:500 16px/1.35 Archivo,'Noto Sans TC',sans-serif;text-decoration:none}
+.lny img{flex:none;width:30px;height:auto;margin:-2px 0}
+.lny b{font-weight:800}.lny u{font-weight:700;text-underline-offset:4px;white-space:nowrap}.lny:hover u{color:#F7CDBD}
+.lny:focus-visible{outline:3px solid #fff;outline-offset:-5px}
+@media (max-width:760px){.lny{justify-content:flex-start;padding:9px 18px;font-size:15px}.lny u{display:block}}
+
 .foot{position:relative;font-family:Archivo,"Noto Sans TC",sans-serif;line-height:1.5;background:var(--ink);color:#C9C9C6;font-size:15px}
 .ft-hubs{max-width:1240px;margin:0 auto;padding:44px 32px 16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:28px}
 .ft-hub{display:flex;flex-direction:column;gap:2px;text-decoration:none;line-height:1.4}
